@@ -1,5 +1,6 @@
 import { useText } from "~/core/i18n/useText";
 import { Button } from "~/core/ui";
+import { StageFence } from "./art";
 import { SystemMessage } from "./SystemMessage";
 
 export type ForbiddenReason =
@@ -25,10 +26,7 @@ export interface ForbiddenProps {
 export function Forbidden({ reason, startHref }: ForbiddenProps) {
   const text = useText();
   const start = (
-    <Button
-      variant={reason.kind === "role" ? "primary" : "secondary"}
-      href={startHref}
-    >
+    <Button size="xl" variant={reason.kind === "role" ? "primary" : "secondary"} href={startHref}>
       {text("system.notFound.start")}
     </Button>
   );
@@ -54,17 +52,18 @@ export function Forbidden({ reason, startHref }: ForbiddenProps) {
   })();
   const primary =
     reason.kind === "otherOrg" ? (
-      <Button variant="primary" onClick={reason.onSwitch}>
+      <Button size="xl" variant="primary" onClick={reason.onSwitch}>
         {text("system.forbidden.otherOrg.switch", { orgName: reason.orgName })}
       </Button>
     ) : reason.kind === "hiring" || reason.kind === "module" ? (
-      <Button variant="primary" href={reason.modulesHref}>
+      <Button size="xl" variant="primary" href={reason.modulesHref}>
         {text("common.error.cannotHire.link")}
       </Button>
     ) : null;
   return (
     <SystemMessage
       page="forbidden"
+      art={<StageFence />}
       title={text("system.forbidden.title")}
       body={<p className="m-0">{body}</p>}
       primary={

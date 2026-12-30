@@ -62,20 +62,20 @@ describe("who may enter the admin (B.1)", () => {
     localStorage.setItem("sb-abcdef-auth-token", "{}");
     fakeSupabase({ user });
     const unknown = open("/bestaat-niet");
-    await screen.findByText("Deze pagina bestaat niet");
+    await screen.findByText("Deze pagina staat stil");
     const expected = unknown();
     document.body.innerHTML = "";
 
     fakeSupabase({ user, rpc: { admin_step: "none" } });
     const ordinary = open("/beheer");
-    await screen.findByText("Deze pagina bestaat niet");
+    await screen.findByText("Deze pagina staat stil");
     expect(ordinary()).toBe(expected);
     document.body.innerHTML = "";
     resetSessionForTest();
 
     fakeSupabase({ user: null });
     const signedOut = open("/beheer");
-    await screen.findByText("Deze pagina bestaat niet");
+    await screen.findByText("Deze pagina staat stil");
     expect(signedOut()).toBe(expected);
     expect(document.body.textContent).not.toContain("Beheer");
   });

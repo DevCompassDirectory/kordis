@@ -193,6 +193,15 @@ Voorwaarden, privacy, Impressum, verwerkersovereenkomst en Cookies (O.28, ARCHIT
 - **Op deze pagina.** Op een breed scherm naast de tekst, zoals bij een artikel. Op een telefoon dicht boven de tekst, in een vlak met een rand dat openklapt, met dezelfde links.
 - **Een tabel** van twee kolommen past op een telefoon; een tabel van drie of meer houdt 480 pixels en schuift opzij in zijn vlak.
 
+## 13. De systeempagina's
+
+Bestaat niet, Hier kun je niet bij en Er ging iets mis (O.29, ARCHITECTUUR 3.165), in de vorm van het slot van E (`a-end`), naar Instagram, Headspace en Shopify op Mobbin.
+
+- **Gecentreerd**, op 40rem breed: een tekening, de titel in de maat van een opening, een zin, de knoppen in de grote maat van de site en Contact als tweede knop. Het kenmerk van een fout staat klein onderaan.
+- **Een tekening per pagina** (`core/patterns/system/art`): een verreiker met een platte band, twee dranghekken voor een podium, een spot met een doorgebrande lamp. Getekend in de lijnen van de site (2,5), met een schaduw op de grond, zonder merk en zonder tekst. De kleuren komen uit de tokens, met vier eigen (`--art-fill`, `--art-accent`, `--art-shadow`, `--art-glass`), zodat ze in het donker meedraaien.
+- **Wat beweegt**, de lucht uit de band en de rook van de spot, beweegt alleen als het toestel beweging toestaat.
+- **De grap staat in de tekening en de titel.** De zin zegt gewoon wat er is, en het tabblad noemt de gewone naam.
+
 ---
 
 *Dit document volgt het voorbeeld. Verandert het voorbeeld, dan verandert dit document mee.*

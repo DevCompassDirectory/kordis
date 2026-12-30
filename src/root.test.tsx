@@ -49,7 +49,9 @@ describe("the system pages", () => {
     const hidden = open("/projecten/van-een-ander").main().outerHTML;
     expect(hidden).toBe(unknown);
     expect(unknown).toContain('data-page="not-found"');
-    expect(unknown).toContain("Deze pagina bestaat niet");
+    expect(unknown).toContain("Deze pagina staat stil");
+    expect(unknown).toContain('aria-label="Een verreiker met een platte band"');
+    expect(document.title).toBe("Deze pagina bestaat niet | Kordis");
   });
 
   it("sends you to Home without a session, and to your start with one", () => {
@@ -68,7 +70,9 @@ describe("the system pages", () => {
     const { main } = open("/kapot");
     await act(async () => undefined);
     expect(main().getAttribute("data-page")).toBe("error");
-    expect(screen.getByRole("heading", { name: "Er ging iets mis" })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Even geen licht" })).toBeTruthy();
+    expect(screen.getByRole("img", { name: "Een spot met een doorgebrande lamp" })).toBeTruthy();
+    expect(document.title).toBe("Er ging iets mis | Kordis");
     expect(screen.getByText(/mogelijk niet opgeslagen/)).toBeTruthy();
     const reference = /Kenmerk: ([A-Z0-9]{8})\./.exec(main().textContent ?? "")?.[1];
     expect(reference).toBeTruthy();

@@ -619,18 +619,23 @@ De teksten voor betalen, facturen en opzeggen komen aan het einde van de pilot, 
 
 | Sleutel | Tekst |
 |---|---|
-| `system.notFound.title` | Deze pagina bestaat niet |
-| `system.notFound.body` | Het adres klopt niet, of de pagina is verplaatst. |
+| `system.notFound.title` | Deze pagina staat stil |
+| `system.notFound.docTitle` | Deze pagina bestaat niet |
+| `system.notFound.art` | Een verreiker met een platte band |
+| `system.notFound.body` | Deze pagina bestaat niet. Het adres klopt niet, of de pagina is verplaatst. |
 | `system.notFound.home` | Naar Home |
 | `system.notFound.start` | Naar je startpunt |
 | `system.notFound.contact` | Contact |
-| `system.forbidden.title` | Hier kun je niet bij |
+| `system.forbidden.title` | Hier staat een hek voor |
+| `system.forbidden.art` | Twee dranghekken voor een podium |
 | `system.forbidden.role` | Dit is voor de eigenaar van {orgName}. Dat is {ownerName}. |
 | `system.forbidden.otherOrg` | Deze pagina hoort bij {orgName}. Je werkt nu voor {activeOrgName}. |
 | `system.forbidden.otherOrg.switch` | Wissel naar {orgName} |
 | `system.forbidden.hiring` | Dit hoort bij Zelf mensen inhuren. Dat zet je aan in Modules en abonnement. |
 | `system.forbidden.module` | Dit hoort bij {moduleName}, en die staat niet aan. |
-| `system.error.title` | Er ging iets mis |
+| `system.error.title` | Even geen licht |
+| `system.error.docTitle` | Er ging iets mis |
+| `system.error.art` | Een spot met een doorgebrande lamp |
 | `system.error.body.saved` | Dit ligt aan ons. Wat je had ingevuld is bewaard. |
 | `system.error.body.unsure` | Dit ligt aan ons. Wat je het laatst deed, is mogelijk niet opgeslagen. |
 | `system.error.reference` | Kenmerk: {reference}. Geef dit door als je contact opneemt. |

@@ -1,0 +1,292 @@
+<!--
+  Proef: de drie systeempagina's (I1 tot en met I3) in de vorm van E, voor O.29.
+  Een gecentreerd blok zoals het slot van E (a-end): een tekening, de titel, een zin, een knop en Contact.
+  Drie versies per pagina (Pascal, 30-12), elk met een eigen grap uit de sector in de tekening en de titel,
+  getekend in de lijnen en kleuren van de site, zonder merk en zonder tekst in de tekening. De zin eronder
+  blijft zeggen wat er echt aan de hand is (I01-I03): het adres, de reden met de eigenaar, of dat het aan ons ligt.
+  - Bestaat niet: A de verreiker met een platte band, B een spot op een leeg podium, C een wegwijzer die twee kanten op wijst.
+  - Hier kun je niet bij: A twee dranghekken voor een deur, B een polsbandje bij een lezer die niet opent, C een draaihek dat dicht blijft.
+  - Er ging iets mis: A een kabel in de knoop, B een spot met een doorgebrande lamp, C een omgevallen flightcase.
+  Op de echte pagina staat een versie groot en alleen, met de kop van de site of de app erboven.
+  De teksten zijn die uit KORDIS-TEKSTEN-APP-M0 (system.*). Mobbin: Instagram en Contra, een zin in het midden.
+-->
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Systeempagina's, drie versies (proef)</title>
+<link rel="stylesheet" href="font-A.css">
+<style>
+  :root { --paper: #f8f6f1; --ink: #17152b; --ink-2: #4f4d63; --muted: #8a8799; --line: #e3dfd5; --tint: #efedf9; --tint-line: #e1def3; --act: #5b4ee6; --act-hover: #4a3fd1; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--paper); color: var(--ink); font-family: "Public Sans", system-ui, sans-serif; }
+  .note { max-width: 40rem; margin: 0 auto; padding: 28px 24px 0; color: var(--muted); font-size: 14px; text-align: center; }
+  section { max-width: 1200px; margin: 0 auto; padding: clamp(3rem, 6vw, 5rem) clamp(1.25rem, 4.5vw, 3.5rem); border-top: 1px solid var(--line); }
+  section:first-of-type { border-top: 0; }
+  h1.group { margin: 0 0 28px; font-size: 22px; font-weight: 620; letter-spacing: -0.01em; }
+  .grid { display: grid; gap: 20px; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); }
+  .card { text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 22px; padding: 30px 24px 34px; }
+  .label { display: block; margin-bottom: 14px; color: var(--muted); font-size: 13px; }
+  svg.art { display: block; width: 100%; max-width: 300px; height: auto; margin: 0 auto 22px; }
+  h2 { margin: 0 0 0.6rem; font-size: clamp(1.6rem, 2.4vw, 2rem); line-height: 1.12; font-weight: 600; letter-spacing: -0.024em; text-wrap: balance; }
+  p { margin: 0 0 24px; color: var(--ink-2); font-size: clamp(1.05rem, 1.25vw, 1.18rem); line-height: 1.6; text-wrap: pretty; }
+  .cta { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; }
+  .btn { display: inline-flex; align-items: center; height: 44px; padding: 0 18px; border-radius: 12px; font: 600 16px/1 inherit; font-family: inherit; text-decoration: none; }
+  .btn.primary { background: var(--act); color: #fff; }
+  .btn.primary:hover { background: var(--act-hover); }
+  .btn.secondary { border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .btn.secondary:hover { border-color: #cfc9bb; }
+  .small { margin: 26px 0 0; color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+  /* A small wobble on the flat tyre and the hiss, only with motion. */
+  @media (prefers-reduced-motion: no-preference) {
+    .hiss path { animation: hiss 1.8s ease-in-out infinite; }
+    .hiss path:nth-child(2) { animation-delay: 0.3s; }
+    .hiss path:nth-child(3) { animation-delay: 0.6s; }
+    @keyframes hiss { 0%, 100% { opacity: 0; transform: translateX(0); } 40% { opacity: 1; } 80% { opacity: 0; transform: translateX(10px); } }
+  }
+</style>
+</head>
+<body>
+<p class="note">Proef voor O.29. Drie versies per systeempagina; kies er per pagina een. Op de echte pagina staat hij groot en alleen.</p>
+<section data-system="not-found">
+  <h1 class="group">I1 · Bestaat niet</h1>
+  <div class="grid">
+  <article class="card" data-version="not-found-A">
+    <span class="label">Versie A</span>
+    <svg class="art" viewBox="0 0 360 220" role="img" aria-label="Een verreiker met een platte band">
+      <line x1="16" y1="196" x2="344" y2="196" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- everything but the flat tyre leans forward, onto the flat tyre -->
+      <g transform="rotate(4 92 172)">
+        <!-- the boom, from the back over the cab, with the carriage and two forks -->
+        <path d="M84 120 L268 70" stroke="var(--act)" stroke-width="18" stroke-linecap="round"/>
+        <path d="M140 108 L268 73" stroke="#7a6ff0" stroke-width="5" stroke-linecap="round"/>
+        <rect x="266" y="56" width="14" height="58" rx="3" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+        <path d="M280 110 H322" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+        <path d="M280 100 H318" stroke="var(--ink-2)" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="84" cy="120" r="8" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+        <!-- the long, low chassis -->
+        <path d="M54 150 Q54 136 68 136 H236 Q250 136 252 148 L254 160 Q254 168 246 168 H62 Q54 168 54 160 Z" fill="var(--tint)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+        <!-- the cab, low and to the side -->
+        <path d="M112 136 V92 Q112 84 120 84 H158 Q166 84 168 92 L176 136 Z" fill="#fff" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+        <path d="M120 130 V94 H156 L162 130 Z" fill="var(--tint)" stroke="var(--tint-line)" stroke-width="1.5"/>
+        <!-- the rear wheel, round -->
+        <circle cx="92" cy="172" r="24" fill="var(--ink-2)" stroke="var(--ink)" stroke-width="2.5"/>
+        <circle cx="92" cy="172" r="9" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+      </g>
+      <!-- the front wheel, flat: wide at the bottom, low on the ground -->
+      <path d="M196 184 Q196 164 222 164 Q248 164 248 184 Q252 190 256 196 H188 Q192 190 196 184 Z" fill="var(--ink-2)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <ellipse cx="222" cy="182" rx="9" ry="7" fill="var(--paper)" stroke="var(--ink)" stroke-width="2"/>
+      <!-- the hiss -->
+      <g class="hiss" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round">
+        <path d="M262 190 q6 -4 12 0"/>
+        <path d="M266 180 q6 -4 12 0"/>
+        <path d="M264 170 q6 -4 12 0"/>
+      </g>
+    </svg>
+    <h2>Deze pagina staat stil</h2>
+    <p>Deze pagina bestaat niet. Het adres klopt niet, of de pagina is verplaatst.</p>
+    <div class="cta"><a class="btn primary" href="#">Naar Home</a><a class="btn secondary" href="#">Contact</a></div>
+    
+  </article>
+  <article class="card" data-version="not-found-B">
+    <span class="label">Versie B</span>
+    <svg class="art" viewBox="0 0 360 220" role="img" aria-label="Een leeg podium met een spot op een lege plek">
+      <line x1="16" y1="196" x2="344" y2="196" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the truss with one spot -->
+      <path d="M30 34 H330" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M30 46 H330" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M30 34 L42 46 L54 34 L66 46 L78 34 L90 46 L102 34 L114 46 L126 34 L138 46 L150 34 L162 46 L174 34 L186 46 L198 34 L210 46 L222 34 L234 46 L246 34 L258 46 L270 34 L282 46 L294 34 L306 46 L318 34 L330 46" fill="none" stroke="var(--ink-2)" stroke-width="1.5"/>
+      <path d="M180 46 V54" stroke="var(--ink)" stroke-width="2.5"/>
+      <!-- the light, on nothing -->
+      <path d="M170 74 L120 170 H240 L190 74 Z" fill="var(--act)" opacity="0.13"/>
+      <ellipse cx="180" cy="170" rx="60" ry="9" fill="var(--act)" opacity="0.22"/>
+      <rect x="164" y="52" width="32" height="26" rx="6" fill="var(--ink-2)" stroke="var(--ink)" stroke-width="2.5"/>
+      <ellipse cx="180" cy="78" rx="12" ry="4" fill="#fff" stroke="var(--ink)" stroke-width="2"/>
+      <!-- the stage -->
+      <rect x="40" y="168" width="280" height="28" rx="3" fill="var(--tint)" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M40 180 H320" stroke="var(--tint-line)" stroke-width="1.5"/>
+    </svg>
+    <h2>Hier staat niemand op het podium</h2>
+    <p>Deze pagina bestaat niet. Het adres klopt niet, of de pagina is verplaatst.</p>
+    <div class="cta"><a class="btn primary" href="#">Naar Home</a><a class="btn secondary" href="#">Contact</a></div>
+    
+  </article>
+  <article class="card" data-version="not-found-C">
+    <span class="label">Versie C</span>
+    <svg class="art" viewBox="0 0 360 220" role="img" aria-label="Een wegwijzer met twee borden die elk een andere kant op wijzen">
+      <line x1="16" y1="196" x2="344" y2="196" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the pole -->
+      <rect x="174" y="58" width="12" height="138" rx="3" fill="var(--ink-2)" stroke="var(--ink)" stroke-width="2.5"/>
+      <!-- one sign points left, one right, a third points down -->
+      <path d="M176 66 H84 L62 82 L84 98 H176 Z" fill="var(--act)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M184 106 H276 L298 122 L276 138 H184 Z" fill="#fff" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <path d="M100 82 H160 M200 122 H262" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity="0.7"/>
+      <path d="M200 122 H262" stroke="var(--tint-line)" stroke-width="3" stroke-linecap="round"/>
+      <path d="M176 146 H122 V172 L104 172 L138 194" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" opacity="0"/>
+      <circle cx="180" cy="54" r="7" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+
+    </svg>
+    <h2>Verkeerd afgeslagen</h2>
+    <p>Deze pagina bestaat niet. Kijk of het adres klopt, of ga terug naar Home.</p>
+    <div class="cta"><a class="btn primary" href="#">Naar Home</a><a class="btn secondary" href="#">Contact</a></div>
+    
+  </article>
+  </div>
+</section>
+<section data-system="forbidden">
+  <h1 class="group">I2 · Hier kun je niet bij</h1>
+  <div class="grid">
+  <article class="card" data-version="forbidden-A">
+    <span class="label">Versie A</span>
+    <svg class="art" viewBox="0 0 360 220" role="img" aria-label="Twee dranghekken voor een deur">
+      <line x1="16" y1="196" x2="344" y2="196" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the door behind -->
+      <rect x="134" y="34" width="92" height="162" rx="6" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+      <rect x="146" y="46" width="68" height="150" rx="3" fill="var(--tint)" stroke="var(--tint-line)" stroke-width="1.5"/>
+      <rect x="198" y="80" width="8" height="22" rx="4" fill="var(--act)"/>
+      <!-- the left barrier -->
+      <g stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" fill="none">
+        <rect x="52" y="114" width="128" height="58" rx="5" fill="var(--paper)"/>
+        <path d="M68 114 V172 M84 114 V172 M100 114 V172 M116 114 V172 M132 114 V172 M148 114 V172 M164 114 V172" stroke="var(--ink-2)" stroke-width="2"/>
+        <path d="M60 172 L52 196 M60 172 L72 196 M172 172 L162 196 M172 172 L182 196"/>
+      </g>
+      <!-- the right barrier, a little in front -->
+      <g stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round" fill="none">
+        <rect x="176" y="120" width="128" height="58" rx="5" fill="var(--paper)"/>
+        <path d="M192 120 V178 M208 120 V178 M224 120 V178 M240 120 V178 M256 120 V178 M272 120 V178 M288 120 V178" stroke="var(--ink-2)" stroke-width="2"/>
+        <path d="M184 178 L176 196 M184 178 L196 196 M296 178 L286 196 M296 178 L306 196"/>
+      </g>
+      <!-- the clip between them -->
+      <rect x="170" y="130" width="16" height="10" rx="3" fill="var(--act)"/>
+    </svg>
+    <h2>Hier staat een hek voor</h2>
+    <p>Dit is voor de eigenaar van Dijkman Events. Dat is Ilse Verhoef.</p>
+    <div class="cta"><a class="btn primary" href="#">Naar je startpunt</a></div>
+    
+  </article>
+  <article class="card" data-version="forbidden-B">
+    <span class="label">Versie B</span>
+    <svg class="art" viewBox="0 0 360 220" role="img" aria-label="Een polsbandje bij een lezer die niet opent">
+      <line x1="16" y1="196" x2="344" y2="196" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the reader on a post -->
+      <rect x="214" y="112" width="12" height="84" rx="3" fill="var(--ink-2)" stroke="var(--ink)" stroke-width="2.5"/>
+      <rect x="192" y="60" width="56" height="58" rx="10" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+      <rect x="202" y="70" width="36" height="26" rx="5" fill="var(--ink-2)"/>
+      <path d="M212 76 L228 90 M228 76 L212 90" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+      <circle cx="220" cy="106" r="4" fill="var(--tint-line)"/>
+      <!-- the wristband, held up to it -->
+      <ellipse cx="128" cy="112" rx="44" ry="20" fill="none" stroke="var(--act)" stroke-width="12"/>
+      <ellipse cx="128" cy="112" rx="44" ry="20" fill="none" stroke="#7a6ff0" stroke-width="3" stroke-dasharray="3 7"/>
+      <rect x="156" y="98" width="22" height="18" rx="4" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+      <!-- the signal goes nowhere -->
+      <path d="M182 92 q6 6 0 12 M188 88 q10 10 0 20" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <h2>Dit bandje geeft hier geen toegang</h2>
+    <p>Dit is voor de eigenaar van Dijkman Events. Dat is Ilse Verhoef.</p>
+    <div class="cta"><a class="btn primary" href="#">Naar je startpunt</a></div>
+    
+  </article>
+  <article class="card" data-version="forbidden-C">
+    <span class="label">Versie C</span>
+    <svg class="art" viewBox="0 0 360 220" role="img" aria-label="Een draaihek dat dicht blijft">
+      <line x1="16" y1="196" x2="344" y2="196" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the two posts of the turnstile -->
+      <rect x="92" y="76" width="44" height="120" rx="8" fill="var(--tint)" stroke="var(--ink)" stroke-width="2.5"/>
+      <rect x="224" y="76" width="44" height="120" rx="8" fill="var(--tint)" stroke="var(--ink)" stroke-width="2.5"/>
+      <rect x="102" y="88" width="24" height="8" rx="4" fill="var(--ink-2)"/>
+      <rect x="234" y="88" width="24" height="8" rx="4" fill="var(--ink-2)"/>
+      <!-- the arms, across the way -->
+      <circle cx="136" cy="126" r="9" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+      <path d="M144 126 H222" stroke="var(--act)" stroke-width="9" stroke-linecap="round"/>
+      <path d="M131 132 L104 166" stroke="var(--ink-2)" stroke-width="7" stroke-linecap="round"/>
+      <path d="M131 119 L110 92" stroke="var(--ink-2)" stroke-width="7" stroke-linecap="round" opacity="0.5"/>
+      <!-- a light that stays off -->
+      <circle cx="246" cy="112" r="6" fill="var(--ink-2)"/>
+    </svg>
+    <h2>Het draaihek blijft dicht</h2>
+    <p>Dit is voor de eigenaar van Dijkman Events. Dat is Ilse Verhoef.</p>
+    <div class="cta"><a class="btn primary" href="#">Naar je startpunt</a></div>
+    
+  </article>
+  </div>
+</section>
+<section data-system="error">
+  <h1 class="group">I3 · Er ging iets mis</h1>
+  <div class="grid">
+  <article class="card" data-version="error-A">
+    <span class="label">Versie A</span>
+    <svg class="art" viewBox="0 0 360 220" role="img" aria-label="Een kabel van een kabelhaspel die in de knoop zit">
+      <line x1="16" y1="196" x2="344" y2="196" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the reel -->
+      <g stroke="var(--ink)" stroke-width="2.5">
+        <path d="M58 196 L84 150 L110 196" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="84" cy="130" r="48" fill="#fff"/>
+        <circle cx="84" cy="130" r="34" fill="var(--act)" stroke="none"/>
+        <circle cx="84" cy="130" r="34" fill="none" stroke="#7a6ff0" stroke-width="3" stroke-dasharray="2 5"/>
+        <circle cx="84" cy="130" r="11" fill="var(--paper)"/>
+      </g>
+      <!-- the cable, in a knot -->
+      <path d="M116 122 C150 110 160 150 182 146 C214 140 196 96 172 108 C148 120 176 166 208 158 C244 150 232 100 206 112 C184 122 214 170 246 160 C268 154 262 124 244 128 C226 132 246 176 276 178 C290 179 300 176 308 172"
+            fill="none" stroke="var(--act)" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- the plug -->
+      <g stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round">
+        <rect x="306" y="160" width="26" height="24" rx="6" fill="#fff" transform="rotate(-18 319 172)"/>
+        <path d="M332 158 l9 -3 M335 168 l9 -3" stroke-linecap="round" transform="rotate(-18 319 172)"/>
+      </g>
+    </svg>
+    <h2>Er zit een knoop in</h2>
+    <p>Dit ligt aan ons. Wat je had ingevuld is bewaard.</p>
+    <div class="cta"><a class="btn primary" href="#">Probeer het opnieuw</a><a class="btn secondary" href="#">Naar je startpunt</a><a class="btn secondary" href="#">Contact</a></div>
+    <p class="small">Kenmerk: K7Q4-2M9X. Geef dit door als je contact opneemt.</p>
+  </article>
+  <article class="card" data-version="error-B">
+    <span class="label">Versie B</span>
+    <svg class="art" viewBox="0 0 360 220" role="img" aria-label="Een spot op een statief met een doorgebrande lamp">
+      <line x1="16" y1="196" x2="344" y2="196" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the stand -->
+      <path d="M180 116 V178 M180 178 L146 196 M180 178 L214 196 M180 178 V196" fill="none" stroke="var(--ink)" stroke-width="2.5" stroke-linecap="round"/>
+      <!-- the yoke and the can -->
+      <path d="M150 92 V116 H210 V92" fill="none" stroke="var(--ink)" stroke-width="3" stroke-linejoin="round"/>
+      <g transform="rotate(-14 180 86)">
+        <rect x="140" y="62" width="76" height="50" rx="12" fill="var(--ink-2)" stroke="var(--ink)" stroke-width="2.5"/>
+        <rect x="214" y="58" width="12" height="58" rx="5" fill="#fff" stroke="var(--ink)" stroke-width="2.5"/>
+        <path d="M152 74 H196 M152 86 H196 M152 98 H196" stroke="var(--ink)" stroke-width="2" opacity="0.4"/>
+      </g>
+      <!-- a puff of smoke, no light -->
+      <path d="M236 54 q-8 -10 2 -18 q10 -8 2 -18" fill="none" stroke="var(--muted)" stroke-width="2.5" stroke-linecap="round"/>
+      <path d="M252 62 q-6 -8 2 -14" fill="none" stroke="var(--muted)" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="262" cy="40" r="4" fill="none" stroke="var(--muted)" stroke-width="2"/>
+    </svg>
+    <h2>Even geen licht</h2>
+    <p>Dit ligt aan ons. Wat je had ingevuld is bewaard.</p>
+    <div class="cta"><a class="btn primary" href="#">Probeer het opnieuw</a><a class="btn secondary" href="#">Naar je startpunt</a><a class="btn secondary" href="#">Contact</a></div>
+    <p class="small">Kenmerk: K7Q4-2M9X. Geef dit door als je contact opneemt.</p>
+  </article>
+  <article class="card" data-version="error-C">
+    <span class="label">Versie C</span>
+    <svg class="art" viewBox="0 0 360 220" role="img" aria-label="Een omgevallen flightcase met kabels die eruit liggen">
+      <line x1="16" y1="196" x2="344" y2="196" stroke="var(--line)" stroke-width="2" stroke-linecap="round"/>
+      <!-- the case on its side, lid open -->
+      <g transform="rotate(-8 160 170)">
+        <rect x="70" y="118" width="150" height="72" rx="6" fill="var(--ink-2)" stroke="var(--ink)" stroke-width="2.5"/>
+        <path d="M70 130 H220 M70 178 H220" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="84" y="122" width="12" height="12" rx="2" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="194" y="122" width="12" height="12" rx="2" fill="#fff" stroke="var(--ink)" stroke-width="1.5"/>
+        <rect x="134" y="146" width="22" height="10" rx="3" fill="var(--act)"/>
+      </g>
+      <path d="M212 110 L264 64 L280 74 L228 122 Z" fill="var(--tint)" stroke="var(--ink)" stroke-width="2.5" stroke-linejoin="round"/>
+      <!-- what fell out -->
+      <path d="M228 180 C250 160 270 196 292 178 C306 168 316 186 330 182" fill="none" stroke="var(--act)" stroke-width="5" stroke-linecap="round"/>
+      <rect x="236" y="182" width="30" height="14" rx="3" fill="#fff" stroke="var(--ink)" stroke-width="2"/>
+      <circle cx="300" cy="190" r="6" fill="#fff" stroke="var(--ink)" stroke-width="2"/>
+    </svg>
+    <h2>Er viel iets om</h2>
+    <p>Dit ligt aan ons. Wat je het laatst deed, is mogelijk niet opgeslagen.</p>
+    <div class="cta"><a class="btn primary" href="#">Probeer het opnieuw</a><a class="btn secondary" href="#">Naar je startpunt</a><a class="btn secondary" href="#">Contact</a></div>
+    <p class="small">Kenmerk: K7Q4-2M9X. Geef dit door als je contact opneemt.</p>
+  </article>
+  </div>
+</section>
+</body>
+</html>

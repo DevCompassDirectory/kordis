@@ -240,7 +240,7 @@ describe("J5 Het Planbord", () => {
   it("a project lead and an employee get Geen toegang, and the board is not read", async () => {
     for (const role of ["project_lead", "employee"] as const) {
       const { calls } = open(role);
-      expect(await screen.findByText("Hier kun je niet bij")).toBeTruthy();
+      expect(await screen.findByText("Hier staat een hek voor")).toBeTruthy();
       expect(calls.some((c) => c.name === "planning_board")).toBe(false);
       document.body.innerHTML = "";
       resetSessionForTest();

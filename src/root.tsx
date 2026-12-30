@@ -6,7 +6,9 @@ import { newReference, reportError } from "./core/data/reportError";
 import { ErrorMessage, NotFound } from "./core/patterns";
 import { href } from "./core/routing/paths";
 import { isNotFound } from "./core/routing/notFound";
+import { useText } from "./core/i18n/useText";
 import { SiteFrame } from "./site/frame/SiteFrame";
+import { siteTitle } from "./site/seo";
 import "./core/i18n/i18n";
 import stylesheet from "./index.css?url";
 
@@ -77,11 +79,18 @@ export function ErrorBoundary() {
   }, [error, missing, route, reference]);
   // The fallback page of the host is empty (HydrateFallback). Drawing the same empty page while
   // hydrating, and the system page right after, keeps React from throwing away the whole page.
-  const hydrated = useSyncExternalStore(noSubscribe, () => true, () => false);
+  const hydrated = useSyncExternalStore(
+    noSubscribe,
+    () => true,
+    () => false,
+  );
+  const text = useText();
   if (!hydrated) return null;
   const links = { signedIn, startHref: href("start"), homeHref: href("home"), contactHref: href("contact") };
   return (
     <SiteFrame page={missing ? "not-found" : "error"} fill>
+      {/* The tab says the plain name, without the joke of the page (O.29). */}
+      <title>{siteTitle(text(missing ? "system.notFound.docTitle" : "system.error.docTitle"))}</title>
       {missing ? <NotFound {...links} /> : <ErrorMessage {...links} reference={reference} onRetry={() => window.location.reload()} />}
     </SiteFrame>
   );

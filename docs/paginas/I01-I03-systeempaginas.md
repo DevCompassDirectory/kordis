@@ -69,7 +69,7 @@ De redenen:
 
 - **Niet bestaan en niet mogen zijn voor de buitenwereld hetzelfde antwoord.** Dat geldt in de interface net als in de database (DATABASE 12.1).
 - **Geen technische taal.** Geen foutcode in de titel, geen woord als server of database.
-- **Geen grap.** Iemand die hier komt, was met zijn werk bezig.
+- **De grap zit alleen in de tekening en de titel** (Pascal, 30-12, O.29). Elke pagina heeft een kleine tekening uit de sector: een verreiker met een platte band (I1), twee dranghekken voor een podium (I2), een spot met een doorgebrande lamp (I3). De zin eronder zegt wat er echt aan de hand is, want iemand die hier komt was met zijn werk bezig. In het tabblad staat de gewone naam: Deze pagina bestaat niet, of Er ging iets mis.
 - **Een verlopen link is geen van deze drie.** Dat is een stand van de linkpagina zelf (`paginas/D00-linkpaginas-patroon.md`).
 - **Een verlopen sessie is ook geen van deze drie.** Die leidt naar Inloggen en daarna terug.
 

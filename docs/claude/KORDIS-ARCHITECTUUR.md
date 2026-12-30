@@ -2940,3 +2940,12 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Een plaatje voor de hele site**, `src/site/assets/og.png`, dat `site/seo.ts` importeert. Vite geeft het een naam met een vingerafdruk (`/assets/og-....png`), zodat een nieuw plaatje een nieuw adres heeft: WhatsApp en Telegram bewaren een plaatje onder zijn adres, en een vast adres als `/og.png` bleef het oude tonen, ook met `?v=` achter de link van de pagina (Pascal, 30-12). Het teken, de naam en de regel uit de voet (`site.footer.tagline`) op het papier van E, in Public Sans, met een lijn in de kleur van een actie. Erachter, vaag en naar rechts uitlopend, de week van het Planbord uit de voorbeelden van de site (`eBoard` in `site/examples/fixtures.ts`), zodat het plaatje laat zien wat Kordis is (Pascal, 30-12). Geen bewering die niet op de site staat. `node scripts/og-image.mjs` tekent het opnieuw met Playwright, uit de teksten en het teken; doe dat als de regel of de kleuren veranderen.
 - **`check:build` eist het plaatje** op elke vooraf gebouwde pagina, met een adres in `/assets/` dat in de build bestaat.
 - **Een app die een link al kent, bewaart het oude voorbeeld.** WhatsApp en Telegram halen een link opnieuw op na een tijd; een link die al zonder plaatje gedeeld is, toont het plaatje soms pas later.
+
+### 3.165 De systeempagina's in E, met een tekening (30-12, O.29)
+
+- **Een kleine grap per pagina** (Pascal, 30-12, uit drie versies per pagina in `docs/ontwerp/proef/bezoeker/systeem-versies.html`): Deze pagina staat stil met een verreiker met een platte band, Hier staat een hek voor met dranghekken voor een podium, Even geen licht met een spot met een doorgebrande lamp. De zin eronder blijft zeggen wat er is; I01-I03 6 zegt dat nu zo.
+- **Het tabblad zegt de gewone naam**: `system.notFound.docTitle` en `system.error.docTitle` in de vorm van de site, Deze pagina bestaat niet | Kordis. De 404-pagina had geen titel. `noindex` blijft.
+- **De kleuren van de tekeningen zijn tokens** in `index.css`, licht en donker, met de beweging erbij. Geen apart css-bestand, zoals eerst gedacht: de tokens horen bij de andere tokens.
+- **Elke knop in de grote maat van de site** (`xl`), Contact en Naar je startpunt als tweede knop in plaats van een link.
+- **Loading blijft** tot Deel C, want het volgt de schil van de app.
+

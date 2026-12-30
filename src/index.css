@@ -201,6 +201,11 @@
   --interactive: #5b4ee6;
   --interactive-hover: #4a3ed0;
   --interactive-subtle: #eeecfd;
+  /* The drawings on the system pages (O.29): a dark fill, a light purple, the shadow on the ground, a dark lens. */
+  --art-fill: #4f4d63;
+  --art-accent: #7a6ff0;
+  --art-shadow: #ebe7dd;
+  --art-glass: #3a3850;
   --on-interactive: #ffffff;
   --focus-ring: #5b4ee6;
 
@@ -293,6 +298,10 @@
     --interactive: #a49bff;
     --interactive-hover: #bbb4ff;
     --interactive-subtle: #2b2752;
+    --art-fill: #6f6c82;
+    --art-accent: #c2bcff;
+    --art-shadow: #23211d;
+    --art-glass: #2a2840;
     --on-interactive: #141311;
     --focus-ring: #bbb4ff;
 
@@ -369,6 +378,10 @@
   --interactive: #a49bff;
   --interactive-hover: #bbb4ff;
   --interactive-subtle: #2b2752;
+  --art-fill: #6f6c82;
+  --art-accent: #c2bcff;
+  --art-shadow: #23211d;
+  --art-glass: #2a2840;
   --on-interactive: #141311;
   --focus-ring: #bbb4ff;
 
@@ -530,4 +543,25 @@
   [data-seq] > *, [data-seq] [data-clash-job], [data-seq] [data-clash-label], [data-seq] [data-call], [data-call="missed"] > span,
   [data-seq] [data-fill], [data-seq] [data-late] { transition: none; }
   [data-phone="play"] *, [data-flash] { animation: none !important; }
+}
+
+/*
+ * The air from the flat tyre and the smoke of the spot on the system pages (O.29) drift a little, only
+ * when the device allows motion. Without motion they stand still.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-system-art] .system-art-drift > * {
+    animation: system-art-drift 2.4s ease-in-out infinite;
+    transform-box: fill-box;
+  }
+  [data-system-art] .system-art-drift > *:nth-child(2) { animation-delay: 0.4s; }
+  [data-system-art] .system-art-drift > *:nth-child(3) { animation-delay: 0.8s; }
+  [data-system-art] .system-art-drift > *:nth-child(4) { animation-delay: 1.2s; }
+  [data-system-art] .system-art-smoke { --art-dx: 4px; --art-dy: -14px; }
+}
+
+@keyframes system-art-drift {
+  0%, 100% { opacity: 0; transform: translate(0, 0); }
+  35% { opacity: 1; }
+  85% { opacity: 0; transform: translate(var(--art-dx, 8px), var(--art-dy, -6px)); }
 }

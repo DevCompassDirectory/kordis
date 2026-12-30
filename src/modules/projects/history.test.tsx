@@ -393,7 +393,7 @@ describe("E4.4 Historie", () => {
       "project_lead",
       { org_owner_name: "Olga de Wit" },
     );
-    expect(await screen.findByText("Hier kun je niet bij")).toBeTruthy();
+    expect(await screen.findByText("Hier staat een hek voor")).toBeTruthy();
     expect(
       screen.getByText(
         "Dit is voor de eigenaar van Podium Noord. Dat is Olga de Wit.",
@@ -404,6 +404,6 @@ describe("E4.4 Historie", () => {
 
   it("gives I2 when the database refuses", async () => {
     openTab(null, "owner", { org_owner_name: "Olga de Wit" });
-    expect(await screen.findByText("Hier kun je niet bij")).toBeTruthy();
+    expect(await screen.findByText("Hier staat een hek voor")).toBeTruthy();
   });
 });
