@@ -362,7 +362,7 @@ describe("E2 Projecten", () => {
     );
     expect(screen.getByText("Niets gevonden met deze filters")).toBeTruthy();
     await page.user.click(
-      screen.getByRole("button", { name: "Wis de filters" }),
+      screen.getByRole("button", { name: "Alles wissen" }),
     );
     expect(screen.getByText("Festival Noord")).toBeTruthy();
   });
@@ -468,7 +468,7 @@ describe("E3 Project aanmaken", () => {
     );
   });
 
-  it("the handlings stand under the form, Project aanmaken first, and on a phone in the bar at the bottom", async () => {
+  it("the handlings stand once, in the bar at the bottom, outside the form", async () => {
     open("/projecten/nieuw");
     await screen.findByLabelText("Naam");
     const bar = document.querySelector("[data-sticky-action]") as HTMLElement;
@@ -478,10 +478,8 @@ describe("E3 Project aanmaken", () => {
     expect(
       within(bar).getByRole("link", { name: "Annuleren" }).getAttribute("href"),
     ).toBe("/projecten");
-    const under = screen.getAllByRole("button", {
-      name: "Project aanmaken",
-    })[0]!;
-    expect(bar.contains(under)).toBe(false);
+    const under = screen.getByRole("button", { name: "Project aanmaken" });
+    expect(bar.contains(under)).toBe(true);
     // Outside the form, and still the form that is saved: the button submits it.
     expect(document.querySelector("[data-form=project]")!.contains(under)).toBe(
       false,
@@ -779,6 +777,21 @@ describe("E5 Project bewerken", () => {
     ).toMatchObject({ p_project: "p1", p_country: "DE", p_leads: ["l1"] });
   });
 
+  it("a lead off and on again is no change, whatever the order", async () => {
+    const two = [
+      { profile_id: "l1", first_name: "Lotte", last_name: "Bos" },
+      { profile_id: "l2", first_name: "Bram", last_name: "Vos" },
+    ];
+    const page = open("/projecten/p1/bewerken", {
+      rpc: { project_detail: [{ ...festival, leads: two }], project_lead_candidates: two },
+    });
+    const lotte = await screen.findByRole("checkbox", { name: "Lotte Bos" });
+    await page.user.click(lotte);
+    expect(screen.getByText("1 wijziging")).toBeTruthy();
+    await page.user.click(lotte);
+    expect(screen.getByText("Nog niets veranderd")).toBeTruthy();
+  });
+
   it("the project lead does not see the field Projectleider", async () => {
     const page = open("/projecten/p1/bewerken", {
       role: "project_lead",
@@ -786,9 +799,12 @@ describe("E5 Project bewerken", () => {
     });
     await screen.findByLabelText("Naam");
     expect(document.querySelector("[data-field=leads]")).toBeNull();
-    await page.user.click(
-      screen.getAllByRole("button", { name: "Opslaan" })[0]!,
-    );
+    // Nothing changed yet: the bar says so and Opslaan is off (O.40).
+    expect(screen.getByText("Nog niets veranderd")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Opslaan" })).toBeDisabled();
+    await page.user.type(screen.getByLabelText("Naam"), " 2");
+    expect(screen.getByText("1 wijziging")).toBeTruthy();
+    await page.user.click(screen.getByRole("button", { name: "Opslaan" }));
     await waitFor(() =>
       expect(
         page.calls.find((c) => c.name === "update_project")?.args,

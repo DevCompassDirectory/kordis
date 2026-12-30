@@ -1316,7 +1316,7 @@ Elke titel begint op dezelfde plek.
 DESIGN 6.1 en 6.2, COMPONENTS 5.2, ARCHITECTUUR 3.116 (het tegeltje in het verloop vervalt).
 
 **Controle**
-`PageShell.test.tsx`: crumb met aria-label en aria-current op de laatste, Meer met deze vier items. Naast `startpunt.html`, `projecten.html` en `project-opzet.html` op 375, 820 en 1440: de titels beginnen op dezelfde plek.
+`PageShell.test.tsx`: crumb met aria-label en aria-current op de laatste. Meer houdt alles tot open punt 13 in Deel C (30-12, ARCHITECTUUR 3.177). Naast `startpunt.html`, `projecten.html` en `project-opzet.html` op 375, 820 en 1440: de titels beginnen op dezelfde plek.
 
 ### De balk boven een lijst
 

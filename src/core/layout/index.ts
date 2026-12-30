@@ -7,7 +7,7 @@ export { LinkPageFrame } from "./LinkPageFrame";
 export type { LinkPageFrameProps } from "./LinkPageFrame";
 export type { PageAction } from "./PageAction";
 export { PageShell } from "./PageShell";
-export type { PageShellProps } from "./PageShell";
+export type { PageBar, PageShellProps } from "./PageShell";
 export { PageTabs } from "./PageTabs";
 export type { PageTabsProps } from "./PageTabs";
 export { PartySwitcher } from "./PartySwitcher";

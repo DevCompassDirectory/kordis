@@ -7,13 +7,7 @@
 // Persoon inhuren gives its buttons to the page on a phone, so they stand in the bar at the bottom (rule 3).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import {
-  Outlet,
-  useLocation,
-  useNavigate,
-  useOutletContext,
-  useParams,
-} from "react-router";
+import { Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
 import { formatMomentDate } from "~/core/i18n/format";
 import "~/core/i18n/projects";
 import { useActiveParty } from "~/core/auth/activeParty";
@@ -25,24 +19,15 @@ import { href } from "~/core/routing/paths";
 import "~/core/i18n/calendar";
 import { Button, ConfirmDialog, Dropdown, ErrorState, InlineNotice, Modal, Skeleton, useToast } from "~/core/ui";
 import { initials } from "~/modules/projects/components/ProjectRow";
-import { ProjectHeader } from "~/modules/projects/components/ProjectHeader";
+import { ProjectHeader, useProjectFacts } from "~/modules/projects/components/ProjectHeader";
 import { planningTotals } from "~/modules/projects/planning";
 import type { ProjectStep } from "~/modules/projects/projectSteps";
 import { usePlanning } from "~/modules/projects/usePlanning";
 import { useProjectRoles } from "~/modules/projects/useRoles";
-import {
-  exportProject,
-  type Project,
-  fetchDeleteEnabled,
-  setArchived,
-} from "~/modules/projects/projects";
+import { exportProject, type Project, fetchDeleteEnabled, setArchived } from "~/modules/projects/projects";
 import { DeleteProjectDialog } from "~/modules/projects/components/DeleteProjectDialog";
 import { projectKey, useProject } from "~/modules/projects/useProject";
-import {
-  CalendarFeedBlock,
-  HowToAdd,
-  useCalendarFeedStatus,
-} from "~/modules/settings";
+import { CalendarFeedBlock, HowToAdd, useCalendarFeedStatus } from "~/modules/settings";
 import { useProjectChatUnread } from "~/modules/messages";
 
 /** The handlings a tab hands to the bar at the bottom on a phone, and only there: Persoon inhuren (rule 3, E6 3). */
@@ -72,40 +57,26 @@ export default function ProjectPage() {
   const [calendar, setCalendar] = useState(false);
   const [phoneActions, setPhoneActions] = useState<PhoneActions | null>(null);
   const party = useActiveParty();
-  const canExport =
-    party.status === "ready" &&
-    hasPermission(party.party.role, "dossier.export");
+  const canExport = party.status === "ready" && hasPermission(party.party.role, "dossier.export");
   // Historie only for owner and planner (E4.4); a project lead has no tab.
-  const canHistory =
-    party.status === "ready" &&
-    hasPermission(party.party.role, "project.history");
+  const canHistory = party.status === "ready" && hasPermission(party.party.role, "project.history");
   // Project verwijderen: owner and planner, while the setting is on (ARCHITECTUUR 3.141).
   const deleteOn = useQuery({ queryKey: ["projectDeleteEnabled"], queryFn: fetchDeleteEnabled, enabled: canHistory, staleTime: 60_000 });
   const canDelete = canHistory && deleteOn.data === true;
   // Agenda koppelen only when the database says the address is his to make: a lead only on his own project.
-  const mayLink =
-    party.status === "ready" &&
-    hasPermission(party.party.role, "project.create");
-  const chatUnread = useProjectChatUnread(
-    party.status === "ready" ? party.party.orgId : null,
-    id ?? null,
-  );
-  const calendarStatus = useCalendarFeedStatus(
-    id ?? null,
-    mayLink && Boolean(id),
-  );
+  const mayLink = party.status === "ready" && hasPermission(party.party.role, "project.create");
+  const chatUnread = useProjectChatUnread(party.status === "ready" ? party.party.orgId : null, id ?? null);
+  const calendarStatus = useCalendarFeedStatus(id ?? null, mayLink && Boolean(id));
   const canCalendar = mayLink && Boolean(calendarStatus.data);
   // The tiles and the primary action: the same queries as Opzet and Inhuur.
   const location = useLocation();
   const planning = usePlanning(id);
   // What came back in Uitvragen: the same queries as that step, so its tab counts what waits there.
-  const roles = useProjectRoles(
-    id ?? "",
-    party.status === "ready" ? party.party.orgId : null,
-  );
+  const roles = useProjectRoles(id ?? "", party.status === "ready" ? party.party.orgId : null);
 
   if (project.isSuccess && project.data === null) notFound();
   const p = project.data ?? null;
+  const projectFacts = useProjectFacts()(p);
   const totals = planning.data ? planningTotals(planning.data) : null;
   const roleCount = roles.data?.length ?? null;
   const tab = location.pathname.split("/")[3] ?? null;
@@ -157,15 +128,7 @@ export default function ProjectPage() {
     : [];
   // Persoon inhuren is part of Inplannen: that step stays marked, so you see where you are and how to get back.
   const current: ProjectStep | null =
-    tab === "rollen"
-      ? "setup"
-      : tab === "uitvragen"
-        ? "ask"
-        : tab === "team" || tab === "inhuren"
-          ? "team"
-          : tab === "dossiers"
-            ? "dossiers"
-            : null;
+    tab === "rollen" ? "setup" : tab === "uitvragen" ? "ask" : tab === "team" || tab === "inhuren" ? "team" : tab === "dossiers" ? "dossiers" : null;
   const mayHire =
     party.status === "ready" &&
     hasPermission(party.party.role, "booking.create", {
@@ -222,8 +185,7 @@ export default function ProjectPage() {
               },
               {
                 label: text("project.menu.duplicate"),
-                onSelect: () =>
-                  void navigate(`${href("projectNew")}?van=${p.id}`),
+                onSelect: () => void navigate(`${href("projectNew")}?van=${p.id}`),
               },
               ...(canExport
                 ? [
@@ -247,13 +209,11 @@ export default function ProjectPage() {
           : [
               {
                 label: text("project.menu.edit"),
-                onSelect: () =>
-                  void navigate(href("projectEdit", { id: p.id })),
+                onSelect: () => void navigate(href("projectEdit", { id: p.id })),
               },
               {
                 label: text("project.menu.duplicate"),
-                onSelect: () =>
-                  void navigate(`${href("projectNew")}?van=${p.id}`),
+                onSelect: () => void navigate(`${href("projectNew")}?van=${p.id}`),
               },
               ...(canExport
                 ? [
@@ -296,26 +256,17 @@ export default function ProjectPage() {
         title={p?.name ?? null}
         mark={
           p ? (
-            <span
-              aria-hidden="true"
-              className="grid size-8 place-items-center rounded-lg bg-interactive text-[12px] font-bold text-on-interactive"
-            >
+            <span aria-hidden="true" className="grid size-[34px] place-items-center rounded-[9px] bg-interactive text-[12px] font-bold text-on-interactive">
               {initials(p.name)}
             </span>
           ) : undefined
         }
         titleAside={menu ?? undefined}
-        // Persoon inhuren shows its buttons in its summary from 640 pixels, so the page puts them only in the bar
-        // at the bottom of a phone (rule 3), never a second time in the head.
-        actionPlacement={tab === "inhuren" && phoneActions ? "bar" : "header"}
-        primaryAction={
-          tab === "inhuren" && phoneActions
-            ? phoneActions.primary
-            : primaryAction
-        }
-        secondaryAction={
-          tab === "inhuren" ? phoneActions?.secondary : undefined
-        }
+        crumb={p ? [{ label: text("projects.title"), href: href("projects") }, { label: p.name }] : undefined}
+        subtitle={p ? projectFacts : undefined}
+        // Persoon inhuren shows its buttons in its summary from 640 pixels, and on a phone in the bar (rule 3).
+        bar={tab === "inhuren" && phoneActions ? { ...phoneActions, phoneOnly: true } : undefined}
+        primaryAction={tab === "inhuren" ? null : primaryAction}
         width="wide"
         notice={
           p?.archivedAt ? (
@@ -332,24 +283,13 @@ export default function ProjectPage() {
             <PageTabs
               label={text("project.steps.label")}
               tabs={[...stepTabs, ...quietTabs]}
-              current={
-                current ??
-                (tab === "chat" || tab === "historie"
-                  ? tab === "chat"
-                    ? "chat"
-                    : "history"
-                  : undefined)
-              }
+              current={current ?? (tab === "chat" || tab === "historie" ? (tab === "chat" ? "chat" : "history") : undefined)}
             />
           ) : undefined
         }
       >
         {project.isError ? (
-          <ErrorState
-            title={text("common.state.failed.title")}
-            body={text("common.state.failed.body")}
-            onRetry={() => void project.refetch()}
-          />
+          <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void project.refetch()} />
         ) : !p ? (
           <div aria-hidden="true" className="flex flex-col gap-3">
             <Skeleton shape="text" />
@@ -380,14 +320,10 @@ export default function ProjectPage() {
           }
         >
           <div className="flex flex-col gap-5">
-            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
-              {text("calendar.project.lead")}
-            </p>
+            <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{text("calendar.project.lead")}</p>
             <CalendarFeedBlock projectId={p.id} />
             <HowToAdd />
-            <p className="m-0 text-[13px] leading-5 text-text-muted">
-              {text("calendar.delay")}
-            </p>
+            <p className="m-0 text-[13px] leading-5 text-text-muted">{text("calendar.delay")}</p>
           </div>
         </Modal>
       )}
@@ -400,10 +336,8 @@ export default function ProjectPage() {
           confirmVerb={text("project.menu.export")}
           onConfirm={async () => {
             const result = await exportProject(p.id);
-            if (!result.ok && result.error.reason === "empty")
-              return toast.problem(text("project.export.empty"));
-            if (!result.ok && result.error.reason === "too_large")
-              return toast.problem(text("project.export.error.tooLarge"));
+            if (!result.ok && result.error.reason === "empty") return toast.problem(text("project.export.empty"));
+            if (!result.ok && result.error.reason === "too_large") return toast.problem(text("project.export.error.tooLarge"));
             if (!result.ok && result.error.code === "rate_limited")
               return toast.problem(
                 text("common.error.tooMany", {
@@ -439,8 +373,7 @@ export default function ProjectPage() {
           onConfirm={async () => {
             const outcome = await setArchived(p.id, true);
             // A job runs or waits for an answer: the dialog closes and says why (E4 4).
-            if (outcome === "busy")
-              return toast.problem(text("project.archive.blocked"));
+            if (outcome === "busy") return toast.problem(text("project.archive.blocked"));
             if (outcome !== "ok") throw new Error(outcome);
             toast.confirm(text("project.archive.done"));
             await refresh();

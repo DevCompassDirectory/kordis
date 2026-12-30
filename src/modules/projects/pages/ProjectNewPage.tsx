@@ -13,10 +13,7 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { Button, Skeleton, useToast } from "~/core/ui";
-import {
-  DuplicateWhat,
-  type DuplicateChoice,
-} from "~/modules/projects/components/DuplicateWhat";
+import { DuplicateWhat, type DuplicateChoice } from "~/modules/projects/components/DuplicateWhat";
 import { ProjectForm } from "~/modules/projects/components/ProjectForm";
 import { emptyProject } from "~/modules/projects/projectSchema";
 import {
@@ -35,25 +32,10 @@ export default function ProjectNewPage() {
   const [search] = useSearchParams();
   const from = search.get("van");
   if (party.status !== "ready") return null;
-  return (
-    <NewProject
-      key={from ?? "new"}
-      party={party.party}
-      from={from}
-      title={text("project.new.title")}
-    />
-  );
+  return <NewProject key={from ?? "new"} party={party.party} from={from} title={text("project.new.title")} />;
 }
 
-function NewProject({
-  party,
-  from,
-  title,
-}: {
-  party: Parameters<typeof useHireState>[0];
-  from: string | null;
-  title: string;
-}) {
+function NewProject({ party, from, title }: { party: Parameters<typeof useHireState>[0]; from: string | null; title: string }) {
   const text = useText();
   const toast = useToast();
   const navigate = useNavigate();
@@ -68,10 +50,7 @@ function NewProject({
   const source = useQuery({
     queryKey: ["duplicateSource", from],
     queryFn: async () => {
-      const [project, facts] = await Promise.all([
-        fetchProject(from as string),
-        fetchDuplicateSource(from as string),
-      ]);
+      const [project, facts] = await Promise.all([fetchProject(from as string), fetchDuplicateSource(from as string)]);
       return project && facts ? { project, facts } : null;
     },
     enabled: from !== null,
@@ -83,41 +62,29 @@ function NewProject({
   // A source that is gone or not his: an ordinary new project, as if there were no ?van=.
   const copy = from !== null ? (source.data ?? null) : null;
   const ready =
-    hire !== null &&
-    (!assigns || candidates.data !== undefined || candidates.isError) &&
-    (from === null || source.data !== undefined || source.isError);
+    hire !== null && (!assigns || candidates.data !== undefined || candidates.isError) && (from === null || source.data !== undefined || source.isError);
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
-  // The handlings stand under the form, and on a phone in the bar at the bottom. Without the right to hire there is
+  // The handlings stand in the bar at the bottom. Without the right to hire there is
   // no form, so no handlings: HireGate shows the button with the reason.
   const withForm = ready && hire.canHire;
 
   return (
     <div data-page="project-new">
       <PageShell
-        title={
-          copy
-            ? text("project.duplicate.title", { project: copy.project.name })
-            : title
-        }
-        subtitle={
-          copy
-            ? text("project.duplicate.lead", { project: copy.project.name })
-            : undefined
-        }
-        actionPlacement="form"
-        primaryAction={
+        title={copy ? text("project.duplicate.title", { project: copy.project.name }) : title}
+        subtitle={copy ? text("project.duplicate.lead", { project: copy.project.name }) : undefined}
+        primaryAction={null}
+        bar={
           withForm
             ? {
-                label: text("project.new.submit"),
-                onClick: () => form.current?.requestSubmit(),
-                loading: busy,
+                primary: {
+                  label: text("project.new.submit"),
+                  onClick: () => form.current?.requestSubmit(),
+                  loading: busy,
+                },
+                secondary: { label: text("common.cancel"), href: href("projects") },
               }
-            : null
-        }
-        secondaryAction={
-          withForm
-            ? { label: text("common.cancel"), href: href("projects") }
             : undefined
         }
         width="form"
@@ -136,11 +103,7 @@ function NewProject({
         ) : (
           <ProjectForm
             ref={form}
-            initial={
-              copy
-                ? { ...projectValues(copy.project), startsOn: "", endsOn: "" }
-                : emptyProject()
-            }
+            initial={copy ? { ...projectValues(copy.project), startsOn: "", endsOn: "" } : emptyProject()}
             candidates={assigns ? (candidates.data ?? []) : null}
             onBusyChange={setBusy}
             periodHint={
@@ -157,11 +120,7 @@ function NewProject({
                       project={copy.project.name}
                       roles={copy.facts.roles}
                       shiftDays={copy.facts.shiftDays.length}
-                      outside={daysOutside(
-                        copy.facts,
-                        values.startsOn,
-                        values.endsOn,
-                      )}
+                      outside={daysOutside(copy.facts, values.startsOn, values.endsOn)}
                       value={what}
                       onChange={setWhat}
                     />
@@ -170,15 +129,10 @@ function NewProject({
             }
             onSubmit={async (values) => {
               if (copy) {
-                const id = await duplicateProject(
-                  copy.project.id,
-                  values,
-                  assigns,
-                  {
-                    roles: what.roles && copy.facts.roles > 0,
-                    days: what.days && copy.facts.shiftDays.length > 0,
-                  },
-                );
+                const id = await duplicateProject(copy.project.id, values, assigns, {
+                  roles: what.roles && copy.facts.roles > 0,
+                  days: what.days && copy.facts.shiftDays.length > 0,
+                });
                 await queryClient.invalidateQueries({ queryKey: ["projects"] });
                 toast.confirm(text("project.duplicate.done"));
                 void navigate(href("projectTeam", { id }));

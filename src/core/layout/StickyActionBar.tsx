@@ -6,17 +6,17 @@ export interface StickyActionBarProps {
   summary?: { strong: ReactNode; muted?: ReactNode; mutedWideOnly?: boolean };
   children: ReactNode;
   /**
-   * On a wide screen the bar stays, under the content, without the tint (a link page, O.31). Without this the
-   * bar is a phone thing and PageShell shows the buttons in the page.
+   * What the bar does on a wide screen. sticky: the same as on a phone (a form in the app, O.40). static: it stays
+   * under the content, without the tint (a link page, O.31). hidden: it is a phone thing.
    */
-  wide?: "hidden" | "static";
+  wide?: "hidden" | "static" | "sticky";
 }
 
 /**
  * The bar at the bottom of the column (COMPONENTS 5.2, O.10): it sticks 16 above the edge, in the light purple
  * of a chosen subtab, square, without a line or a shadow. On the left the summary, on the right the buttons; on a
  * phone the buttons go on to a second line. It sets its height in --sticky-bar-h, so a toast stands above it.
- * Only PageShell places it; a page never does. Until O.40 PageShell shows it on a phone only.
+ * In the app only PageShell places it, through its prop bar.
  */
 export function StickyActionBar({ summary, children, wide = "hidden" }: StickyActionBarProps) {
   const ref = useRef<HTMLDivElement>(null);
@@ -46,7 +46,8 @@ export function StickyActionBar({ summary, children, wide = "hidden" }: StickyAc
       data-sticky-wide={wide}
       className={cx(
         "sticky bottom-4 z-20 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 bg-surface-tint-strong px-3.5 py-2.5",
-        wide === "hidden" ? "sm:hidden" : "sm:static sm:mt-8 sm:bg-transparent sm:p-0",
+        wide === "hidden" && "sm:hidden",
+        wide === "static" && "sm:static sm:mt-8 sm:bg-transparent sm:p-0",
       )}
     >
       {summary && (

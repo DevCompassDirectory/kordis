@@ -10,29 +10,10 @@ import { useActiveParty } from "~/core/auth/activeParty";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { FilteredEmpty } from "~/core/patterns";
-import {
-  Button,
-  EmptyState,
-  ErrorState,
-  Field,
-  InlineNotice,
-  Select,
-  Skeleton,
-  TextInput,
-  cx,
-} from "~/core/ui";
-import {
-  ConversationList,
-  type ListFilter,
-  listFilters,
-  matchesFilter,
-  matchesSearch,
-} from "~/modules/messages/components/ConversationList";
+import { EmptyState, ErrorState, Field, InlineNotice, Select, Skeleton, TextInput, cx } from "~/core/ui";
+import { ConversationList, type ListFilter, listFilters, matchesFilter, matchesSearch } from "~/modules/messages/components/ConversationList";
 import { NewMessageDialog } from "~/modules/messages/components/NewMessageDialog";
-import {
-  useConversations,
-  useMessagesCount,
-} from "~/modules/messages/useMessages";
+import { useConversations, useMessagesCount } from "~/modules/messages/useMessages";
 
 export default function MessagesPage() {
   const text = useText();
@@ -46,39 +27,22 @@ export default function MessagesPage() {
   const [search, setSearch] = useState("");
   const [creating, setCreating] = useState(false);
   const items = list.data ?? [];
-  const shown = items.filter(
-    (i) => matchesFilter(i, filter) && matchesSearch(i, search),
-  );
+  const shown = items.filter((i) => matchesFilter(i, filter) && matchesSearch(i, search));
   const filtered = filter !== "all" || search.trim() !== "";
   const none = list.isSuccess && items.length === 0;
   // Without any conversation there is nothing to choose: the card is one pane with the explanation.
   const single = none && !open;
   const create = () => setCreating(true);
 
-  // Nieuw bericht is the handling of the page. On a phone an open conversation is its own screen, with the field at
-  // the bottom: then there is no bar with Nieuw bericht over it. From 640 pixels it stays at the top right, so
-  // nothing moves when a conversation opens. The two panes start only at 1024 pixels: with the rail open, a narrower
-  // card leaves the conversation too little room for its text.
-  const primary =
-    orgId && !open ? { label: text("messages.new"), onClick: create } : null;
-  const aside =
-    orgId && open ? (
-      <span className="max-sm:hidden">
-        <Button variant="primary" onClick={create}>
-          {text("messages.new")}
-        </Button>
-      </span>
-    ) : undefined;
+  // Nieuw bericht stands in the head on every width, so nothing moves when a conversation opens. The two panes start
+  // only at 1024 pixels: with the rail open, a narrower card leaves the conversation too little room for its text.
+  const primary = orgId ? { label: text("messages.new"), onClick: create } : null;
 
   let listBody;
   if (list.isError) {
     listBody = (
       <div className="p-4">
-        <ErrorState
-          title={text("common.state.failed.title")}
-          body={text("common.state.failed.body")}
-          onRetry={() => void list.refetch()}
-        />
+        <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void list.refetch()} />
       </div>
     );
   } else if (list.isPending) {
@@ -88,12 +52,7 @@ export default function MessagesPage() {
       </div>
     );
   } else if (none) {
-    listBody = (
-      <EmptyState
-        title={text("messages.empty.title")}
-        body={text("messages.empty.body")}
-      />
-    );
+    listBody = <EmptyState title={text("messages.empty.title")} body={text("messages.empty.body")} />;
   } else if (shown.length === 0 && filtered) {
     listBody = (
       <FilteredEmpty
@@ -112,17 +71,13 @@ export default function MessagesPage() {
       <PageShell
         title={text("messages.title")}
         primaryAction={primary}
-        titleAside={aside}
         width="wide"
         notice={
           otherOrgs.length > 0 ? (
             <div className="flex flex-col gap-2">
               {otherOrgs.map((o) => (
                 <div key={o.orgId} data-other-org="">
-                  <InlineNotice
-                    variant="neutral"
-                    title={text("messages.otherOrg", { orgName: o.orgName })}
-                  />
+                  <InlineNotice variant="neutral" title={text("messages.otherOrg", { orgName: o.orgName })} />
                 </div>
               ))}
             </div>
@@ -136,15 +91,13 @@ export default function MessagesPage() {
           data-messages=""
           className={cx(
             "grid rounded-lg border border-border-subtle bg-surface-raised shadow-sm",
-            !single &&
-              "lg:min-h-[480px] lg:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]",
+            !single && "lg:min-h-[480px] lg:grid-cols-[minmax(260px,340px)_minmax(0,1fr)]",
           )}
         >
           <div
             className={cx(
               "flex min-w-0 flex-col overflow-hidden rounded-[7px]",
-              !single &&
-                "lg:rounded-r-none lg:border-r lg:border-border-subtle",
+              !single && "lg:rounded-r-none lg:border-r lg:border-border-subtle",
               open && "max-lg:hidden",
             )}
           >
@@ -154,9 +107,7 @@ export default function MessagesPage() {
                 {list.isSuccess && items.length > 0 && (
                   <>
                     {" "}
-                    <span className="ml-1 font-normal text-text-muted tabular-nums">
-                      {shown.length}
-                    </span>
+                    <span className="ml-1 font-normal text-text-muted tabular-nums">{shown.length}</span>
                   </>
                 )}
               </h2>
@@ -179,28 +130,20 @@ export default function MessagesPage() {
             {!none && (
               <div className="border-b border-border-subtle px-4 py-3">
                 <Field label={text("messages.search")}>
-                  <TextInput
-                    name="messages-search"
-                    value={search}
-                    onChange={setSearch}
-                  />
+                  <TextInput name="messages-search" value={search} onChange={setSearch} />
                 </Field>
               </div>
             )}
             {listBody}
           </div>
           {!single && (
-            <div
-              className={cx("flex min-w-0 flex-col", !open && "max-lg:hidden")}
-            >
+            <div className={cx("flex min-w-0 flex-col", !open && "max-lg:hidden")}>
               <Outlet context={{ items }} />
             </div>
           )}
         </div>
       </PageShell>
-      {creating && orgId && (
-        <NewMessageDialog orgId={orgId} onClose={() => setCreating(false)} />
-      )}
+      {creating && orgId && <NewMessageDialog orgId={orgId} onClose={() => setCreating(false)} />}
     </div>
   );
 }

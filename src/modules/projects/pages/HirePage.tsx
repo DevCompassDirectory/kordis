@@ -24,13 +24,7 @@ import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { checkTerms, emptyTerms } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import {
-  Button,
-  ErrorState,
-  InlineNotice,
-  Skeleton,
-  useToast,
-} from "~/core/ui";
+import { Button, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import {
   type ChainAnswers,
   chainAnswered,
@@ -45,10 +39,7 @@ import { CrewRoleBlock } from "~/modules/projects/components/hire/CrewRoleBlock"
 import { ChainQuestions } from "~/modules/projects/components/hire/ChainQuestions";
 import { RoleBlock } from "~/modules/projects/components/hire/RoleBlock";
 import { ChainShiftsBlock } from "~/modules/projects/components/hire/ChainShiftsBlock";
-import {
-  type ChosenShift,
-  ShiftsBlock,
-} from "~/modules/projects/components/hire/ShiftsBlock";
+import { type ChosenShift, ShiftsBlock } from "~/modules/projects/components/hire/ShiftsBlock";
 import { SendBlock } from "~/modules/projects/components/hire/SendBlock";
 import { SendSummary } from "~/modules/projects/components/hire/SendSummary";
 import { TermsBlock } from "~/modules/projects/components/hire/TermsBlock";
@@ -67,16 +58,10 @@ import {
   saveBookingDraft,
   sendBookingInvite,
 } from "~/modules/projects/hire";
-import {
-  type PhoneActions,
-  useProjectOutlet,
-} from "~/modules/projects/pages/ProjectPage";
+import { type PhoneActions, useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { createRole, type ProjectRole } from "~/modules/projects/roles";
 import { projectKey } from "~/modules/projects/useProject";
-import {
-  useCertificateTypes,
-  useProjectRoles,
-} from "~/modules/projects/useRoles";
+import { useCertificateTypes, useProjectRoles } from "~/modules/projects/useRoles";
 
 export default function HirePage() {
   const party = useActiveParty();
@@ -105,43 +90,22 @@ function Hire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   });
   const draft = useQuery({
     queryKey: ["bookingDraft", conceptId, againId],
-    queryFn: () =>
-      conceptId !== null
-        ? fetchBookingDraft(conceptId, emptyTerms)
-        : fetchBookingCopy(againId!, emptyTerms),
+    queryFn: () => (conceptId !== null ? fetchBookingDraft(conceptId, emptyTerms) : fetchBookingCopy(againId!, emptyTerms)),
     enabled: conceptId !== null || againId !== null,
   });
 
-  const failed =
-    context.isError || roles.isError || types.isError || draft.isError;
+  const failed = context.isError || roles.isError || types.isError || draft.isError;
   if (failed) {
-    return (
-      <ErrorState
-        title={text("common.state.failed.title")}
-        body={text("common.state.failed.body")}
-        onRetry={() => void context.refetch()}
-      />
-    );
+    return <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void context.refetch()} />;
   }
-  if (
-    !context.data ||
-    !roles.data ||
-    !types.data ||
-    ((conceptId !== null || againId !== null) && draft.data === undefined)
-  ) {
-    return context.data === null ? (
-      <ErrorState title={text("common.error.notFound")} />
-    ) : (
-      <Skeleton shape="card" />
-    );
+  if (!context.data || !roles.data || !types.data || ((conceptId !== null || againId !== null) && draft.data === undefined)) {
+    return context.data === null ? <ErrorState title={text("common.error.notFound")} /> : <Skeleton shape="card" />;
   }
   // A new job asks the right to hire; a concept can always be opened (E00 2).
   if (conceptId === null && hire && !hire.canHire) {
     return (
       <div data-page="hire" className="flex max-w-[720px] flex-col gap-4">
-        <h2 className="m-0 text-[15px] leading-6 font-semibold">
-          {text("hire.title")}
-        </h2>
+        <h2 className="m-0 text-[15px] leading-6 font-semibold">{text("hire.title")}</h2>
         <HireGate state={hire}>
           <Button variant="primary">{text("project.hire")}</Button>
         </HireGate>
@@ -164,19 +128,7 @@ function Hire({ party }: { party: Parameters<typeof useHireState>[0] }) {
   );
 }
 
-type Errors = Partial<
-  Record<
-    | "who"
-    | "roles"
-    | "dates"
-    | "terms"
-    | "note"
-    | "deadline"
-    | "supervision"
-    | "shifts",
-    string
-  >
->;
+type Errors = Partial<Record<"who" | "roles" | "dates" | "terms" | "note" | "deadline" | "supervision" | "shifts", string>>;
 
 /** From Inhuur: the chosen shifts, and what happens after sending. */
 export interface HireShifts {
@@ -226,19 +178,10 @@ const fieldKey: Record<string, TextKey> = {
  * The standing agreement fills in by itself (E6 3): also when the form opens with the person already chosen, from
  * Inhuur or a concept. With more than one the first holds until the planner picks another.
  */
-export function fillAgreement(
-  candidates: Candidate[],
-  merged: HireForm,
-): HireForm {
+export function fillAgreement(candidates: Candidate[], merged: HireForm): HireForm {
   const who = merged.who;
-  const candidate =
-    who?.kind === "connection"
-      ? candidates.find((c) => c.connectionId === who.connectionId)
-      : null;
-  const holds =
-    candidate?.state === "active"
-      ? agreementsFor(candidate, merged.startsOn, merged.roleIds)
-      : [];
+  const candidate = who?.kind === "connection" ? candidates.find((c) => c.connectionId === who.connectionId) : null;
+  const holds = candidate?.state === "active" ? agreementsFor(candidate, merged.startsOn, merged.roleIds) : [];
   if (holds.some((a) => a.id === merged.agreementId)) return merged;
   return { ...merged, agreementId: holds[0]?.id ?? null, deviate: false };
 }
@@ -284,12 +227,8 @@ export function HireForms({
   const [, setParams] = useSearchParams();
   const queryClient = useQueryClient();
   const project = context.project;
-  const startCandidate = connectionId
-    ? context.candidates.find((c) => c.connectionId === connectionId)
-    : undefined;
-  const [bookingId, setBookingId] = useState<string | null>(
-    draft?.id ?? draftId,
-  );
+  const startCandidate = connectionId ? context.candidates.find((c) => c.connectionId === connectionId) : undefined;
+  const [bookingId, setBookingId] = useState<string | null>(draft?.id ?? draftId);
   // In a chain with shifts (P.23) the shifts come from his own job, all chosen to start with.
   const chainShifts = chain && chain.shifts.length > 0 ? chain.shifts : null;
   const startShifts = shifts?.shifts ?? chainShifts;
@@ -303,11 +242,7 @@ export function HireForms({
           : startEmail
             ? { kind: "email", email: startEmail.email, name: startEmail.name }
             : null,
-        roleIds: shifts
-          ? [...new Set(shifts.shifts.map((s) => s.roleId))]
-          : roleId && roles.some((r) => r.id === roleId)
-            ? [roleId]
-            : [],
+        roleIds: shifts ? [...new Set(shifts.shifts.map((s) => s.roleId))] : roleId && roles.some((r) => r.id === roleId) ? [roleId] : [],
         startsOn: startShifts?.map((s) => s.day).sort()[0] ?? null,
         endsOn:
           startShifts
@@ -324,11 +259,7 @@ export function HireForms({
     ),
   );
   const [chainAnswers, setChainAnswers] = useState<ChainAnswers>(
-    () =>
-      chainAnswersFrom(draft?.supervision ?? null) ??
-      (crewRequest
-        ? { ...emptyChainAnswers(), contract: "self" }
-        : emptyChainAnswers()),
+    () => chainAnswersFrom(draft?.supervision ?? null) ?? (crewRequest ? { ...emptyChainAnswers(), contract: "self" } : emptyChainAnswers()),
   );
   const chainDraft = crewRequest
     ? { crewRequestId: crewRequest.requestId, answers: chainAnswers }
@@ -341,26 +272,13 @@ export function HireForms({
   const [failed, setFailed] = useState<string | null>(null);
 
   const who = form.who;
-  const candidate =
-    who?.kind === "connection"
-      ? (context.candidates.find((c) => c.connectionId === who.connectionId) ??
-        null)
-      : null;
-  const name =
-    candidate?.personName ??
-    (form.who?.kind === "email" ? form.who.name.trim() || form.who.email : "");
-  const agreements =
-    candidate?.state === "active"
-      ? agreementsFor(candidate, form.startsOn, form.roleIds)
-      : [];
+  const candidate = who?.kind === "connection" ? (context.candidates.find((c) => c.connectionId === who.connectionId) ?? null) : null;
+  const name = candidate?.personName ?? (form.who?.kind === "email" ? form.who.name.trim() || form.who.email : "");
+  const agreements = candidate?.state === "active" ? agreementsFor(candidate, form.startsOn, form.roleIds) : [];
   const agreement = agreements.find((a) => a.id === form.agreementId) ?? null;
   const withTerms = agreement === null || form.deviate;
   const termsErrors = tried && withTerms ? checkTerms(form.terms, "job") : {};
-  const deadline =
-    form.deadline ??
-    (form.startsOn
-      ? defaultDeadline(form.startsOn, context.deadlineDays)
-      : null);
+  const deadline = form.deadline ?? (form.startsOn ? defaultDeadline(form.startsOn, context.deadlineDays) : null);
 
   // Always from the latest state: choosing a role also fills in the days, in the same moment.
   function update(next: Partial<HireForm>) {
@@ -375,38 +293,16 @@ export function HireForms({
     const e: Errors = {};
     if (!form.who) e.who = text("hire.who.error");
     if (form.roleIds.length === 0) e.roles = text("hire.role.error");
-    else if (
-      new Set(
-        roles
-          .filter((r) => form.roleIds.includes(r.id))
-          .map((r) => r.countryCode),
-      ).size > 1
-    )
-      e.roles = text("hire.role.error");
-    if (
-      !form.startsOn ||
-      !form.endsOn ||
-      form.endsOn < form.startsOn ||
-      form.startsOn < project.startsOn ||
-      form.endsOn > project.endsOn
-    ) {
+    else if (new Set(roles.filter((r) => form.roleIds.includes(r.id)).map((r) => r.countryCode)).size > 1) e.roles = text("hire.role.error");
+    if (!form.startsOn || !form.endsOn || form.endsOn < form.startsOn || form.startsOn < project.startsOn || form.endsOn > project.endsOn) {
       e.dates = text("hire.days.error");
     }
-    if (withTerms && Object.keys(checkTerms(form.terms, "job")).length > 0)
-      e.terms = text("hire.terms.error");
-    if (agreement && form.deviate && form.note.trim() === "")
-      e.note = text("hire.terms.deviate.error");
-    if (
-      !deadline ||
-      deadline < today() ||
-      (form.startsOn !== null && deadline >= form.startsOn)
-    )
-      e.deadline = text("hire.send.deadline.error");
-    if ((chain || crewRequest) && !chainAnswered(chainAnswers))
-      e.supervision = text("hire.chain.error");
+    if (withTerms && Object.keys(checkTerms(form.terms, "job")).length > 0) e.terms = text("hire.terms.error");
+    if (agreement && form.deviate && form.note.trim() === "") e.note = text("hire.terms.deviate.error");
+    if (!deadline || deadline < today() || (form.startsOn !== null && deadline >= form.startsOn)) e.deadline = text("hire.send.deadline.error");
+    if ((chain || crewRequest) && !chainAnswered(chainAnswers)) e.supervision = text("hire.chain.error");
     if (shifts && chosen.length === 0) e.shifts = text("hire.shifts.error");
-    if (chainShifts && chainAnswers.contract !== "direct" && chosen.length === 0)
-      e.shifts = text("hire.chain.shifts.error");
+    if (chainShifts && chainAnswers.contract !== "direct" && chosen.length === 0) e.shifts = text("hire.chain.shifts.error");
     return e;
   }
 
@@ -425,17 +321,9 @@ export function HireForms({
 
   async function save(includeTerms: boolean): Promise<string | null> {
     try {
-      const outcome = await saveBookingDraft(
-        project.id,
-        bookingId,
-        { ...form, deadline },
-        includeTerms,
-        chainArgs(chainDraft),
-      );
+      const outcome = await saveBookingDraft(project.id, bookingId, { ...form, deadline }, includeTerms, chainArgs(chainDraft));
       if (outcome.code !== "ok" || !("bookingId" in outcome)) {
-        setFailed(
-          problemOf(outcome.code, "field" in outcome ? outcome.field : null),
-        );
+        setFailed(problemOf(outcome.code, "field" in outcome ? outcome.field : null));
         return null;
       }
       if (outcome.bookingId !== bookingId) {
@@ -469,9 +357,7 @@ export function HireForms({
       return;
     }
     // A concept keeps the terms only when they are complete; the rest stays for later.
-    const termsDone =
-      Object.keys(checkTerms(form.terms, "job")).length === 0 &&
-      !(agreement && form.deviate && form.note.trim() === "");
+    const termsDone = Object.keys(checkTerms(form.terms, "job")).length === 0 && !(agreement && form.deviate && form.note.trim() === "");
     setBusy("draft");
     const id = await save(termsDone);
     setBusy(null);
@@ -499,41 +385,19 @@ export function HireForms({
           crewMemberId: crewRequest.crewMemberId,
         })
       : chain
-        ? await createSubBooking(
-            id,
-            null,
-            chainShifts
-              ? chosen.map((s) => ({ shiftId: s.shiftId, roleId: s.roleId }))
-              : [],
-          )
-        : await sendBookingInvite(
-            id,
-            shifts
-              ? chosen.map((s) => ({ shiftId: s.shiftId, roleId: s.roleId }))
-              : [],
-          );
+        ? await createSubBooking(id, null, chainShifts ? chosen.map((s) => ({ shiftId: s.shiftId, roleId: s.roleId })) : [])
+        : await sendBookingInvite(id, shifts ? chosen.map((s) => ({ shiftId: s.shiftId, roleId: s.roleId })) : []);
     setBusy(null);
-    if (
-      !result.ok &&
-      crewRequest?.onLastShift &&
-      result.error.reason === "last_shift" &&
-      (result.error.bookingIds ?? []).length > 0
-    ) {
+    if (!result.ok && crewRequest?.onLastShift && result.error.reason === "last_shift" && (result.error.bookingIds ?? []).length > 0) {
       crewRequest.onLastShift(result.error.bookingIds ?? [], id);
       return;
     }
     if (!result.ok) {
-      setFailed(
-        result.error.code === "unavailable"
-          ? text("hire.send.failed")
-          : problemOf(result.error.code, result.error.field ?? null),
-      );
+      setFailed(result.error.code === "unavailable" ? text("hire.send.failed") : problemOf(result.error.code, result.error.field ?? null));
       return;
     }
     if (crewRequest) {
-      toast.confirm(
-        text("hire.crewRequest.done", { name, orgName: crewRequest.orgName }),
-      );
+      toast.confirm(text("hire.crewRequest.done", { name, orgName: crewRequest.orgName }));
       crewRequest.onSent();
       return;
     }
@@ -548,11 +412,7 @@ export function HireForms({
       shifts.onSent();
       return;
     }
-    toast.confirm(
-      result.data.mailed
-        ? text("hire.send.done", { name })
-        : text("hire.send.doneNoMail", { name }),
-    );
+    toast.confirm(result.data.mailed ? text("hire.send.done", { name }) : text("hire.send.doneNoMail", { name }));
     if (chain) {
       await queryClient.invalidateQueries({
         queryKey: ["crew", chain.parentId],
@@ -571,7 +431,7 @@ export function HireForms({
   }
 
   // As a page, Uitnodiging versturen and Als concept bewaren go to the page, which shows them only in the bar at
-  // the bottom of a phone (PageShell actionPlacement bar); below 640 pixels the summary then hides its own. The
+  // the bottom of a phone (PageShell bar, phoneOnly); below 640 pixels the summary then hides its own. The
   // bar calls the latest send and saveDraft, with the form as it is now.
   const inBar = onPhoneActions !== undefined;
   const latest = useRef({ send, saveDraft });
@@ -619,11 +479,7 @@ export function HireForms({
     }
   }
 
-  const missing =
-    candidate?.sharesPassport === true &&
-    draft?.missing !== null &&
-    draft?.missing !== undefined &&
-    draft.missing > 0;
+  const missing = candidate?.sharesPassport === true && draft?.missing !== null && draft?.missing !== undefined && draft.missing > 0;
 
   const free = crewRequest?.freeDossiersLeft ?? null;
   const freeUsed = errorText({ code: "cannot_hire", reason: "free_used" });
@@ -635,12 +491,7 @@ export function HireForms({
     startsOn: form.startsOn,
     endsOn: form.endsOn,
     agreementName: agreement && !form.deviate ? agreement.name : null,
-    terms:
-      agreement && !form.deviate
-        ? agreement.terms
-        : withTerms
-          ? form.terms
-          : null,
+    terms: agreement && !form.deviate ? agreement.terms : withTerms ? form.terms : null,
     deadline,
   };
   // While nobody is chosen, a sentence with the name says deze persoon, never an empty name.
@@ -657,9 +508,7 @@ export function HireForms({
     >
       {crewRequest ? (
         <div className="flex flex-col gap-1">
-          <h2 className={heading}>
-            {text("hire.crewRequest.title", { orgName: crewRequest.orgName })}
-          </h2>
+          <h2 className={heading}>{text("hire.crewRequest.title", { orgName: crewRequest.orgName })}</h2>
           <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
             {text("hire.crewRequest.body", {
               name: someone,
@@ -668,10 +517,7 @@ export function HireForms({
           </p>
           {free !== null &&
             (free > 0 ? (
-              <p
-                data-free-left={free}
-                className="m-0 text-[13px] leading-5 text-text-secondary"
-              >
+              <p data-free-left={free} className="m-0 text-[13px] leading-5 text-text-secondary">
                 {text("app.hire.freeLeft", { count: free })}
               </p>
             ) : (
@@ -680,9 +526,7 @@ export function HireForms({
         </div>
       ) : chain ? (
         <div className="flex flex-col gap-1">
-          <h2 className={heading}>
-            {text("hire.chain.title", { orgName: chain.orgName })}
-          </h2>
+          <h2 className={heading}>{text("hire.chain.title", { orgName: chain.orgName })}</h2>
           <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
             {text("hire.chain.body", {
               name: someone,
@@ -694,11 +538,7 @@ export function HireForms({
         // The page under Inhuur: its title with the way back on the same line (rule 5).
         <div className="flex min-h-[34px] flex-wrap items-center justify-between gap-x-3 gap-y-1">
           <h2 className={heading}>{text("hire.title")}</h2>
-          <Button
-            size="sm"
-            variant="ghost"
-            href={href("projectTeam", { id: project.id })}
-          >
+          <Button size="sm" variant="ghost" href={href("projectTeam", { id: project.id })}>
             {text("people.toTeam")}
           </Button>
         </div>
@@ -755,9 +595,7 @@ export function HireForms({
               shifts={chosen}
               error={errors.shifts}
               onRemove={(shiftId, roleId) => {
-                const next = chosen.filter(
-                  (s) => !(s.shiftId === shiftId && s.roleId === roleId),
-                );
+                const next = chosen.filter((s) => !(s.shiftId === shiftId && s.roleId === roleId));
                 setChosen(next);
                 const days = next.map((s) => s.day).sort();
                 update({
@@ -771,12 +609,7 @@ export function HireForms({
           {chain && chainAnswers.contract === "direct" ? null : (
             <>
               {crewRequest ? (
-                <CrewRoleBlock
-                  roles={crewRequest.roles}
-                  roleIds={form.roleIds}
-                  orgName={crewRequest.orgName}
-                  types={types}
-                />
+                <CrewRoleBlock roles={crewRequest.roles} roleIds={form.roleIds} orgName={crewRequest.orgName} types={types} />
               ) : (
                 <RoleBlock
                   roles={roles}
@@ -804,9 +637,7 @@ export function HireForms({
               <TermsBlock
                 agreements={agreements}
                 agreementId={form.agreementId}
-                onAgreement={(agreementId) =>
-                  setForm((f) => ({ ...f, agreementId, deviate: false }))
-                }
+                onAgreement={(agreementId) => setForm((f) => ({ ...f, agreementId, deviate: false }))}
                 deviate={form.deviate}
                 onDeviate={(deviate, start) =>
                   setForm((f) => ({
@@ -829,9 +660,7 @@ export function HireForms({
                 message={form.message}
                 onMessage={(message) => setForm((f) => ({ ...f, message }))}
                 deadline={deadline}
-                onDeadline={(value) =>
-                  setForm((f) => ({ ...f, deadline: value }))
-                }
+                onDeadline={(value) => setForm((f) => ({ ...f, deadline: value }))}
                 maxDeadline={form.startsOn ? addDays(form.startsOn, -1) : null}
                 deadlineError={errors.deadline}
                 blockers={draft?.fastRouteBlockers ?? null}

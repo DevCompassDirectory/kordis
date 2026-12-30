@@ -16,24 +16,9 @@ import { formatMomentDate } from "~/core/i18n/format";
 import "~/core/i18n/network";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
-import {
-  DetailLayout,
-  type PropertiesBlock,
-  PropertiesPanel,
-} from "~/core/patterns";
+import { DetailLayout, type PropertiesBlock, PropertiesPanel } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import {
-  Avatar,
-  Button,
-  Card,
-  Dropdown,
-  type DropdownProps,
-  EmptyState,
-  ErrorState,
-  InlineNotice,
-  Skeleton,
-  useToast,
-} from "~/core/ui";
+import { Avatar, Button, Card, Dropdown, type DropdownProps, EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { AgreementsBlock } from "~/modules/network/components/agreements/AgreementsBlock";
 import { AvailabilityBlock } from "~/modules/network/components/AvailabilityBlock";
 import { EndConnection } from "~/modules/network/components/EndConnection";
@@ -44,16 +29,7 @@ import { PersonReviewsBlock } from "~/modules/network/components/PersonReviewsBl
 import { GroupsDialog } from "~/modules/network/components/GroupsPicker";
 import { JobList } from "~/modules/network/components/JobList";
 import { PassportBlock } from "~/modules/network/components/PassportBlock";
-import {
-  fetchGroups,
-  fetchNote,
-  fetchPassportReviews,
-  fetchPerson,
-  fetchPersonReviews,
-  remindInvite,
-  revokeInvite,
-  rowName,
-} from "~/modules/network/network";
+import { fetchGroups, fetchNote, fetchPassportReviews, fetchPerson, fetchPersonReviews, remindInvite, revokeInvite, rowName } from "~/modules/network/network";
 import { HireStartDialog } from "~/modules/projects";
 import { connectionParties, useStartConversation } from "~/modules/messages";
 
@@ -102,17 +78,8 @@ export default function NetworkPersonPage() {
 
   if (person.isError) {
     return (
-      <PageShell
-        title={text("network.title")}
-        primaryAction={null}
-        back={back}
-        width="wide"
-      >
-        <ErrorState
-          title={text("common.state.failed.title")}
-          body={text("common.state.failed.body")}
-          onRetry={() => void person.refetch()}
-        />
+      <PageShell title={text("network.title")} primaryAction={null} back={back} width="wide">
+        <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void person.refetch()} />
       </PageShell>
     );
   }
@@ -129,12 +96,7 @@ export default function NetworkPersonPage() {
   const p = person.data;
   if (!p) {
     return (
-      <PageShell
-        title={text("network.title")}
-        primaryAction={null}
-        back={back}
-        width="wide"
-      >
+      <PageShell title={text("network.title")} primaryAction={null} back={back} width="wide">
         <Card>
           <EmptyState title={text("common.error.notFound")} />
         </Card>
@@ -152,9 +114,7 @@ export default function NetworkPersonPage() {
     const result = await remindInvite(p!.id);
     setBusy(null);
     if (!result.ok) return toast.problem(text("common.error.generic"));
-    toast.confirm(
-      text("person.pending.reminded", { email: result.data.email }),
-    );
+    toast.confirm(text("person.pending.reminded", { email: result.data.email }));
     refresh();
   }
 
@@ -215,9 +175,7 @@ export default function NetworkPersonPage() {
         ]
       : []),
   ];
-  const groupNames = (groups.data ?? [])
-    .filter((g) => p.groups.includes(g.id))
-    .map((g) => g.name);
+  const groupNames = (groups.data ?? []).filter((g) => p.groups.includes(g.id)).map((g) => g.name);
   const blocks: PropertiesBlock[] = [
     ...(contact.length > 0 && (isActive || invited)
       ? [
@@ -237,13 +195,7 @@ export default function NetworkPersonPage() {
             rows: [
               {
                 label: text("person.groups.member"),
-                value: (
-                  <span data-groups="">
-                    {groupNames.length > 0
-                      ? groupNames.join(", ")
-                      : text("person.groups.member.none")}
-                  </span>
-                ),
+                value: <span data-groups="">{groupNames.length > 0 ? groupNames.join(", ") : text("person.groups.member.none")}</span>,
               },
             ],
             onEdit: () => setGrouping(true),
@@ -255,12 +207,7 @@ export default function NetworkPersonPage() {
   // Favoriet (E12 10): for owner and planner, once the note row is read, so the star never jumps.
   const favourite =
     manage && isActive && orgId && note.isSuccess ? (
-      <FavouriteToggle
-        orgId={orgId}
-        connectionId={p.id}
-        name={name}
-        favourite={note.data?.favourite ?? false}
-      />
+      <FavouriteToggle orgId={orgId} connectionId={p.id} name={name} favourite={note.data?.favourite ?? false} />
     ) : null;
 
   const notice =
@@ -277,12 +224,7 @@ export default function NetworkPersonPage() {
           title={text("person.pending.body", { name })}
           action={
             ownInvite ? (
-              <Button
-                size="sm"
-                loading={busy === "remind"}
-                disabled={busy !== null}
-                onClick={() => void remind()}
-              >
+              <Button size="sm" loading={busy === "remind"} disabled={busy !== null} onClick={() => void remind()}>
                 {text("person.pending.remind")}
               </Button>
             ) : undefined
@@ -295,15 +237,9 @@ export default function NetworkPersonPage() {
     <div data-page="network-person">
       <PageShell
         title={name}
-        mark={<Avatar name={name} size="lg" />}
+        mark={<Avatar name={name} size="xl" />}
         subtitle={
-          [
-            p.businessName,
-            p.city,
-            p.acceptedAt && isActive
-              ? text("person.since", { date: formatMomentDate(p.acceptedAt) })
-              : null,
-          ]
+          [p.businessName, p.city, p.acceptedAt && isActive ? text("person.since", { date: formatMomentDate(p.acceptedAt) }) : null]
             .filter(Boolean)
             .join(" · ") || undefined
         }
@@ -311,22 +247,12 @@ export default function NetworkPersonPage() {
           menu.length > 0 || favourite ? (
             <span className="flex items-center gap-2">
               {favourite}
-              {menu.length > 0 && (
-                <Dropdown
-                  align="end"
-                  trigger={text("common.more")}
-                  items={menu}
-                />
-              )}
+              {menu.length > 0 && <Dropdown align="end" trigger={text("common.more")} items={menu} />}
             </span>
           ) : undefined
         }
         // Na opzeggen: no hiring (E12 5). Bericht sturen (E12 10, J8) for owner and planner only.
-        primaryAction={
-          manage && isActive
-            ? { label: text("person.hire"), onClick: () => setHiring(true) }
-            : null
-        }
+        primaryAction={manage && isActive ? { label: text("person.hire"), onClick: () => setHiring(true) } : null}
         secondaryAction={
           manage && isActive
             ? {
@@ -336,8 +262,7 @@ export default function NetworkPersonPage() {
                   void conversation.start({
                     kind: "connection",
                     name,
-                    withId: async () =>
-                      (await connectionParties(p.id))?.workerProfileId ?? null,
+                    withId: async () => (await connectionParties(p.id))?.workerProfileId ?? null,
                   }),
               }
             : undefined
@@ -349,69 +274,23 @@ export default function NetworkPersonPage() {
         {/* On a phone Contact stands above the work: you reach him first (E12 1). The labels take only their own width,
             and the column is 300 pixels (rule 7, wide), so an e-mail address such as info@meers-eventsupport.nl fits
             on one line. */}
-        <DetailLayout
-          wide
-          aside={
-            blocks.length > 0 ? (
-              <PropertiesPanel blocks={blocks} labelWidth="auto" />
-            ) : undefined
-          }
-          asideFirstOnPhone
-        >
+        <DetailLayout wide aside={blocks.length > 0 ? <PropertiesPanel blocks={blocks} labelWidth="auto" /> : undefined} asideFirstOnPhone>
           <div className="flex flex-col gap-4">
-            {manage && !invited && (
-              <AgreementsBlock
-                connectionId={p.id}
-                side="hiring_org"
-                otherName={name}
-                hiringOrgId={orgId}
-                active={isActive}
-              />
-            )}
+            {manage && !invited && <AgreementsBlock connectionId={p.id} side="hiring_org" otherName={name} hiringOrgId={orgId} active={isActive} />}
             {!invited && (
-              <Card
-                title={text("person.jobs.title")}
-                count={p.jobs.length > 0 ? p.jobs.length : undefined}
-                flush
-              >
-                <JobList
-                  jobs={p.jobs}
-                  empty={text("person.jobs.empty")}
-                  linked
-                />
+              <Card title={text("person.jobs.title")} count={p.jobs.length > 0 ? p.jobs.length : undefined} flush>
+                <JobList jobs={p.jobs} empty={text("person.jobs.empty")} linked />
               </Card>
             )}
-            {manage && !invited && orgId && note.isSuccess && (
-              <NoteBlock
-                orgId={orgId}
-                connectionId={p.id}
-                name={name}
-                note={note.data}
-              />
-            )}
-            {seesReviews && !invited && reviews.data && (
-              <PersonReviewsBlock name={name} reviews={reviews.data} />
-            )}
+            {manage && !invited && orgId && note.isSuccess && <NoteBlock orgId={orgId} connectionId={p.id} name={name} note={note.data} />}
+            {seesReviews && !invited && reviews.data && <PersonReviewsBlock name={name} reviews={reviews.data} />}
             {isActive && <AvailabilityBlock connectionId={p.id} name={name} />}
             {isActive && <PassportBlock person={p} name={name} />}
-            {manage && sharing && passportReviews.data && (
-              <PassportReviewsBlock
-                name={name}
-                reviews={passportReviews.data}
-              />
-            )}
+            {manage && sharing && passportReviews.data && <PassportReviewsBlock name={name} reviews={passportReviews.data} />}
           </div>
         </DetailLayout>
       </PageShell>
-      {orgId && hiring && (
-        <HireStartDialog
-          open
-          onClose={() => setHiring(false)}
-          orgId={orgId}
-          connectionId={p.id}
-          personName={name}
-        />
-      )}
+      {orgId && hiring && <HireStartDialog open onClose={() => setHiring(false)} orgId={orgId} connectionId={p.id} personName={name} />}
       {manage && isActive && (
         <EndConnection
           connectionId={p.id}
@@ -424,16 +303,7 @@ export default function NetworkPersonPage() {
           onClose={() => setEnding(false)}
         />
       )}
-      {grouping && (
-        <GroupsDialog
-          open
-          onClose={() => setGrouping(false)}
-          connectionId={p.id}
-          groups={groups.data ?? []}
-          current={p.groups}
-          onSaved={refresh}
-        />
-      )}
+      {grouping && <GroupsDialog open onClose={() => setGrouping(false)} connectionId={p.id} groups={groups.data ?? []} current={p.groups} onSaved={refresh} />}
     </div>
   );
 }

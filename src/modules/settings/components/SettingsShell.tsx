@@ -6,7 +6,7 @@ import { useActiveParty } from "~/core/auth/activeParty";
 import "~/core/i18n/app";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
-import { type PageAction, PageShell, PageTabs } from "~/core/layout";
+import { type PageBar, PageShell, PageTabs } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import { settingsNavigation } from "~/modules/settings/settingsNav";
 
@@ -15,17 +15,15 @@ const column = "max-w-[880px]";
 export function SettingsShell({
   title,
   lead,
-  primaryAction = null,
-  actionPlacement,
+  bar,
   children,
 }: {
   /** The name of the part, such as Onderneming: in the top bar and the tab of the browser. */
   title: string;
   /** What the part is for, in a sentence, under the tabs. */
   lead?: string;
-  /** Only for a form, such as Opslaan on Onderneming: under the cards, on a phone in the bar at the bottom. */
-  primaryAction?: PageAction | null;
-  actionPlacement?: "header" | "form";
+  /** Only for a form, such as Opslaan on Onderneming: the bar at the bottom. */
+  bar?: PageBar;
   children: ReactNode;
 }) {
   const text = useText();
@@ -40,8 +38,8 @@ export function SettingsShell({
     <PageShell
       title={text("app.nav.settings")}
       pageName={title}
-      primaryAction={primaryAction}
-      actionPlacement={actionPlacement}
+      primaryAction={null}
+      bar={bar}
       width="wide"
       tabs={
         tabs.length > 0 ? (
@@ -52,11 +50,7 @@ export function SettingsShell({
       }
     >
       <div className={`flex ${column} flex-col gap-4`}>
-        {lead && (
-          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
-            {lead}
-          </p>
-        )}
+        {lead && <p className="m-0 text-[14px] leading-[22px] text-text-secondary">{lead}</p>}
         {children}
       </div>
     </PageShell>

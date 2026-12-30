@@ -1,25 +1,34 @@
-// The head of a project (E4 3): facts only. Period, place and country, reference and end client, the lead, and
-// the projectleider op locatie (ARCHITECTUUR 3.98). The counts stand in the tiles of the steps (3.101).
+// The head of a project (E4 3): facts only. Period, place and country and reference stand under the name on every tab
+// (useProjectFacts, O.40). ProjectHeader has the rest for Opzet on a small screen: the end client, the lead, and the
+// projectleider op locatie (ARCHITECTUUR 3.98).
 import "~/core/i18n/projects";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { useProjectPlace } from "~/modules/projects/components/ProjectRow";
-import {
-  contactLine,
-  leadName,
-  type Project,
-} from "~/modules/projects/projects";
+import { contactLine, leadName, type Project } from "~/modules/projects/projects";
+
+/** The line under the name of the project: the period, the place and the reference. */
+export function useProjectFacts() {
+  const text = useText();
+  const place = useProjectPlace();
+  return (project: Project | null) =>
+    project
+      ? [
+          text("common.period", {
+            from: formatDay(project.startsOn),
+            to: formatDay(project.endsOn),
+          }),
+          place(project),
+          project.reference,
+        ]
+          .filter(Boolean)
+          .join(" · ")
+      : undefined;
+}
 
 export function ProjectHeader({ project }: { project: Project }) {
   const text = useText();
-  const place = useProjectPlace()(project);
   const facts = [
-    text("common.period", {
-      from: formatDay(project.startsOn),
-      to: formatDay(project.endsOn),
-    }),
-    place,
-    project.reference,
     project.clientName,
     project.leads.length > 0
       ? text("projects.row.lead", {
@@ -28,16 +37,12 @@ export function ProjectHeader({ project }: { project: Project }) {
       : null,
   ].filter(Boolean);
   const contact = project.contact;
+  if (facts.length === 0 && !contact) return null;
   return (
     <div data-project-header="" className="flex flex-col gap-1">
-      <p className="m-0 text-[14px] leading-5 text-text-secondary">
-        {facts.join(" · ")}
-      </p>
+      {facts.length > 0 && <p className="m-0 text-[14px] leading-5 text-text-secondary">{facts.join(" · ")}</p>}
       {contact && (
-        <p
-          data-project-contact=""
-          className="m-0 text-[14px] leading-5 text-text-secondary"
-        >
+        <p data-project-contact="" className="m-0 text-[14px] leading-5 text-text-secondary">
           {text("project.head.contact", { contact: contactLine(contact) })}
         </p>
       )}

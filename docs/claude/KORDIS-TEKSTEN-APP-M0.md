@@ -92,6 +92,11 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `common.filter.search` | Zoeken |
 | `common.filter.open` | Filter |
 | `common.filter.count` | {count} aan |
+| `common.filter.remove` | {label} weghalen |
+| `common.crumb` | Waar je bent |
+| `common.form.unchanged` | Nog niets veranderd |
+| `common.form.changes_one` | {count} wijziging |
+| `common.form.changes_other` | {count} wijzigingen |
 
 ### Werklanden (`common.country`)
 
@@ -153,7 +158,7 @@ Voluit, aan het begin van een zin (DOSSIER 4.3).
 | `common.state.online` | Je bent weer verbonden. |
 | `common.state.sessionExpired` | Je bent uitgelogd omdat je een tijd niets deed. Log opnieuw in, dan kom je terug waar je was. |
 | `common.state.filtered.title` | Niets gevonden met deze filters |
-| `common.state.filtered.reset` | Wis de filters |
+| `common.state.filtered.reset` | Alles wissen |
 | `common.autosave.saving` | Bezig met opslaan |
 | `common.autosave.saved` | Opgeslagen |
 | `common.autosave.failed` | Opslaan is niet gelukt. Probeer het opnieuw voor je verdergaat. |

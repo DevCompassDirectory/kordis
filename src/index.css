@@ -428,6 +428,8 @@
 @layer base {
   html {
     scrollbar-gutter: stable;
+    /* With Tab a field comes to stand above the fixed bar at the bottom, never behind it (O.40). */
+    scroll-padding-bottom: var(--sticky-bar-h, 0px);
   }
 
   [hidden] {

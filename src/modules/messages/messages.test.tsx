@@ -250,7 +250,7 @@ describe("J8 Berichten", () => {
       "niemand",
     );
     await user.click(
-      await screen.findByRole("button", { name: "Wis de filters" }),
+      await screen.findByRole("button", { name: "Alles wissen" }),
     );
     expect(within(listEl()).getAllByRole("link")).toHaveLength(4);
   });
@@ -688,18 +688,13 @@ describe("Een gesprek in Berichten", () => {
     await waitFor(() => expect(channel.removed).toBe(true));
   });
 
-  it("an open conversation has no bar with Nieuw bericht over its field on a phone; from 640 pixels it stays at the top", async () => {
+  it("an open conversation has no bar over its field; Nieuw bericht stands once, in the head", async () => {
     open("/berichten/project/p1");
     await screen.findByText("Parkeren bij P3");
     expect(document.querySelector("[data-sticky-action]")).toBeNull();
     expect(
       screen.getAllByRole("button", { name: "Nieuw bericht" }),
     ).toHaveLength(1);
-    document.body.innerHTML = "";
-    resetSessionForTest();
-    open("/berichten");
-    await screen.findByText("Chat van Festival Noord");
-    expect(document.querySelector("[data-sticky-action]")).not.toBeNull();
   });
 
   it("Stil zetten, for himself", async () => {

@@ -398,7 +398,7 @@ describe("E4 een project in je agenda", () => {
 
   it("een medewerker vraagt de stand niet eens", async () => {
     const { fake } = openProject("employee", { exists: false });
-    await screen.findByText("Festival Noord");
+    await screen.findByRole("heading", { level: 1, name: "Festival Noord" });
     expect(fake.calls.some((c) => c.name === "calendar_feed_status")).toBe(
       false,
     );

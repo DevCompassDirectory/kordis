@@ -346,12 +346,12 @@ describe("E4.4 Historie", () => {
       "?persoon=u7&soort=booking&periode.van=2099-06-01",
     );
 
-    // Nothing found: the filtered empty state, and Wis de filters clears all.
+    // Nothing found: the filtered empty state, and Alles wissen clears all.
     expect(
       await screen.findByText("Niets gevonden met deze filters"),
     ).toBeTruthy();
     expect(document.querySelector("[data-history]")).toBeNull();
-    const resets = screen.getAllByRole("button", { name: "Wis de filters" });
+    const resets = screen.getAllByRole("button", { name: "Alles wissen" });
     await user.click(resets.at(-1)!);
     await waitFor(() => expect(router.state.location.search).toBe(""));
     // The first answer is still in the cache: the list is back.

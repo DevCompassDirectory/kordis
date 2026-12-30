@@ -3,15 +3,11 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactNode } from "react";
 import { useActiveParty } from "~/core/auth/activeParty";
-import {
-  fetchOrganization,
-  type Organization,
-  type OrgDetails,
-} from "~/core/auth/organization";
+import { fetchOrganization, type Organization, type OrgDetails } from "~/core/auth/organization";
 import "~/core/i18n/auth";
 import "~/core/i18n/settings";
 import { useText } from "~/core/i18n/useText";
-import type { PageAction } from "~/core/layout";
+import type { PageBar } from "~/core/layout";
 import { ErrorState, Skeleton } from "~/core/ui";
 import { OrgDetailsForm } from "~/modules/settings/components/OrgDetailsForm";
 import { RegistrationBlock } from "~/modules/settings/components/RegistrationBlock";
@@ -49,33 +45,19 @@ export default function OrganizationPage() {
     queryFn: () => fetchOrganization(orgId!),
     enabled: orgId !== null,
   });
-  const update = (change: Partial<Organization>) =>
-    queryClient.setQueryData<Organization>(key, (current) =>
-      current ? { ...current, ...change } : current,
-    );
+  const update = (change: Partial<Organization>) => queryClient.setQueryData<Organization>(key, (current) => (current ? { ...current, ...change } : current));
 
-  // The shell with the lead and, once the form is there, Opslaan under the cards (on a phone in the bar).
-  const shell = (content: ReactNode, save: PageAction | null = null) => (
+  // The shell with the lead and, once the form is there, Opslaan in the bar at the bottom.
+  const shell = (content: ReactNode, bar?: PageBar) => (
     <div data-page="settings-org">
-      <SettingsShell
-        title={text("settings.org.title")}
-        lead={text("settings.org.lead")}
-        primaryAction={save}
-        actionPlacement="form"
-      >
+      <SettingsShell title={text("settings.org.title")} lead={text("settings.org.lead")} bar={bar}>
         {content}
       </SettingsShell>
     </div>
   );
 
   if (org.isError)
-    return shell(
-      <ErrorState
-        title={text("common.state.failed.title")}
-        body={text("common.state.failed.body")}
-        onRetry={() => void org.refetch()}
-      />,
-    );
+    return shell(<ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void org.refetch()} />);
   if (!org.data)
     return shell(
       <div aria-hidden="true" className="flex flex-col gap-4">
@@ -93,23 +75,14 @@ export default function OrganizationPage() {
       registration={(adopt) => (
         <RegistrationBlock
           org={data}
-          numberLabel={text(
-            numberKey[data.registrationKind as keyof typeof numberKey] ??
-              "auth.register.number.other",
-          )}
-          onVerified={(at) =>
-            update({ registrationVerifiedAt: at ?? new Date().toISOString() })
-          }
+          numberLabel={text(numberKey[data.registrationKind as keyof typeof numberKey] ?? "auth.register.number.other")}
+          onVerified={(at) => update({ registrationVerifiedAt: at ?? new Date().toISOString() })}
           onAdopt={adopt}
           onCountryChanged={() => void org.refetch()}
         />
       )}
       insurance={
-        data.kind === "sole_trader" ? (
-          <p className="m-0 text-[13px] leading-5 text-text-secondary">
-            {text("settings.org.insurance.worker")}
-          </p>
-        ) : undefined
+        data.kind === "sole_trader" ? <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("settings.org.insurance.worker")}</p> : undefined
       }
     />
   );

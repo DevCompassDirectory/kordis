@@ -795,7 +795,7 @@ describe("E9 Afronden per persoon", () => {
     });
     for (const button of outcome)
       expect((button as HTMLButtonElement).disabled).toBe(false);
-    expect(screen.queryByText(/van 3 vragen bevestigd/)).toBeNull();
+    expect(screen.getByText("3 van 3 vragen bevestigd")).toBeTruthy();
     // Step 2 confirmed: one card with a row per question, no card per question.
     const step2 = document.querySelector("[data-step='2']") as HTMLElement;
     expect(step2.querySelectorAll("[data-card]")).toHaveLength(1);
@@ -808,7 +808,6 @@ describe("E9 Afronden per persoon", () => {
         .getByRole("link", { name: "Naar Festival Noord" })
         .getAttribute("href"),
     ).toBe("/projecten/p1/dossiers");
-    // Under the questions, and on a phone in the bar: the same handling twice in the page.
     await user.click(
       screen.getAllByRole("button", { name: "Bekijk de uitkomst" })[0]!,
     );
@@ -837,7 +836,7 @@ describe("E9 Afronden per persoon", () => {
     });
     for (const button of buttons)
       expect((button as HTMLButtonElement).disabled).toBe(true);
-    // Why it waits stands under the button, under the questions and in the bar on a phone.
+    // Why it waits stands beside the button in the bar.
     expect(
       screen.getAllByText("0 van 3 vragen bevestigd").length,
     ).toBeGreaterThan(0);

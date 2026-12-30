@@ -61,7 +61,15 @@ const terms: TermsValues = {
 };
 
 const filters: FilterDef[] = [
-  { key: "project", kind: "select", label: "Project", options: [{ value: "p1", label: "Zomerfestival" }, { value: "p2", label: "Beurs Utrecht" }] },
+  {
+    key: "project",
+    kind: "select",
+    label: "Project",
+    options: [
+      { value: "p1", label: "Zomerfestival" },
+      { value: "p2", label: "Beurs Utrecht" },
+    ],
+  },
   { key: "periode", kind: "period", label: "Periode" },
   { key: "ingetrokken", kind: "toggle", label: "Ook ingetrokken dossiers" },
 ];
@@ -87,7 +95,10 @@ function FilterExample() {
 }
 
 function RoleExample() {
-  const [roles, setRoles] = useState([{ id: "r1", name: "stagehand" }, { id: "r2", name: "rigger" }]);
+  const [roles, setRoles] = useState([
+    { id: "r1", name: "stagehand" },
+    { id: "r2", name: "rigger" },
+  ]);
   const [value, setValue] = useState<string[]>(["r1"]);
   return (
     <RolePicker
@@ -173,7 +184,14 @@ export function PatternCatalog() {
         </List>
         <List columns={["minmax(200px,1fr)", "auto", "auto"]} header={["Klus", "Stand", ""]}>
           {(["invited", "waiting_worker", "you_lock", "awaiting_signature"] as const).map((step) => (
-            <PersonStepRow key={step} person={{ name: "Podium Noord", city: "Groningen" }} step={step} waitingOn="Podium Noord" viewer="worker" actionHref="/_dev/ui" />
+            <PersonStepRow
+              key={step}
+              person={{ name: "Podium Noord", city: "Groningen" }}
+              step={step}
+              waitingOn="Podium Noord"
+              viewer="worker"
+              actionHref="/_dev/ui"
+            />
           ))}
         </List>
       </Section>
@@ -242,10 +260,7 @@ export function PatternCatalog() {
 
       <Section title="TermsSummary, vol en headline">
         <Card className="max-w-[520px]">
-          <TermsSummary
-            terms={terms}
-            origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2026-11-02T14:30:00Z" }}
-          />
+          <TermsSummary terms={terms} origin={{ kind: "standing_agreement", name: "Seizoen 2027", signedAt: "2026-11-02T14:30:00Z" }} />
         </Card>
         <TermsSummary terms={terms} density="headline" />
       </Section>
@@ -268,9 +283,11 @@ export function PatternCatalog() {
 
       <Section title="StatusChip slot, ClashMark, ShiftAvailability, WaitingList en DayGrid (Inhuur)">
         <div className="flex flex-wrap gap-2">
-          {(["open", "invited", "inquired", "requested", "employee", "accepted", "awaiting_times", "crew", "crew_change", "signed_off"] as const).map((state) => (
-            <StatusChip key={state} status={{ kind: "slot", state }} />
-          ))}
+          {(["open", "invited", "inquired", "requested", "employee", "accepted", "awaiting_times", "crew", "crew_change", "signed_off"] as const).map(
+            (state) => (
+              <StatusChip key={state} status={{ kind: "slot", state }} />
+            ),
+          )}
         </div>
         <div className="flex flex-col gap-1">
           <ClashMark audience="planner" />
@@ -283,12 +300,18 @@ export function PatternCatalog() {
             { shiftId: "s3", label: <span>Afbouw</span>, state: "unknown" },
           ]}
         />
-        <WaitingList title="Wat op je wacht" items={[{ key: "1", text: "Sven heeft nog niet geantwoord op de nieuwe tijden van Opbouw", action: <span>Herinner</span> }]} />
+        <WaitingList
+          title="Wat op je wacht"
+          items={[{ key: "1", text: "Sven heeft nog niet geantwoord op de nieuwe tijden van Opbouw", action: <span>Herinner</span> }]}
+        />
         <DayGrid
           label="Per persoon"
           corner="Wie"
           days={["2027-03-03", "2027-03-04"]}
-          rows={[{ key: "a", name: "Eva de Vries" }, { key: "b", name: "Sven Rigging" }]}
+          rows={[
+            { key: "a", name: "Eva de Vries" },
+            { key: "b", name: "Sven Rigging" },
+          ]}
           rowKey={(r) => r.key}
           rowLabel={(r) => r.name}
           cell={(r, day) => (r.key === "a" || day === "2027-03-04" ? "Opbouw als stagehand" : null)}
@@ -312,17 +335,46 @@ export function PatternCatalog() {
           aside={
             <PropertiesPanel
               blocks={[
-                { key: "waar", title: "Waar en wanneer", rows: [{ label: "Plaats", value: "MECC, Maastricht" }, { label: "Dagen", value: "11 tot en met 18 januari 2027" }], onEdit: () => undefined },
-                { key: "leider", title: "Projectleider", rows: [{ label: "Naam", value: "Henk Projectleider" }, { label: "Telefoon", value: "06 12345678" }] },
-                { key: "lang", title: "Een lange waarde", rows: [{ label: "Notitie", value: "Laadperronbreedtebeperkingsafspraakvoorwaarden zonder spatie" }], defaultOpen: false },
+                {
+                  key: "waar",
+                  title: "Waar en wanneer",
+                  rows: [
+                    { label: "Plaats", value: "MECC, Maastricht" },
+                    { label: "Dagen", value: "11 tot en met 18 januari 2027" },
+                  ],
+                  onEdit: () => undefined,
+                },
+                {
+                  key: "leider",
+                  title: "Projectleider",
+                  rows: [
+                    { label: "Naam", value: "Henk Projectleider" },
+                    { label: "Telefoon", value: "06 12345678" },
+                  ],
+                },
+                {
+                  key: "lang",
+                  title: "Een lange waarde",
+                  rows: [{ label: "Notitie", value: "Laadperronbreedtebeperkingsafspraakvoorwaarden zonder spatie" }],
+                  defaultOpen: false,
+                },
               ]}
             />
           }
         >
+          <DetailHeader lead="avatar" name="Ilse Verhoef" meta="Verhoef Podiumbouw · Utrecht" actions={<Button variant="primary">Inhuren</Button>} />
           <DetailHeader
             name="Andre Rieu, Maastricht"
-            stand={<Pill tone="brand" dot>Lopend</Pill>}
-            actions={<Button size="sm" variant="secondary">Chat</Button>}
+            stand={
+              <Pill tone="brand" dot>
+                Lopend
+              </Pill>
+            }
+            actions={
+              <Button size="sm" variant="secondary">
+                Chat
+              </Button>
+            }
             meta="11-01-2027 tot en met 18-01-2027 · MECC, Maastricht"
           />
         </DetailLayout>
@@ -340,8 +392,16 @@ export function PatternCatalog() {
 
       <Section title="v2: Instellingen, SettingsBlock (11.9)">
         <div className="rounded-lg border border-border-subtle bg-surface-raised px-4">
-          <SettingsBlock title="Mail bij een nieuwe melding" description="Je krijgt een mail als iemand op je wacht." control={<Switch name="mail" checked onChange={() => undefined} label="Aan" />} />
-          <SettingsBlock title="Donker" description="De app in donkere kleuren." control={<Switch name="dark" checked={false} onChange={() => undefined} label="Uit" />} />
+          <SettingsBlock
+            title="Mail bij een nieuwe melding"
+            description="Je krijgt een mail als iemand op je wacht."
+            control={<Switch name="mail" checked onChange={() => undefined} label="Aan" />}
+          />
+          <SettingsBlock
+            title="Donker"
+            description="De app in donkere kleuren."
+            control={<Switch name="dark" checked={false} onChange={() => undefined} label="Uit" />}
+          />
         </div>
       </Section>
 
@@ -359,7 +419,18 @@ export function PatternCatalog() {
           today="2027-01-06"
           bars={(week) =>
             week[0] === "2027-01-11"
-              ? [{ key: "rieu", start: 0, span: 7, lane: 0, after: true, children: <span className="block truncate rounded-l-md bg-interactive-subtle px-2 py-0.5 text-[12px] text-interactive">Andre Rieu, opbouw</span> }]
+              ? [
+                  {
+                    key: "rieu",
+                    start: 0,
+                    span: 7,
+                    lane: 0,
+                    after: true,
+                    children: (
+                      <span className="block truncate rounded-l-md bg-interactive-subtle px-2 py-0.5 text-[12px] text-interactive">Andre Rieu, opbouw</span>
+                    ),
+                  },
+                ]
               : []
           }
         />

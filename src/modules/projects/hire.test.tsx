@@ -476,7 +476,7 @@ describe("E6 Persoon inhuren", () => {
     });
     expect(own.closest(".max-sm\\:hidden")).toBeTruthy();
     expect(own.closest(".sm\\:hidden")).toBeNull();
-    // Never a third time in the head of the page (PageShell actionPlacement bar).
+    // Never a third time in the head of the page (PageShell bar, phoneOnly).
     const head = document.querySelector<HTMLElement>(
       "[data-page-shell] header",
     )!;
@@ -531,7 +531,7 @@ describe("J2 Inhuur without shifts", () => {
 
   it("not for an employee", async () => {
     open("/projecten/p1/team", { orgRole: "employee" });
-    await screen.findByText("Festival Noord");
+    await screen.findByRole("heading", { level: 1, name: "Festival Noord" });
     expect(screen.queryByRole("link", { name: /Persoon inhuren/ })).toBeNull();
   });
 });

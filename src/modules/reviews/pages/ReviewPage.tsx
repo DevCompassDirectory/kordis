@@ -13,20 +13,9 @@ import { useText } from "~/core/i18n/useText";
 import { wholeDates } from "~/core/i18n/wholeDates";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
-import {
-  Card,
-  ConfirmDialog,
-  EmptyState,
-  ErrorState,
-  InlineNotice,
-  Skeleton,
-  useToast,
-} from "~/core/ui";
+import { Card, ConfirmDialog, EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { ReviewForm } from "~/modules/reviews/components/ReviewForm";
-import {
-  ReviewGiven,
-  TheirsLine,
-} from "~/modules/reviews/components/ReviewGiven";
+import { ReviewGiven, TheirsLine } from "~/modules/reviews/components/ReviewGiven";
 import { periodText } from "~/modules/reviews/components/words";
 import {
   type Answers,
@@ -51,11 +40,7 @@ export default function ReviewPage() {
   if (review.isError) {
     return (
       <PageShell title={null} back={back} primaryAction={null} width="content">
-        <ErrorState
-          title={text("common.state.failed.title")}
-          body={text("common.state.failed.body")}
-          onRetry={() => void review.refetch()}
-        />
+        <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void review.refetch()} />
       </PageShell>
     );
   }
@@ -72,12 +57,7 @@ export default function ReviewPage() {
   // Null: the job does not exist, or the reader may not see it (TEKSTEN-APP-MPB 3).
   if (!review.data) {
     return (
-      <PageShell
-        title={text("review.title")}
-        back={back}
-        primaryAction={null}
-        width="content"
-      >
+      <PageShell title={text("review.title")} back={back} primaryAction={null} width="content">
         <Card>
           <EmptyState title={text("common.error.notFound")} />
         </Card>
@@ -90,12 +70,8 @@ export default function ReviewPage() {
 /** The facts of the job on one line: with whom, as what, and the days (J9 3). */
 function subtitleOf(text: ReturnType<typeof useText>, review: Review): string {
   return [
-    review.otherName
-      ? text("review.job.with", { name: review.otherName })
-      : null,
-    review.roles.length > 0
-      ? text("review.job.role", { role: review.roles.join(", ") })
-      : null,
+    review.otherName ? text("review.job.with", { name: review.otherName }) : null,
+    review.roles.length > 0 ? text("review.job.role", { role: review.roles.join(", ") }) : null,
     periodText(text, review.startsOn, review.endsOn),
   ]
     .filter(Boolean)
@@ -128,8 +104,7 @@ function ReviewJob({ review }: { review: Review }) {
 
   const send = () => {
     setTried(true);
-    if (missingParts(review.side, answers).length > 0 || note.length > noteMax)
-      return;
+    if (missingParts(review.side, answers).length > 0 || note.length > noteMax) return;
     setOutcome(null);
     setConfirming(true);
   };
@@ -140,24 +115,14 @@ function ReviewJob({ review }: { review: Review }) {
     if (result === "failed") return;
     if (result === "ok" || result === "okBoth") {
       setSentHere(true);
-      toast.confirm(
-        text(
-          result === "okBoth" ? "review.submit.doneBoth" : "review.submit.done",
-          { name },
-        ),
-      );
+      toast.confirm(text(result === "okBoth" ? "review.submit.doneBoth" : "review.submit.done", { name }));
     }
     await queryClient.invalidateQueries({ queryKey: reviewKeys.all });
   };
 
   // Who sent it himself reads Jouw terugblik; a colleague at the company reads De terugblik van {orgName}.
-  const ownName = profile.data
-    ? `${profile.data.firstName} ${profile.data.lastName}`.trim()
-    : null;
-  const mineIsOwn =
-    review.side === "worker" ||
-    sentHere ||
-    (ownName !== null && review.mine?.submittedBy === ownName);
+  const ownName = profile.data ? `${profile.data.firstName} ${profile.data.lastName}`.trim() : null;
+  const mineIsOwn = review.side === "worker" || sentHere || (ownName !== null && review.mine?.submittedBy === ownName);
 
   const notice = (): {
     title: string;
@@ -192,20 +157,9 @@ function ReviewJob({ review }: { review: Review }) {
   const theirs = theirsOf(review);
   const theirsBlock =
     theirs === "shown" && review.theirs ? (
-      <ReviewGiven
-        title={theirsTitle}
-        side={theirsSide}
-        given={review.theirs}
-        testId="theirs"
-      />
+      <ReviewGiven title={theirsTitle} side={theirsSide} given={review.theirs} testId="theirs" />
     ) : (
-      <TheirsLine
-        title={theirsTitle}
-        line={text(
-          theirs === "none" ? "review.theirs.none" : "review.theirs.pending",
-          { name, date: until },
-        )}
-      />
+      <TheirsLine title={theirsTitle} line={text(theirs === "none" ? "review.theirs.none" : "review.theirs.pending", { name, date: until })} />
     );
 
   return (
@@ -215,20 +169,9 @@ function ReviewJob({ review }: { review: Review }) {
         subtitle={subtitleOf(text, review)}
         back={back}
         width="content"
-        actionPlacement="form"
-        primaryAction={
-          view === "form"
-            ? { label: text("review.submit"), onClick: send }
-            : null
-        }
-        notice={
-          shown ? (
-            <InlineNotice
-              title={shown.title}
-              body={shown.body ? wholeDates(shown.body) : undefined}
-            />
-          ) : undefined
-        }
+        primaryAction={null}
+        bar={view === "form" ? { primary: { label: text("review.submit"), onClick: send } } : undefined}
+        notice={shown ? <InlineNotice title={shown.title} body={shown.body ? wholeDates(shown.body) : undefined} /> : undefined}
       >
         <div className="flex flex-col gap-4">
           {view === "form" && (
@@ -237,19 +180,14 @@ function ReviewJob({ review }: { review: Review }) {
                 side={review.side}
                 otherName={name}
                 answers={answers}
-                onAnswer={(part: ReviewPart, choice) =>
-                  setAnswers((current) => ({ ...current, [part]: choice }))
-                }
+                onAnswer={(part: ReviewPart, choice) => setAnswers((current) => ({ ...current, [part]: choice }))}
                 note={note}
                 onNote={setNote}
                 missing={missing}
               />
               {outcome === "failed" && (
                 <div role="alert">
-                  <InlineNotice
-                    variant="alert"
-                    title={text("review.submit.failed")}
-                  />
+                  <InlineNotice variant="alert" title={text("review.submit.failed")} />
                 </div>
               )}
             </>
@@ -269,14 +207,7 @@ function ReviewJob({ review }: { review: Review }) {
                 testId="mine"
                 footer={
                   <span className="text-[13px] leading-5 text-text-secondary">
-                    {wholeDates(
-                      text(
-                        review.readable
-                          ? "review.mine.readable"
-                          : "review.mine.notYet",
-                        { name, date: until },
-                      ),
-                    )}
+                    {wholeDates(text(review.readable ? "review.mine.readable" : "review.mine.notYet", { name, date: until }))}
                   </span>
                 }
               />
@@ -290,11 +221,7 @@ function ReviewJob({ review }: { review: Review }) {
         open={confirming}
         onClose={() => setConfirming(false)}
         title={text("review.submit.title")}
-        body={
-          <p className="m-0 text-[14px] leading-[22px]">
-            {wholeDates(text("review.submit.body", { name, date: until }))}
-          </p>
-        }
+        body={<p className="m-0 text-[14px] leading-[22px]">{wholeDates(text("review.submit.body", { name, date: until }))}</p>}
         confirmVerb={text("review.submit.confirm")}
         onConfirm={confirm}
       />

@@ -21,7 +21,7 @@
   "state.online": "Je bent weer verbonden.",
   "state.sessionExpired": "Je bent uitgelogd omdat je een tijd niets deed. Log opnieuw in, dan kom je terug waar je was.",
   "state.filtered.title": "Niets gevonden met deze filters",
-  "state.filtered.reset": "Wis de filters",
+  "state.filtered.reset": "Alles wissen",
   "autosave.saving": "Bezig met opslaan",
   "autosave.saved": "Opgeslagen",
   "autosave.failed": "Opslaan is niet gelukt. Probeer het opnieuw voor je verdergaat.",
@@ -103,5 +103,10 @@
   "confirm.type": "Typ {name} om te bevestigen",
   "bar.unchanged": "Nog niets veranderd",
   "tip.label": "Uitleg",
-  "help.more": "Meer in Help"
+  "help.more": "Meer in Help",
+  "filter.remove": "{label} weghalen",
+  "crumb": "Waar je bent",
+  "form.unchanged": "Nog niets veranderd",
+  "form.changes_one": "{count} wijziging",
+  "form.changes_other": "{count} wijzigingen"
 }

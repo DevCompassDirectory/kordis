@@ -4,7 +4,7 @@ import type { ReactElement, ReactNode } from "react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { Organization } from "~/core/auth/organization";
-import type { PageAction } from "~/core/layout";
+import type { PageBar } from "~/core/layout";
 import { type KordisClient, setSupabaseForTest } from "~/core/data/supabase";
 import { ToastProvider } from "~/core/ui";
 import { OrgDetailsForm } from "~/modules/settings/components/OrgDetailsForm";
@@ -15,11 +15,11 @@ const render = (element: ReactElement) =>
   baseRender(<ToastProvider>{element}</ToastProvider>);
 
 /** What the shell does with Opslaan, as a plain button: the page puts it under the cards. */
-const frame = (content: ReactNode, save: PageAction) => (
+const frame = (content: ReactNode, bar: PageBar) => (
   <>
     {content}
-    <button type="button" disabled={save.disabled} onClick={save.onClick}>
-      {save.label}
+    <button type="button" disabled={bar.primary.disabled} onClick={bar.primary.onClick}>
+      {bar.primary.label}
     </button>
   </>
 );

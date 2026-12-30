@@ -838,6 +838,7 @@ interface HireGateProps {
 
 - **De balk bewaart niets.** De stand staat in het adres, via `useListParams`.
 - **Sinds D.6 staan de filters achter een knop Filter** (DESIGN 11.3). Het zoekveld staat in de balk, de knop zegt hoeveel filters aan staan, en telt alleen een echte keuze. Het paneel ligt over de lijst en verschuift niets; Esc en een klik ernaast sluiten het. `action` zet de hoofdactie rechts.
+- **Sinds O.40 (30-12, ARCHITECTUUR 3.177)** staat wat aan staat als label met een × op een eigen regel onder de balk, met Alles wissen erachter. De groep van Filter en Wis de filters hieronder bestaat niet meer.
 - **Alles in de balk is 40 pixels hoog.** Filter is zo hoog als het zoekveld, en Wis de filters en de hoofdactie zijn `size="lg"`: een pagina geeft `action={<Button size="lg">…</Button>}` mee. In het paneel staat de periode op twee kolommen.
 - **Filter en Wis de filters zijn een groep** (`data-filter-group`) die als geheel naar de volgende regel gaat. Het zoekveld is hooguit 260 pixels en wordt eerst smaller, tot 200, voor die groep zijn regel verlaat. Op een telefoon heeft het zoekveld de volle breedte. Het paneel van Filter blijft binnen de balk: het schuift naar links zover als nodig, nooit voorbij de linkerrand van de balk.
 - **Filteren op uitkomst kan alleen in het overzicht van dossiers** (E7).
@@ -1065,15 +1066,16 @@ interface PageShellProps {
   title: string | null;             // leeg terwijl de gegevens laden
   primaryAction: PageAction | null; // verplicht. Leeg is de vaststelling dat er geen is
   secondaryAction?: PageAction;
-  actionPlacement?: 'header' | 'form' | 'bar';   // header: rechtsboven; form: onder het formulier; bar: alleen de balk onderaan
-  back?: { label: string; href: string };
+  bar?: { summary?; primary: PageAction; secondary?: PageAction; phoneOnly?: boolean };  // de vaste balk van een formulier (O.40); primaryAction is dan leeg
+  back?: { label: string; href: string };   // een niveau diep: Netwerk met een pijl
+  crumb?: Array<{ label: string; href?: string }>;   // dieper: Projecten / Festival Zuid, in plaats van back
   subtitle?: string;
   eyebrow?: string;                 // een kleine regel boven de titel, zoals de datum op het Startpunt (D.7c)
   pageName?: string;                // de naam in de bovenbalk en de tab als de titel een begroeting is (D.7c)
   mark?: ReactNode;                 // voor de titel, zoals het gekleurde tegeltje van een detailpagina (D.7)
   titleAside?: ReactNode;           // rechts in de rij van de titel, zoals het menu van een detailpagina
   tabs?: ReactNode;
-  width?: 'content' | 'form' | 'wide';   // 720, 560 of het hele kader van 1180 pixels; de kolom staat links
+  width?: 'content' | 'form' | 'wide';   // 720, 760 of het hele kader van 1240 pixels; de kolom staat links naast de zijbalk
   status?: ReactNode;               // AutosaveStatus
   notice?: ReactNode;               // een regel bovenaan: ingetrokken, opgezegd, verwijderen aangevraagd
   children: ReactNode;

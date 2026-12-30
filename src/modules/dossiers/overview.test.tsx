@@ -343,7 +343,7 @@ describe("E7 leeg", () => {
       await screen.findByText("Niets gevonden met deze filters"),
     ).toBeTruthy();
     expect(filters()[0]).toEqual({ search: "Xavier", outcome: "doubt" });
-    const resets = screen.getAllByRole("button", { name: "Wis de filters" });
+    const resets = screen.getAllByRole("button", { name: "Alles wissen" });
     await user.click(resets.at(-1)!);
     await waitFor(() => expect(router.state.location.search).toBe(""));
   });

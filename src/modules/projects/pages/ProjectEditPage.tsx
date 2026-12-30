@@ -12,13 +12,7 @@ import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
 import { ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { ProjectForm } from "~/modules/projects/components/ProjectForm";
-import {
-  fetchLeadCandidates,
-  type Lead,
-  type Project,
-  projectValues,
-  updateProject,
-} from "~/modules/projects/projects";
+import { fetchLeadCandidates, type Lead, type Project, projectValues, updateProject } from "~/modules/projects/projects";
 import { projectKey, useProject } from "~/modules/projects/useProject";
 
 export default function ProjectEditPage() {
@@ -31,8 +25,7 @@ export default function ProjectEditPage() {
   const p = project.data ?? null;
   const party = useActiveParty();
   const role = party.status === "ready" ? party.party.role : null;
-  const assigns =
-    p?.viewer === "manager" && (role === "owner" || role === "planner");
+  const assigns = p?.viewer === "manager" && (role === "owner" || role === "planner");
   const orgId = party.status === "ready" ? party.party.orgId : null;
   const candidates = useQuery({
     queryKey: ["leadCandidates", orgId],
@@ -41,47 +34,47 @@ export default function ProjectEditPage() {
   });
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
+  const [changes, setChanges] = useState(0);
   if (project.isSuccess && project.data === null) notFound();
   const editable = p !== null && !p.archivedAt;
   // The form stands once the colleagues who can lead are known: then the handlings stand under it.
-  const ready =
-    editable &&
-    (!assigns || candidates.data !== undefined || candidates.isError);
+  const ready = editable && (!assigns || candidates.data !== undefined || candidates.isError);
 
   return (
     <div data-page="project-edit">
       <PageShell
         title={text("project.edit.title")}
-        // The way back already names the project, so there is no subtitle that says it again.
-        actionPlacement="form"
-        primaryAction={
-          ready
-            ? {
-                label: text("common.save"),
-                onClick: () => form.current?.requestSubmit(),
-                loading: busy,
-              }
-            : null
-        }
-        secondaryAction={
+        // The crumb already names the project, so there is no subtitle that says it again.
+        primaryAction={null}
+        bar={
           ready && p
             ? {
-                label: text("common.cancel"),
-                href: href("project", { id: p.id }),
+                summary: {
+                  strong: changes > 0 ? text("common.form.changes", { count: changes }) : text("common.form.unchanged"),
+                },
+                primary: {
+                  label: text("common.save"),
+                  onClick: () => form.current?.requestSubmit(),
+                  loading: busy,
+                  disabled: changes === 0,
+                },
+                secondary: { label: text("common.cancel"), href: href("project", { id: p.id }) },
               }
             : undefined
         }
         width="form"
-        back={
-          p ? { label: p.name, href: href("project", { id: p.id }) } : undefined
+        crumb={
+          p
+            ? [
+                { label: text("projects.title"), href: href("projects") },
+                { label: p.name, href: href("project", { id: p.id }) },
+                { label: text("project.edit.title") },
+              ]
+            : undefined
         }
       >
         {project.isError ? (
-          <ErrorState
-            title={text("common.state.failed.title")}
-            body={text("common.state.failed.body")}
-            onRetry={() => void project.refetch()}
-          />
+          <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void project.refetch()} />
         ) : !p ? (
           <Skeleton shape="card" />
         ) : p.archivedAt ? (
@@ -100,6 +93,7 @@ export default function ProjectEditPage() {
             candidates={candidates.data ?? []}
             formRef={form}
             onBusyChange={setBusy}
+            onChanges={setChanges}
             onSaved={async () => {
               await queryClient.invalidateQueries({
                 queryKey: projectKey(p.id),
@@ -121,6 +115,7 @@ function EditForm({
   candidates,
   formRef,
   onBusyChange,
+  onChanges,
   onSaved,
 }: {
   project: Project;
@@ -128,12 +123,11 @@ function EditForm({
   candidates: Lead[];
   formRef: Ref<HTMLFormElement>;
   onBusyChange: (busy: boolean) => void;
+  onChanges: (count: number) => void;
   onSaved: () => Promise<void>;
 }) {
   const text = useText();
-  const hasPeople = project.people.some(
-    (p) => p.bookingState === "sent" || p.bookingState === "accepted",
-  );
+  const hasPeople = project.people.some((p) => p.bookingState === "sent" || p.bookingState === "accepted");
   const hasLocked = project.people.some((p) => p.dossierState === "locked");
 
   return (
@@ -142,27 +136,16 @@ function EditForm({
       initial={projectValues(project)}
       candidates={assigns ? candidates : null}
       onBusyChange={onBusyChange}
+      onChanges={onChanges}
       notes={(values) => {
         const countryChanged = values.countryCode !== project.countryCode;
         // Without a line there is no block: an empty one would add a gap above Opslaan.
         if (!countryChanged && !hasPeople && !hasLocked) return null;
         return (
           <div data-edit-notes="" className="flex flex-col gap-2">
-            {countryChanged && (
-              <p className="m-0 text-[13px] leading-5 text-text-secondary">
-                {text("project.edit.country")}
-              </p>
-            )}
-            {hasPeople && (
-              <p className="m-0 text-[13px] leading-5 text-text-secondary">
-                {text("project.edit.notify")}
-              </p>
-            )}
-            {hasLocked && (
-              <p className="m-0 text-[13px] leading-5 text-text-secondary">
-                {text("project.edit.locked")}
-              </p>
-            )}
+            {countryChanged && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("project.edit.country")}</p>}
+            {hasPeople && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("project.edit.notify")}</p>}
+            {hasLocked && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("project.edit.locked")}</p>}
           </div>
         );
       }}

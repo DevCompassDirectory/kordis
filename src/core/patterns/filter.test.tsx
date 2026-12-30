@@ -1,5 +1,5 @@
 // The FilterBar and FilteredEmpty of step 2.17 (COMPONENTS 4.12 and 6.1).
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, within } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { renderUi } from "~/test/render";
 import { FilterBar, type FilterDef } from "./FilterBar";
@@ -27,9 +27,7 @@ const filters: FilterDef[] = [
 
 describe("splitPeriod and joinPeriod", () => {
   it("keep a period as one value, with either side empty", () => {
-    expect(joinPeriod("2027-03-01", "2027-03-31")).toBe(
-      "2027-03-01|2027-03-31",
-    );
+    expect(joinPeriod("2027-03-01", "2027-03-31")).toBe("2027-03-01|2027-03-31");
     expect(joinPeriod("2027-03-01", null)).toBe("2027-03-01|");
     expect(joinPeriod(null, "2027-03-31")).toBe("|2027-03-31");
     expect(joinPeriod(null, "")).toBeNull();
@@ -48,16 +46,7 @@ describe("splitPeriod and joinPeriod", () => {
 
 describe("FilterBar", () => {
   it("shows the search, the selects with Alle first, the period and the toggle", async () => {
-    const { user } = renderUi(
-      <FilterBar
-        search=""
-        onSearch={vi.fn()}
-        filters={filters}
-        values={{}}
-        onChange={vi.fn()}
-        onReset={vi.fn()}
-      />,
-    );
+    const { user } = renderUi(<FilterBar search="" onSearch={vi.fn()} filters={filters} values={{}} onChange={vi.fn()} onReset={vi.fn()} />);
     expect(screen.getByLabelText("Zoeken")).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Filter" }));
     const project = screen.getByLabelText("Project");
@@ -67,49 +56,22 @@ describe("FilterBar", () => {
     expect(screen.getByRole("group", { name: "Periode" })).toBeTruthy();
     expect(screen.getByLabelText("Van")).toBeTruthy();
     expect(screen.getByLabelText("Tot en met")).toBeTruthy();
-    expect(
-      screen.getByRole("checkbox", { name: "Ook ingetrokken" }),
-    ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Wis de filters" })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "Ook ingetrokken" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Alles wissen" })).toBeNull();
   });
 
   it("has no search field without onSearch, and takes its own label", () => {
-    const { unmount } = renderUi(
-      <FilterBar
-        filters={filters}
-        values={{}}
-        onChange={vi.fn()}
-        onReset={vi.fn()}
-      />,
-    );
+    const { unmount } = renderUi(<FilterBar filters={filters} values={{}} onChange={vi.fn()} onReset={vi.fn()} />);
     expect(screen.queryByLabelText("Zoeken")).toBeNull();
     unmount();
-    renderUi(
-      <FilterBar
-        searchLabel="Zoek op naam"
-        search=""
-        onSearch={vi.fn()}
-        values={{}}
-        onChange={vi.fn()}
-        onReset={vi.fn()}
-      />,
-    );
+    renderUi(<FilterBar searchLabel="Zoek op naam" search="" onSearch={vi.fn()} values={{}} onChange={vi.fn()} onReset={vi.fn()} />);
     expect(screen.getByLabelText("Zoek op naam")).toBeTruthy();
   });
 
   it("gives every change as a key and a string, and null for Alle", async () => {
     const onChange = vi.fn();
     const onSearch = vi.fn();
-    const { user } = renderUi(
-      <FilterBar
-        search=""
-        onSearch={onSearch}
-        filters={filters}
-        values={{ project: "p1" }}
-        onChange={onChange}
-        onReset={vi.fn()}
-      />,
-    );
+    const { user } = renderUi(<FilterBar search="" onSearch={onSearch} filters={filters} values={{ project: "p1" }} onChange={onChange} onReset={vi.fn()} />);
     await user.type(screen.getByLabelText("Zoeken"), "M");
     expect(onSearch).toHaveBeenCalledWith("M");
     await user.click(screen.getByRole("button", { name: /Filter/ }));
@@ -141,17 +103,11 @@ describe("FilterBar", () => {
       />,
     );
     // Three filters are on: the button says so, also to a screen reader.
-    expect(
-      screen.getByRole("button", { name: /Filter/ }).textContent,
-    ).toContain("3 aan");
+    expect(screen.getByRole("button", { name: /Filter/ }).textContent).toContain("3 aan");
     await user.click(screen.getByRole("button", { name: /Filter/ }));
     expect(chosenOption(screen.getByLabelText("Project"))).toBe("Zomerfestival");
-    expect((screen.getByLabelText("Van") as HTMLInputElement).value).toBe(
-      "2027-03-01",
-    );
-    expect(
-      (screen.getByLabelText("Tot en met") as HTMLInputElement).value,
-    ).toBe("2027-03-31");
+    expect((screen.getByLabelText("Van") as HTMLInputElement).value).toBe("2027-03-01");
+    expect((screen.getByLabelText("Tot en met") as HTMLInputElement).value).toBe("2027-03-31");
     expect(
       (
         screen.getByRole("checkbox", {
@@ -165,19 +121,13 @@ describe("FilterBar", () => {
     expect(onChange).toHaveBeenLastCalledWith("periode", "2027-03-01|");
     await user.click(screen.getByRole("checkbox", { name: "Ook ingetrokken" }));
     expect(onChange).toHaveBeenLastCalledWith("ingetrokken", null);
-    await user.click(screen.getByRole("button", { name: "Wis de filters" }));
+    await user.click(screen.getByRole("button", { name: "Alles wissen" }));
     expect(onReset).toHaveBeenCalledOnce();
   });
 
   it("keeps the filters in a panel that Escape and a click outside close, and puts the action on the right", async () => {
     const { user, container } = renderUi(
-      <FilterBar
-        filters={filters}
-        values={{}}
-        onChange={vi.fn()}
-        onReset={vi.fn()}
-        action={<button type="button">Nieuw</button>}
-      />,
+      <FilterBar filters={filters} values={{}} onChange={vi.fn()} onReset={vi.fn()} action={<button type="button">Nieuw</button>} />,
     );
     const open = screen.getByRole("button", { name: "Filter" });
     const panel = container.querySelector<HTMLElement>("[data-filter-panel]")!;
@@ -196,24 +146,10 @@ describe("FilterBar", () => {
   });
 
   it("has a Filter button as high as the search field, and the period on two columns", async () => {
-    const { user } = renderUi(
-      <FilterBar
-        search=""
-        onSearch={vi.fn()}
-        filters={filters}
-        values={{ project: "p1" }}
-        onChange={vi.fn()}
-        onReset={vi.fn()}
-      />,
-    );
+    const { user } = renderUi(<FilterBar search="" onSearch={vi.fn()} filters={filters} values={{ project: "p1" }} onChange={vi.fn()} onReset={vi.fn()} />);
     const open = screen.getByRole("button", { name: /Filter/ });
     expect(open.className.split(" ")).toContain("h-9");
-    expect(screen.getByLabelText("Zoeken").className.split(" ")).toContain(
-      "h-9",
-    );
-    expect(
-      screen.getByRole("button", { name: "Wis de filters" }).className,
-    ).toContain("h-9");
+    expect(screen.getByLabelText("Zoeken").className.split(" ")).toContain("h-9");
     await user.click(open);
     const period = screen.getByRole("group", { name: "Periode" });
     const from = screen.getByLabelText("Van");
@@ -223,57 +159,37 @@ describe("FilterBar", () => {
     expect(columns.contains(screen.getByLabelText("Tot en met"))).toBe(true);
   });
 
-  it("keeps Filter and Wis de filters together, and lets the search give way first", () => {
-    const { container } = renderUi(
-      <FilterBar
-        search=""
-        onSearch={vi.fn()}
-        filters={filters}
-        values={{ project: "p1" }}
-        onChange={vi.fn()}
-        onReset={vi.fn()}
-      />,
-    );
-    const group = container.querySelector<HTMLElement>("[data-filter-group]")!;
-    const classes = group.className.split(" ");
-    expect(classes).toContain("flex-none");
-    expect(classes).not.toContain("flex-wrap");
-    expect(
-      group.contains(screen.getByRole("button", { name: /^Filter/ })),
-    ).toBe(true);
-    const reset = screen.getByRole("button", { name: "Wis de filters" });
-    expect(group.contains(reset)).toBe(true);
-    expect(reset.className).toContain("whitespace-nowrap");
-    // The search is 260 pixels at most, and gives way down to 200 before the group leaves its line.
-    const search = container.querySelector<HTMLElement>(
-      "[data-pattern='filter-bar'] > div",
-    )!;
-    expect(search.contains(screen.getByLabelText("Zoeken"))).toBe(true);
-    expect(search.className).toContain("sm:max-w-[260px]");
-    expect(search.className).toContain("sm:flex-[1_1_200px]");
-  });
-
-  it("moves the panel left so it never sticks out past the right edge of the bar", async () => {
+  it("shows what is on as a chip under the bar; the cross takes it away and gives the focus to Filter", async () => {
+    const onChange = vi.fn();
     const { user, container } = renderUi(
       <FilterBar
         filters={filters}
-        values={{}}
-        onChange={vi.fn()}
+        values={{ project: "p1", person: "weg", periode: "2027-03-01|", ingetrokken: toggleOn }}
+        onChange={onChange}
         onReset={vi.fn()}
       />,
     );
-    const bar = container.querySelector<HTMLElement>(
-      "[data-pattern='filter-bar']",
-    )!;
+    const chips = container.querySelector<HTMLElement>("[data-filter-chips]")!;
+    // A value that is no option is not a choice: no chip for person.
+    expect(
+      within(chips)
+        .getAllByRole("button")
+        .map((b) => b.getAttribute("aria-label") ?? b.textContent),
+    ).toEqual(["Project: Zomerfestival weghalen", "Periode: sinds 01-03-2027 weghalen", "Ook ingetrokken weghalen", "Alles wissen"]);
+    await user.click(within(chips).getByRole("button", { name: "Periode: sinds 01-03-2027 weghalen" }));
+    expect(onChange).toHaveBeenCalledWith("periode", null);
+    expect(document.activeElement).toBe(container.querySelector("[data-filter-open]"));
+  });
+
+  it("moves the panel left so it never sticks out past the right edge of the bar", async () => {
+    const { user, container } = renderUi(<FilterBar filters={filters} values={{}} onChange={vi.fn()} onReset={vi.fn()} />);
+    const bar = container.querySelector<HTMLElement>("[data-pattern='filter-bar']")!;
     const open = screen.getByRole("button", { name: "Filter" });
     const panel = container.querySelector<HTMLElement>("[data-filter-panel]")!;
-    const rect = (left: number, width: number) =>
-      ({ left, right: left + width, width }) as DOMRect;
+    const rect = (left: number, width: number) => ({ left, right: left + width, width }) as DOMRect;
     // As on a tablet: a bar of 488 pixels from 256, Filter at 495, a panel of 320.
     vi.spyOn(bar, "getBoundingClientRect").mockReturnValue(rect(256, 488));
-    vi.spyOn(open.parentElement!, "getBoundingClientRect").mockReturnValue(
-      rect(495, 118),
-    );
+    vi.spyOn(open.parentElement!, "getBoundingClientRect").mockReturnValue(rect(495, 118));
     Object.defineProperty(panel, "offsetWidth", { value: 320 });
     await user.click(open);
     expect(panel.style.left).toBe("-71px");
@@ -285,7 +201,7 @@ describe("FilteredEmpty", () => {
     const onReset = vi.fn();
     const { user } = renderUi(<FilteredEmpty onReset={onReset} />);
     expect(screen.getByText("Niets gevonden met deze filters")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Wis de filters" }));
+    await user.click(screen.getByRole("button", { name: "Alles wissen" }));
     expect(onReset).toHaveBeenCalledOnce();
   });
 });
