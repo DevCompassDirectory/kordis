@@ -5,13 +5,11 @@ import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { cx, focusRing } from "~/core/ui";
-import { faqItemId } from "~/site/blocks/FaqList";
-import { eText } from "~/site/blocks/heading";
 import { Section } from "~/site/blocks/Section";
 import { siteMode } from "~/site/config";
-import { faqQuestions } from "~/site/faq";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { sitePageMeta } from "~/site/seo";
+import { FaqLinks } from "./contact/FaqLinks";
 import { QuestionForm, type Starter } from "./contact/QuestionForm";
 
 /** The title, the description and the fixed address (ARCHITECTUUR 3.33). */
@@ -58,13 +56,6 @@ export default function ContactPage() {
   const term = text("site.contact.term");
   const pilot = siteMode === "pilot";
   const [starter, setStarter] = useState<Starter | undefined>();
-  const questions = faqQuestions(pilot);
-  const askedQuestions = asked.flatMap(({ group, n }) => {
-    const found = questions.find((g) => g.key === group);
-    const question = found?.questions.find((q) => q.n === n);
-    return found && question ? [{ key: `${group}.${n}`, questionKey: question.questionKey as TextKey }] : [];
-  });
-
   return (
     <SiteFrame page="contact">
       <Section layout="intro" title={text("site.contact.title")} lead={text("site.contact.lead", { term })}>
@@ -136,30 +127,7 @@ export default function ContactPage() {
       <Section layout="head" line title={text("site.contact.faq.title")} lead={text("site.contact.faq.lead")}>
         <div className="grid gap-10 min-[861px]:grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] min-[861px]:gap-[clamp(2.5rem,5vw,4.5rem)]">
           <div data-contact-faq="">
-            <ul className="m-0 list-none divide-y divide-border-subtle border-y border-border-subtle p-0">
-              {askedQuestions.map((question) => (
-                <li key={question.key}>
-                  <Link
-                    to={`${href("faq")}#${faqItemId(question.key)}`}
-                    className={cx(
-                      "group flex items-center gap-4 py-4 text-[16.5px] leading-6 font-medium text-text-primary no-underline hover:text-interactive",
-                      focusRing,
-                    )}
-                  >
-                    <span className="flex-1">{text(question.questionKey)}</span>
-                    <ArrowRight
-                      aria-hidden="true"
-                      size={17}
-                      strokeWidth={2}
-                      className="flex-none text-text-muted transition-transform motion-safe:group-hover:translate-x-0.5"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <p className={cx(eText, "mt-5 text-[15px]")}>
-              <Link to={href("faq")}>{text("site.contact.faq.all")}</Link>
-            </p>
+            <FaqLinks name="contact" picks={asked} all={text("site.contact.faq.all")} />
           </div>
           <div>
             <h3 className="sr-only">{text("site.contact.ways.title")}</h3>

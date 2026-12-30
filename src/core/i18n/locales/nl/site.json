@@ -856,5 +856,16 @@
   "contact.next.3": "Binnen {term} krijg je antwoord, op het adres dat je opgeeft.",
   "contact.faq.title": "Misschien staat je antwoord er al",
   "contact.faq.lead": "De vragen die we het vaakst krijgen, met een eerlijk antwoord.",
-  "contact.faq.all": "Alle veelgestelde vragen"
+  "contact.faq.all": "Alle veelgestelde vragen",
+  "pilot.offer.title": "De pilot",
+  "pilot.offer.price": "Gratis",
+  "pilot.offer.until": "tot oktober 2027",
+  "pilot.offer.included": "Wat je gebruikt",
+  "pilot.offer.who": "Voor wie",
+  "pilot.offer.who.value": "Bedrijven die inhuren, en zzp'ers",
+  "pilot.offer.places": "Plekken",
+  "pilot.offer.places.value": "Een klein aantal bedrijven",
+  "pilot.faq.title": "Vragen over de pilot",
+  "pilot.faq.lead": "Wat mensen vragen voordat ze zich aanmelden.",
+  "pilot.faq.all": "Alle veelgestelde vragen"
 }

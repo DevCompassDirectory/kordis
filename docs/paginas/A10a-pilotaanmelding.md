@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/pilot` |
 | Voor wie | een bezoeker die mee wil doen aan de pilot |
-| Fase | V. Gebouwd in stap V.9, de mail gaat pas weg als het domein er is. Tijdelijk: tot oktober 2027 |
+| Fase | V. Gebouwd in stap V.9, in E in O.23 (30-12, ARCHITECTUUR 3.157). De mail gaat pas weg als het domein er is. Tijdelijk: tot oktober 2027 |
 | Flows | SI-3, BH-1 |
 
 ## 1. Functie
@@ -18,8 +18,9 @@ Van elke primaire actie op de site. Na het versturen blijft de bezoeker op de pa
 ## 3. Wat erop staat
 
 1. **Opening.** Titel, en een zin die zegt wat de pilot is en binnen welke termijn we reageren.
-2. **Links: wat je kunt verwachten.** Drie korte punten: we nemen contact op, we kijken samen of het past, en een pilotbedrijf werkt tot oktober 2027 gratis met Kordis.
-3. **Rechts: het formulier.**
+2. **Links: de kaart van de pilot.** Gratis tot oktober 2027, voor wie en hoeveel plekken, en wat je gebruikt: dezelfde lijst als op Prijzen (A08), zodat de pilot niets belooft wat niet gebouwd is.
+2a. **Links, daaronder: wat je kunt verwachten.** Drie korte stappen onder elkaar: we nemen contact op, we kijken samen of het past, en een pilotbedrijf werkt tot oktober 2027 gratis met Kordis.
+3. **Rechts: het formulier**, in een witte kaart die blijft staan als je scrolt. Op een telefoon komt het direct na de kaart van de pilot, voor de stappen.
 
 | Veld | Verplicht | Opmerking |
 |---|---|---|
@@ -32,6 +33,7 @@ Van elke primaire actie op de site. Na het versturen blijft de bezoeker op de pa
 
 4. **Onder het formulier.** Een regel dat we de gegevens alleen gebruiken om te reageren, met een link naar de privacyverklaring (B2).
 5. **Onder wat je kunt verwachten.** Alleen een vraag? Met een link naar Contact (A10).
+6. **Vragen over de pilot.** De vragen uit de groep Meedoen van Veelgestelde vragen (A09), elk een link die de vraag daar opent, en een link naar alle vragen.
 
 ## 4. Wat je er kunt doen
 

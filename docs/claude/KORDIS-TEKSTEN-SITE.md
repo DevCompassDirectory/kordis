@@ -935,6 +935,17 @@ De termijn van vijf werkdagen staat op een plek: `site.contact.term`. De andere 
 | `site.pilot.form` | Aanmelden voor de pilot |
 | `site.pilot.question` | Alleen een vraag? |
 | `site.pilot.question.link` | Stuur ons een bericht. |
+| `site.pilot.offer.title` | De pilot |
+| `site.pilot.offer.price` | Gratis |
+| `site.pilot.offer.until` | tot oktober 2027 |
+| `site.pilot.offer.included` | Wat je gebruikt |
+| `site.pilot.offer.who` | Voor wie |
+| `site.pilot.offer.who.value` | Bedrijven die inhuren, en zzp'ers |
+| `site.pilot.offer.places` | Plekken |
+| `site.pilot.offer.places.value` | Een klein aantal bedrijven |
+| `site.pilot.faq.title` | Vragen over de pilot |
+| `site.pilot.faq.lead` | Wat mensen vragen voordat ze zich aanmelden. |
+| `site.pilot.faq.all` | Alle veelgestelde vragen |
 
 De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem als `{term}`.
 

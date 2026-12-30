@@ -166,19 +166,31 @@ describe("Aanmelden voor de pilot", () => {
     await user.type(screen.getByLabelText(/Bericht/), "We huren elk seizoen veertig mensen in.");
   }
 
-  it("has the opening with the term, what you can expect, the form, and the way to Contact", async () => {
+  it("has the opening with the term, the card of the pilot, the form, what you can expect, and the way to Contact", async () => {
     const { container } = await renderPage("PilotPage");
     expect(screen.getByRole("heading", { level: 1, name: "Doe mee aan de pilot" })).toBeInTheDocument();
-    expect(container.querySelector("section[data-layout=hero]")).toHaveTextContent("binnen vijf werkdagen");
+    expect(container.querySelector("section[data-layout=intro]")).toHaveTextContent("binnen vijf werkdagen");
+    const offer = container.querySelector("[data-pilot-offer]")!;
+    expect(offer).toHaveTextContent("Gratis");
+    expect(offer).toHaveTextContent("tot oktober 2027");
+    expect(offer.querySelectorAll("li").length).toBeGreaterThan(5);
     expect(container.querySelectorAll("[data-pilot-expect] li")).toHaveLength(3);
     expect(screen.getByRole("form", { name: "Aanmelden voor de pilot" })).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Stuur ons een bericht." })).toHaveAttribute("href", "/contact");
-    expect(layouts(container)).toEqual(["hero"]);
-    const media = container.querySelector("[data-hero-media]")!;
-    expect(media.querySelector("form")).not.toBeNull();
-    expect(media.className).toContain("order-last");
+    // On a phone the form comes right after the card, before the steps.
+    const order = [...container.querySelector("[data-pilot-body]")!.children].map((node) =>
+      node.hasAttribute("data-pilot-offer") ? "offer" : node.querySelector("form") ? "form" : "steps",
+    );
+    expect(order).toEqual(["offer", "form", "steps"]);
+    expect(layouts(container)).toEqual(["intro", "head"]);
     expect(sectionOrderErrors(layouts(container))).toEqual([]);
     wordsAreFine(container);
+  });
+
+  it("links the questions about the pilot to the question itself", async () => {
+    await renderPage("PilotPage");
+    expect(screen.getByRole("link", { name: "Wat houdt de pilot in?" })).toHaveAttribute("href", "/veelgestelde-vragen#vraag-join-2");
+    expect(screen.getByRole("link", { name: "Alle veelgestelde vragen" })).toHaveAttribute("href", "/veelgestelde-vragen");
   });
 
   it("says under each field what has to happen, and sends nothing", async () => {
