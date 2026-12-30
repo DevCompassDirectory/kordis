@@ -1,4 +1,4 @@
-// Draws the image for a shared link (ARCHITECTUUR 3.164): public/og.png, 1200 by 630, the mark, the
+// Draws the image for a shared link (ARCHITECTUUR 3.164): src/site/assets/og.png, 1200 by 630, the mark, the
 // name and the tagline of the footer on the paper of E, in Public Sans, with the week of the Planbord
 // of the site faded behind them. The words come from the texts,
 // so the image never says something the site does not. Run again when the tagline or the colours change:
@@ -66,6 +66,6 @@ const browser = await chromium.launch();
 const page = await browser.newPage({ viewport: { width: 1200, height: 630 }, deviceScaleFactor: 1 });
 await page.setContent(html, { waitUntil: "load" });
 await page.evaluate(() => globalThis.document.fonts.ready);
-await page.screenshot({ path: `${root}public/og.png`, type: "png" });
+await page.screenshot({ path: `${root}src/site/assets/og.png`, type: "png" });
 await browser.close();
-console.log("og-image: public/og.png, 1200 x 630");
+console.log("og-image: src/site/assets/og.png, 1200 x 630");

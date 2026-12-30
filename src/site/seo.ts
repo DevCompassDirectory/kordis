@@ -1,7 +1,10 @@
 import type { MetaDescriptor } from "react-router";
 import { i18next } from "~/core/i18n/i18n";
 import type { TextKey } from "~/core/i18n/resources";
-import { files, href, shareImage } from "~/core/routing/paths";
+import { files, href } from "~/core/routing/paths";
+// The image of a shared link (3.164). Vite gives it a name with a fingerprint, so a new image has a new
+// address: WhatsApp and Telegram keep an image by its address and would otherwise show the old one.
+import shareImage from "~/site/assets/og.png";
 import { SITE_ORIGIN, searchEngines } from "~/site/config";
 
 // The head of a page for search engines and for a shared link (ARCHITECTUUR 3.33): the title, the

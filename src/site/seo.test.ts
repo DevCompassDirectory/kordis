@@ -43,13 +43,13 @@ describe("search engines (V.18)", () => {
   it("gives every page the image of a shared link, with its full address, size and description (3.164)", () => {
     for (const key of siteKeys) {
       const meta = sitePageMeta(key);
-      expect(find(meta, (tag) => tag.property === "og:image")?.content, key).toBe(`${SITE_ORIGIN}/og.png`);
+      expect(find(meta, (tag) => tag.property === "og:image")?.content, key).toMatch(new RegExp(`^${SITE_ORIGIN}/.*og.*\\.png$`));
       expect(find(meta, (tag) => tag.property === "og:image:width")?.content, key).toBe("1200");
       expect(find(meta, (tag) => tag.property === "og:image:height")?.content, key).toBe("630");
       expect(find(meta, (tag) => tag.property === "og:image:alt")?.content, key).toBeTruthy();
       expect(find(meta, (tag) => tag.name === "twitter:card")?.content, key).toBe("summary_large_image");
     }
-    expect(existsSync("public/og.png")).toBe(true);
+    expect(existsSync("src/site/assets/og.png")).toBe(true);
   });
 
   it("writes a fixed address without a slash at the end and without a query", () => {

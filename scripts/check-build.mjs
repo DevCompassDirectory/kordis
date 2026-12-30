@@ -51,7 +51,9 @@ for (const file of pages) {
   if (canonical !== `${origin}${path === "/" ? "/" : path}`) fail(`${path}: het vaste adres is ${canonical ?? "er niet"}`);
   if (!/<meta property="og:title"/.test(html)) fail(`${path}: geen og:title`);
   // The image of a shared link (ARCHITECTUUR 3.164): WhatsApp and Telegram show nothing without it.
-  if (!html.includes(`<meta property="og:image" content="${origin}/og.png"`)) fail(`${path}: geen og:image`);
+  const image = new RegExp(`<meta property="og:image" content="${origin}(/assets/og-[^"]+\\.png)"`).exec(html);
+  if (!image) fail(`${path}: geen og:image`);
+  else if (!existsSync(join(out, image[1]))) fail(`${path}: ${image[1]} is niet gebouwd`);
   if (mode === "closed" && !robots.includes("noindex")) fail(`${path}: geen noindex, terwijl de site dicht is voor zoekmachines`);
   if (mode === "open" && robots.includes("noindex")) fail(`${path}: noindex, terwijl de site open is voor zoekmachines`);
 }
@@ -60,7 +62,7 @@ const fallback = join(out, "__spa-fallback.html");
 if (!existsSync(fallback) || !/<meta name="robots" content="[^"]*noindex/.test(readFileSync(fallback, "utf8")))
   fail("__spa-fallback.html: geen noindex voor een onbekend adres");
 
-for (const name of ["sitemap.xml", "feed.xml", "robots.txt", "og.png"]) if (!existsSync(join(out, name))) fail(`${name} is niet gebouwd`);
+for (const name of ["sitemap.xml", "feed.xml", "robots.txt"]) if (!existsSync(join(out, name))) fail(`${name} is niet gebouwd`);
 
 if (existsSync(join(out, "sitemap.xml"))) {
   const listed = [...readFileSync(join(out, "sitemap.xml"), "utf8").matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1].slice(origin.length) || "/");
