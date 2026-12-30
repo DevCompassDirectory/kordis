@@ -41,7 +41,7 @@ Koppen breken in balans over de regels. Een paar woorden van een kop mogen het v
 
 ## 3. De kop en de voet
 
-**De kop** (E, O.13) staat bovenaan de pagina en schuift niet mee: geen vervaging en geen lijn eronder. Van links naar rechts: het woordmerk, de links Zo werkt het, Functies, Voor wie en Prijzen (15,5 pixels, gewicht 500, 30 pixels ertussen, 22 boven en onder), Inloggen als knop met een rand van 44 hoog, en de schakelaar voor licht en donker ernaast (B.2). Geen primaire actie in de kop. Voor wie opent een klein blad met drie gewone links. Passen de links niet meer op een regel, gemeten zoals menu.js, dan vouwen ze in het blad Menu: een knop met twee streepjes die een kruis worden, en een donker blad van 19 rem met grote links (18 tot 22 pixels), dat naar boven of naar beneden opent waar plaats is. In het blad staan ook Backstage (vanaf drie artikelen), Veelgestelde vragen, Contact en de schakelaar; Inloggen blijft ernaast als er plaats is.
+**De kop** (E, O.13) staat bovenaan de pagina en schuift niet mee: geen vervaging en geen lijn eronder. Van links naar rechts: het woordmerk, de links Zo werkt het, Functies, Voor wie, Prijzen en Backstage vanaf drie artikelen (sinds O.27; 15,5 pixels, gewicht 500, 30 pixels ertussen, 22 boven en onder), Inloggen als knop met een rand van 44 hoog, en de schakelaar voor licht en donker ernaast (B.2). Geen primaire actie in de kop. Voor wie opent een klein blad met drie gewone links. Passen de links niet meer op een regel, gemeten zoals menu.js, dan vouwen ze in het blad Menu: een knop met twee streepjes die een kruis worden, en een donker blad van 19 rem met grote links (18 tot 22 pixels), dat naar boven of naar beneden opent waar plaats is. In het blad staan ook Backstage (vanaf drie artikelen), Veelgestelde vragen, Contact en de schakelaar; Inloggen blijft ernaast als er plaats is.
 
 **Het woordmerk** is het woord Kordis in dezelfde letter, 20 pixels, gewicht 700, met ervoor het teken uit homepage E (sinds O.5): een vierkant van 26 pixels in effen paars met afgeronde hoeken en een K in drie lijnen. De K heeft de kleur van tekst op paars, wit in licht en bijna zwart in donker. Het tabicoon is hetzelfde teken met een witte K.
 
@@ -173,6 +173,17 @@ Voor KORDIS-DESIGN 7.2 en het register in COMPONENTS 1.6. Wat uit een paginadocu
 | De vaste afspraak | Concept, Voorgesteld, Wacht op handtekening, Getekend, Beeindigd | voorstel |
 | De uitvraag | Concept, Verstuurd, Gesloten, Ingetrokken | voorstel |
 | Een antwoord op een uitvraag | Wacht op antwoord, Toegewezen, Dit keer niet, Verlopen | voorstel |
+
+
+## 11. Lezen
+
+Backstage en een artikel (O.27, ARCHITECTUUR 3.162), naar voorbeelden van Assembly, Going en Obvious op Mobbin.
+
+- **De lijst.** Bovenaan de categorieen als pills van 36 pixels hoog, die niet breken; op een telefoon schuift de rij opzij. Daaronder het aantal en het zoeken. Het nieuwste artikel is een witte kaart met een dunne lijn (radius 16) en een beeld op Tint. De rest zijn rijen onder een lijn, zonder beeld: negen gelijke beelden lezen als een sjabloon.
+- **Het beeld.** Een uitleg met een voorbeeld toont het venster uit de app (`SiteWindow`). Een bericht krijgt het getekende beeld in paars en grijs, zonder gloed en zonder vervaging. Op een telefoon heeft de grote kaart geen beeld.
+- **Het artikel.** De kop is alleen tekst: kruimelpad, titel, inleiding en de feiten. De tekst in Public Sans op 17 pixels, hooguit 68 tekens per regel, tussenkoppen op 26 en 19, tabellen met lijnen. In het kort en Meer lezen zijn Tint-vlakken; Zo werkt dit in Kordis een wit vlak met een lijn. Geen label in hoofdletters en geen streep aan de zijkant.
+- **De zijbalk.** Op deze pagina als een lijst met een lijn, de plek waar je bent in paars. Over dit artikel als een lijst met lijnen, zonder kader.
+- **De nieuwsbrief** is een Tint-vlak, onder de lijst en onder een artikel.
 
 ---
 

@@ -1,14 +1,14 @@
 ---
 title: Wat je kunt doen bij Twijfel
 description: De uitkomst van een dossier is Twijfel. Dat is geen verbod en geen oordeel. Welke wegen er zijn, en wat elke weg betekent.
-version: "1.0"
-lastCheckedAt: 2026-12-20
+version: "1.1"
+lastCheckedAt: 2026-12-30
 example: outcomes
 related: [wat-een-dossier-is, zelfstandig-of-in-dienst]
 sources:
   - name: Kordis, Mensen en dossiers. Dit artikel beschrijft hoe Kordis werkt, niet een regel.
     url: /functies/mensen-en-dossiers
-    consultedAt: 2026-12-20
+    consultedAt: 2026-12-30
 ---
 
 Twijfel betekent dat drie of meer gezichtspunten in jullie antwoorden wijzen op werken in dienst. Het is geen verbod en geen uitspraak van een instantie. Kordis laat zien welke wegen er zijn en kiest er geen. Wat je besluit, komt met je naam en het tijdstip in het dossier.
@@ -28,7 +28,7 @@ Klopt het wel, dan zijn er vier wegen. En een vijfde: doorgaan.
 | In dienst nemen | een arbeidsovereenkomst, voor de duur van de klus of langer |
 | Afzien | deze inhuur gaat niet door |
 
-In een keten of bij bemiddeling is er nog een weg: rechtstreeks een overeenkomst sluiten, met een vergoeding voor de bemiddeling die voor iedereen zichtbaar is.
+In een keten is er nog een weg: het bedrijf bovenaan sluit zelf een overeenkomst met de persoon. Dan is er een dossier tussen dat bedrijf en de persoon, en geen schakel ertussen.
 
 ## Doorgaan
 

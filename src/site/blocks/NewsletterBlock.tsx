@@ -6,7 +6,7 @@ import { cx, focusRing } from "~/core/ui";
 import { NewsletterForm } from "~/site/forms/NewsletterForm";
 import { NEWSLETTER_ANCHOR, type NewsletterSource } from "~/site/newsletter";
 
-/** Blijf op de hoogte: the title, the line about once a month, and the form. */
+/** Blijf op de hoogte: the title, the line about once a month, and the form. As a row: a Tint band (O.27). */
 export function NewsletterBlock({ source, row = false }: { source: NewsletterSource; row?: boolean }) {
   const text = useText();
   return (
@@ -14,11 +14,11 @@ export function NewsletterBlock({ source, row = false }: { source: NewsletterSou
       id={source === "blog" ? NEWSLETTER_ANCHOR : undefined}
       data-newsletter={source}
       aria-labelledby={`newsletter-${source}`}
-      className={cx("scroll-mt-24 rounded-xl border border-border-subtle bg-surface-raised", row ? "p-6 md:p-8" : "p-4 lg:p-5")}
+      className={cx("scroll-mt-24 rounded-2xl", row ? "bg-surface-tint p-6 md:p-10" : "border border-border-subtle bg-surface-raised p-4 lg:p-5")}
     >
       <div className={cx(row && "md:grid md:grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] md:items-start md:gap-10")}>
         <div className="mb-4 flex items-start gap-3">
-          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-interactive-subtle text-interactive">
+          <span className="inline-flex size-9 shrink-0 items-center justify-center rounded-md bg-surface-raised text-interactive">
             <Bell className="size-[18px]" aria-hidden="true" />
           </span>
           <div className="min-w-0">

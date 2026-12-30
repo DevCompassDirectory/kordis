@@ -55,7 +55,7 @@ const loginClass = cx(
 );
 
 /**
- * The header of E (B.4, DESIGN-SITE 3): no sticky bar, no blur and no line. The wordmark, the four links,
+ * The header of E (B.4, DESIGN-SITE 3): no sticky bar, no blur and no line. The wordmark, the links (four, and Backstage from three articles),
  * Inloggen with a border and the switch of light and dark. It folds into the sheet Menu at the width where
  * the links really do not fit, measured as menu.js does, not at a fixed width.
  */

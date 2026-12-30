@@ -123,9 +123,9 @@ export function ProseParts({
                 <section
                   id={proseAnchors.summary}
                   data-summary=""
-                  className="mb-8 scroll-mt-24 rounded-xl border border-border-subtle border-l-[3px] border-l-interactive bg-interactive-subtle px-5 py-5 md:px-6"
+                  className="mb-8 scroll-mt-24 rounded-2xl bg-surface-tint px-5 py-5 md:px-7 md:py-6"
                 >
-                  <h2 className="mt-0! mb-2! text-[13px]! leading-5! font-semibold! tracking-[0.04em] text-interactive! uppercase">
+                  <h2 className="mt-0! mb-2! text-[15px]! leading-6! font-semibold! text-text-primary!">
                     {text("site.article.summary")}
                   </h2>
                   <div
@@ -158,10 +158,10 @@ export function ProseParts({
             id={proseAnchors[part.kind]}
             data-aside={part.kind}
             className={cx(
-              "my-8 scroll-mt-24 rounded-lg px-5 py-5 md:px-6",
+              "my-8 scroll-mt-24 rounded-2xl px-5 py-5 md:px-7 md:py-6",
               part.kind === "open"
                 ? "bg-surface-sunken"
-                : "border border-border-default border-l-[3px] border-l-interactive bg-surface-raised",
+                : "border border-border-subtle bg-surface-raised",
             )}
           >
             <h2 className="mt-0! mb-2! text-[17px]! leading-[1.4]! font-semibold">

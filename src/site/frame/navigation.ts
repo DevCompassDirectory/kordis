@@ -44,21 +44,24 @@ const features: NavGroup = {
 
 const blogShown = (postCount: number) => postCount >= BLOG_IN_MENU_FROM;
 
-/** The links in the header of E (B.4): Zo werkt het, Functies and Voor wie as small sheets, and Prijzen. Inloggen stands apart. */
-export function siteNavigation(): NavItem[] {
+/**
+ * The links in the header of E (B.4): Zo werkt het, Functies and Voor wie as small sheets, Prijzen, and Backstage
+ * from three articles (O.27, ARCHITECTUUR 3.162). Inloggen stands apart.
+ */
+export function siteNavigation(postCount = posts.length + learnArticles.length): NavItem[] {
   return [
     { key: "site.nav.how", to: onHome("hoe") },
     features,
     audience,
     { key: "site.nav.pricing", to: href("pricing") },
+    ...(blogShown(postCount) ? [{ key: "site.nav.blog" as const, to: href("blog") }] : []),
   ];
 }
 
-/** The links in the sheet Menu: those of the header, then Backstage from three posts, the questions and Contact. */
+/** The links in the sheet Menu: those of the header, with Backstage from three articles, then the questions and Contact. */
 export function sheetNavigation(postCount = posts.length + learnArticles.length): NavItem[] {
   return [
-    ...siteNavigation(),
-    ...(blogShown(postCount) ? [{ key: "site.nav.blog" as const, to: href("blog") }] : []),
+    ...siteNavigation(postCount),
     { key: "site.nav.faq", to: href("faq") },
     { key: "site.nav.contact", to: href("contact") },
   ];

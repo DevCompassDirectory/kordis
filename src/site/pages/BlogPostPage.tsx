@@ -12,7 +12,6 @@ import { ArticleSources } from "~/site/blocks/ArticleSources";
 import { ProseParts } from "~/core/content/Prose";
 import { ArticleToc, FactsBox } from "~/site/blocks/reading/ArticleAside";
 import { ArticleCard } from "~/site/blocks/reading/ArticleCard";
-import { ArticleCover } from "~/site/blocks/reading/ArticleCover";
 import { StaleNotice } from "~/site/blocks/StaleNotice";
 import { canonicalUrl, feedLink, noindex, pageMeta, siteTitle } from "~/site/seo";
 import { i18next } from "~/core/i18n/i18n";
@@ -122,7 +121,8 @@ export default function BlogPostPage() {
         ) : (
           entry.meta.aboutRules && <PostStale post={entry} />
         )}
-        <div data-article-hero="" className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12">
+        {/* The head is text only (O.27, like Obvious): the example from the app stands in Zo werkt dit in Kordis. */}
+        <div data-article-hero="">
           {guide ? (
             <ArticleHeader
               kind="learn"
@@ -147,9 +147,6 @@ export default function BlogPostPage() {
               blogHref={href("blog")}
             />
           )}
-          <div className="max-w-[400px]">
-            <ArticleCover icon={entryIcon(entry)} seed={entry.slug} size="large" />
-          </div>
         </div>
         <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_260px] lg:gap-14">
           <div className="flex min-w-0 flex-col gap-10">
@@ -179,7 +176,7 @@ export default function BlogPostPage() {
         {related.length > 0 && (
           <section id={guide ? "verwante-artikelen" : "verwante-berichten"} data-blog-related="" className="border-t border-border-subtle pt-8">
             <h2 className="m-0 text-[22px] leading-[1.25] font-[650]">{text(guide ? "site.article.related" : "site.post.related")}</h2>
-            <ul className="m-0 mt-5 grid list-none gap-5 p-0 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="m-0 mt-3 list-none border-b border-border-subtle p-0">
               {related.map((other: Entry) => (
                 <li key={other.slug}>
                   <ArticleCard
@@ -251,13 +248,13 @@ function PostPointer({ post }: { post: Post }) {
       to={pointer.href}
       data-post-pointer={pointer.kind}
       className={cx(
-        "group flex max-w-[68ch] items-center gap-4 rounded-xl border border-border-subtle border-l-[3px] border-l-interactive bg-interactive-subtle px-5 py-4 text-inherit no-underline",
+        "group flex max-w-[68ch] items-center gap-4 rounded-2xl bg-surface-tint px-5 py-4 text-inherit no-underline",
         focusRing,
       )}
     >
       <BookOpen className="size-5 shrink-0 text-interactive" aria-hidden="true" />
       <span className="flex flex-1 flex-col">
-        <span className="text-[13px] leading-5 font-semibold tracking-[0.04em] text-interactive uppercase">
+        <span className="text-[14px] leading-5 font-medium text-interactive">
           {text(pointer.kind === "guide" ? "site.post.guide" : "site.post.more")}
         </span>
         <span className="text-[17px] leading-[1.4] font-[650] text-text-primary group-hover:text-interactive">

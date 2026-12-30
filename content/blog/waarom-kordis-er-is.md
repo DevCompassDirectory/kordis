@@ -32,4 +32,4 @@ Kordis geeft geen oordeel en geen zekerheid over een controle. Het is geen bemid
 
 ## Waar het naartoe gaat
 
-We beginnen bij mensen en dossiers. Daarna komt de planning, en stap voor stap de rest van wat er bij een evenement komt kijken. Dat doen we samen met de bedrijven die nu meedoen aan de pilot. Wat zij nodig hebben, bepaalt mee wat er eerst komt.
+We begonnen bij mensen en dossiers. Inmiddels staat de planning er ook: uitvragen wie kan, inplannen en bevestigen. Stap voor stap komt de rest van wat er bij een evenement komt kijken. Dat doen we samen met de bedrijven die nu meedoen aan de pilot. Wat zij nodig hebben, bepaalt mee wat er eerst komt.

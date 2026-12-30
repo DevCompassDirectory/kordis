@@ -20,7 +20,7 @@ Uit de kop van de site, van een zoekmachine, of vanuit een vraagteken in de app.
 ## 3. Wat erop staat
 
 1. **Opening.** Titel, een zin, en een zoekveld dat de lijst filtert terwijl je typt.
-2. **De onderwerpen als groepen**, elk met zijn artikelen als kaarten: titel, een zin, leestijd en de datum van de laatste controle.
+2. **De onderwerpen als groepen**, elk met zijn artikelen als kaarten: titel, een zin, leestijd en de datum van de laatste controle. Sinds A22 staat dit in Backstage, en sinds O.27 als rijen (zie A22-A23 3).
 
 | Groep | Waarover |
 |---|---|

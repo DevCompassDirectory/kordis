@@ -175,10 +175,37 @@ describe("the overview (A22)", () => {
     expect(container.querySelectorAll('a[href^="/leren"]').length).toBe(0);
   });
 
+  it("in E: only the newest has a picture, the rest are rows; the categories are pills and the newsletter is under the list (O.27)", () => {
+    const { container } = renderUi(<BlogPage />);
+    expect(container.querySelectorAll("[data-blog-latest] [data-article-cover], [data-blog-latest] [data-example]").length).toBe(1);
+    expect(container.querySelectorAll("[data-blog-list] [data-article-cover], [data-blog-list] [data-example]").length).toBe(0);
+    expect(container.querySelectorAll("[data-blog-list] [data-article-card]").length).toBe(8);
+    for (const pill of container.querySelectorAll("[data-blog-category]")) expect(pill.className).toContain("whitespace-nowrap");
+    const list = container.querySelector("[data-blog-list]")!;
+    const newsletter = container.querySelector("[data-newsletter=blog]")!;
+    expect(list.compareDocumentPosition(newsletter) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(newsletter.id).toBe("nieuwsbrief");
+  });
+
+  it("show no fee for bemiddeling and do not say that planning is still to come (O.27, 0117)", () => {
+    for (const slug of [...guideSlugs, ...postSlugs]) {
+      const page = renderEntry(slug);
+      const words = ownText(page);
+      expect(words, slug).not.toMatch(/bemiddelingsvergoeding|vergoeding voor de bemiddeling|Daarna komt de planning/i);
+      document.body.innerHTML = "";
+    }
+    expect(ownText(renderEntry("waarom-kordis-er-is"))).toContain("Inmiddels staat de planning er ook");
+    document.body.innerHTML = "";
+    const dossier = renderEntry("wat-een-dossier-is");
+    expect(dossier.querySelector('[data-example="project-dossiers"]')).not.toBeNull();
+    expect(ownText(dossier)).toContain("De uitkomst, de antwoorden en de prijs van dat dossier ziet het niet.");
+    expect(dossier.querySelector("[data-article-hero] [data-article-cover]")).toBeNull();
+  });
+
   it("shows the day it was checked on an explanation and the day it was placed on a post", () => {
     const { container } = renderUi(<BlogPage />);
     const card = (slug: string) => container.querySelector(`[data-article-card][href="/blog/${slug}"]`)!.textContent!;
-    expect(card("twijfel")).toContain("Nagekeken op 20-12-2026");
+    expect(card("twijfel")).toContain("Nagekeken op 30-12-2026");
     expect(card("klus-in-duitsland")).not.toContain("Nagekeken");
   });
 
@@ -233,7 +260,7 @@ describe("an explanation in Backstage (A17)", () => {
   it("is an Article for search engines", () => {
     const ld = ldOf("twijfel") as { "@type": string; dateModified: string };
     expect(ld["@type"]).toBe("Article");
-    expect(ld.dateModified).toBe("2026-12-20");
+    expect(ld.dateModified).toBe("2026-12-30");
   });
 });
 

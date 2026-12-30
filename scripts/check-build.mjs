@@ -4,7 +4,8 @@
 //   while the site is closed for search engines every page says noindex, and vercel.json sends the header;
 //   once open, no prerendered page says noindex, and robots.txt points to the list of pages;
 //   the page for an unknown address always says noindex;
-//   the list of pages names exactly the pages that are built, and the feed has an item per entry;
+//   the list of pages names exactly the pages that are built, with the day an explanation was checked, and
+//   the feed has an item per entry;
 //   no script of a prerendered page contains the code that signs in;
 //   the letter is Public Sans with its licence, and Instrument Sans is gone;
 //   the CSS has no gradient between colours: E stands on flat paper (B.12), only a pattern of dots may stay.
@@ -65,6 +66,15 @@ if (existsSync(join(out, "sitemap.xml"))) {
   );
   for (const path of listed) if (!builtPaths.has(path)) fail(`sitemap.xml noemt ${path}, maar die pagina is niet gebouwd`);
   for (const path of builtPaths) if (!listed.includes(path)) fail(`sitemap.xml mist ${path}`);
+  // An explanation carries the day it was last checked as its date in the list (O.27).
+  const sitemap = readFileSync(join(out, "sitemap.xml"), "utf8");
+  for (const file of readdirSync(join(root, "content", "uitleg")).filter((name) => name.endsWith(".md"))) {
+    const head = /^---\n([\s\S]*?)\n---/.exec(readFileSync(join(root, "content", "uitleg", file), "utf8"))?.[1] ?? "";
+    const checked = String(parseYaml(head)?.lastCheckedAt ?? "").slice(0, 10);
+    const slug = file.replace(/\.md$/, "");
+    const lastmod = new RegExp(`<loc>[^<]*/blog/${slug}</loc>\\s*<lastmod>([^<]+)</lastmod>`).exec(sitemap)?.[1];
+    if (lastmod !== checked) fail(`sitemap.xml geeft /blog/${slug} de datum ${lastmod}, het artikel is nagekeken op ${checked}`);
+  }
 }
 
 if (existsSync(join(out, "feed.xml"))) {

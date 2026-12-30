@@ -2,62 +2,37 @@ import type { LucideIcon } from "lucide-react";
 import { cx } from "~/core/ui";
 
 /**
- * A drawn picture for an article: its icon in a circle, on a field of dots with a few shapes around it.
- * Drawn in code, as all pictures of the site (COMPONENTS 7.2). Only brand and neutral colours: green and
- * orange belong to the outcome of a dossier. The shapes move with the address, so each article has its own.
+ * A drawn picture for a post without an example from the app: its icon in a circle beside two calm cards,
+ * in purple and grey only (O.27). No glow and no blur. Drawn in code, as all pictures of the site (COMPONENTS
+ * 7.2). Green and orange belong to the outcome of a dossier. The cards move with the address.
  */
 export function ArticleCover({ icon: Icon, seed, size = "card" }: { icon: LucideIcon; seed: string; size?: "card" | "large" }) {
   const n = [...seed].reduce((sum, char) => (sum * 31 + char.charCodeAt(0)) % 9973, 7);
   const pick = (values: number[], shift: number) => values[(n >> shift) % values.length]!;
   const large = size === "large";
+  const card = "absolute rounded-lg border border-border-subtle bg-surface-raised";
+  const bar = "rounded-full bg-border-default";
   return (
     <div
       aria-hidden="true"
       data-article-cover=""
-      className={cx(
-        "relative isolate overflow-hidden rounded-lg border border-border-subtle bg-interactive-subtle",
-        large ? "aspect-[4/3] w-full" : "aspect-[16/9] w-full",
-      )}
+      className={cx("relative isolate w-full overflow-hidden rounded-xl bg-surface-tint-strong", large ? "aspect-[4/3]" : "aspect-[16/9]")}
     >
-      <div className="absolute inset-0 -z-10 bg-[radial-gradient(var(--border-default)_1px,transparent_1px)] [background-size:16px_16px] opacity-60" />
-      <div
-        className="absolute -z-10 rounded-full bg-interactive opacity-15 blur-2xl"
-        style={{
-          width: "55%",
-          height: "75%",
-          left: `${pick([5, 30, 50], 1)}%`,
-          top: `${pick([-20, 10, 30], 3)}%`,
-        }}
-      />
-      <div
-        className="absolute rounded-md border border-border-default bg-surface-raised shadow-sm"
-        style={{
-          width: "34%",
-          height: "26%",
-          left: `${pick([6, 10, 58], 2)}%`,
-          top: `${pick([12, 58, 64], 4)}%`,
-          rotate: `${pick([-6, -3, 4], 5)}deg`,
-        }}
+      <div className={card} style={{ width: "46%", height: "36%", left: `${pick([8, 12, 16], 1)}%`, top: `${pick([14, 18, 22], 2)}%` }}>
+        <div className={cx(bar, "mx-[9%] mt-[11%] h-[11%] w-[48%] bg-border-strong")} />
+        <div className={cx(bar, "mx-[9%] mt-[7%] h-[9%] w-[72%]")} />
+        <div className={cx(bar, "mx-[9%] mt-[5%] h-[9%] w-[60%]")} />
+      </div>
+      <div className={card} style={{ width: "40%", height: "30%", right: `${pick([8, 12, 16], 3)}%`, bottom: `${pick([12, 16, 20], 4)}%` }}>
+        <div className={cx(bar, "mx-[10%] mt-[12%] h-[11%] w-[56%]")} />
+        <div className={cx(bar, "mx-[10%] mt-[7%] h-[11%] w-[38%] bg-interactive-subtle")} />
+      </div>
+      <span
+        className={cx("absolute flex items-center justify-center rounded-full bg-interactive text-on-interactive", large ? "size-20" : "size-12")}
+        style={{ left: `${pick([52, 56, 60], 5)}%`, top: `${pick([18, 22, 26], 6)}%` }}
       >
-        <div className="m-[10%] h-[14%] w-1/2 rounded-full bg-border-strong" />
-        <div className="mx-[10%] h-[12%] w-3/4 rounded-full bg-border-default" />
-      </div>
-      <div
-        className="absolute rounded-full border-2 border-dashed border-interactive opacity-40"
-        style={{
-          width: "20%",
-          aspectRatio: "1",
-          left: `${pick([70, 74, 12], 6)}%`,
-          top: `${pick([8, 60, 14], 7)}%`,
-        }}
-      />
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span
-          className={cx("flex items-center justify-center rounded-full bg-interactive text-on-interactive shadow-md", large ? "size-24" : "size-14")}
-        >
-          <Icon className={large ? "size-11" : "size-7"} strokeWidth={1.75} />
-        </span>
-      </div>
+        <Icon className={large ? "size-9" : "size-6"} strokeWidth={1.75} />
+      </span>
     </div>
   );
 }

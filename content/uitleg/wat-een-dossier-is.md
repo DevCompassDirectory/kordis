@@ -1,14 +1,14 @@
 ---
 title: Wat een dossier is
 description: Een dossier is per persoon op een klus het overzicht van wat jullie afspraken en hoe er gewerkt wordt. Wat erin staat, en wat het wel en niet is.
-version: "1.0"
-lastCheckedAt: 2026-12-20
+version: "1.1"
+lastCheckedAt: 2026-12-30
 example: project-dossiers
 related: [zelfstandig-of-in-dienst, twijfel]
 sources:
   - name: Kordis, Mensen en dossiers. Dit artikel beschrijft hoe Kordis werkt, niet een regel.
     url: /functies/mensen-en-dossiers
-    consultedAt: 2026-12-20
+    consultedAt: 2026-12-30
 ---
 
 Een dossier in Kordis hoort bij een persoon op een klus. Er staat in wat jullie hebben afgesproken, hoe het werk is georganiseerd, welke kant dat op wijst en wie dat heeft beoordeeld. Het is een vastlegging van je eigen afweging. Het is geen keuring en geen zekerheid.
@@ -41,6 +41,12 @@ Elk antwoord beschrijft een situatie. Je kiest wat het beste past bij hoe het in
 - **Twijfel.** Drie of meer gezichtspunten wijzen op werken in dienst.
 
 Er staat altijd bij welke gezichtspunten het zijn. De grenzen tussen de drie zijn een keuze van Kordis en geen wettelijke grens.
+
+## In een keten
+
+Brengt een zzp'er zijn eigen mensen mee, of levert een crew-leverancier ze, dan is hij hun opdrachtgever. Met wie zelf zzp'er is, maakt hij het dossier, met de afspraken die hij met die persoon maakte. Elke schakel heeft zo zijn eigen dossier.
+
+Het bedrijf bovenaan ziet van wie er via hem op het project staan de naam, de rol, de dagen, of er een vereist certificaat ontbreekt en of er een vastgelegd dossier is. De uitkomst, de antwoorden en de prijs van dat dossier ziet het niet.
 
 ## Vastleggen
 

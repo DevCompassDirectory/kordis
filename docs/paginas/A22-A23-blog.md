@@ -42,8 +42,8 @@ Overheid en Wetgeving liggen dicht bij elkaar. Blijkt na een paar maanden dat be
 **A22, het overzicht**
 
 1. Titel en een zin.
-2. Het nieuwste bericht groot, de rest als kaarten: titel, een zin, datum en leestijd.
-3. De categorieen als rij bovenaan. Een categorie zonder berichten staat er niet. Leren staat in dezelfde rij en leidt naar A16.
+2. Het nieuwste bericht groot, als witte kaart met een beeld: het venster van zijn voorbeeld uit de app, of anders een getekend beeld in paars en grijs. Op een telefoon zonder beeld, zodat de titel bovenaan staat. De rest als rijen onder een lijn, zonder beeld: categorie, titel, een zin, datum en leestijd (O.27, ARCHITECTUUR 3.162).
+3. De categorieen als rij van rustige pills bovenaan, die niet breken en op een telefoon opzij schuiven. Het zoeken staat eronder, naast het aantal. De nieuwsbrief is een Tint-vlak onder de lijst. Een categorie zonder berichten staat er niet. Leren staat in dezelfde rij en leidt naar A16.
 4. Het formulier voor de nieuwsbrief.
 
 **A23, een bericht**

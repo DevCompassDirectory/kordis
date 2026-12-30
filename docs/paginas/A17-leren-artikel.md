@@ -23,7 +23,7 @@ Van het overzicht (A16), een zoekmachine of een vraagteken in de app. Daarna ter
 2. **Het antwoord in het kort.** Twee of drie zinnen bovenaan, voor wie niet verder leest.
 3. **De tekst.** Met tussenkoppen, korte alinea's, waar het helpt een voorbeeld uit de sector of een tabel.
 4. **Wat niet vaststaat.** Een apart blok als de regel nog verandert of als bronnen elkaar tegenspreken.
-5. **Zo werkt dit in Kordis.** Een apart blok, duidelijk gescheiden van de uitleg, met een beeld uit de app.
+5. **Zo werkt dit in Kordis.** Een apart blok, duidelijk gescheiden van de uitleg, met een beeld uit de app. Sinds O.27 is dit de enige plek van het beeld: de kop van een artikel is alleen tekst, In het kort een Tint-vlak zonder label in hoofdletters, en de inhoud in de zijbalk een lijst met een lijn.
 6. **Bronnen.** Een lijst met naam, link en de datum waarop wij hem raadpleegden.
 7. **Verwante artikelen**, hooguit drie.
 8. **Onderaan:** dit is uitleg en geen advies.

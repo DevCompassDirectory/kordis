@@ -572,7 +572,7 @@ Leren is bij V.14 opgegaan in Backstage (3.28). Wat hieronder over het overzicht
 | De schrijver | Kordis, bij alle artikelen, besloten door Pascal op 20-12. `author` mag weg uit de kop: dan staat er Kordis, bij een uitleg en bij een bericht. De uitleg toont nu ook Door Kordis. Voor zoekmachines is de schrijver een organisatie |
 | Gedeelde bouwstenen | `ArticleCard`, `ArticleCover`, `ArticleToc` en `FactsBox` in `site/blocks/reading/` |
 | Verouderd | een uitleg een half jaar nadat hij is nagekeken; een bericht over regels een half jaar na de datum, met de link naar de uitleg. Een ander bericht nooit |
-| Het menu | Backstage staat in het menu vanaf drie artikelen, geteld uit beide mappen. Leren staat er niet meer in |
+| Het menu | Backstage staat in de kop en in het menu vanaf drie artikelen, geteld uit beide mappen (in de kop sinds O.27, 3.162). Leren staat er niet meer in |
 | Zoekmachines | een uitleg als Article met de dag waarop hij is nagekeken, een bericht als BlogPosting met de schrijver en de datum |
 
 ### 3.29 Bij stap V.15
@@ -2916,3 +2916,12 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Rechtstreeks contracteren blijft** als antwoord op de eerste ketenvraag (DOSSIER 7.2) en als uitweg in het dossier (`contract_directly`), nu zonder vergoeding: het eindbedrijf nodigt de persoon zelf uit.
 - **De sjablonen blijven zoals ze zijn.** Versie 2027.1 en 2027.1.1 van de opdrachtbevestiging hebben het blok Bemiddeling; een versie verandert nooit (3.106). De voorwaarde `bemiddeling` is altijd onwaar, dus het blok komt nooit in een document. Een volgende versie laat het weg.
 - **Een vraag voor de jurist**: of het bedrijf bovenaan voor zijn eigen zorgplicht iets van de afspraken in de keten moet kunnen zien (ACTIES-PASCAL).
+
+### 3.162 Backstage en de artikelen in E (30-12, O.27)
+
+- **Een beeld alleen bij het nieuwste artikel** (de Taste-check van 30-12): negen gelijke getekende beelden lazen als een sjabloon. De rest staat als rijen onder een lijn, zoals bij Going op Mobbin. Een uitleg met een voorbeeld toont het venster uit de app, geen verzonnen beeld; een bericht het getekende beeld in paars en grijs, zonder gloed. Op een telefoon heeft de grote kaart geen beeld, zodat de titel in het eerste scherm staat.
+- **De categorieen boven de lijst**, als pills op een rij, met het zoeken eronder naast het aantal (zoals Assembly). De zijbalk met een kader is weg; de nieuwsbrief is een Tint-vlak onder de lijst, met het anker `nieuwsbrief`.
+- **De kop van een artikel is alleen tekst** (zoals Obvious). Het voorbeeld uit de app staat op een plek: in Zo werkt dit in Kordis, dus niet nog eens in de kop. Geen labels in hoofdletters en geen streep aan de zijkant van een vlak.
+- **De artikelen volgen het nieuwe model.** Waarom Kordis er is zegt dat de planning er staat. Wat een dossier is kreeg een deel In een keten (3.161), Wat je kunt doen bij Twijfel noemt geen bemiddelingsvergoeding meer; die twee uitleggen zijn versie 1.1, nagekeken op 30-12. Een bericht houdt zijn datum: het staat op de dag dat het verscheen. De zes andere artikelen zijn nagelopen op planning, uitvraag, keten en toegang en klopten.
+- **`check:build` vergelijkt de datum van elke uitleg in de lijst van pagina's met zijn controledatum.**
+- **Backstage staat ook in de kop** (Pascal, 30-12), als vijfde link na Prijzen, met dezelfde regel als het menu: vanaf drie artikelen. Op een laptop stond hij alleen in de voet. De kop meet of de links passen en klapt anders in tot Menu, zodat niets op twee regels komt; met vijf links staat alles op een regel vanaf 960 pixels breed. Dit wijzigt de kop van B.4.

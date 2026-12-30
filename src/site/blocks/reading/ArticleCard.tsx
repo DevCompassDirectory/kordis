@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react";
 import { ArrowRight } from "lucide-react";
+import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "~/core/ui";
@@ -8,65 +9,75 @@ import { ArticleCover } from "./ArticleCover";
 export interface ArticleCardProps {
   title: string;
   summary: string;
-  /** The line under the text: reading time and the day it was checked (Leren) or posted (Backstage). */
+  /** The line under the text: reading time and the day it was checked (an explanation) or posted (a post). */
   facts: string;
   href: string;
-  /** The group, already a text, with its icon. */
+  /** The category, already a text. */
   topic: string;
   icon: LucideIcon;
   seed: string;
+  /** The newest article at the top of Backstage: large, with a picture beside the text. */
   featured?: boolean;
-  /** The label of a featured card: Uitgelicht in Leren, Nieuwste in Backstage. */
+  /** The picture of a featured article: the window of its example from the app. Without it, the drawn cover. */
+  media?: ReactNode;
+  /** The label of a featured article: Nieuwste. */
   featuredLabel?: string;
-  /** The words of the link on a featured card. */
+  /** The words of the link on a featured article. */
   readLabel?: string;
 }
 
 /**
- * An article or a post as a card (COMPONENTS 7.3): a drawn picture, the group or category, the title, a
- * sentence, and a line with the reading time and a day (A16 3, A22-A23 3). Featured: large, the picture beside the text.
+ * An article or a post (COMPONENTS 7.3, O.27). Featured: a white card with a thin line, the picture beside the
+ * text. Otherwise a row under a line, without a picture: the category, the title, a sentence and the facts.
+ * Nine of the same pictures read as a template (the Taste check of 30-12), so only the large one has one.
  */
-export function ArticleCard({ title, summary, facts, href, topic, icon, seed, featured = false, featuredLabel, readLabel }: ArticleCardProps) {
+export function ArticleCard({ title, summary, facts, href, topic, icon, seed, featured = false, media, featuredLabel, readLabel }: ArticleCardProps) {
   const text = useText();
+  if (!featured) {
+    return (
+      <Link
+        to={href}
+        data-article-card=""
+        className={cx(
+          "group grid gap-x-10 gap-y-1.5 rounded-sm border-t border-border-subtle py-6 text-inherit no-underline md:grid-cols-[minmax(0,12rem)_minmax(0,1fr)]",
+          focusRing,
+        )}
+      >
+        <p className="m-0 text-[14px] leading-6 font-medium text-interactive">{topic}</p>
+        <div className="min-w-0">
+          <h3 className="m-0 text-[19px] leading-[1.35] font-[650] text-text-primary group-hover:text-interactive">{title}</h3>
+          <p className="m-0 mt-1.5 max-w-[62ch] text-[15px] leading-[1.6] text-text-secondary">{summary}</p>
+          <p className="m-0 mt-2.5 text-[13px] leading-5 text-text-muted tabular-nums">{facts}</p>
+        </div>
+      </Link>
+    );
+  }
   return (
     <Link
       to={href}
       data-article-card=""
-      data-featured={featured ? "" : undefined}
+      data-featured=""
       className={cx(
-        "group flex h-full flex-col overflow-hidden rounded-xl border border-border-subtle bg-surface-raised text-inherit no-underline transition-[border-color] duration-200 hover:border-border-strong motion-reduce:transition-none",
-        featured && "md:grid md:grid-cols-[1.1fr_1fr]",
+        "group grid overflow-hidden rounded-2xl border border-border-subtle bg-surface-raised text-inherit no-underline transition-[border-color] duration-200 hover:border-border-strong motion-reduce:transition-none md:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]",
         focusRing,
       )}
     >
-      <div className={cx("p-3", featured ? "md:p-4" : "pb-0")}>
-        <ArticleCover icon={icon} seed={seed} size={featured ? "large" : "card"} />
-      </div>
-      <div className={cx("flex flex-1 flex-col p-5", featured && "md:justify-center md:p-8")}>
-        <p className="m-0 flex flex-wrap items-center gap-2 text-[13px] leading-5 font-medium text-interactive">
-          {featured && (
-            <span data-featured-label="" className="rounded-full bg-interactive px-2.5 py-0.5 text-[12px] text-on-interactive">
-              {featuredLabel ?? text("site.blog.latest")}
-            </span>
-          )}
+      {/* On a phone the picture would push the title far down: the text comes first, without a picture. */}
+      <div className="hidden min-w-0 bg-surface-tint p-6 md:block">{media ?? <ArticleCover icon={icon} seed={seed} size="large" />}</div>
+      <div className="flex flex-col justify-center p-6 md:p-8">
+        <p className="m-0 flex flex-wrap items-center gap-2 text-[14px] leading-5 font-medium text-interactive">
+          <span data-featured-label="" className="rounded-full bg-interactive px-2.5 py-0.5 text-[12px] whitespace-nowrap text-on-interactive">
+            {featuredLabel ?? text("site.blog.latest")}
+          </span>
           <span>{topic}</span>
         </p>
-        <h3
-          className={cx(
-            "m-0 mt-2 font-[650] text-text-primary group-hover:text-interactive",
-            featured ? "text-[clamp(22px,2.4vw,30px)] leading-[1.2]" : "text-[18px] leading-[1.3]",
-          )}
-        >
-          {title}
-        </h3>
-        <p className={cx("m-0 mt-2 flex-1 text-text-secondary", featured ? "text-[16px] leading-[1.6]" : "text-[15px] leading-[1.55]")}>{summary}</p>
-        <p className="m-0 mt-4 flex items-center justify-between gap-3 text-[13px] leading-5 text-text-muted">
+        <h3 className="m-0 mt-3 text-[clamp(24px,2.4vw,32px)] leading-[1.2] font-[650] text-text-primary group-hover:text-interactive">{title}</h3>
+        <p className="m-0 mt-3 text-[16px] leading-[1.6] text-text-secondary">{summary}</p>
+        <p className="m-0 mt-5 flex flex-wrap items-center justify-between gap-3 text-[13px] leading-5 text-text-muted tabular-nums">
           <span>{facts}</span>
-          {featured && (
-            <span className="hidden items-center gap-1 font-medium text-interactive md:inline-flex">
-              {readLabel ?? text("site.blog.read")} <ArrowRight className="size-4" aria-hidden="true" />
-            </span>
-          )}
+          <span className="inline-flex items-center gap-1 font-medium text-interactive">
+            {readLabel ?? text("site.blog.read")} <ArrowRight className="size-4" aria-hidden="true" />
+          </span>
         </p>
       </div>
     </Link>

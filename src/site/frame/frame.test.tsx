@@ -2,7 +2,7 @@ import { act, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
-import { footerNavigation, sheetNavigation } from "./navigation";
+import { footerNavigation, sheetNavigation, siteNavigation } from "./navigation";
 import { PrimaryCta, primaryAction } from "./PrimaryCta";
 import { SiteFrame } from "./SiteFrame";
 
@@ -56,7 +56,7 @@ describe("PrimaryCta", () => {
 });
 
 describe("SiteFrame", () => {
-  it("has the four links of the header and Inloggen, the switch, and no primary action", () => {
+  it("has the five links of the header and Inloggen, the switch, and no primary action", () => {
     stubReducedMotion(true);
     renderUi(
       <SiteFrame>
@@ -71,7 +71,8 @@ describe("SiteFrame", () => {
     expect(within(header).getByRole("link", { name: "Prijzen" })).toHaveAttribute("href", "/prijzen");
     expect(within(header).getAllByRole("link", { name: "Inloggen" })[0]).toHaveAttribute("href", "/inloggen");
     expect(within(header).getByRole("button", { name: "Wissel tussen licht en donker" })).toBeInTheDocument();
-    for (const name of ["Backstage", "Veelgestelde vragen", "Contact"]) expect(within(header).queryByRole("link", { name })).toBeNull();
+    expect(within(header).getByRole("link", { name: "Backstage" })).toHaveAttribute("href", "/blog");
+    for (const name of ["Veelgestelde vragen", "Contact"]) expect(within(header).queryByRole("link", { name })).toBeNull();
     expect(document.querySelector("header [data-cta]")).toBeNull();
     expect(screen.getByRole("banner")).not.toHaveClass("sticky");
     expect(screen.getAllByRole("link", { name: "Kordis, naar de voorpagina" })[0]).toHaveAttribute("href", "/");
@@ -107,12 +108,15 @@ describe("SiteFrame", () => {
     expect(footer).toHaveTextContent("Kordis is een handelsnaam van Meers EventSupport.");
   });
 
-  it("names the link to #pilot after the setting, and puts Backstage in the sheet and the footer only from three posts", () => {
+  it("names the link to #pilot after the setting, and puts Backstage in the header, the sheet and the footer only from three articles", () => {
     const pilot = (mode: "pilot" | "open") => footerNavigation(0, mode)[0]!.children.find((link) => link.to === "/#pilot")!.key;
     expect(pilot("pilot")).toBe("site.footer.pilot");
     expect(pilot("open")).toBe("site.footer.pilot.open");
     expect(sheetNavigation(2).some((item) => item.key === "site.nav.blog")).toBe(false);
     expect(sheetNavigation(3).some((item) => item.key === "site.nav.blog")).toBe(true);
+    expect(siteNavigation(2).some((item) => item.key === "site.nav.blog")).toBe(false);
+    expect(siteNavigation(3).map((item) => item.key).slice(-2)).toEqual(["site.nav.pricing", "site.nav.blog"]);
+    expect(sheetNavigation(3).filter((item) => item.key === "site.nav.blog")).toHaveLength(1);
     expect(footerNavigation(3)[0]!.children.some((link) => link.key === "site.nav.blog")).toBe(true);
     expect(footerNavigation(2)[0]!.children.some((link) => link.key === "site.nav.blog")).toBe(false);
   });
