@@ -1,7 +1,7 @@
 // D3 Ondertekenen, /ondertekenen/:token (D00, D3, ARCHITECTUUR 3.73). Opened from the mail, without an
 // account: opening the link is what ties the signature to his address. Everything comes from
 // get-signing-by-token and submit-signature. After signing the same link shows that he signed, with the
-// document to keep.
+// document to keep. In E (O.34): the narrow frame, one column, as proef/sven/tekenen.html.
 import "~/core/i18n/signing";
 import { useEffect, useState } from "react";
 import { useParams } from "react-router";
@@ -62,7 +62,7 @@ export default function SignLinkPage() {
   else state = { kind: "invalid" };
 
   return (
-    <LinkPageFrame page="D3" signedInAs={signedInAs} wide={view?.state === "open"}>
+    <LinkPageFrame page="D3" signedInAs={signedInAs} bare={view?.state === "open"}>
       <LinkPage state={state}>
         {view?.state === "open" && <SignDocument doc={view.signing} who={{ token }} onOpenFile={() => void openFile()} onChanged={reload} />}
       </LinkPage>

@@ -2986,3 +2986,10 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Alleen Accepteren** (Pascal, 30-12). De knop Accepteren en akkoord met deze afspraak (D05 9.2, 19-12) gaat weg, met `intro.acceptWithTerms` en `intro.acceptNote`. Onder de voorwaarden staat `intro.worker.termsNote`: ze worden pas een vaste afspraak als jullie allebei tekenen. Akkoord en tekenen gebeurt op F9 of E12. `accept-connection` kan nog accepteren met `agreeProposalId`; de pagina vraagt het niet meer.
 - **De vorm** is die van D1 (3.168): wie uitnodigt, het lichtpaarse vlak, de StickyActionBar in de pagina met `wide="static"`, de titel in de tab. Een melding of de keuze van het bedrijf staat boven de balk; in de balk alleen Niet nu (of Dit is niet voor ons) en de ene knop.
 
+### 3.171 Ondertekenen via de link in E (30-12, O.34)
+
+- **Een kolom in het smalle frame, zonder kaart eromheen.** `LinkPageFrame` kreeg `bare`: de breedte van 640 zonder de witte kaart, voor inhoud die zelf kaarten heeft, zodat er nooit een kaart in een kaart staat. D3 gebruikt hem als het document open is; de standen van de link houden de kaart.
+- **De kop** is die van D1 en D5: de initialen van het bedrijf, de titel, waar het bij hoort en de soort als pill. De paarse kop (`InviteHead`) staat niet meer op D3. In de app (G2, `inApp`) blijft alles zoals het was, met de twee kolommen.
+- **Akkoord en tekenen** is de knop bij een vaste afspraak (`sign.submit.standing`), hier en in de app. De rij van O.34 en B.30 spraken elkaar tegen over wanneer; het is alleen een andere naam voor dezelfde knop, dus kwam hij in O.34. B.30 is bijgewerkt.
+- **Wat er wordt vastgelegd** (`sign.what`) staat in een regel die uitklapt, met wat een handtekening hier is en de lijst uit `CommitRecords` (D3 3.5). Ik teken niet is een tekstlink onder de knop.
+

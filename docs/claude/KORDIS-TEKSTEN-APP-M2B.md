@@ -574,7 +574,8 @@ De terug-link noemt het project, want Dossiers bovenaan gaat naar het overzicht 
 | `sign.agree.error` | Vink aan dat je het document hebt gelezen. |
 | `sign.unread` | Je bent nog niet onderaan het document geweest. Heb je het gelezen? |
 | `sign.submit` | Ondertekenen |
-| `sign.what` | Wat een handtekening hier is |
+| `sign.submit.standing` | Akkoord en tekenen |
+| `sign.what` | Wat er wordt vastgelegd |
 | `sign.what.body` | Je akkoord met een klik, vastgelegd met de gegevens hieronder. Geen getekende krabbel: die voegt geen bewijs toe. |
 | `sign.done.title` | Je hebt getekend |
 | `sign.done.body` | Op {date}. Bewaar het document met het bewijsblad. |

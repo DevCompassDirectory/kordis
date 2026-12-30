@@ -31,6 +31,16 @@ describe("LinkPageFrame (O.31)", () => {
     expect(card.className).not.toMatch(/shadow/);
   });
 
+  it("bare keeps the narrow width without the card, so content with its own cards is never a card in a card", () => {
+    const { container } = renderUi(
+      <LinkPageFrame page="D3" bare>
+        <p>inhoud</p>
+      </LinkPageFrame>,
+    );
+    expect(container.querySelector("[data-link-card]")).toBeNull();
+    expect(container.querySelector("main")!.className).toContain("max-w-[640px]");
+  });
+
   it("puts the action in the StickyActionBar, which stays under the content on a wide screen", () => {
     renderUi(
       <LinkPageFrame page="D4" action={<button>Antwoord versturen</button>} actionSummary={{ strong: "1 van 3 shifts beantwoord" }}>

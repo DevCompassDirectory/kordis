@@ -20,6 +20,11 @@ export interface LinkPageFrameProps {
    * invitation and two columns (D.8, ARCHITECTUUR 3.140). The states of the link (expired, used) keep the card.
    */
   wide?: boolean;
+  /**
+   * Narrow, but without the card around it: for content that brings its own cards on the paper, such as a document
+   * to sign (O.34), so there is never a card in a card. The states of the link keep the card.
+   */
+  bare?: boolean;
   children: ReactNode;
 }
 
@@ -29,7 +34,8 @@ export interface LinkPageFrameProps {
  * thin line and no shadow, the action in the StickyActionBar, and a footer with the line of the site.
  * The browser does not pass the address, with its token, on to other sites (D00 5).
  */
-export function LinkPageFrame({ page, signedInAs, action, actionSummary, wide = false, children }: LinkPageFrameProps) {
+export function LinkPageFrame({ page, signedInAs, action, actionSummary, wide = false, bare = false, children }: LinkPageFrameProps) {
+  const card = !wide && !bare;
   const text = useText();
   const width = wide ? "max-w-[1040px]" : "max-w-[640px]";
   const footerLink = cx("rounded-sm text-[14px] font-medium text-text-secondary underline-offset-2 hover:text-text-primary", focusRing);
@@ -43,7 +49,7 @@ export function LinkPageFrame({ page, signedInAs, action, actionSummary, wide = 
         </div>
       </header>
       <main className={cx("mx-auto flex w-full flex-1 flex-col px-5", width, wide ? "py-5 sm:py-8" : "py-8 sm:py-12")}>
-        <div data-link-card={wide ? undefined : ""} className={wide ? "min-w-0" : "rounded-[16px] border border-border-subtle bg-surface p-6 sm:p-8"}>
+        <div data-link-card={card ? "" : undefined} className={card ? "rounded-[16px] border border-border-subtle bg-surface p-6 sm:p-8" : "min-w-0"}>
           {children}
         </div>
         {action && (

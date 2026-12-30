@@ -26,8 +26,7 @@ const doc = (extra: Record<string, unknown> = {}) => ({
   orgName: "Podium Noord",
   projectName: null,
   agreementName: "Geluid",
-  bodyMd:
-    "# Vaste afspraak Geluid\n\n## 1. Partijen\n\nPodium Noord en Sven Rigging. <script>alert(1)</script>",
+  bodyMd: "# Vaste afspraak Geluid\n\n## 1. Partijen\n\nPodium Noord en Sven Rigging. <script>alert(1)</script>",
   fileHash: HASH,
   status: "awaiting_signature",
   signerName: "Sven de Vries",
@@ -55,9 +54,7 @@ const doc = (extra: Record<string, unknown> = {}) => ({
   ...extra,
 });
 
-function functions(
-  answer: (name: string, body: Record<string, unknown>) => unknown,
-) {
+function functions(answer: (name: string, body: Record<string, unknown>) => unknown) {
   const calls: Array<{ name: string; body: Record<string, unknown> }> = [];
   vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
@@ -145,22 +142,13 @@ describe("D3 tekenen met de link", () => {
     expect(document.querySelector("[data-sign-text] script")).toBeNull();
     expect(screen.getByText(/<script>/)).toBeTruthy();
     // A long word, such as the kenmerk of the dossier, breaks inside the card instead of widening a phone.
-    expect(
-      document.querySelector("[data-sign-text] [data-sign-body]")!.className,
-    ).toContain("[overflow-wrap:anywhere]");
+    expect(document.querySelector("[data-sign-text] [data-sign-body]")!.className).toContain("[overflow-wrap:anywhere]");
     // Wie er tekent: per person a line with the name and, beside it, signed with the day or not yet.
-    const signers = [
-      ...document.querySelectorAll("[data-signers] [data-list-lead]"),
-    ].map((row) => row.closest("li")!.textContent);
-    expect(signers).toEqual([
-      expect.stringContaining("Petra Planner"),
-      expect.stringContaining("Sven de Vries"),
-    ]);
+    const signers = [...document.querySelectorAll("[data-signers] [data-list-lead]")].map((row) => row.closest("li")!.textContent);
+    expect(signers).toEqual([expect.stringContaining("Petra Planner"), expect.stringContaining("Sven de Vries")]);
     expect(signers[0]).toContain("Getekend op 01-06-2099");
     expect(signers[1]).toContain("Nog niet getekend");
-    expect(document.body.textContent!.indexOf("1. Partijen")).toBeLessThan(
-      document.body.textContent!.indexOf("Ondertekenen"),
-    );
+    expect(document.body.textContent!.indexOf("1. Partijen")).toBeLessThan(document.body.textContent!.indexOf("Akkoord en tekenen"));
   });
 
   it("ondertekenen vraagt het vinkje, zegt wat er wordt vastgelegd, en stuurt naam en kenmerk met het token", async () => {
@@ -174,27 +162,24 @@ describe("D3 tekenen met de link", () => {
           data: { signedAt: "2099-06-02T09:00:00Z", complete: true },
         };
       }
-      return signed
-        ? openLink({ status: "signed", signedAt: "2099-06-02T09:00:00Z" })
-        : openLink();
+      return signed ? openLink({ status: "signed", signedAt: "2099-06-02T09:00:00Z" }) : openLink();
     });
     const { user } = open(`/ondertekenen/${TOKEN}`, { user: null });
-    await screen.findByRole("button", { name: "Ondertekenen" });
-    expect(document.querySelector("[data-record='name']")!.textContent).toBe(
-      "Je naam: Sven de Vries",
-    );
-    expect(document.querySelector("[data-record='email']")!.textContent).toBe(
-      "Je e-mailadres: sven@rigging.nl",
-    );
+    await screen.findByRole("button", { name: "Akkoord en tekenen" });
+    expect(document.querySelector("[data-record='name']")!.textContent).toBe("Je naam: Sven de Vries");
+    expect(document.querySelector("[data-record='email']")!.textContent).toBe("Je e-mailadres: sven@rigging.nl");
     expect(screen.getByText("Het adres van je verbinding")).toBeTruthy();
     expect(screen.getByText("Het kenmerk van het document")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
-    expect(
-      await screen.findByText("Vink aan dat je het document hebt gelezen."),
-    ).toBeTruthy();
+    // O.34: what is recorded stands in one line that opens, closed until he opens it.
+    const what = document.querySelector("[data-sign-what] details")!;
+    expect(what.hasAttribute("open")).toBe(false);
+    expect(what.querySelector("summary")!.textContent).toBe("Wat er wordt vastgelegd");
+    expect(what.querySelector("[data-record='name']")).not.toBeNull();
+    await user.click(screen.getByRole("button", { name: "Akkoord en tekenen" }));
+    expect(await screen.findByText("Vink aan dat je het document hebt gelezen.")).toBeTruthy();
     expect(calls.some((c) => c.name === "submit-signature")).toBe(false);
     await user.click(screen.getByRole("checkbox"));
-    await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
+    await user.click(screen.getByRole("button", { name: "Akkoord en tekenen" }));
     expect(await screen.findByText("Je hebt getekend")).toBeTruthy();
     expect(calls.find((c) => c.name === "submit-signature")!.body).toEqual({
       token: TOKEN,
@@ -202,10 +187,30 @@ describe("D3 tekenen met de link", () => {
       name: "Sven de Vries",
       documentHash: HASH,
     });
-    expect(
-      screen.getByRole("button", { name: "Document bewaren" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Document bewaren" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Akkoord en tekenen" })).toBeNull();
+  });
+
+  it("in E: de kop met wie vraagt, een kolom in het smalle frame, en de titel in de tab (O.34)", async () => {
+    functions(() => openLink());
+    open(`/ondertekenen/${TOKEN}`, { user: null });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt je om te tekenen" });
+    expect(document.title).toBe("Podium Noord vraagt je om te tekenen | Kordis");
+    expect(document.querySelector("[data-sign-head] [data-pill]")!.textContent).toBe("Vaste afspraak");
+    expect(document.querySelector("main")!.className).toContain("max-w-[640px]");
+    expect(document.querySelector("[data-link-card]")).toBeNull();
+    // Who signs, then the text, then the form: one column.
+    const [signers, body, form] = ["[data-signers]", "[data-sign-text]", "[data-sign-form]"].map((s) => document.querySelector(s)!) as [Element, Element, Element];
+    expect(signers.compareDocumentPosition(body) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(body.compareDocumentPosition(form) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Ondertekenen" })).toBeNull();
+  });
+
+  it("een opdrachtbevestiging tekent met Ondertekenen, een vaste afspraak met Akkoord en tekenen", async () => {
+    functions(() => openLink({ kind: "agreement", projectName: "Andre Rieu" }));
+    open(`/ondertekenen/${TOKEN}`, { user: null });
+    expect(await screen.findByRole("button", { name: "Ondertekenen" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Akkoord en tekenen" })).toBeNull();
   });
 
   it("niet onderaan geweest: de eerste klik vraagt of hij het heeft gelezen", async () => {
@@ -226,34 +231,20 @@ describe("D3 tekenen met de link", () => {
     );
     const { user } = open(`/ondertekenen/${TOKEN}`, { user: null });
     await user.click(await screen.findByRole("checkbox"));
-    await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
-    expect(
-      await screen.findByText(
-        "Je bent nog niet onderaan het document geweest. Heb je het gelezen?",
-      ),
-    ).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Akkoord en tekenen" }));
+    expect(await screen.findByText("Je bent nog niet onderaan het document geweest. Heb je het gelezen?")).toBeTruthy();
     expect(calls.some((c) => c.name === "submit-signature")).toBe(false);
-    await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
-    await waitFor(() =>
-      expect(calls.some((c) => c.name === "submit-signature")).toBe(true),
-    );
+    await user.click(screen.getByRole("button", { name: "Akkoord en tekenen" }));
+    await waitFor(() => expect(calls.some((c) => c.name === "submit-signature")).toBe(true));
   });
 
   it("een veranderd document wordt geweigerd met wat hij moet doen", async () => {
     vi.stubGlobal("IntersectionObserver", undefined);
-    functions((name) =>
-      name === "submit-signature"
-        ? { ok: false, error: { code: "conflict", reason: "changed" } }
-        : openLink(),
-    );
+    functions((name) => (name === "submit-signature" ? { ok: false, error: { code: "conflict", reason: "changed" } } : openLink()));
     const { user } = open(`/ondertekenen/${TOKEN}`, { user: null });
     await user.click(await screen.findByRole("checkbox"));
-    await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
-    expect(
-      await screen.findByText(
-        "Het document is veranderd sinds je het opende. Laad de pagina opnieuw.",
-      ),
-    ).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Akkoord en tekenen" }));
+    expect(await screen.findByText("Het document is veranderd sinds je het opende. Laad de pagina opnieuw.")).toBeTruthy();
   });
 
   it("ik teken niet, met een reden die leeg mag blijven", async () => {
@@ -266,19 +257,11 @@ describe("D3 tekenen met de link", () => {
       return openLink(declined ? { declinedAt: "2099-06-02T09:00:00Z" } : {});
     });
     const { user } = open(`/ondertekenen/${TOKEN}`, { user: null });
-    await user.click(
-      await screen.findByRole("button", { name: "Ik teken niet" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Ik teken niet" }));
     const dialog = await screen.findByRole("dialog");
     await user.type(within(dialog).getByLabelText(/Reden/), "Eerst bellen");
-    await user.click(
-      within(dialog).getByRole("button", { name: "Ik teken niet" }),
-    );
-    expect(
-      await screen.findByText(
-        "Je hebt niet getekend. Podium Noord krijgt een bericht.",
-      ),
-    ).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Ik teken niet" }));
+    expect(await screen.findByText("Je hebt niet getekend. Podium Noord krijgt een bericht.")).toBeTruthy();
     expect(calls.find((c) => c.name === "submit-signature")!.body).toEqual({
       token: TOKEN,
       action: "decline",
@@ -292,23 +275,13 @@ describe("D3 tekenen met de link", () => {
       data: { state: "expired", sender: "Podium Noord" },
     }));
     open(`/ondertekenen/${TOKEN}`, { user: null });
-    await waitFor(() =>
-      expect(
-        document.querySelector("[data-link-state='expired']"),
-      ).toBeTruthy(),
-    );
+    await waitFor(() => expect(document.querySelector("[data-link-state='expired']")).toBeTruthy());
     expect(document.body.textContent).not.toMatch(/Partijen/);
     document.body.innerHTML = "";
-    functions(() =>
-      openLink({ status: "withdrawn", withdrawnAt: "2099-06-02T09:00:00Z" }),
-    );
+    functions(() => openLink({ status: "withdrawn", withdrawnAt: "2099-06-02T09:00:00Z" }));
     open(`/ondertekenen/${TOKEN}`, { user: null });
-    expect(
-      await screen.findByText(
-        "Dit document is ingetrokken. Er valt niets meer te tekenen.",
-      ),
-    ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Ondertekenen" })).toBeNull();
+    expect(await screen.findByText("Dit document is ingetrokken. Er valt niets meer te tekenen.")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Akkoord en tekenen" })).toBeNull();
   });
 });
 
@@ -323,7 +296,7 @@ describe("tekenen in de app", () => {
       rpc: { signing_document: { ...doc(), mine: true } },
     });
     await user.click(await screen.findByRole("checkbox"));
-    await user.click(screen.getByRole("button", { name: "Ondertekenen" }));
+    await user.click(screen.getByRole("button", { name: "Akkoord en tekenen" }));
     await waitFor(() =>
       expect(calls.find((c) => c.name === "submit-signature")?.body).toEqual({
         requestId: "r1",
@@ -350,7 +323,7 @@ describe("tekenen in de app", () => {
     });
     expect(await screen.findByText("Sven de Vries tekent niet.")).toBeTruthy();
     expect(screen.getByText("Reden: Eerst bellen")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Ondertekenen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Akkoord en tekenen" })).toBeNull();
     await user.click(screen.getByRole("button", { name: "Herinner" }));
     await waitFor(() =>
       expect(calls.at(-1)).toEqual({
@@ -358,9 +331,7 @@ describe("tekenen in de app", () => {
         body: { requestId: "r1" },
       }),
     );
-    expect(
-      await screen.findByText("Herinnering verstuurd aan Sven de Vries."),
-    ).toBeTruthy();
+    expect(await screen.findByText("Herinnering verstuurd aan Sven de Vries.")).toBeTruthy();
   });
 });
 
@@ -392,9 +363,7 @@ describe("G2 Te ondertekenen", () => {
     });
     expect(await screen.findByText("Opdrachtbevestiging r1")).toBeTruthy();
     expect(screen.getByText("2 wachten op jou")).toBeTruthy();
-    expect(
-      screen.getByText("Bij Licht BV wacht ook iets op je handtekening."),
-    ).toBeTruthy();
+    expect(screen.getByText("Bij Licht BV wacht ook iets op je handtekening.")).toBeTruthy();
     expect(screen.getAllByText("Lezen en tekenen")).toHaveLength(2);
     expect(screen.queryByText("Opdrachtbevestiging r3")).toBeNull();
     const link = screen.getByText("Opdrachtbevestiging r1").closest("a")!;
@@ -421,18 +390,14 @@ describe("G2 Te ondertekenen", () => {
     open("/ondertekenen", {
       rpc: { my_signing: { mine: [], others: [], signed: [], otherOrg: null } },
     });
-    expect(
-      await screen.findByText("Er wacht niets op je handtekening."),
-    ).toBeTruthy();
+    expect(await screen.findByText("Er wacht niets op je handtekening.")).toBeTruthy();
   });
 });
 
 describe("CommitRecords", () => {
   it("zegt uit het register wat er bij tekenen wordt vastgelegd", () => {
     renderUi(<CommitRecords action="document.sign" />);
-    const items = [...document.querySelectorAll("[data-record]")].map((li) =>
-      li.getAttribute("data-record"),
-    );
+    const items = [...document.querySelectorAll("[data-record]")].map((li) => li.getAttribute("data-record"));
     expect(items).toEqual(["name", "email", "timestamp", "ip", "hash"]);
   });
 });

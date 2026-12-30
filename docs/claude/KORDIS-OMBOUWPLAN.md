@@ -2620,7 +2620,7 @@ paginas/D02-klus-en-dossier.md: in dit deel alleen de vorm. De nieuwe opbouw, de
 De vorm van `proef/sven/tekenen.html`: wie vraagt dit en wat is het, het document leesbaar in `Prose`, wie tekent met de stand onder de naam, het tekenblok (naam te verbeteren, namens wie, de datum, het vinkje Ik las het document en ga akkoord, Ondertekenen), daarna Document bewaren met de bewijsbladen, en wat er wordt vastgelegd in een uitklapbare regel.
 
 **Waarom**
-De stijl van E. De twee inhoudelijke wijzigingen horen bij de stap die ze bouwt: besluit 3 (Akkoord en tekenen als een knop bij een vaste afspraak, het venster in `proef/bedrijf/persoon.html`) bij Persoon in Deel C, en besluit 9 (de zin dat de klus doorgaat zonder handtekening) bij de stap die het dossier losmaakt van de klus in Deel C en Deel D.
+De stijl van E. De twee inhoudelijke wijzigingen horen bij de stap die ze bouwt: besluit 3 (Akkoord en tekenen als een knop bij een vaste afspraak, het venster in `proef/bedrijf/persoon.html`) bij Persoon in Deel C (de naam van de knop op D3 kwam al in O.34, zoals de rij van O.34 zegt; 30-12), en besluit 9 (de zin dat de klus doorgaat zonder handtekening) bij de stap die het dossier losmaakt van de klus in Deel C en Deel D.
 
 **Hoe (dit deel)**
 - De onderdelen hierboven in de kaarten en knoppen van E, in het smalle frame van B.27.

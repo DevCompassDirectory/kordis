@@ -13,7 +13,7 @@
   "agree.error": "Vink aan dat je het document hebt gelezen.",
   "unread": "Je bent nog niet onderaan het document geweest. Heb je het gelezen?",
   "submit": "Ondertekenen",
-  "what": "Wat een handtekening hier is",
+  "what": "Wat er wordt vastgelegd",
   "what.body": "Je akkoord met een klik, vastgelegd met de gegevens hieronder. Geen getekende krabbel: die voegt geen bewijs toe.",
   "done.title": "Je hebt getekend",
   "done.body": "Op {date}. Bewaar het document met het bewijsblad.",
@@ -43,5 +43,6 @@
   "remind": "Herinner",
   "reminded": "Herinnering verstuurd aan {name}.",
   "remind.recent": "Je hebt in de laatste dag al een herinnering gestuurd.",
-  "others.notYet": "Nog niet getekend"
+  "others.notYet": "Nog niet getekend",
+  "submit.standing": "Akkoord en tekenen"
 }

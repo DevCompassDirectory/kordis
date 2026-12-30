@@ -28,7 +28,7 @@ Uit de mail met het verzoek, of vanaf Te ondertekenen (G2) in de app. Na het tek
 |---|---|
 | Je naam | ingevuld uit het verzoek, te verbeteren als hij fout is gespeld |
 | Een vinkje | ik heb het document gelezen en ga ermee akkoord |
-| De knop Ondertekenen | |
+| De knop Ondertekenen | bij een vaste afspraak heet hij Akkoord en tekenen (O.34) |
 
 5. **Wat er wordt vastgelegd**, in een uitklapbare regel: naam, e-mailadres, tijdstip, het adres van het apparaat en een kenmerk van het document.
 
@@ -65,6 +65,10 @@ De standen uit het patroon, en:
 ## 9. Besloten op 19-12
 
 1. **Bij Ik teken niet is er geen voorstel voor een wijziging.** Een ander voorstel over de afspraken loopt via de klus (D2). Hier is het ja of nee, met een reden.
+
+## 10. In E (O.34, 30-12)
+
+Zoals `proef/sven/tekenen.html`, in het smalle frame en zonder kaart eromheen, zodat de kaarten los op het papier staan. Bovenaan wie het vraagt met initialen, de titel, waar het bij hoort en de soort als pill. Dan een kolom: Wie er tekent, Het document, Ondertekenen. Bij een vaste afspraak heet de knop Akkoord en tekenen. Wat er wordt vastgelegd en wat een handtekening hier is, staan samen in een regel die uitklapt. Ik teken niet is een tekstlink onder de knop. De tab heeft de titel. In de app (G2) blijven de twee kolommen.
 
 ## Klaar wanneer
 
