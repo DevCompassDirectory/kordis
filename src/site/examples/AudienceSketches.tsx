@@ -9,44 +9,6 @@ import { SketchFigure, card, soft } from "./CoreSketch";
 
 const diagram = "m-0 min-w-0 rounded-xl border border-border-subtle bg-surface-raised p-[18px]";
 
-function Toggle({ on }: { on: boolean }) {
-  return (
-    <span className={cx("relative h-5 w-9 flex-none rounded-full", on ? "bg-interactive" : "bg-border-default")}>
-      <span className={cx("absolute top-0.5 size-4 rounded-full bg-surface", on ? "right-0.5" : "left-0.5")} />
-    </span>
-  );
-}
-
-/** A12, Je paspoort is van jou: per client a switch for sharing, some on and some off. */
-export function ShareSketch() {
-  const clients = [true, false, true];
-  return (
-    <SketchFigure name="share">
-      <div className="flex flex-col gap-2">
-        <div className={cx(card, "flex items-center gap-3")}>
-          <span className="grid size-9 place-items-center rounded-lg bg-interactive text-on-interactive">
-            <IdCard size={18} strokeWidth={1.75} />
-          </span>
-          <span className="flex flex-1 flex-col gap-1.5">
-            <span className="h-2 w-2/5 rounded-full bg-border-default" />
-            <span className={cx(soft, "w-3/5")} />
-          </span>
-        </div>
-        {clients.map((on, index) => (
-          <div key={index} className={cx(card, "ml-6 flex items-center gap-3 py-2.5")}>
-            <span className="grid size-7 place-items-center rounded-lg bg-interactive-subtle text-interactive">
-              <Building2 size={14} strokeWidth={2} />
-            </span>
-            <span className={cx(soft, "flex-1")} />
-            <Toggle on={on} />
-          </div>
-        ))}
-      </div>
-    </SketchFigure>
-  );
-}
-
-/** A13, Wat de ander ziet: some lines with an eye, the rest behind a lock. */
 export function VisibleSketch() {
   const rows: boolean[] = [true, true, true, true, false, false, false];
   return (

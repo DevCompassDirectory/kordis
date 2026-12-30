@@ -2796,6 +2796,7 @@ Niet rood: iets wat dichtbij is, zoals een eerste shift binnen 14 dagen (dat is 
 | Akkoord en tekenen in een knop, Vastleggen en laten tekenen in een knop | nergens | nee | Deel C |
 | Kosten met een raming | nergens | nee | O.54 |
 | Help met de kennisbank en de ? | nergens | nee | O.66 |
+| Je klus gaat door, ook als het dossier nog niet rond is | nergens (niet op Voor zzp'ers) | nee | Deel C (0109 vervangen, B.27) |
 | Ik kom erop terug | nergens | nee | O.69 |
 | Een vraag om te wisselen | nergens | nee | O.72 |
 | Agenda's van Google en Outlook, twee kanten op | nergens | nee | O.74 tot en met O.76 |
@@ -2884,4 +2885,13 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Wat je collega's zien gebruikt het woord toegang**, nooit rol: Eigenaar, Planner, Projectleider (alleen zijn eigen projecten, geen dossiers vastleggen) en Medewerker (direct op een shift, ziet geen klussen, prijzen of dossiers van anderen), naar H03, E01 en E02.
 - **`IconCards`, `SavingsDiagram` en `RolesDiagram` zijn weg**: alleen deze pagina gebruikte ze.
 - **Een uitkomst in een beeld draagt `data-outcome`** (in `BundleStack` en in het paneel Dossiers van Home), zodat de test op groen en oranje hem herkent.
+
+### 3.159 Voor zzp'ers in E: wat de zzp'er zelf bepaalt (30-12, O.25)
+
+- **De pagina vertelt wat de zzp'er zelf bepaalt** (OMBOUWPLAN B.21), in de wereld van Sven en de vraag van Podium Oost voor de Bouwbeurs Utrecht (`proef/sven`), met eigen teksten: niet die van Home of Voor bedrijven. De titel wordt Jij zegt wat je kunt, en wanneer.
+- **De opbouw**, in de bouwvormen van E: de opening (`intro-split`) met Gratis, en dat blijft zo en de vraag van Podium Oost; Wat je opdrachtgever van je ziet (`head`, eerst, A12 8); Een vraag beantwoorden; Een keer afspreken (`two`); Afmelden kan altijd (`two`, gespiegeld); Wat van jou is, blijft van jou (`roles`); Werk je via een leverancier, of in dienst? (`head`) met de regel naar Met een eigen ploeg; de afsluiting. De volgorde staat in `workersBlocks`.
+- **Wat je opdrachtgever ziet is een wissel** (`pages/workers/SeenBy.tsx`, met `BeforeAfter`): Wat jij ziet en Wat Podium Oost ziet, elk met dezelfde drie kaarten: het antwoord (hetzelfde), de agenda (bij jou wat erin staat, bij hen alleen kan of bezet) en het paspoort (bij jou gedeeld met Meers, bij hen niet gedeeld).
+- **Een vraag beantwoorden volgt het scrollen** (`pages/workers/AnswerStory.tsx`, een `ScrollStory`): vier momenten, en het venster van de vraag (`AnswerPane`) beantwoordt hem: donderdag Ja, vrijdag Andere tijden omdat hij botst met Festival Zuid, een set uit Voorwaarden, hoe lang de ja geldt, verstuurd. Ja, Nee en Andere tijden staan even groot naast elkaar. Op een telefoon staan de momenten onder elkaar en beantwoordt het venster zich terwijl het in beeld schuift; bij minder beweging staat hij beantwoord. Is het venster breed, zoals in de opening, dan staan de shifts rechts.
+- **Niet op de pagina**: Google en Outlook (P.17b), en dat je klus doorgaat als het dossier nog niet rond is (Deel C, 3.148). Geen prijs in een voorbeeld: de vaste afspraak toont met wie, voor welke rollen, de betaling en wie tekende. Geen woord over een betaalde versie.
+- **`ShareSketch` is weg**: alleen deze pagina gebruikte hem. De controle op de volgorde leest nu ook aan welke kant het vlak van een `two` staat (`AudiencePages.test.tsx`).
 

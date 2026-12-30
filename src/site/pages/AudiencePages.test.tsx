@@ -55,24 +55,25 @@ function rulesHold(container: HTMLElement) {
   const blocks = [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => ({
     layout: node.dataset.layout as SectionLayout,
     line: node.hasAttribute("data-line"),
+    flip: node.querySelector("[data-flip]") !== null,
   }));
   expect(sectionOrderErrors(blocks)).toEqual([]);
 }
 
 describe("the pages per audience", () => {
-  it.each<Page>(["WorkersPage", "CrewPage"])("%s opens with a picture and the primary action, and ends with the closing", async (page) => {
+  it.each<Page>(["CrewPage"])("%s opens with a picture and the primary action, and ends with the closing", async (page) => {
     const { container } = await renderPage(page);
     const found = layouts(container);
     expect(found[0]).toBe("hero");
     expect(found.at(-1)).toBe("end");
     expect(container.querySelector("section[data-layout=hero] [data-hero-media]")).not.toBeNull();
     expect(container.querySelector("section[data-layout=hero] [data-cta] a")).toHaveAttribute("href", "/pilot");
-    const place = { WorkersPage: "workers-end", CrewPage: "crew-end" }[page as "WorkersPage" | "CrewPage"];
+    const place = { CrewPage: "crew-end" }[page as "CrewPage"];
     expect(container.querySelector(`section[data-layout=end] [data-cta=${place}] a`)).toHaveAttribute("href", "/pilot");
     rulesHold(container);
   });
 
-  it.each<Page>(["WorkersPage", "CrewPage"])("%s has its parts without contents beside them", async (page) => {
+  it.each<Page>(["CrewPage"])("%s has its parts without contents beside them", async (page) => {
     const { container } = await renderPage(page);
     expect(container.querySelector("[data-parts]")).not.toBeNull();
     expect(container.querySelector("main nav")).toBeNull();
@@ -155,21 +156,59 @@ describe("Voor bedrijven (A11)", () => {
 });
 
 describe("Voor zzp'ers (A12)", () => {
-  it("says it is free, and answers first what a client sees", async () => {
+  it("has the blocks of B.21 in their order, in E, with the action at the top and at the end", async () => {
     const { container } = await renderPage("WorkersPage");
-    expect(container.querySelector("section[data-layout=hero] [data-free]")).toHaveTextContent("Gratis, en dat blijft zo.");
-    expect(parts(container)).toEqual(["paspoort", "voorwaarden", "tekenen", "klussen", "dossier", "waarom"]);
+    const { workersBlocks } = await import("./WorkersPage");
+    expect(layouts(container)).toEqual(["intro-split", "head", "two", "two", "roles", "head", "end"]);
+    expect(container.querySelector("main > section#antwoord[data-story]")).not.toBeNull();
+    expect(sectionOrderErrors(workersBlocks)).toEqual([]);
+    expect(container.querySelector("section[data-layout=intro-split] [data-cta=workers-hero] a")).toHaveAttribute("href", "/pilot");
+    expect(container.querySelector("section[data-layout=end] [data-cta=workers-end] a")).toHaveAttribute("href", "/pilot");
+    rulesHold(container);
   });
 
-  it("says nothing of a paid version for workers", async () => {
-    const { container } = await renderPage("WorkersPage");
-    expect(ownText(container)).not.toMatch(/€|per maand|betaald|abonnement/i);
+  it("says it is free, and answers first what a client sees, as a switch", async () => {
+    const { container, user } = await renderPage("WorkersPage");
+    expect(container.querySelector("section[data-layout=intro-split] [data-free]")).toHaveTextContent("Gratis, en dat blijft zo.");
+    const second = container.querySelectorAll<HTMLElement>("main > section")[1]!;
+    expect(within(second).getByRole("heading", { level: 2 })).toHaveTextContent("Wat je opdrachtgever van je ziet");
+    const block = second.querySelector<HTMLElement>("[data-before-after]")!;
+    expect(block.querySelector("[data-view=next]")).toHaveTextContent("Niet met jou gedeeld");
+    expect(block.querySelector("[data-view=next]")).not.toHaveTextContent("Privé");
+    await user.click(screen.getByRole("button", { name: "Wat Podium Oost ziet" }));
+    expect(block.querySelector("[data-view=next]")).toHaveAttribute("data-shown");
   });
 
-  it("shows why something is asked, and links to Met een eigen ploeg", async () => {
+  it("asks per shift with Ja, Nee and Andere tijden side by side, and answers it in four moments", async () => {
     const { container } = await renderPage("WorkersPage");
-    expect(container.querySelector("[data-example=required]")).toHaveTextContent("Podiumbouw Noord vraagt dit voor de rol Rigger");
-    expect(screen.getByRole("link", { name: "Lees dan Met een eigen ploeg." })).toHaveAttribute("href", "/eigen-ploeg");
+    const opening = container.querySelector<HTMLElement>("section[data-layout=intro-split]")!;
+    const shifts = [...opening.querySelectorAll<HTMLElement>("[data-shift]")];
+    expect(shifts).toHaveLength(2);
+    for (const shift of shifts)
+      expect([...shift.querySelectorAll<HTMLElement>("[data-choice]")].map((node) => node.dataset.choice)).toEqual(["yes", "no", "times"]);
+    expect(opening.querySelector("[data-picked]")).toBeNull();
+    const story = container.querySelector<HTMLElement>("section#antwoord")!;
+    expect([...story.querySelectorAll("[data-moment] h3")].map((node) => node.textContent)).toEqual([
+      "Je ziet wat er gevraagd wordt",
+      "Per shift ja, nee of andere tijden",
+      "Met jouw voorwaarden",
+      "Je ja geldt zo lang als jij zegt",
+    ]);
+  });
+
+  it("says nothing of a paid version, of Google or Outlook, or of a job before the dossier is done", async () => {
+    const { container } = await renderPage("WorkersPage");
+    const own = ownText(container);
+    expect(own).not.toMatch(/€|per maand|betaald|abonnement/i);
+    expect(own).not.toMatch(/google|outlook/i);
+    expect(own).not.toMatch(/dossier nog niet rond|zonder dossier|ook zonder/i);
+    expect(own).not.toContain("Je belt, je appt en je houdt een lijst bij.");
+  });
+
+  it("has a block for who works through a supplier or is in service, and links to Met een eigen ploeg", async () => {
+    const { container } = await renderPage("WorkersPage");
+    expect([...container.querySelectorAll<HTMLElement>("[data-via-part]")].map((node) => node.dataset.viaPart)).toEqual(["two", "own"]);
+    expect(screen.getByRole("link", { name: "Lees Met een eigen ploeg." })).toHaveAttribute("href", "/eigen-ploeg");
   });
 
   it("says during the pilot that it is by invitation, and after it how to start", async () => {

@@ -1019,23 +1019,88 @@ De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem 
 
 | Sleutel | Tekst |
 |---|---|
-| `site.workers.title` | Je papieren een keer op orde, voor elke opdrachtgever. |
-| `site.workers.lead` | Je kreeg een uitnodiging via Kordis, of je wilt weten wat het is. Kort: jij blijft de baas over je gegevens, je prijs en je voorwaarden. |
+| `site.workers.title` | Jij zegt wat je kunt, en wanneer. |
+| `site.workers.lead` | Vraagt een opdrachtgever via Kordis of je kunt werken? Dan zeg je per shift of je kunt, met je eigen voorwaarden. Je opdrachtgever ziet alleen je antwoord en wat jij deelt. |
 | `site.workers.free` | Gratis, en dat blijft zo. |
-| `site.workers.passport.title` | Je paspoort is van jou |
-| `site.workers.passport.body` | Certificaten, verzekeringen en je gegevens als ondernemer vul je een keer in. Jij kiest per opdrachtgever of je ze deelt. Deel je niet, dan ziet een opdrachtgever je paspoort alleen tijdens een klus die je hebt geaccepteerd. |
-| `site.workers.terms.title` | Jouw prijs, jouw voorwaarden |
-| `site.workers.terms.body` | Je legt ze zelf vast en biedt ze aan: prijs per uur of per dag, toeslagen, reisuren, kilometers, verblijf. Kordis stelt niets voor en rekent niets. |
+| `site.workers.pane.asks` | {org} vraagt of je kunt |
+| `site.workers.pane.free` | Je bent vrij |
+| `site.workers.pane.clash` | Botst met {project}, daar ben je tot {until} |
+| `site.workers.pane.yes` | Ja |
+| `site.workers.pane.no` | Nee |
+| `site.workers.pane.times` | Andere tijden |
+| `site.workers.pane.terms` | Met welke voorwaarden zeg je ja? |
+| `site.workers.pane.setShown` | {org} ziet deze set bij je ja. |
+| `site.workers.pane.hold` | Je houdt een ja {days} dagen vast. |
+| `site.workers.pane.count` | {done} van {all} beantwoord |
+| `site.workers.pane.send` | Antwoord versturen |
+| `site.workers.pane.sent` | Verstuurd. {org} ziet je antwoord, niet je agenda. |
+| `site.workers.pane.sr` | Voorbeeld: Podium Oost vraagt Sven of hij twee shifts op de Bouwbeurs Utrecht kan doen. Bij elke shift staan Ja, Nee en Andere tijden even groot naast elkaar. |
+| `site.workers.seen.title` | Wat je opdrachtgever van je ziet |
+| `site.workers.seen.lead` | Dat is de eerste vraag van elke zzp'er. Het antwoord: je antwoord, of je kunt, en wat jij deelt. Niet je agenda en niet je andere klussen. |
+| `site.workers.seen.label` | Bekijk het als |
+| `site.workers.seen.mine` | Wat jij ziet |
+| `site.workers.seen.theirs` | Wat Podium Oost ziet |
+| `site.workers.seen.sample` | Voorbeeld |
+| `site.workers.seen.answer` | Je antwoord |
+| `site.workers.seen.calendar` | Je agenda |
+| `site.workers.seen.passport` | Je paspoort |
+| `site.workers.seen.free` | vrij |
+| `site.workers.seen.shared` | Gedeeld met {org} |
+| `site.workers.seen.their.answer` | Antwoord van {name} |
+| `site.workers.seen.their.calendar` | Beschikbaarheid van {name} |
+| `site.workers.seen.their.passport` | Paspoort van {name} |
+| `site.workers.seen.can` | kan |
+| `site.workers.seen.busy` | bezet |
+| `site.workers.seen.notShared` | Niet met jou gedeeld. Je ziet het tijdens een klus die {name} accepteerde. |
+| `site.workers.seen.mine.sr` | Wat Sven ziet: zijn antwoord, zijn agenda met Festival Zuid op vrijdag en iets privé op zaterdag, en zijn paspoort met vijf certificaten, gedeeld met Meers EventSupport. |
+| `site.workers.seen.theirs.sr` | Wat Podium Oost ziet: zijn antwoord per shift, en per dag alleen kan of bezet. Zijn paspoort is niet met Podium Oost gedeeld. |
+| `site.workers.answer.title` | Een vraag beantwoorden |
+| `site.workers.answer.lead` | Podium Oost vraagt of je op de Bouwbeurs Utrecht kunt. Zo gaat je antwoord, van de vraag tot verstuurd. |
+| `site.workers.answer.1.title` | Je ziet wat er gevraagd wordt |
+| `site.workers.answer.1.body` | De shifts, de plek, de rol en een bericht. Kordis zegt erbij of je vrij bent of waarmee het botst. Alleen jij ziet dat. |
+| `site.workers.answer.2.title` | Per shift ja, nee of andere tijden |
+| `site.workers.answer.2.body` | Donderdag kan. Vrijdag ben je tot 19:00 op Festival Zuid, dus je stelt 20:00 tot 23:00 voor. Ja, nee en andere tijden staan even groot naast elkaar. |
+| `site.workers.answer.3.title` | Met jouw voorwaarden |
+| `site.workers.answer.3.body` | Je kiest een set uit je voorwaarden: je prijs, toeslagen en reiskosten. Wil je voor deze vraag iets anders, dan pas je de set hier aan, alleen voor deze vraag. Kordis stelt geen prijs voor. |
+| `site.workers.answer.4.title` | Je ja geldt zo lang als jij zegt |
+| `site.workers.answer.4.body` | Jij stelt in hoe lang je een ja vasthoudt, hier vijf dagen. Kiest Podium Oost je in die tijd niet, dan vervalt je ja vanzelf en is je dag weer vrij. |
 | `site.workers.once.title` | Een keer afspreken, een keer tekenen |
-| `site.workers.once.body` | Met een opdrachtgever maak je een vaste afspraak. Daarna is er per klus alleen een korte bevestiging. |
-| `site.workers.choose.title` | Jij kiest je klussen |
-| `site.workers.choose.body` | Je krijgt een lijst met projecten en zegt wat je kan. Vraagt een klus meer dan anders, dan stel je voor die klus andere voorwaarden voor. |
-| `site.workers.same.title` | Je ziet wat je opdrachtgever ziet |
-| `site.workers.same.body` | Hetzelfde dossier, dezelfde uitkomst, dezelfde afspraken. Er staat niets over jou in wat jij niet kunt lezen. Dat dossier is er ook voor jou: het laat zien dat je als ondernemer werkt. |
-| `site.workers.why.title` | Wat er van je gevraagd wordt, en waarom |
-| `site.workers.why.body` | Bij elk certificaat en elk document staat waarom het gevraagd wordt en door wie. |
-| `site.workers.crew` | Huur je zelf mensen in? |
-| `site.workers.crew.link` | Lees dan Met een eigen ploeg. |
+| `site.workers.once.body` | Werk je vaker voor dezelfde opdrachtgever, dan leg je je voorwaarden een keer vast in een vaste afspraak, voor de rollen die jullie kiezen. Jullie tekenen allebei, ook op je telefoon. Daarna geldt hij bij elke klus, tot een van jullie hem beëindigt. |
+| `site.workers.once.window` | Vaste afspraak |
+| `site.workers.once.with` | Met |
+| `site.workers.once.roles` | Voor |
+| `site.workers.once.pay` | Betaling |
+| `site.workers.once.signed` | Getekend |
+| `site.workers.once.sr` | Voorbeeld: de vaste afspraak Podium en heftruck tussen Sven en Meers EventSupport, voor Podiumbouwer en Heftruckchauffeur, door allebei getekend. |
+| `site.workers.leave.title` | Afmelden kan altijd |
+| `site.workers.leave.body` | Kun je toch niet, dan meld je je af. Je hoeft niet te zeggen waarom. Weet je iemand die je plek kan overnemen, dan geef je zijn naam en e-mailadres. Je opdrachtgever kiest of hij die persoon vraagt. |
+| `site.workers.leave.window` | Afmelden voor {day} |
+| `site.workers.leave.reason` | Je opdrachtgever krijgt een melding en de plek komt open. Je hoeft niet te zeggen waarom. |
+| `site.workers.leave.propose` | Wil je iemand voordragen die je plek overneemt? |
+| `site.workers.leave.can` | Iemand voordragen |
+| `site.workers.leave.none` | Niemand |
+| `site.workers.leave.name` | Naam |
+| `site.workers.leave.email` | E-mailadres |
+| `site.workers.leave.send` | Afmelden |
+| `site.workers.leave.sr` | Voorbeeld: Sven meldt zich af voor een dag op Andre Rieu en draagt Jeroen Kok voor, met zijn naam en e-mailadres. |
+| `site.workers.own.title` | Wat van jou is, blijft van jou |
+| `site.workers.own.lead` | Je gegevens vul je een keer in. Jij beslist wie ze ziet. |
+| `site.workers.own.calendar.title` | Je agenda telt mee |
+| `site.workers.own.calendar.body` | Koppel je eigen agenda's met een iCal-adres en kies welke meetellen. Kordis leest alleen wanneer je bezet bent. Je shifts zet je met een adres in je eigen agenda. |
+| `site.workers.own.passport.title` | Je paspoort deel je zelf |
+| `site.workers.own.passport.body` | Certificaten, verzekeringen en je gegevens als ondernemer, een keer ingevuld. Jij kiest per opdrachtgever of je ze deelt. Bij alles wat gevraagd wordt, staat waarom. |
+| `site.workers.own.terms.title` | Je voorwaarden in sets |
+| `site.workers.own.terms.body` | Je prijs per uur of per dag, toeslagen, reisuren, kilometers en verblijf, in sets met een naam. Kordis stelt niets voor en rekent niets. |
+| `site.workers.own.same.title` | Je ziet wat je opdrachtgever ziet |
+| `site.workers.own.same.body` | Hetzelfde dossier, dezelfde uitkomst, dezelfde afspraken. Er staat niets over jou in wat jij niet kunt lezen. |
+| `site.workers.via.title` | Werk je via een leverancier, of in dienst? |
+| `site.workers.via.lead` | Dan krijg je een uitnodiging van wie je inzet. Met je eigen account koppel je je agenda en zie je je shifts. |
+| `site.workers.via.two.title` | Een account, ook bij twee leveranciers |
+| `site.workers.via.two.body` | Werk je voor twee leveranciers, dan doe je dat met hetzelfde account. De een ziet niet wat je voor de ander doet. |
+| `site.workers.via.own.title` | Ook als zzp'er |
+| `site.workers.via.own.body` | Ga je ook voor jezelf werken, dan doe je dat met hetzelfde account. Je klussen en je shifts staan dan in een agenda. |
+| `site.workers.hire` | Huur je zelf mensen in, of lever je crew? |
+| `site.workers.hire.link` | Lees Met een eigen ploeg. |
 | `site.workers.end.title` | Nu alleen op uitnodiging |
 | `site.workers.end.body` | Tijdens de pilot maak je een account via een uitnodiging van een opdrachtgever die meedoet. Wil je weten wanneer het open gaat, meld je dan aan. |
 | `site.workers.end.open.title` | Maak je paspoort aan |

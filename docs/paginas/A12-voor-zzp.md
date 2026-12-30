@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/voor-zzp` |
 | Voor wie | een zzp'er in de sector, vaak iemand die net een uitnodiging van een opdrachtgever kreeg en wil weten wat Kordis is |
-| Fase | V. Gebouwd op 19-12 in stap V.10, wacht op nakijken |
+| Fase | V. Gebouwd op 19-12 in stap V.10; in E op 30-12 in stap O.25, wacht op nakijken |
 | Flows | SI-2, KE-2 |
 
 ## 1. Functie
@@ -17,15 +17,18 @@ Uit de kop van de site, van Home, of via een link onderaan de pagina van een klu
 
 ## 3. Wat erop staat
 
-1. **Opening.** Titel, een zin, en groot: gratis, en dat blijft zo. Ernaast een voorbeeld van het werk-paspoort.
-2. **Je paspoort is van jou.** Certificaten, verzekeringen en je gegevens als ondernemer, een keer invullen. Jij kiest per opdrachtgever of je het deelt. Zonder delen ziet een opdrachtgever het alleen tijdens een klus die je hebt geaccepteerd.
-3. **Jouw prijs, jouw voorwaarden.** Je legt ze zelf vast en biedt ze aan: prijs per uur of per dag, toeslagen, reisuren, kilometers, verblijf. Kordis stelt niets voor en rekent niets.
-4. **Een keer afspreken, een keer tekenen.** De vaste afspraak, en daarna per klus een korte bevestiging.
-5. **Jij kiest je klussen.** De uitvraag: een lijst met projecten, jij zegt wat je kan. En dat je per klus andere voorwaarden kunt voorstellen als er meer gevraagd wordt.
-6. **Je ziet wat je opdrachtgever ziet.** Hetzelfde dossier, dezelfde uitkomst, dezelfde afspraken.
-7. **Wat er van je gevraagd wordt, en waarom.** Bij elk certificaat en elk document staat de reden.
-8. **Huur je zelf mensen in?** Een regel met een link naar A13.
-9. **Afsluiting** met de primaire actie.
+Vanaf O.25 (30-12), in E, in de wereld van Sven en de vraag van Podium Oost (ARCHITECTUUR 3.159):
+
+1. **Opening.** Jij zegt wat je kunt, en wanneer. Groot: gratis, en dat blijft zo. Ernaast de vraag van Podium Oost, met per shift Ja, Nee en Andere tijden even groot.
+2. **Wat je opdrachtgever van je ziet.** Als eerste. Een wissel tussen Wat jij ziet en Wat Podium Oost ziet: hetzelfde antwoord, bij hen alleen kan of bezet in plaats van je agenda, en je paspoort alleen als je het deelt.
+3. **Een vraag beantwoorden.** Vier momenten die het scrollen volgen: wat er gevraagd wordt, per shift ja, nee of andere tijden, met jouw voorwaarden (per vraag aan te passen), en hoe lang je ja geldt.
+4. **Een keer afspreken, een keer tekenen.** De vaste afspraak per rol, door allebei getekend.
+5. **Afmelden kan altijd.** Met de reden, en iemand die je voordraagt; je opdrachtgever kiest.
+6. **Wat van jou is, blijft van jou.** Je agenda telt mee (iCal, alleen bezet), je paspoort deel je zelf (met waarom iets gevraagd wordt), je voorwaarden in sets, je ziet wat je opdrachtgever ziet.
+7. **Werk je via een leverancier, of in dienst?** Een uitnodiging, een account ook bij twee leveranciers, en ook als zzp'er. Daaronder: Huur je zelf mensen in, of lever je crew? met de link naar A13.
+8. **Afsluiting** met de primaire actie.
+
+Niet op de pagina tot hun stap gebouwd is: Google en Outlook, en dat je klus doorgaat als het dossier nog niet rond is.
 
 ## 5. Standen
 
