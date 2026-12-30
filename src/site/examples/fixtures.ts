@@ -109,10 +109,10 @@ export const exampleRequired: DeadlineRowProps[] = [
   { kind: "insurance", title: "Beroepsaansprakelijkheid", held: true, date: null, requiredFor: { orgName: "Podiumbouw Noord", roles: ["Rigger"] } },
 ];
 
-// The values of homepage E (B.8): Festival Zuid at Meers EventSupport. Names, days and times are data,
+// The values of homepage E (B.8): Festival Zuid at Dijkman Events. Names, days and times are data,
 // not text keys, like the names above.
 
-export const eOrg = "Meers EventSupport";
+export const eOrg = "Dijkman Events";
 export const eProject = { name: "Festival Zuid", when: "vr 15 tot zo 17 jan · Eindhoven" };
 
 export type SlotState = "fixed" | "provisional" | "open";
@@ -170,7 +170,7 @@ export interface EPerson {
 
 export const eWhoCan: EPerson[] = [
   { name: "Mark Jansen", tone: "brand", yesOn: "vr, za", holdUntil: "di 12 jan" },
-  { name: "Daan Kok", tone: "blue", via: "Alexandra Vlad", yesOn: "za" },
+  { name: "Daan Kok", tone: "blue", via: "Ilse Verhoef", yesOn: "za" },
   { name: "Lotte Visser", tone: "grey", noAnswer: true },
 ];
 

@@ -4,7 +4,7 @@ import { useReducedMotion } from "~/site/motion";
 import { phone } from "./fixtures";
 
 /**
- * The phone in the opening (f-phone): the question of Meers to a zzp'er, answered with ja on both days. It
+ * The phone in the opening (f-phone): the question of Dijkman to a zzp'er, answered with ja on both days. It
  * plays once when the page opens. On a large screen it stands over the window, on a phone just under it.
  */
 export function PhoneAsk({ lift = 0 }: { lift?: number }) {

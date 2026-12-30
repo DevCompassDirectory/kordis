@@ -1,8 +1,8 @@
-// The values of Mensen en dossiers (O.19): the same world as Home, Festival Zuid at Meers EventSupport.
+// The values of Mensen en dossiers (O.19): the same world as Home, Festival Zuid at Dijkman Events.
 // Names, days and times are made up and are data, not text keys.
 import type { Tone } from "~/site/pages/home/fixtures";
 
-export const coreOrg = "Meers EventSupport";
+export const coreOrg = "Dijkman Events";
 export const coreProject = { name: "Festival Zuid", when: "vr 15 tot zo 17 jan · Eindhoven", role: "Podiumbouwer" };
 
 /** The dossiers in the opening: how far each one is, and the outcome of the one that is done. */
@@ -39,9 +39,9 @@ export const hireInvite = { person: "Ruben Kok", role: "Podiumbouwer", days: "vr
 /** The proof with one signature. */
 export const proof = { who: "Sven de Vries", when: "ma 11 jan · 14:37", what: "Opdrachtbevestiging Festival Zuid" };
 
-/** Who comes via Vlad Crew, with role and one missing certificate. No amount: it would read as a price (CLAUDE.md). */
+/** Who comes via Verhoef Crew, with role and one missing certificate. No amount: it would read as a price (CLAUDE.md). */
 export const chain = {
-  supplier: "Vlad Crew",
+  supplier: "Verhoef Crew",
   people: [
     { name: "Anna Bakker", role: "Podiumbouwer", missing: false },
     { name: "Tom Visser", role: "Podiumbouwer", missing: false },

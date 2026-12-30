@@ -26,7 +26,7 @@ export const now = {
     /** The row that is wrong: the one you have to call about. */
     wrong: 2,
   },
-  memo: { title: "Festival za", lines: ["nog 2 man", "Mark terugbellen", "Daan loopt via Alexandra", "Lotte alleen ochtend?"] },
+  memo: { title: "Festival za", lines: ["nog 2 man", "Mark terugbellen", "Daan loopt via Ilse", "Ilse alleen ochtend?"] },
 };
 
 export interface Answer {
@@ -47,7 +47,7 @@ export const answers = {
     { name: "Sven de Vries", tone: "brand", yes: true, days: "za 16 jan", until: "ma 11 jan" },
     { name: "Anna Bakker", tone: "brand", yes: true, days: "za 16 jan", until: "di 12 jan" },
     { name: "Mark Jansen", tone: "brand", yes: true, days: "vr 15 en za 16 jan", until: "di 12 jan" },
-    { name: "Daan Kok", tone: "blue", yes: true, days: "za 16 jan", supplier: "Alexandra Vlad", until: "wo 13 jan" },
+    { name: "Daan Kok", tone: "blue", yes: true, days: "za 16 jan", supplier: "Ilse Verhoef", until: "wo 13 jan" },
     { name: "Lotte Visser", tone: "grey", yes: true, days: "za 16 jan", busyFrom: "14:00" },
     { name: "Ruben Jansen", tone: "grey", yes: false, days: "za 16 jan" },
   ] satisfies Answer[],
@@ -75,7 +75,7 @@ export const week = {
   /** The notifications that come in during the week, with the share of the run at which each arrives. */
   notes: [
     { kind: "yes", at: 0.4, name: "Anna Bakker", days: "vr en za" },
-    { kind: "crew", at: 0.46, supplier: "Alexandra Vlad", count: 2 },
+    { kind: "crew", at: 0.46, supplier: "Ilse Verhoef", count: 2 },
     { kind: "hold", at: 0.5, name: "Mark Jansen", until: "di 12 jan" },
     { kind: "signed", at: 0.9, name: "Sven de Vries" },
   ] as const,

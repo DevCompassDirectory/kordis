@@ -58,7 +58,7 @@ describe("the windows of the app on the site (B.8, O.15)", () => {
     const who = container.querySelector<HTMLElement>("[data-who-can]")!;
     expect(who).toHaveTextContent("Wie kan");
     expect(within(who).getByText("ja op vr, za · vast tot di 12 jan")).toBeInTheDocument();
-    expect(within(who).getByText("via Alexandra Vlad · ja op za")).toBeInTheDocument();
+    expect(within(who).getByText("via Ilse Verhoef · ja op za")).toBeInTheDocument();
     expect(within(who).getByText("Nog geen antwoord")).toBeInTheDocument();
   });
 

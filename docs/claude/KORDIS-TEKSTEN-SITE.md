@@ -245,7 +245,7 @@ De teksten van homepage F (`proef/bezoeker/home-F.html`, O.17b), in de volgorde 
 | `site.home.tour.2.body` | Een vraag gaat in een keer naar je netwerk. Ieder antwoordt per shift, ook wie zijn eigen ploeg meebrengt. Jij ziet de antwoorden binnenkomen, op een plek. |
 | `site.home.tour.2.beat.1` | De vraag gaat naar zes mensen |
 | `site.home.tour.2.beat.2` | Ja of nee per shift, met hoe lang een ja geldt |
-| `site.home.tour.2.beat.3` | Alexandra stuurt twee mensen uit haar ploeg |
+| `site.home.tour.2.beat.3` | Ilse stuurt twee mensen uit haar ploeg |
 | `site.home.tour.3.title` | Inplannen |
 | `site.home.tour.3.body` | Je zet mensen op hun plek. Eerst voorlopig, en vast als je zeker bent. Je eigen personeel plan je direct in. Wat nog open staat, zie je meteen. |
 | `site.home.tour.3.beat.1` | Wie ja zei, zet je op een plek |
@@ -270,7 +270,7 @@ De teksten van homepage F (`proef/bezoeker/home-F.html`, O.17b), in de volgorde 
 | `site.home.roles.worker.title` | Een zzp'er |
 | `site.home.roles.worker.body` | Krijgt de vraag in Kordis of per mail, zegt ja of nee per shift en ziet zijn klussen in zijn agenda. |
 | `site.home.roles.crew.title` | Met een eigen ploeg |
-| `site.home.roles.crew.body` | Vraagt zijn mensen door, kiest wie hij stuurt en geeft wijzigingen aan hen door. Zijn mensen zien hun klus, niet jouw prijzen. |
+| `site.home.roles.crew.body` | Stuurt namen uit zijn crew, jij kiest, en wijzigingen lopen via hem. Zijn mensen zien hun klus, niet jouw prijzen. |
 | `site.home.roles.staff.title` | Je eigen personeel |
 | `site.home.roles.staff.body` | Plan je direct in. Ze zien hun shifts en hun paspoort met certificaten. |
 | `site.home.roles.screen.waiting` | Wat op je wacht |
@@ -983,10 +983,10 @@ De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem 
 | `site.companies.week.1.body` | Twee rollen, drie dagen, tien plekken. Je ziet meteen hoeveel mensen je per shift nog nodig hebt. |
 | `site.companies.week.2.when` | Maandag 09:25 |
 | `site.companies.week.2.title` | Een vraag naar je netwerk |
-| `site.companies.week.2.body` | Je kiest wie je vraagt: losse zzp'ers, en Alexandra Vlad met haar eigen ploeg. Iedereen krijgt dezelfde vraag, met de shifts erbij. |
+| `site.companies.week.2.body` | Je kiest wie je vraagt: losse zzp'ers, en Ilse Verhoef met haar eigen ploeg. Iedereen krijgt dezelfde vraag, met de shifts erbij. |
 | `site.companies.week.3.when` | Dinsdag 14:00 |
 | `site.companies.week.3.title` | De antwoorden komen binnen |
-| `site.companies.week.3.body` | Per shift ja of nee. Wie ja zegt, houdt de klus een paar dagen voor je vast. Alexandra stuurt twee namen uit haar ploeg, en jij kiest. |
+| `site.companies.week.3.body` | Per shift ja of nee. Wie ja zegt, houdt de klus een paar dagen voor je vast. Ilse stuurt twee namen uit haar ploeg, en jij kiest. |
 | `site.companies.week.4.when` | Woensdag 10:30 |
 | `site.companies.week.4.title` | Je zet ze op hun plek |
 | `site.companies.week.4.body` | Uit de ja's kies je wie er komt. Eerst voorlopig, en vast als je zeker bent. Je eigen personeel plan je er direct bij. |
@@ -1052,7 +1052,7 @@ De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem 
 | `site.workers.seen.can` | kan |
 | `site.workers.seen.busy` | bezet |
 | `site.workers.seen.notShared` | Niet met jou gedeeld. Je ziet het tijdens een klus die {name} accepteerde. |
-| `site.workers.seen.mine.sr` | Wat Sven ziet: zijn antwoord, zijn agenda met Festival Zuid op vrijdag en iets privé op zaterdag, en zijn paspoort met vijf certificaten, gedeeld met Meers EventSupport. |
+| `site.workers.seen.mine.sr` | Wat Sven ziet: zijn antwoord, zijn agenda met Festival Zuid op vrijdag en iets privé op zaterdag, en zijn paspoort met vijf certificaten, gedeeld met Dijkman Events. |
 | `site.workers.seen.theirs.sr` | Wat Podium Oost ziet: zijn antwoord per shift, en per dag alleen kan of bezet. Zijn paspoort is niet met Podium Oost gedeeld. |
 | `site.workers.answer.title` | Een vraag beantwoorden |
 | `site.workers.answer.lead` | Podium Oost vraagt of je op de Bouwbeurs Utrecht kunt. Zo gaat je antwoord, van de vraag tot verstuurd. |
@@ -1071,7 +1071,7 @@ De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem 
 | `site.workers.once.roles` | Voor |
 | `site.workers.once.pay` | Betaling |
 | `site.workers.once.signed` | Getekend |
-| `site.workers.once.sr` | Voorbeeld: de vaste afspraak Podium en heftruck tussen Sven en Meers EventSupport, voor Podiumbouwer en Heftruckchauffeur, door allebei getekend. |
+| `site.workers.once.sr` | Voorbeeld: de vaste afspraak Podium en heftruck tussen Sven en Dijkman Events, voor Podiumbouwer en Heftruckchauffeur, door allebei getekend. |
 | `site.workers.leave.title` | Afmelden kan altijd |
 | `site.workers.leave.body` | Kun je toch niet, dan meld je je af. Je hoeft niet te zeggen waarom. Weet je iemand die je plek kan overnemen, dan geef je zijn naam en e-mailadres. Je opdrachtgever kiest of hij die persoon vraagt. |
 | `site.workers.leave.window` | Afmelden voor {day} |
@@ -1114,18 +1114,67 @@ Tijdens de pilot staan `site.workers.end.title` en `.body` onderaan, daarna de t
 
 | Sleutel | Tekst |
 |---|---|
-| `site.crew.title` | Je neemt een klus aan en brengt je eigen mensen mee. |
-| `site.crew.lead` | Dat kan in het account dat je al hebt. Zonder tweede account en zonder ander pakket. |
-| `site.crew.chain.title` | Dan ben jij hun opdrachtgever |
-| `site.crew.chain.body` | Het bedrijf huurt jou in, en jij huurt jouw mensen in. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. Voor iedereen die jij meebrengt, maak jij dus het dossier. |
-| `site.crew.get.title` | Wat je erbij krijgt |
-| `site.crew.get.body` | Projecten, rollen, dossiers en je eigen netwerk, in hetzelfde menu. Je paspoort en je eigen klussen blijven zoals ze zijn. In de app heet de schakelaar Zelf mensen inhuren. |
-| `site.crew.see.title` | Wat de ander ziet |
-| `site.crew.see.body` | Het bedrijf boven jou ziet dat jouw mensen er zijn, in welke rol, op welke dagen en voor welke prijs, en of er een vereist certificaat ontbreekt. Het ziet niet hun dossier, niet hun paspoort en niet de rest van jullie afspraken. Jouw mensen zien niet wat jij met het bedrijf hebt afgesproken. |
-| `site.crew.price.title` | Waarom de prijs zichtbaar is |
-| `site.crew.price.body` | Het bedrijf bovenaan is degene bij wie een controle begint. Daarom ziet het wat er in de keten wordt betaald. Dat zeggen we liever vooraf dan achteraf. |
+| `site.crew.title` | Je levert je eigen mensen, en houdt zelf de regie. |
+| `site.crew.lead` | Een bedrijf vraagt jou om mensen per shift. Jij stuurt namen uit je crew, het bedrijf kiest, en alles voor je mensen loopt via jou. In hetzelfde account waarmee je zelf werkt. |
+| `site.crew.pane.asks` | {org} vraagt {count} mensen |
+| `site.crew.pane.places` | {count} plekken |
+| `site.crew.pane.wish` | Voorkeur |
+| `site.crew.pane.sent` | Gestuurd |
+| `site.crew.pane.chosen` | Gekozen |
+| `site.crew.pane.free` | {count} vrij |
+| `site.crew.pane.busy` | bezet: {names} |
+| `site.crew.pane.ask` | Doorvragen |
+| `site.crew.pane.asked` | Gevraagd |
+| `site.crew.pane.answers` | {yes} ja, {no} nee |
+| `site.crew.pane.send` | Namen sturen |
+| `site.crew.pane.change` | {org} verschoof {day} naar {time} |
+| `site.crew.pane.changeOk` | Akkoord |
+| `site.crew.pane.sr` | Voorbeeld: Dijkman Events vraagt Verhoef Crew om tien mensen voor Festival Zuid, verdeeld over drie shifts, met op vrijdag graag Anna erbij. Ilse vraagt wie vrij is door, haar crew zegt ja of nee, en zij stuurt de namen van wie ja zei. Dijkman kiest. |
+| `site.crew.request.title` | Een aanvraag van Dijkman |
+| `site.crew.request.lead` | Dijkman Events vraagt tien mensen voor Festival Zuid. Zo gaat het, van de aanvraag tot een verschoven shift. |
+| `site.crew.request.1.title` | De aanvraag komt binnen |
+| `site.crew.request.1.body` | Per shift een rol en een aantal plekken, en soms een naam die Dijkman graag ziet. Hier: op vrijdag graag Anna erbij. |
+| `site.crew.request.2.title` | Je vraagt je crew |
+| `site.crew.request.2.body` | Per shift zie je wie vrij is en wie die dag al ergens staat, uit hun eigen agenda. Wie vrij is, vraag je door. Dijkman ziet nog niets. |
+| `site.crew.request.3.title` | Je crew zegt ja of nee |
+| `site.crew.request.3.body` | Ieder antwoordt zelf, per shift, in zijn eigen account. Jij ziet wie ja zei en wie nee. |
+| `site.crew.request.4.title` | Je stuurt de namen |
+| `site.crew.request.4.body` | Wie ja zei, stuur je naar Dijkman. Pas dan ziet Dijkman de namen, en alleen die. |
+| `site.crew.request.5.title` | Dijkman kiest uit je namen |
+| `site.crew.request.5.body` | Wie Dijkman kiest, staat in jouw planning en in zijn eigen agenda. |
+| `site.crew.request.6.title` | Een wijziging komt eerst bij jou |
+| `site.crew.request.6.body` | Verschuift Dijkman een shift, dan hoor jij het en zeg jij of het kan. Jij bent het aanspreekpunt voor je mensen, en zij zien de nieuwe tijd in hun agenda. |
+| `site.crew.seen.title` | Wat Dijkman ziet, en wat je mensen zien |
+| `site.crew.seen.lead` | Jij staat ertussen. Dijkman ziet wie je stuurt, je mensen zien hun klus. Wat jij met Dijkman afspreekt, blijft tussen jullie. |
+| `site.crew.seen.label` | Bekijk het als |
+| `site.crew.seen.company` | Wat Dijkman ziet |
+| `site.crew.seen.member` | Wat Tom ziet |
+| `site.crew.seen.sample` | Voorbeeld |
+| `site.crew.seen.names` | Namen van Verhoef Crew |
+| `site.crew.seen.notSent` | Wie nee zei of wie je niet stuurde, ziet Dijkman niet. |
+| `site.crew.seen.shift` | Je shift |
+| `site.crew.seen.via` | Via {org} |
+| `site.crew.seen.hidden` | Wat Ilse met Dijkman afsprak, zie je niet. |
+| `site.crew.seen.company.sr` | Wat Dijkman ziet: de namen die Verhoef Crew stuurde, per shift met rol en certificaten. Niet wie nee zei. |
+| `site.crew.seen.member.sr` | Wat Tom ziet: zijn shift op Festival Zuid, de plek en de tijden, via Verhoef Crew. Niet de afspraak tussen Ilse en Dijkman. |
+| `site.crew.team.title` | Je crew |
+| `site.crew.team.body` | Zzp'ers en mensen op je loonlijst, elk met een eigen account. Daarmee koppelen ze zelf hun agenda, zodat je ziet wie wanneer vrij is. Werkt iemand ook voor een andere leverancier, dan ziet de een niet wat hij voor de ander doet. |
+| `site.crew.team.window` | Crew |
+| `site.crew.team.count` | {count} mensen · {linked} met hun agenda gekoppeld |
+| `site.crew.team.zzp` | zzp'er |
+| `site.crew.team.payroll` | loonlijst |
+| `site.crew.team.linked` | agenda gekoppeld |
+| `site.crew.team.invited` | uitgenodigd |
+| `site.crew.team.sr` | Voorbeeld: de crew van Verhoef Crew, met zzp'ers en mensen op de loonlijst, hun rollen en of hun agenda gekoppeld is. Een persoon is uitgenodigd. |
+| `site.crew.chain.title` | Zelf mensen inhuren |
+| `site.crew.chain.body` | Huur je voor een klus zelf zzp'ers in, dan ben jij hun opdrachtgever. Het bedrijf huurt jou in, en jij huurt jouw mensen in. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. In de app heet de schakelaar Zelf mensen inhuren. |
+| `site.crew.chain.window` | Keten |
+| `site.crew.chain.hires` | huurt in |
+| `site.crew.chain.own` | eigen afspraken en eigen dossier |
+| `site.crew.chain.sr` | Voorbeeld: een keten van drie schakels. Dijkman Events huurt Verhoef Crew in, Verhoef Crew huurt Tom Bakker in. Elke schakel heeft zijn eigen afspraken en zijn eigen dossier. |
 | `site.crew.cost.title` | Wat het kost |
-| `site.crew.cost.body` | Dezelfde treden als een bedrijf, vanaf {price} per maand, naar je eigen mensen op een shift. Aanzetten doe je zelf, in Instellingen. |
+| `site.crew.cost.body` | Je betaalt per maand, naar hoeveel van je eigen mensen die maand op een shift staan. Crew leveren zet je zelf aan, in Instellingen. |
+| `site.crew.cost.label` | De treden, per maand en zonder btw |
 | `site.crew.cost.pilot` | Tijdens de pilot kost het niets. |
 
 `{price}` is de laagste trede uit `site/pricing.ts`, dezelfde als op Prijzen. De zin over de pilot valt weg na de pilot (A13 5).

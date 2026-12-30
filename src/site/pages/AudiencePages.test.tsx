@@ -1,7 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { type SectionLayout, sectionOrderErrors } from "~/site/blocks/Section";
-import { fallbackPrices, priceValues } from "~/site/pricing";
 import { stubIntersection, stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
 import { bannedWords } from "~shared/wording.ts";
@@ -30,7 +29,6 @@ async function renderPage(page: Page, mode?: "open") {
 
 const layouts = (container: HTMLElement) =>
   [...container.querySelectorAll<HTMLElement>("main > section[data-layout]")].map((node) => node.dataset.layout as SectionLayout);
-const parts = (container: HTMLElement) => [...container.querySelectorAll<HTMLElement>("main article[data-part]")].map((node) => node.id);
 
 const banned = bannedWords;
 
@@ -59,26 +57,6 @@ function rulesHold(container: HTMLElement) {
   }));
   expect(sectionOrderErrors(blocks)).toEqual([]);
 }
-
-describe("the pages per audience", () => {
-  it.each<Page>(["CrewPage"])("%s opens with a picture and the primary action, and ends with the closing", async (page) => {
-    const { container } = await renderPage(page);
-    const found = layouts(container);
-    expect(found[0]).toBe("hero");
-    expect(found.at(-1)).toBe("end");
-    expect(container.querySelector("section[data-layout=hero] [data-hero-media]")).not.toBeNull();
-    expect(container.querySelector("section[data-layout=hero] [data-cta] a")).toHaveAttribute("href", "/pilot");
-    const place = { CrewPage: "crew-end" }[page as "CrewPage"];
-    expect(container.querySelector(`section[data-layout=end] [data-cta=${place}] a`)).toHaveAttribute("href", "/pilot");
-    rulesHold(container);
-  });
-
-  it.each<Page>(["CrewPage"])("%s has its parts without contents beside them", async (page) => {
-    const { container } = await renderPage(page);
-    expect(container.querySelector("[data-parts]")).not.toBeNull();
-    expect(container.querySelector("main nav")).toBeNull();
-  });
-});
 
 describe("Voor bedrijven (A11)", () => {
   it("has the blocks of B.20 in their order, in E, with the action at the top and at the end", async () => {
@@ -122,7 +100,7 @@ describe("Voor bedrijven (A11)", () => {
     expect(moments[0]).toHaveTextContent("Maandag 09:10");
     expect(moments[4]).toHaveTextContent("Vrijdag 16:00");
     expect(week.querySelector("[data-window]")).not.toBeNull();
-    expect(week).toHaveTextContent("Alexandra Vlad stuurde 2 namen");
+    expect(week).toHaveTextContent("Ilse Verhoef stuurde 2 namen");
     expect(container.querySelector("main input, main textarea, main select")).toBeNull();
     expect(container.querySelector("blockquote")).toBeNull();
   });
@@ -219,24 +197,70 @@ describe("Voor zzp'ers (A12)", () => {
 });
 
 describe("Met een eigen ploeg (A13)", () => {
-  it("never uses the word hoofdopdrachtnemer", async () => {
+  it("has the blocks of B.22 in their order, in E, with the action at the top and at the end", async () => {
     const { container } = await renderPage("CrewPage");
-    expect((container.textContent ?? "").toLowerCase()).not.toContain("hoofdopdrachtnemer");
-    expect(parts(container)).toEqual(["keten", "erbij", "zien"]);
+    const { crewBlocks } = await import("./CrewPage");
+    expect(layouts(container)).toEqual(["intro-split", "head", "two", "two", "head", "end"]);
+    expect(container.querySelector("main > section#aanvraag[data-story]")).not.toBeNull();
+    expect(sectionOrderErrors(crewBlocks)).toEqual([]);
+    expect(container.querySelector("section[data-layout=intro-split] [data-cta=crew-hero] a")).toHaveAttribute("href", "/pilot");
+    expect(container.querySelector("section[data-layout=end] [data-cta=crew-end] a")).toHaveAttribute("href", "/pilot");
+    rulesHold(container);
   });
 
-  it("says exactly what the company above sees: the roles, the days, the price and a missing certificate", async () => {
+  it("tells a request of Dijkman in six moments: you ask your crew first, and only the yeses go to Dijkman", async () => {
     const { container } = await renderPage("CrewPage");
-    const see = container.querySelector("article[data-part=see]")!;
-    expect(see).toHaveTextContent("in welke rol, op welke dagen en voor welke prijs, en of er een vereist certificaat ontbreekt");
-    expect(see).toHaveTextContent("Het ziet niet hun dossier, niet hun paspoort en niet de rest van jullie afspraken.");
+    const story = container.querySelector<HTMLElement>("section#aanvraag")!;
+    expect([...story.querySelectorAll("[data-moment] h3")].map((node) => node.textContent)).toEqual([
+      "De aanvraag komt binnen",
+      "Je vraagt je crew",
+      "Je crew zegt ja of nee",
+      "Je stuurt de namen",
+      "Dijkman kiest uit je namen",
+      "Een wijziging komt eerst bij jou",
+    ]);
+    expect([...story.querySelectorAll<HTMLElement>("[data-shift]")]).toHaveLength(3);
+    const friday = story.querySelector<HTMLElement>("[data-shift='vr 15 jan']")!;
+    expect(friday.querySelector("[data-busy]")).toHaveTextContent("· bezet: Mila de Groot");
+    expect(friday.querySelector("[data-no]")).toHaveTextContent("Sanne de Wit");
   });
 
-  it("takes the price from site/pricing.ts, and drops the line about the pilot after it", async () => {
-    const { price } = priceValues(fallbackPrices);
+  it("switches between what Dijkman sees and what Tom sees", async () => {
+    const { container, user } = await renderPage("CrewPage");
+    const block = container.querySelector<HTMLElement>("[data-before-after]")!;
+    expect(block.querySelector("[data-view=now]")).toHaveTextContent("Wie nee zei of wie je niet stuurde, ziet Dijkman niet.");
+    expect(block.querySelector("[data-view=next]")).toHaveTextContent("Wat Ilse met Dijkman afsprak, zie je niet.");
+    await user.click(screen.getByRole("button", { name: "Wat Tom ziet" }));
+    expect(block.querySelector("[data-view=next]")).toHaveAttribute("data-shown");
+  });
+
+  it("does not say what the company above sees of the price in a chain", async () => {
+    const { container } = await renderPage("CrewPage");
+    expect(container).not.toHaveTextContent("Waarom de prijs zichtbaar is");
+    expect(container).not.toHaveTextContent("voor welke prijs");
+  });
+
+  it("uses no name of the owner of Kordis in its examples", async () => {
+    const { container } = await renderPage("CrewPage");
+    expect(container.querySelector("main")!.textContent).not.toMatch(/Meers|Alexandra|Vlad/);
+  });
+
+  it("says nothing of the beschermtermijn, no hoofdopdrachtnemer and no price in an example", async () => {
+    const { container } = await renderPage("CrewPage");
+    const words = (container.textContent ?? "").toLowerCase();
+    expect(words).not.toContain("hoofdopdrachtnemer");
+    expect(words).not.toContain("beschermtermijn");
+    for (const window of container.querySelectorAll("[data-window]")) expect(window.textContent).not.toMatch(/€/);
+  });
+
+  it("shows the tiers from site/pricing.ts, and drops the line about the pilot after it", async () => {
     const pilot = (await renderPage("CrewPage")).container;
-    expect(pilot.querySelector("[data-crew-cost]")).toHaveTextContent(`Dezelfde treden als een bedrijf, vanaf ${price.replace(/\s/g, " ")} per maand`);
-    expect(pilot.textContent).not.toMatch(/tien dossiers/);
+    const rows = [...pilot.querySelectorAll("[data-crew-tiers] li")].map((row) => row.textContent?.replace(/\s/g, " "));
+    expect(rows).toEqual([
+      "Klein · Tot 10 mensen in een maand€ 29 per maand",
+      "Midden · Tot 50 mensen in een maand€ 79 per maand",
+      "Groot · Meer dan 50 mensen in een maand€ 149 per maand",
+    ]);
     expect(pilot.textContent).toContain("Tijdens de pilot kost het niets.");
     document.body.innerHTML = "";
     const open = (await renderPage("CrewPage", "open")).container;

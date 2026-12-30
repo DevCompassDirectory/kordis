@@ -23,10 +23,10 @@ export const dossier = {
   signedOn: "ma 11 jan",
 };
 
-/** The phone of the zzp'er in the opening: the question of Meers, answered with ja on both days. */
+/** The phone of the zzp'er in the opening: the question of Dijkman, answered with ja on both days. */
 export const phone = {
   time: "09:41",
-  org: "Meers EventSupport",
+  org: "Dijkman Events",
   project: "Festival Zuid · Podiumbouwer",
   shifts: [
     { day: "vr 15 jan", time: "07:30 tot 17:00" },
@@ -61,7 +61,7 @@ export const pains = {
     messages: [
       { from: "Licht & Klank", body: "Kun je vr 15 jan bij Beurs Noord?" },
       { from: "", body: "Ja hoor" },
-      { from: "Meers EventSupport", body: "Vr 15 jan Festival Zuid, ben je erbij?" },
+      { from: "Dijkman Events", body: "Vr 15 jan Festival Zuid, ben je erbij?" },
       { from: "", body: "Ja, ik ben erbij" },
     ] satisfies ChatMessage[],
     day: "vr 15 jan",
@@ -101,7 +101,7 @@ export const sickDemo = {
 
 /** Iedereen ziet zijn eigen deel: what each role sees in Kordis. */
 export const roleScreens = {
-  org: "Meers EventSupport",
+  org: "Dijkman Events",
   project: "Festival Zuid",
   waiting: [
     { kind: "expires", name: "Mark Jansen", meta: "Festival Zuid · vr en za" },
@@ -115,13 +115,13 @@ export const roleScreens = {
       { day: "ma 11" },
       { day: "wo 13", job: "Beurs Noord", by: "Licht & Klank" },
       { day: "do 14", job: "Beurs Noord", by: "Licht & Klank" },
-      { day: "vr 15", job: "Festival Zuid", by: "Meers EventSupport · 07:30", ours: true },
-      { day: "za 16", job: "Festival Zuid", by: "Meers EventSupport · 08:00", ours: true },
+      { day: "vr 15", job: "Festival Zuid", by: "Dijkman Events · 07:30", ours: true },
+      { day: "za 16", job: "Festival Zuid", by: "Dijkman Events · 08:00", ours: true },
       { day: "zo 17" },
     ] as Array<{ day: string; job?: string; by?: string; ours?: boolean }>,
   },
   crew: {
-    name: "Alexandra Vlad",
+    name: "Ilse Verhoef",
     days: "za en zo",
     places: 2,
     people: [
@@ -168,7 +168,7 @@ export const tour = {
     { name: "Anna Bakker", tone: "brand", said: "ja op vr en za", days: ["yes", "yes", null], at: 0.3 },
     { name: "Mark Jansen", tone: "brand", said: "vast tot di 12 jan", days: ["yes", "yes", null], at: 0.4 },
     { name: "Ruben Jansen", tone: "brand", said: "ja op vr, nee op za", days: ["yes", "no", null], at: 0.5 },
-    { name: "Alexandra Vlad", tone: "blue", said: "Daan Kok op za, Mila de Groot op zo", crew: true, days: [null, "yes", "yes"], at: 0.62 },
+    { name: "Ilse Verhoef", tone: "blue", said: "Daan Kok op za, Mila de Groot op zo", crew: true, days: [null, "yes", "yes"], at: 0.62 },
     { name: "Lotte Visser", tone: "grey", days: [null, null, null] },
   ] as Array<{ name: string; tone: Tone; said?: string; crew?: boolean; days: Array<"yes" | "no" | null>; at?: number }>,
   plan: [

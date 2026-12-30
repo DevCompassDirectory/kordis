@@ -12,7 +12,7 @@ export const staff = [
 ];
 
 export const crewAsk = {
-  supplier: "Vlad Crew",
+  supplier: "Verhoef Crew",
   count: 2,
   role: "Podiumbouwer",
   day: "za 16 jan",
@@ -61,5 +61,5 @@ export const calendar = {
 export const review = {
   name: "Sven de Vries",
   short: "Sven",
-  company: "Meers EventSupport",
+  company: "Dijkman Events",
 };

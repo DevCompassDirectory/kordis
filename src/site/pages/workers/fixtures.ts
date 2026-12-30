@@ -65,20 +65,20 @@ export const seen = {
     { day: "za 16 jan", mine: "Privé · verjaardag", theirs: "busy" },
   ] as SeenDay[],
   certificates: ["VCA Basis", "BHV", "Werken op hoogte", "Heftruck", "Rijbewijs BE"],
-  sharedWith: "Meers EventSupport",
+  sharedWith: "Dijkman Events",
 };
 
 export const agreement = {
   name: "Podium en heftruck",
-  with: "Meers EventSupport",
+  with: "Dijkman Events",
   roles: "Podiumbouwer en Heftruckchauffeur",
   pay: "factuur binnen 14 dagen",
-  signed: "door jou en Meers, zo 3 jan",
+  signed: "door jou en Dijkman, zo 3 jan",
 };
 
 export const leave = {
   project: "Andre Rieu",
-  org: "Meers EventSupport",
+  org: "Dijkman Events",
   day: "wo 13 jan",
   time: "08:00 tot 18:00 · Opbouw · Hal 1",
   propose: "Jeroen Kok",
