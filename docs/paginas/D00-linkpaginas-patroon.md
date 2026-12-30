@@ -14,6 +14,8 @@ Dit hoort bij D1 tot en met D5, en later bij de linkpagina's van de modules. Het
 4. **De handeling**, onderaan en op een telefoon vast in beeld.
 5. **Een voettekst** met een regel over wat Kordis is, een link naar Voor zzp'ers (A12) en naar de privacyverklaring.
 
+**De vorm (O.31).** De kop staat op papier met een lijn eronder. De inhoud staat in een witte kaart met een dunne lijn, zonder schaduw. De handeling staat in de balk uit de app (StickyActionBar): op een telefoon lichtpaars en vast in beeld, op een breed scherm onder de inhoud. In de voet staat de regel van de site. Elke stand heeft zijn titel ook in de tab. Een ? toont alleen de uitleg, zonder Meer in Help: Help is van de app.
+
 ## 3. De standen die elke linkpagina heeft
 
 | Stand | Wat de pagina toont |

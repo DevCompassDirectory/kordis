@@ -2958,3 +2958,10 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **C2** heeft twee even grote kaarten op papier, met de prijs van de kleinste trede, en de regel over Zelf mensen inhuren en Crew leveren in een Tint-vlak. C2 blijft dicht tijdens de pilot; `choose.test.tsx` test hem zoals hij na de pilot staat.
 - **Gratis zonder belofte voor later** (Pascal, 30-12): de kaart Zzp'er, Prijzen en Voor zzp'ers zeggen Gratis, niet meer altijd of en dat blijft zo, omdat de voorwaarden zeggen dat wij de prijzen mogen aanpassen (3.163).
 
+### 3.167 De linkpagina's en de nieuwsbrief in E (30-12, O.31)
+
+- **Het frame** (`LinkPageFrame`): de kop op papier, de smalle kaart wit met een dunne lijn en radius 16 zonder schaduw, de voet met `link.footer.what` in de woorden van de site ("Planning en afspraken voor de evenementensector."). Dat Kordis voor zzp'ers gratis is, staat achter de link Wat is Kordis voor zzp'ers?
+- **De handeling** gaat via de prop `action` (en `actionSummary`) in de StickyActionBar. Die kreeg `wide="static"`: op een breed scherm staat hij onder de inhoud, zonder tint, in plaats van verborgen. Zo is er geen tweede balk (B.27). De pagina's D1 tot en met D5 zetten hun knoppen nog zelf; ze gaan over op de balk in hun eigen stap (O.32 tot en met O.36).
+- **De standen** van `LinkPage` hebben knoppen lg en zetten hun titel in de tab met `link.meta.title`.
+- **De nieuwsbrief** (D6, D7) blijft in de kop en voet van de site, met een titel in de tab. Pascal (30-12) wilde er een tekening bij zoals op de systeempagina's: `site/pages/newsletter/StageDoor.tsx`, een achterdeur met een brievenbus op `SystemArt`, in drie standen (bevestigen, bevestigd, afgemeld). De brief valt alleen als het apparaat beweging toestaat.
+- **De mails** volgen template A Kaart uit `proef/bezoeker/mail-templates.html` (Pascal, 30-12), in O.37, met in de voet de links naar Voorwaarden en Privacyverklaring.

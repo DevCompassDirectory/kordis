@@ -35,43 +35,27 @@ export interface LinkPageProps {
   children?: ReactNode;
 }
 
-function Message({
-  kind,
-  title,
-  body,
-  action,
-}: {
-  kind: LinkPageKind;
-  title: string;
-  body?: string;
-  action?: ReactNode;
-}) {
+function Message({ kind, title, body, action }: { kind: LinkPageKind; title: string; body?: string; action?: ReactNode }) {
+  const text = useText();
   return (
     <div data-link-state={kind}>
-      <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">
-        {title}
-      </h1>
-      {body && (
-        <p className="m-0 mt-3 text-[16px] leading-[26px] text-text-secondary">
-          {body}
-        </p>
-      )}
-      {action && <div className="mt-6">{action}</div>}
+      <title>{text("link.meta.title", { page: title })}</title>
+      <h1 className="m-0 text-[26px] leading-[1.25] font-semibold tracking-[-0.01em] text-balance">{title}</h1>
+      {body && <p className="m-0 mt-3 text-[16px] leading-[26px] text-text-secondary">{body}</p>}
+      {action && <div className="mt-7">{action}</div>}
     </div>
   );
 }
 
 function RequestNewLink({ onRequest }: { onRequest: () => Promise<boolean> }) {
   const text = useText();
-  const [state, setState] = useState<"idle" | "busy" | "done" | "failed">(
-    "idle",
-  );
-  if (state === "done")
-    return <InlineNotice title={text("link.expired.requested")} />;
+  const [state, setState] = useState<"idle" | "busy" | "done" | "failed">("idle");
+  if (state === "done") return <InlineNotice title={text("link.expired.requested")} />;
   return (
     <div className="flex flex-col items-start gap-3">
       <Button
         variant="primary"
+        size="lg"
         loading={state === "busy"}
         onClick={async () => {
           setState("busy");
@@ -95,11 +79,7 @@ export function LinkPage({ state, children }: LinkPageProps) {
   switch (state.kind) {
     case "loading":
       return (
-        <div
-          data-link-state="loading"
-          aria-busy="true"
-          className="flex flex-col gap-4"
-        >
+        <div data-link-state="loading" aria-busy="true" className="flex flex-col gap-4">
           <Skeleton shape="text" />
           <Skeleton shape="text" />
           <Skeleton shape="card" />
@@ -108,22 +88,13 @@ export function LinkPage({ state, children }: LinkPageProps) {
     case "open":
       return <div data-link-state="open">{children}</div>;
     case "expired":
-      if (!state.sender)
-        return (
-          <Message
-            kind="invalid"
-            title={text("link.invalid.title")}
-            body={text("link.invalid.body")}
-          />
-        );
+      if (!state.sender) return <Message kind="invalid" title={text("link.invalid.title")} body={text("link.invalid.body")} />;
       return (
         <Message
           kind="expired"
           title={text("link.expired.title")}
           body={text("link.expired.body", { sender: state.sender })}
-          action={
-            state.onRequest && <RequestNewLink onRequest={state.onRequest} />
-          }
+          action={state.onRequest && <RequestNewLink onRequest={state.onRequest} />}
         />
       );
     case "used":
@@ -134,7 +105,7 @@ export function LinkPage({ state, children }: LinkPageProps) {
           body={text("link.used.body", { date: state.date, what: state.what })}
           action={
             state.appHref && (
-              <Button variant="primary" href={state.appHref}>
+              <Button variant="primary" size="lg" href={state.appHref}>
                 {text("link.used.toApp")}
               </Button>
             )
@@ -142,37 +113,12 @@ export function LinkPage({ state, children }: LinkPageProps) {
         />
       );
     case "revoked":
-      if (!state.sender)
-        return (
-          <Message
-            kind="invalid"
-            title={text("link.invalid.title")}
-            body={text("link.invalid.body")}
-          />
-        );
-      return (
-        <Message
-          kind="revoked"
-          title={text("link.revoked.title")}
-          body={text("link.revoked.body", { sender: state.sender })}
-        />
-      );
+      if (!state.sender) return <Message kind="invalid" title={text("link.invalid.title")} body={text("link.invalid.body")} />;
+      return <Message kind="revoked" title={text("link.revoked.title")} body={text("link.revoked.body", { sender: state.sender })} />;
     case "invalid":
-      return (
-        <Message
-          kind="invalid"
-          title={text("link.invalid.title")}
-          body={text("link.invalid.body")}
-        />
-      );
+      return <Message kind="invalid" title={text("link.invalid.title")} body={text("link.invalid.body")} />;
     case "blocked":
-      return (
-        <Message
-          kind="blocked"
-          title={text("link.blocked.title")}
-          body={text("link.blocked.body")}
-        />
-      );
+      return <Message kind="blocked" title={text("link.blocked.title")} body={text("link.blocked.body")} />;
     case "otherAccount":
       return (
         <Message
@@ -183,7 +129,7 @@ export function LinkPage({ state, children }: LinkPageProps) {
             signedInAs: state.signedInAs,
           })}
           action={
-            <Button variant="primary" onClick={state.onSwitch}>
+            <Button variant="primary" size="lg" onClick={state.onSwitch}>
               {text("link.otherAccount.switch", {
                 intendedFor: state.intendedFor,
               })}
@@ -198,7 +144,7 @@ export function LinkPage({ state, children }: LinkPageProps) {
           title={text("common.state.failed.title")}
           body={text("common.state.failed.body")}
           action={
-            <Button variant="secondary" onClick={state.onRetry}>
+            <Button variant="secondary" size="lg" onClick={state.onRetry}>
               {text("common.retry")}
             </Button>
           }
@@ -210,14 +156,7 @@ export function LinkPage({ state, children }: LinkPageProps) {
 /** The line about how long a link holds (D00 5). */
 export function ValidUntil({ date }: { date: string }) {
   const text = useText();
-  return (
-    <p className="m-0 text-[14px] leading-[22px] text-text-muted">
-      {text("link.validUntil", { date })}
-    </p>
-  );
+  return <p className="m-0 text-[14px] leading-[22px] text-text-muted">{text("link.validUntil", { date })}</p>;
 }
 
-export const linkTextLink = cx(
-  "rounded-sm text-[15px] font-medium text-interactive hover:text-interactive-hover",
-  focusRing,
-);
+export const linkTextLink = cx("rounded-sm text-[15px] font-medium text-interactive hover:text-interactive-hover", focusRing);

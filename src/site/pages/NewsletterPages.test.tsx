@@ -109,6 +109,17 @@ describe("Bevestig je aanmelding", () => {
     expect(screen.queryByRole("button", { name: "Bevestig je aanmelding" })).toBeNull();
   });
 
+  it("shows the back door, with the letter going in until it is confirmed (O.31)", async () => {
+    const { user, container } = await renderLink("confirm");
+    expect(screen.getByRole("img", { name: "Een brief gaat door de brievenbus van een achterdeur" })).toBeInTheDocument();
+    expect(document.title).toBe("Bevestig je aanmelding | Kordis");
+    expect(container.querySelector('[data-stage-door="confirm"] .stage-door-letter')).not.toBeNull();
+    await user.click(screen.getByRole("button", { name: "Bevestig je aanmelding" }));
+    await waitFor(() => expect(container.querySelector('[data-stage-door="confirmed"]')).not.toBeNull());
+    expect(container.querySelector(".stage-door-letter")).toBeNull();
+    expect(container.querySelector('[data-newsletter-page] [class*="shadow"]')).toBeNull();
+  });
+
   it.each([
     ["token_expired", "Deze link is verlopen."],
     ["token_invalid", "Deze link werkt niet."],
@@ -138,6 +149,12 @@ describe("Afmelden", () => {
     expect(calls).toEqual([{ name: "unsubscribe-newsletter", body: { token: TOKEN } }]);
   });
 
+  it("turns the lamp above the door off once unsubscribed (O.31)", async () => {
+    const { container } = await renderLink("unsubscribe");
+    await waitFor(() => expect(container.querySelector('[data-stage-door="unsubscribed"]')).not.toBeNull());
+    expect(screen.getByRole("img", { name: "De lamp boven de achterdeur is uit, de brief ligt ernaast" })).toBeInTheDocument();
+  });
+
   it("says when the link does not work", async () => {
     answer = { ok: false, error: { code: "token_invalid" } };
     await renderLink("unsubscribe");
@@ -146,9 +163,7 @@ describe("Afmelden", () => {
 });
 
 describe("Houd me op de hoogte", () => {
-  it.each([
-    ["FeaturesPage", () => import("./FeaturesPage")],
-  ] as const)("on %s points to the form on Backstage", async (_name, load) => {
+  it.each([["FeaturesPage", () => import("./FeaturesPage")]] as const)("on %s points to the form on Backstage", async (_name, load) => {
     const { default: Page } = await load();
     renderUi(<Page />);
     expect(screen.getByRole("link", { name: "Houd me op de hoogte" })).toHaveAttribute("href", "/blog#nieuwsbrief");

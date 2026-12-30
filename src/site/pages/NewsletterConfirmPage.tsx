@@ -4,6 +4,7 @@ import { callFunction } from "~/core/data/callFunction";
 import { useText } from "~/core/i18n/useText";
 import { Button, InlineNotice } from "~/core/ui";
 import { LinkPage, type LinkState, linkState } from "./newsletter/LinkPage";
+import { StageDoor } from "./newsletter/StageDoor";
 
 export function meta() {
   return [{ name: "robots", content: "noindex" }];
@@ -23,7 +24,7 @@ export default function NewsletterConfirmPage() {
   };
 
   return (
-    <LinkPage page="newsletter-confirm" title={text("site.newsletter.confirm.title")}>
+    <LinkPage page="newsletter-confirm" title={text("site.newsletter.confirm.title")} art={<StageDoor state={state === "done" ? "confirmed" : "confirm"} />}>
       {state === "done" ? (
         <div data-link-state="done" role="status">
           <InlineNotice title={text("site.newsletter.confirm.done")} />

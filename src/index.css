@@ -558,6 +558,14 @@
   [data-system-art] .system-art-drift > *:nth-child(3) { animation-delay: 0.8s; }
   [data-system-art] .system-art-drift > *:nth-child(4) { animation-delay: 1.2s; }
   [data-system-art] .system-art-smoke { --art-dx: 4px; --art-dy: -14px; }
+  /* the letter of the newsletter drops into the letterbox (O.31) */
+  [data-system-art] .stage-door-letter { animation: stage-door-drop 2.6s ease-in-out infinite; }
+}
+
+@keyframes stage-door-drop {
+  0%, 15% { opacity: 0; transform: translateY(-18px); }
+  35% { opacity: 1; }
+  60%, 100% { opacity: 1; transform: translateY(0); }
 }
 
 @keyframes system-art-drift {

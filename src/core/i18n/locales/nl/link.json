@@ -1,5 +1,5 @@
 {
-  "footer.what": "Kordis legt vast wat opdrachtgevers en zzp'ers met elkaar afspreken. Voor zzp'ers is het gratis.",
+  "footer.what": "Planning en afspraken voor de evenementensector.",
   "footer.workers": "Wat is Kordis voor zzp'ers?",
   "footer.privacy": "Privacyverklaring",
   "validUntil": "Deze link is geldig tot {date}.",
@@ -25,5 +25,6 @@
   "account.reason.answer": "Om te antwoorden heb je een account nodig. Het kost niets.",
   "account.email": "Je e-mailadres is {email}.",
   "account.submit": "Maak een account en ga verder",
-  "account.hasAccount": "Heb je al een account? Log in."
+  "account.hasAccount": "Heb je al een account? Log in.",
+  "meta.title": "{page} | Kordis"
 }

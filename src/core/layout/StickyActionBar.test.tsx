@@ -16,6 +16,23 @@ describe("StickyActionBar (O.10)", () => {
     expect(screen.getByRole("button", { name: "Antwoord versturen" })).toBeTruthy();
   });
 
+  it("is a phone thing unless a link page asks it to stay on a wide screen (O.31)", () => {
+    const { rerender } = render(
+      <StickyActionBar>
+        <button>Opslaan</button>
+      </StickyActionBar>,
+    );
+    expect(document.querySelector("[data-sticky-action]")).toHaveClass("sm:hidden");
+    rerender(
+      <StickyActionBar wide="static">
+        <button>Opslaan</button>
+      </StickyActionBar>,
+    );
+    const bar = document.querySelector("[data-sticky-action]")!;
+    expect(bar.className).not.toMatch(/sm:hidden/);
+    expect(bar).toHaveClass("sm:static", "sm:bg-transparent");
+  });
+
   it("sets its height in --sticky-bar-h and takes it away again", () => {
     const { unmount } = render(
       <StickyActionBar>

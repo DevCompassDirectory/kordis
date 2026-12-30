@@ -177,6 +177,8 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 | `site.newsletter.link.expired` | Deze link is verlopen. Meld je opnieuw aan op Backstage. |
 | `site.newsletter.link.invalid` | Deze link werkt niet. Meld je opnieuw aan op Backstage. |
 | `site.newsletter.link.back` | Naar Backstage |
+| `site.newsletter.art.confirm` | Een brief gaat door de brievenbus van een achterdeur |
+| `site.newsletter.art.unsubscribe` | De lamp boven de achterdeur is uit, de brief ligt ernaast |
 
 Het formulier staat op Backstage en onder elk artikel, met het anker `nieuwsbrief`. De twee linkpagina's uit de mail gebruiken de sleutels `confirm.*` en `unsubscribe.*` (ARCHITECTUUR 3.29). Het formulier zegt na het versturen altijd `sent`, ook als het adres al op de lijst stond.
 

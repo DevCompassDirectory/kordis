@@ -210,6 +210,16 @@ De pagina's van C (O.30, ARCHITECTUUR 3.166), naar versie A van `proef/bezoeker/
 - **Vanaf 1100 pixels.** Daaronder staat alleen de pagina, gecentreerd, zonder kaart.
 - **De hoofdknop in lg**, de titel op 28, en onder Inloggen de vraag als tekst met alleen de actie als link.
 
+## 15. De linkpagina's en de nieuwsbrief
+
+O.31, ARCHITECTUUR 3.167, naar `proef/bezoeker/linkpagina-en-mails.html`.
+
+- **De kop** op papier met een lijn eronder: het woordmerk en de naam van wie is ingelogd, geen menu.
+- **De smalle kaart** wit met een dunne lijn, radius 16, zonder schaduw. De brede blijft zonder kaart.
+- **De handeling** in de StickyActionBar: op een telefoon lichtpaars en vast onderaan, op een breed scherm gewoon onder de inhoud.
+- **De voet** met de regel van de site, Voor zzp'ers en Privacyverklaring.
+- **De nieuwsbrief** in de kop en voet van de site, gecentreerd zoals een systeempagina, met de tekening van een achterdeur met brievenbus: bij bevestigen valt er een brief in, na afmelden is de lamp uit.
+
 ---
 
 *Dit document volgt het voorbeeld. Verandert het voorbeeld, dan verandert dit document mee.*

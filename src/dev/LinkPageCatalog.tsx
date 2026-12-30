@@ -1,6 +1,9 @@
-// The link page of step 0.7 in the catalogue: every state of D00 3 and the account on the page itself.
+// The link page in the catalogue (0.7, O.31): every state of D00 3 in the card of E, the account on the page
+// itself, and the bar at the bottom.
 // Only in npm run dev. The whole page, with its frame, is at /uitnodiging/<token>.
+import { StickyActionBar } from "~/core/layout/StickyActionBar";
 import { InlineAccountStep, LinkPage, type LinkPageState } from "~/core/patterns/link";
+import { Button } from "~/core/ui";
 
 const states: Array<[string, LinkPageState]> = [
   ["Laden", { kind: "loading" }],
@@ -21,14 +24,24 @@ export function LinkPageCatalog() {
         {states.map(([title, state]) => (
           <div key={title} className="flex flex-col gap-2">
             <p className="m-0 text-[13px] font-medium text-text-muted">{title}</p>
-            <div className="rounded-xl border border-border-subtle bg-surface p-6">
+            <div className="rounded-[16px] border border-border-subtle bg-surface p-6">
               <LinkPage state={state} />
             </div>
           </div>
         ))}
         <div className="flex flex-col gap-2">
+          <p className="m-0 text-[13px] font-medium text-text-muted">De balk onderaan</p>
+          <div className="rounded-[16px] border border-border-subtle bg-surface-ground p-4">
+            <StickyActionBar summary={{ strong: "1 van 3 shifts beantwoord" }} wide="static">
+              <Button variant="primary" size="lg">
+                Antwoord versturen
+              </Button>
+            </StickyActionBar>
+          </div>
+        </div>
+        <div className="flex flex-col gap-2">
           <p className="m-0 text-[13px] font-medium text-text-muted">Eerst een account</p>
-          <div className="rounded-xl border border-border-subtle bg-surface p-6">
+          <div className="rounded-[16px] border border-border-subtle bg-surface p-6">
             <InlineAccountStep email="anna@dewit.nl" reason="accept" loginHref="/inloggen" onSubmit={async () => null} />
           </div>
         </div>

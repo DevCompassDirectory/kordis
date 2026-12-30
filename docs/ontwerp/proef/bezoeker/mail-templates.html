@@ -1,0 +1,305 @@
+<!--
+  Proef: drie templates voor de mails van Kordis (Pascal, 30-12: de mails zijn saai, gewoon tekst; meer merk,
+  een mooie opmaak en verwijzen naar de voorwaarden). Elk template met vijf echte mails uit
+  supabase/functions/_shared/mail/nl.json, ingevuld met Dijkman Events en Ilse Verhoef.
+  A Kaart: woordmerk boven een witte kaart op papier, een lichtpaars vak met waar het over gaat.
+  B Band: een paarse band met het woordmerk en het onderwerp, daaronder de tekst.
+  C Tekening: een kleine tekening per soort mail boven de kop, in de stijl van de systeempagina's.
+  Voor alle drie dezelfde voet: wat Kordis is, wie, en de links naar Voorwaarden, Privacyverklaring en de
+  meldingsvoorkeuren. Nieuwe sleutels die erbij komen: mail.footer.terms, mail.footer.privacy.
+  In een echte mail is een tekening een plaatje (png), omdat veel mailprogramma's geen svg tonen.
+  Onderaan: de nieuwsbriefpagina's (D6, D7) met een tekening, zoals de systeempagina's.
+-->
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Drie templates voor de mails (proef)</title>
+<link rel="stylesheet" href="font-A.css">
+<style>
+  :root { --paper:#f8f6f1; --ink:#17152b; --ink-2:#4f4d63; --muted:#8a8799; --line:#e3dfd5; --soft:#ece9e1; --tint:#efedf9; --tint-strong:#e6e2fb; --act:#5b4ee6; --act-2:#7a6ff0; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--paper); color:var(--ink); font-family:"Public Sans",system-ui,sans-serif; font-size:15px; line-height:1.55; }
+  .wrap { max-width:1180px; margin:0 auto; padding:0 24px; }
+  header.top { padding:40px 0 8px; }
+  h1.page { margin:0; font-size:34px; line-height:1.15; font-weight:620; letter-spacing:-0.022em; }
+  .lead { max-width:46rem; margin:12px 0 0; color:var(--ink-2); font-size:16.5px; }
+  section { padding:40px 0; border-top:1px solid var(--line); margin-top:36px; }
+  h2 { margin:0 0 6px; font-size:24px; font-weight:620; letter-spacing:-0.015em; }
+  .sub { margin:0 0 22px; color:var(--ink-2); max-width:48rem; }
+  .pick { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 12px; }
+  .pick button { font:inherit; font-size:14px; font-weight:550; border:1px solid var(--line); background:#fff; color:var(--ink); border-radius:9px; padding:8px 14px; cursor:pointer; }
+  .pick button[aria-pressed="true"] { background:var(--tint-strong); border-color:var(--tint-strong); color:var(--act); }
+  .pick .lab { align-self:center; color:var(--muted); font-size:13px; margin-right:4px; min-width:4.5rem; }
+  .stage { display:grid; grid-template-columns:minmax(0,640px) 375px; gap:28px; align-items:start; margin-top:18px; }
+  @media (max-width:1100px){ .stage { grid-template-columns:minmax(0,1fr); } }
+  .cap { margin:0 0 8px; color:var(--muted); font-size:13px; }
+  .client { border:1px solid var(--line); border-radius:16px; overflow:hidden; background:#fff; }
+  .client .inbox { padding:12px 16px; border-bottom:1px solid #eee; font-size:13px; color:#555; background:#fafafa; }
+  .client .inbox b { color:#111; display:block; font-size:14px; }
+  .canvas { background:var(--paper); padding:28px 18px 24px; }
+  .phone .canvas { padding:18px 10px 20px; }
+  .why { margin:22px 0 0; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:16px; }
+  @media (max-width:900px){ .why { grid-template-columns:minmax(0,1fr); } }
+  .why div { background:#fff; border:1px solid var(--line); border-radius:14px; padding:16px 18px; font-size:14px; color:var(--ink-2); }
+  .why b { display:block; color:var(--ink); font-size:15px; margin-bottom:4px; }
+  .why div.on { border-color:var(--act); box-shadow:0 0 0 1px var(--act); }
+
+  /* the mail, shared */
+  .m { max-width:560px; margin:0 auto; font-size:15px; line-height:1.6; color:var(--ink); }
+  .brand { display:inline-flex; gap:8px; align-items:center; font-weight:650; font-size:17px; letter-spacing:-0.01em; color:var(--ink); }
+  .tile { width:22px; height:22px; border-radius:6px; background:linear-gradient(135deg,#7a6ff0,#5b4ee6); color:#fff; font-weight:700; font-size:13px; display:inline-grid; place-items:center; }
+  .m h3 { margin:0 0 12px; font-size:22px; line-height:1.25; font-weight:620; letter-spacing:-0.014em; }
+  .m p { margin:0 0 14px; color:var(--ink-2); }
+  .btn { display:inline-block; padding:12px 20px; border-radius:9px; background:var(--act); color:#fff !important; font-weight:600; font-size:15px; text-decoration:none; }
+  .valid { margin:12px 0 0 !important; font-size:13px; color:var(--muted) !important; }
+  .rows { margin:2px 0 18px; }
+  .rows div { display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px solid var(--soft); font-size:14px; }
+  .rows div:first-child { border-top:1px solid var(--soft); }
+  .rows span { color:var(--muted); }
+  .foot { max-width:560px; margin:20px auto 0; padding:0 6px; color:var(--muted); font-size:12.5px; line-height:1.6; }
+  .foot p { margin:0 0 8px; }
+  .foot .links a { color:var(--ink-2); font-weight:550; text-decoration:none; margin-right:14px; white-space:nowrap; }
+  .foot .always { color:var(--ink-2); }
+
+  /* A: Kaart */
+  .A .head { padding:0 6px 14px; }
+  .A .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:28px; }
+  .phone .A .card { padding:22px 18px; }
+  .A .ctx { background:var(--tint); border-radius:10px; padding:12px 14px; margin:4px 0 18px; }
+  .A .ctx .rows { margin:6px 0 0; }
+  .A .ctx .rows div { border-color:var(--tint-strong); }
+  .A .ctx b { font-size:14.5px; display:block; }
+  .A .ctx small { color:var(--ink-2); font-size:13px; }
+
+  /* B: Band */
+  .B .card { background:#fff; border-radius:14px; overflow:hidden; border:1px solid var(--line); }
+  .B .band { background:var(--act); color:#fff; padding:22px 28px 26px; }
+  .phone .B .band { padding:18px 18px 22px; }
+  .B .band .brand { color:#fff; }
+  .B .band .tile { background:#fff; color:var(--act); }
+  .B .band h3 { color:#fff; margin:18px 0 0; font-size:23px; }
+  .B .band .ctxline { margin:8px 0 0; color:#dcd8ff; font-size:14px; }
+  .B .inner { padding:24px 28px 28px; }
+  .phone .B .inner { padding:20px 18px 22px; }
+  .B .btn { display:block; text-align:center; }
+
+  /* C: Tekening */
+  .C .card { background:#fff; border:1px solid var(--line); border-radius:14px; padding:26px 28px 28px; }
+  .phone .C .card { padding:22px 18px; }
+  .C .card .brand { font-size:15px; }
+  .C .card .tile { width:20px; height:20px; font-size:12px; }
+  .C .art { display:block; width:100%; max-width:300px; height:auto; margin:14px auto 16px; }
+  .C h3 { text-align:center; }
+  .C .center { text-align:center; }
+  .C .rows { margin-top:4px; }
+
+  /* newsletter pages */
+  .nl { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:24px; }
+  @media (max-width:900px){ .nl { grid-template-columns:minmax(0,1fr); } }
+  .site { border:1px solid var(--line); border-radius:18px; overflow:hidden; background:var(--paper); }
+  .site .sh { display:flex; justify-content:space-between; align-items:center; padding:14px 20px; font-size:13.5px; color:var(--ink-2); }
+  .site main { padding:16px 24px 34px; text-align:center; }
+  .site svg { width:100%; max-width:360px; height:auto; display:block; margin:0 auto 18px; }
+  .site h4 { margin:0; font-size:28px; line-height:1.15; font-weight:620; letter-spacing:-0.02em; }
+  .site p { margin:10px auto 0; max-width:26rem; color:var(--ink-2); }
+  .site .b2 { display:inline-flex; margin-top:20px; height:46px; align-items:center; padding:0 22px; border-radius:10px; background:var(--act); color:#fff; font-weight:600; text-decoration:none; }
+  .site .back { display:block; margin-top:16px; color:var(--act); font-weight:600; text-decoration:none; font-size:14.5px; }
+  .site .tabs { display:flex; gap:6px; justify-content:center; margin:0 0 6px; }
+  .site .tabs button { font:inherit; font-size:12.5px; border:1px solid var(--line); background:#fff; border-radius:7px; padding:4px 10px; cursor:pointer; color:var(--ink-2); }
+  .site .tabs button[aria-pressed="true"] { background:var(--tint-strong); border-color:var(--tint-strong); color:var(--act); }
+  @media (prefers-reduced-motion:no-preference){
+    .drop { animation: drop 2.6s ease-in-out infinite; }
+    @keyframes drop { 0%,15% { transform:translateY(-18px); opacity:0 } 35% { opacity:1 } 60%,100% { transform:translateY(0); opacity:1 } }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1 class="page">Drie templates voor de mails</h1>
+    <p class="lead">Elk template met vijf echte mails van Kordis. Kies een template en een mail. Links zie je de mail zoals op een laptop, rechts zoals op een telefoon. De teksten zijn die van nu; alleen de vorm en de voet zijn nieuw.</p>
+  </header>
+
+  <section>
+    <div class="pick" id="pickT"><span class="lab">Template</span></div>
+    <div class="pick" id="pickM"><span class="lab">Mail</span></div>
+    <div class="stage">
+      <div><p class="cap">Op een laptop</p><div class="client"><div class="inbox" id="inboxD"></div><div class="canvas" id="desk"></div></div></div>
+      <div class="phone"><p class="cap">Op een telefoon</p><div class="client"><div class="inbox" id="inboxP"></div><div class="canvas" id="mob"></div></div></div>
+    </div>
+    <div class="why" id="why">
+      <div data-t="A"><b>A · Kaart</b>Het rustigst, en het dichtst bij de site: papier, een witte kaart en een lichtpaars vak dat zegt waar het over gaat. Werkt in elk mailprogramma.</div>
+      <div data-t="B"><b>B · Band</b>Het meest merk: een paarse band met het woordmerk en het onderwerp. Je herkent een mail van Kordis meteen in je inbox. De knop loopt over de hele breedte.</div>
+      <div data-t="C"><b>C · Tekening</b>Een kleine tekening per soort mail boven de kop, zoals op de systeempagina's: een kalender, een pen, een certificaat, een sleutel, een envelop. In een echte mail is dat een plaatje.</div>
+    </div>
+  </section>
+
+  <section>
+    <h2>De voet van elke mail</h2>
+    <p class="sub">Elke mail eindigt met wat Kordis is en van wie het is, en met de links naar de voorwaarden, de privacyverklaring en de meldingsvoorkeuren. Bij een termijn of een verzoek om te tekenen staat erbij dat die mail altijd komt. Bij een mail van Inloggen staat de zin voor wie de mail niet verwachtte. Er komen twee sleutels bij: <code>mail.footer.terms</code> (Voorwaarden) en <code>mail.footer.privacy</code> (Privacyverklaring).</p>
+  </section>
+
+  <section>
+    <h2>De nieuwsbrief (D6, D7)</h2>
+    <p class="sub">Net als de systeempagina's krijgen de twee pagina's van de nieuwsbrief een tekening: de achterdeur van een zaal, met een brievenbus. Bij bevestigen gaat er een brief in. Bij afmelden is de lamp boven de deur uit en ligt de brief ernaast. De tekst is die van nu.</p>
+    <div class="nl">
+      <div class="site">
+        <div class="sh"><span class="brand"><span class="tile">K</span>Kordis</span><span>Functies · Voor wie · Prijzen · Backstage</span></div>
+        <main>
+          <div class="tabs" id="confTabs"><button type="button" aria-pressed="true" data-s="ask">Bevestigen</button><button type="button" aria-pressed="false" data-s="done">Bevestigd</button></div>
+          <svg viewBox="0 0 400 260" role="img" aria-label="Een brief gaat door de brievenbus van een achterdeur">
+            <ellipse cx="200" cy="236" rx="150" ry="7" fill="#ebe7dd"/>
+            <line x1="30" y1="232" x2="370" y2="232" stroke="#e3dfd5" stroke-width="2" stroke-linecap="round"/>
+            <!-- the wall and the door -->
+            <rect x="96" y="30" width="208" height="202" fill="#efedf9" stroke="#e1def3" stroke-width="2"/>
+            <path d="M96 70 H304 M96 110 H304 M96 150 H304 M96 190 H304" stroke="#e1def3" stroke-width="1.5"/>
+            <rect x="146" y="72" width="108" height="160" rx="3" fill="#4f4d63" stroke="#17152b" stroke-width="2.5"/>
+            <rect x="156" y="84" width="88" height="62" rx="2" fill="none" stroke="#17152b" stroke-width="1.5" opacity=".35"/>
+            <rect x="156" y="156" width="88" height="66" rx="2" fill="none" stroke="#17152b" stroke-width="1.5" opacity=".35"/>
+            <rect x="228" y="150" width="10" height="22" rx="3" fill="#ffffff" stroke="#17152b" stroke-width="2"/>
+            <!-- a sticker on the door: the stage door sign as a shape -->
+            <rect x="174" y="100" width="52" height="30" rx="4" fill="#ffffff" stroke="#17152b" stroke-width="2"/>
+            <path d="M184 111 H216 M184 119 H206" stroke="#a69cf5" stroke-width="3" stroke-linecap="round"/>
+            <!-- the letterbox -->
+            <rect x="170" y="178" width="60" height="12" rx="3" fill="#2a2840" stroke="#17152b" stroke-width="2"/>
+            <!-- the letter -->
+            <g id="letter" class="drop">
+              <rect x="178" y="146" width="44" height="34" rx="3" fill="#ffffff" stroke="#17152b" stroke-width="2.2"/>
+              <path d="M178 150 L200 166 L222 150" fill="none" stroke="#17152b" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="212" cy="172" r="4" fill="#7a6ff0"/>
+            </g>
+            <!-- the lamp above the door, with its light -->
+            <path d="M200 30 V44" stroke="#17152b" stroke-width="2.5"/>
+            <path d="M184 44 H216 L208 56 H192 Z" fill="#4f4d63" stroke="#17152b" stroke-width="2.2" stroke-linejoin="round"/>
+            <path id="beam" d="M192 56 L166 110 H234 L208 56 Z" fill="#7a6ff0" opacity=".16"/>
+            <!-- a flight case beside the door -->
+            <rect x="262" y="186" width="62" height="46" rx="4" fill="#ffffff" stroke="#17152b" stroke-width="2.5"/>
+            <path d="M262 198 H324 M262 220 H324" stroke="#17152b" stroke-width="1.5" opacity=".4"/>
+            <rect x="286" y="203" width="14" height="10" rx="2" fill="#4f4d63"/>
+          </svg>
+          <h4 id="confTitle">Bevestig je aanmelding</h4>
+          <p id="confBody">Klik op de knop, dan sturen we je hooguit een keer per maand nieuws van Kordis.</p>
+          <a class="b2" id="confBtn" href="#">Bevestig je aanmelding</a>
+          <a class="back" href="#">Naar Backstage</a>
+        </main>
+      </div>
+      <div class="site">
+        <div class="sh"><span class="brand"><span class="tile">K</span>Kordis</span><span>Functies · Voor wie · Prijzen · Backstage</span></div>
+        <main>
+          <div class="tabs"><button type="button" aria-pressed="true">Afgemeld</button></div>
+          <svg viewBox="0 0 400 260" role="img" aria-label="De lamp boven de achterdeur is uit, de brief ligt ernaast">
+            <ellipse cx="200" cy="236" rx="150" ry="7" fill="#ebe7dd"/>
+            <line x1="30" y1="232" x2="370" y2="232" stroke="#e3dfd5" stroke-width="2" stroke-linecap="round"/>
+            <rect x="96" y="30" width="208" height="202" fill="#efedf9" stroke="#e1def3" stroke-width="2"/>
+            <path d="M96 70 H304 M96 110 H304 M96 150 H304 M96 190 H304" stroke="#e1def3" stroke-width="1.5"/>
+            <rect x="146" y="72" width="108" height="160" rx="3" fill="#4f4d63" stroke="#17152b" stroke-width="2.5"/>
+            <rect x="156" y="84" width="88" height="62" rx="2" fill="none" stroke="#17152b" stroke-width="1.5" opacity=".35"/>
+            <rect x="156" y="156" width="88" height="66" rx="2" fill="none" stroke="#17152b" stroke-width="1.5" opacity=".35"/>
+            <rect x="228" y="150" width="10" height="22" rx="3" fill="#ffffff" stroke="#17152b" stroke-width="2"/>
+            <rect x="174" y="100" width="52" height="30" rx="4" fill="#ffffff" stroke="#17152b" stroke-width="2"/>
+            <path d="M184 111 H216 M184 119 H206" stroke="#a69cf5" stroke-width="3" stroke-linecap="round"/>
+            <rect x="170" y="178" width="60" height="12" rx="3" fill="#2a2840" stroke="#17152b" stroke-width="2"/>
+            <!-- the lamp, off -->
+            <path d="M200 30 V44" stroke="#17152b" stroke-width="2.5"/>
+            <path d="M184 44 H216 L208 56 H192 Z" fill="#4f4d63" stroke="#17152b" stroke-width="2.2" stroke-linejoin="round"/>
+            <circle cx="200" cy="58" r="4" fill="#ebe7dd" stroke="#17152b" stroke-width="1.5"/>
+            <!-- the letter on the ground, beside the door, a little tilted -->
+            <g transform="rotate(-12 110 220)">
+              <rect x="88" y="204" width="44" height="30" rx="3" fill="#ffffff" stroke="#17152b" stroke-width="2.2"/>
+              <path d="M88 208 L110 222 L132 208" fill="none" stroke="#17152b" stroke-width="2" stroke-linejoin="round"/>
+            </g>
+            <rect x="262" y="186" width="62" height="46" rx="4" fill="#ffffff" stroke="#17152b" stroke-width="2.5"/>
+            <path d="M262 198 H324 M262 220 H324" stroke="#17152b" stroke-width="1.5" opacity=".4"/>
+            <rect x="286" y="203" width="14" height="10" rx="2" fill="#4f4d63"/>
+          </svg>
+          <h4>Afmelden voor de nieuwsbrief</h4>
+          <p>Je bent afgemeld. Je krijgt geen nieuwsbrief meer.</p>
+          <a class="back" href="#">Naar Backstage</a>
+        </main>
+      </div>
+    </div>
+  </section>
+  <p style="color:var(--muted);font-size:13px;margin:24px 0 48px">Proef, geen echte pagina. De namen en data zijn voorbeelden.</p>
+</div>
+
+<script>
+const FOOT = {
+  what: "Kordis legt vast wat opdrachtgevers en zzp'ers met elkaar afspreken. Voor zzp'ers is het gratis.",
+  who: "Kordis is een handelsnaam van Meers EventSupport.",
+  settings: "Kies welke mails je krijgt",
+  always: "Deze mail krijg je altijd, omdat er een termijn aan hangt of iemand op je wacht.",
+  notYou: "Is deze mail niet voor jou bedoeld? Dan hoef je niets te doen.",
+  news: "Je krijgt deze mail omdat je je hebt aangemeld. Afmelden kan met een klik.",
+};
+const ART = {
+  // small drawings, 300 x 120, in the colours of the system pages
+  ask: `<svg class="art" viewBox="0 0 300 120" aria-hidden="true"><ellipse cx="150" cy="112" rx="96" ry="5" fill="#ebe7dd"/><rect x="82" y="18" width="136" height="90" rx="10" fill="#fff" stroke="#17152b" stroke-width="2.5"/><path d="M82 40 H218" stroke="#17152b" stroke-width="2.5"/><rect x="82" y="18" width="136" height="22" rx="10" fill="#efedf9"/><path d="M82 40 H218" stroke="#17152b" stroke-width="2.5"/><path d="M108 10 V26 M192 10 V26" stroke="#17152b" stroke-width="3" stroke-linecap="round"/><rect x="96" y="52" width="30" height="18" rx="4" fill="#5b4ee6"/><rect x="135" y="52" width="30" height="18" rx="4" fill="#5b4ee6"/><rect x="174" y="52" width="30" height="18" rx="4" fill="#e6e2fb" stroke="#a69cf5" stroke-width="1.5"/><rect x="96" y="78" width="30" height="18" rx="4" fill="#ece9e1"/><rect x="135" y="78" width="30" height="18" rx="4" fill="#ece9e1"/><rect x="174" y="78" width="30" height="18" rx="4" fill="#ece9e1"/></svg>`,
+  sign: `<svg class="art" viewBox="0 0 300 120" aria-hidden="true"><ellipse cx="150" cy="112" rx="96" ry="5" fill="#ebe7dd"/><rect x="96" y="8" width="96" height="100" rx="6" fill="#fff" stroke="#17152b" stroke-width="2.5"/><path d="M112 28 H176 M112 40 H170 M112 52 H176 M112 64 H158" stroke="#e3dfd5" stroke-width="4" stroke-linecap="round"/><path d="M112 88 C124 78 130 96 142 86 S160 80 168 88" fill="none" stroke="#5b4ee6" stroke-width="2.5" stroke-linecap="round"/><g transform="rotate(38 200 70)"><rect x="192" y="20" width="14" height="78" rx="4" fill="#4f4d63" stroke="#17152b" stroke-width="2.2"/><path d="M192 98 L199 112 L206 98 Z" fill="#fff" stroke="#17152b" stroke-width="2" stroke-linejoin="round"/><rect x="192" y="30" width="14" height="8" fill="#7a6ff0"/></g></svg>`,
+  cert: `<svg class="art" viewBox="0 0 300 120" aria-hidden="true"><ellipse cx="150" cy="112" rx="96" ry="5" fill="#ebe7dd"/><rect x="76" y="16" width="148" height="86" rx="8" fill="#fff" stroke="#17152b" stroke-width="2.5"/><path d="M96 38 H168 M96 52 H156 M96 66 H162" stroke="#e3dfd5" stroke-width="4" stroke-linecap="round"/><circle cx="196" cy="74" r="16" fill="#e6e2fb" stroke="#5b4ee6" stroke-width="2.5"/><path d="M188 88 L184 106 L196 99 L208 106 L204 88" fill="#7a6ff0" stroke="#17152b" stroke-width="2" stroke-linejoin="round"/><circle cx="232" cy="28" r="15" fill="#fff" stroke="#17152b" stroke-width="2.5"/><path d="M232 20 V28 L238 32" stroke="#17152b" stroke-width="2.5" stroke-linecap="round" fill="none"/></svg>`,
+  key: `<svg class="art" viewBox="0 0 300 120" aria-hidden="true"><ellipse cx="150" cy="112" rx="96" ry="5" fill="#ebe7dd"/><circle cx="108" cy="60" r="28" fill="#e6e2fb" stroke="#17152b" stroke-width="2.5"/><circle cx="108" cy="60" r="10" fill="#fff" stroke="#17152b" stroke-width="2.2"/><path d="M136 60 H222 V74 M200 60 V72 M180 60 V68" fill="none" stroke="#17152b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><rect x="134" y="54" width="90" height="12" rx="3" fill="#4f4d63" stroke="#17152b" stroke-width="2.2"/><path d="M200 66 V76 H210 V66 M178 66 V72 H188 V66" fill="#4f4d63" stroke="#17152b" stroke-width="2" stroke-linejoin="round"/></svg>`,
+  mail: `<svg class="art" viewBox="0 0 300 120" aria-hidden="true"><ellipse cx="150" cy="112" rx="96" ry="5" fill="#ebe7dd"/><rect x="92" y="26" width="116" height="78" rx="6" fill="#fff" stroke="#17152b" stroke-width="2.5"/><path d="M92 32 L150 72 L208 32" fill="none" stroke="#17152b" stroke-width="2.5" stroke-linejoin="round"/><circle cx="196" cy="90" r="7" fill="#7a6ff0"/><path d="M226 30 L236 22 M230 44 H244 M224 16 L228 6" stroke="#a69cf5" stroke-width="3" stroke-linecap="round"/></svg>`,
+};
+const MAILS = [
+  { id: "ask", name: "Een uitvraag", art: "ask", subject: "Dijkman Events vraagt wat je kan op Festival Zuid",
+    ctx: { title: "Festival Zuid", line: "Utrecht · vr 15 tot en met zo 17 augustus 2027" },
+    body: ["Ilse Verhoef van Dijkman Events vraagt je voor shifts op Festival Zuid, van vr 15 aug tot en met zo 17 aug. Zeg per shift ja, nee, of op welke andere tijden je kan. Een ja is je akkoord, op je eigen voorwaarden. Dijkman Events koppelt terug voor 13-08-2027."],
+    rows: [["vr 15 aug", "07:00 tot 17:00 · Podiumbouwer"], ["za 16 aug", "07:00 tot 17:00 · Podiumbouwer"], ["zo 17 aug", "14:00 tot 23:00 · Podiumbouwer"]],
+    button: "Uitvraag bekijken", valid: "Deze link is geldig tot 13 augustus 2027.", foot: "app" },
+  { id: "sign", name: "Tekenen", art: "sign", subject: "Dijkman Events vraagt je om te tekenen",
+    ctx: { title: "Festival Zuid", line: "Opdrachtbevestiging · Dijkman Events" },
+    body: ["Je dossier voor Festival Zuid is vastgelegd. Dijkman Events vraagt je om de opdrachtbevestiging te lezen en te tekenen. Daarna lees je in Kordis hetzelfde dossier als Dijkman Events."],
+    button: "Lezen en tekenen", valid: "Deze link is geldig tot 29 augustus 2027.", foot: "always" },
+  { id: "cert", name: "Een termijn", art: "cert", subject: "VCA Basis verloopt op 1 september 2027",
+    ctx: { title: "VCA Basis", line: "Verloopt op 1 september 2027" },
+    body: ["Je hebt een klus waarvoor dit certificaat gevraagd wordt. Voeg het nieuwe toe aan je paspoort als je het hebt."],
+    button: "Naar je paspoort", foot: "always" },
+  { id: "reset", name: "Nieuw wachtwoord", art: "key", subject: "Kies een nieuw wachtwoord",
+    body: ["Je hebt gevraagd om een nieuw wachtwoord. De link is een uur geldig. Vroeg je hier niet om, dan hoef je niets te doen. Je wachtwoord blijft dan zoals het is."],
+    button: "Nieuw wachtwoord kiezen", foot: "auth" },
+  { id: "news", name: "Nieuwsbrief", art: "mail", subject: "Bevestig je aanmelding",
+    body: ["Je hebt je aangemeld voor nieuws van Kordis. Bevestig je e-mailadres, dan staat je aanmelding. Deed je dit niet zelf, dan hoef je niets te doen."],
+    button: "Aanmelding bevestigen", foot: "news" },
+];
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+const brand = `<span class="brand"><span class="tile">K</span>Kordis</span>`;
+const rows = (m) => m.rows ? `<div class="rows">${m.rows.map(([a, b]) => `<div><span>${esc(a)}</span>${esc(b)}</div>`).join("")}</div>` : "";
+const body = (m) => m.body.map((p) => `<p>${esc(p)}</p>`).join("");
+const cta = (m) => `<a class="btn" href="#">${esc(m.button)}</a>${m.valid ? `<p class="valid">${esc(m.valid)}</p>` : ""}`;
+function foot(m) {
+  const links = `<p class="links"><a href="#">Voorwaarden</a><a href="#">Privacyverklaring</a>${m.foot === "app" || m.foot === "always" ? `<a href="#">${FOOT.settings}</a>` : ""}${m.foot === "news" ? `<a href="#">Afmelden</a>` : ""}</p>`;
+  const extra = m.foot === "always" ? `<p class="always">${FOOT.always}</p>` : m.foot === "auth" ? `<p class="always">${FOOT.notYou}</p>` : m.foot === "news" ? `<p class="always">${FOOT.news}</p>` : "";
+  return `<div class="foot">${extra}<p>${FOOT.what}<br>${FOOT.who}</p>${links}</div>`;
+}
+const T = {
+  A: (m) => `<div class="m A"><div class="head">${brand}</div><div class="card"><h3>${esc(m.subject)}</h3>${m.ctx ? `<div class="ctx"><b>${esc(m.ctx.title)}</b><small>${esc(m.ctx.line)}</small>${rows(m)}</div>` : ""}${body(m)}${m.ctx ? "" : rows(m)}${cta(m)}</div>${foot(m)}</div>`,
+  B: (m) => `<div class="m B"><div class="card"><div class="band">${brand}<h3>${esc(m.subject)}</h3>${m.ctx ? `<p class="ctxline">${esc(m.ctx.title)} · ${esc(m.ctx.line)}</p>` : ""}</div><div class="inner">${body(m)}${rows(m)}${cta(m)}</div></div>${foot(m)}</div>`,
+  C: (m) => `<div class="m C"><div class="card">${brand}${ART[m.art]}<h3>${esc(m.subject)}</h3>${body(m)}${rows(m)}<div class="center">${cta(m)}</div></div>${foot(m)}</div>`,
+};
+let t = "A", mail = "ask";
+function draw() {
+  const m = MAILS.find((x) => x.id === mail);
+  for (const id of ["desk", "mob"]) document.getElementById(id).innerHTML = T[t](m);
+  for (const id of ["inboxD", "inboxP"]) document.getElementById(id).innerHTML = `<b>${esc(m.subject)}</b>Kordis`;
+  document.querySelectorAll("#pickT button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === t)));
+  document.querySelectorAll("#pickM button").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.v === mail)));
+  document.querySelectorAll("#why div").forEach((d) => d.classList.toggle("on", d.dataset.t === t));
+}
+const pT = document.getElementById("pickT"), pM = document.getElementById("pickM");
+for (const [v, n] of [["A", "A · Kaart"], ["B", "B · Band"], ["C", "C · Tekening"]]) { const b = document.createElement("button"); b.type = "button"; b.dataset.v = v; b.textContent = n; b.onclick = () => { t = v; draw(); }; pT.append(b); }
+for (const m of MAILS) { const b = document.createElement("button"); b.type = "button"; b.dataset.v = m.id; b.textContent = m.name; b.onclick = () => { mail = m.id; draw(); }; pM.append(b); }
+draw();
+// the confirm page: before and after confirming
+document.querySelectorAll("#confTabs button").forEach((b) => b.onclick = () => {
+  const done = b.dataset.s === "done";
+  document.querySelectorAll("#confTabs button").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+  document.getElementById("confBody").textContent = done ? "Je aanmelding is bevestigd. Afmelden kan met een klik onder elke nieuwsbrief." : "Klik op de knop, dan sturen we je hooguit een keer per maand nieuws van Kordis.";
+  document.getElementById("confBtn").style.display = done ? "none" : "";
+  document.getElementById("letter").classList.toggle("drop", !done);
+  document.getElementById("letter").style.transform = done ? "translateY(32px)" : "";
+  document.getElementById("letter").style.opacity = done ? "0" : "";
+});
+</script>
+</body>
+</html>

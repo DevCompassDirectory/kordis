@@ -1015,5 +1015,7 @@
   "crew.pane.answers": "{yes} ja, {no} nee",
   "crew.request.6.title": "Een wijziging komt eerst bij jou",
   "crew.request.6.body": "Verschuift Dijkman een shift, dan hoor jij het en zeg jij of het kan. Jij bent het aanspreekpunt voor je mensen, en zij zien de nieuwe tijd in hun agenda.",
-  "meta.image.alt": "Kordis: planning en afspraken voor de evenementensector."
+  "meta.image.alt": "Kordis: planning en afspraken voor de evenementensector.",
+  "newsletter.art.confirm": "Een brief gaat door de brievenbus van een achterdeur",
+  "newsletter.art.unsubscribe": "De lamp boven de achterdeur is uit, de brief ligt ernaast"
 }

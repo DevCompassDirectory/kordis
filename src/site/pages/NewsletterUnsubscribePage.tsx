@@ -4,6 +4,7 @@ import { callFunction } from "~/core/data/callFunction";
 import { useText } from "~/core/i18n/useText";
 import { InlineNotice } from "~/core/ui";
 import { LinkPage, type LinkState, linkState } from "./newsletter/LinkPage";
+import { StageDoor } from "./newsletter/StageDoor";
 
 export function meta() {
   return [{ name: "robots", content: "noindex" }];
@@ -35,17 +36,17 @@ export default function NewsletterUnsubscribePage() {
       <InlineNotice
         variant="alert"
         title={text(
-          state === "expired"
-            ? "site.newsletter.link.expired"
-            : state === "invalid"
-              ? "site.newsletter.link.invalid"
-              : "site.newsletter.unsubscribe.failed",
+          state === "expired" ? "site.newsletter.link.expired" : state === "invalid" ? "site.newsletter.link.invalid" : "site.newsletter.unsubscribe.failed",
         )}
       />
     );
 
   return (
-    <LinkPage page="newsletter-unsubscribe" title={text("site.newsletter.unsubscribe.title")}>
+    <LinkPage
+      page="newsletter-unsubscribe"
+      title={text("site.newsletter.unsubscribe.title")}
+      art={<StageDoor state={state === "done" ? "unsubscribed" : "confirmed"} />}
+    >
       <div data-link-state={state} role={state === "busy" || state === "done" ? "status" : "alert"}>
         {notice}
       </div>
