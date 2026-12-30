@@ -11,7 +11,7 @@ import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
 import type { TextKey } from "~/core/i18n/resources";
-import { DetailLayout, InviteHead } from "~/core/patterns";
+import { Band, DetailLayout } from "~/core/patterns";
 import { jobBlock } from "~/modules/jobs/components/block";
 import { EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { CrewBlock } from "~/modules/jobs/components/CrewBlock";
@@ -77,7 +77,11 @@ export default function JobPage() {
   const stage = j.stage ? stageWords(j.stage) : null;
 
   const roleTitle = j.roles.map((r) => r.name).join(", ") || j.projectName;
-  const facts = [text(`status.booking.${j.state}` as TextKey), text("job.days", { from: formatDay(j.startsOn), to: formatDay(j.endsOn) }), ...(j.city ? [j.city] : [])];
+  const facts = [
+    text(`status.booking.${j.state}` as TextKey),
+    text("job.days", { from: formatDay(j.startsOn), to: formatDay(j.endsOn) }),
+    ...(j.city ? [j.city] : []),
+  ];
   // What he has to do stands on the right on a laptop, and first on a phone (D.8, ARCHITECTUUR 3.140).
   const aside = (
     <div className="flex flex-col gap-4">
@@ -116,7 +120,13 @@ export default function JobPage() {
     <PageShell title={null} titleInBody pageName={j.projectName} primaryAction={null} back={back} width="wide">
       <div data-page-job={j.state} data-stage={j.stage ?? ""} className="flex flex-col gap-4">
         {/* The head is the title of the page, with the project in its top line, as in the proef (D.8). */}
-        <InviteHead as="h1" from={`${j.orgName} · ${j.projectName}`} title={roleTitle} sub={stage ? text(stage.label, { orgName: j.orgName }) : undefined} facts={facts} />
+        <Band
+          as="h1"
+          from={`${j.orgName} · ${j.projectName}`}
+          title={roleTitle}
+          body={stage ? text(stage.label, { orgName: j.orgName }) : undefined}
+          facts={facts}
+        />
         {j.state === "cancelled" &&
           (j.cancelledBySide === "worker" ? (
             <InlineNotice title={text("job.cancelled.byYou", { date: formatMomentDate(j.cancelledAt ?? "") })} />
@@ -141,7 +151,13 @@ export default function JobPage() {
             <JobRoles job={j} />
             <JobRequired job={j} />
             {abroad.data && (j.state === "sent" || j.state === "accepted") && (
-              <JobAbroad abroad={abroad.data} orgName={j.orgName} bookingId={j.id} accepted={j.state === "accepted" && !j.past} onChanged={() => void abroad.refetch()} />
+              <JobAbroad
+                abroad={abroad.data}
+                orgName={j.orgName}
+                bookingId={j.id}
+                accepted={j.state === "accepted" && !j.past}
+                onChanged={() => void abroad.refetch()}
+              />
             )}
             {j.state === "accepted" && !j.past && <JobChainReplacements bookingId={j.id} />}
             {j.state === "accepted" && !j.past && <CrewBlock jobId={j.id} />}

@@ -3,6 +3,8 @@ import { type ReactNode, useState } from "react";
 import { CalendarDays, FolderKanban, Users } from "lucide-react";
 import { Button, EmptyState, Pill, Switch } from "~/core/ui";
 import {
+  Band,
+  PairedBarChart,
   SignOffDialog,
   ChartCard,
   DetailHeader,
@@ -318,7 +320,8 @@ export function PatternCatalog() {
         />
       </Section>
 
-      <Section title="v2: Overzicht, StatCard, StatRow en ChartCard (11.2)">
+      <Section title="v2: Overzicht, Band, StatCard, StatRow en ChartCard (11.2)">
+        <Band title="Festival Zuid heeft nog 6 open plekken." body="Vraag je netwerk of een leverancier." action={<Button size="sm">Naar Inplannen</Button>} />
         <StatRow>
           <StatCard label="Lopende projecten" value="4" note="2 deze week" icon={<FolderKanban />} />
           <StatCard label="Open plekken" value="7" note="op 3 projecten" icon={<Users />} />
@@ -326,7 +329,16 @@ export function PatternCatalog() {
           <StatCard label="Dossiers vastgelegd deze maand" value="12" icon={<FolderKanban />} />
         </StatRow>
         <ChartCard title="Bezetting per week" control={<Pill tone="neutral">Laatste 8 weken</Pill>}>
-          <p className="m-0 text-[13px] text-text-muted">Hier komt de grafiek van het Startpunt (D.7).</p>
+          <PairedBarChart
+            label="Bezetting per week"
+            firstLabel="Vast"
+            tentativeLabel="Voorlopig"
+            secondLabel="Nodig"
+            groups={[
+              { key: "2", label: "wk 2", first: 24, tentative: 22, second: 62, title: "Week 2: 24 vast, 22 voorlopig, 62 nodig" },
+              { key: "3", label: "wk 3", first: 12, second: 20, title: "Week 3: 12 vast, 20 nodig" },
+            ]}
+          />
         </ChartCard>
       </Section>
 

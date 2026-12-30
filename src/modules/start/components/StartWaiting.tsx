@@ -55,7 +55,7 @@ export function StartWaiting({
     <section
       aria-labelledby="start-waiting"
       data-start-waiting=""
-      className="flex min-w-0 flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface-raised shadow-sm"
+      className="flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-border-subtle bg-surface-raised"
     >
       <header className="flex min-h-12 items-center gap-3 border-b border-border-subtle px-4 py-2">
         <h2

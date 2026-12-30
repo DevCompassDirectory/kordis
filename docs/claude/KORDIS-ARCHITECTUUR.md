@@ -3048,3 +3048,11 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **De projectkop:** een tegeltje van 34 in effen paars, en onder de naam op elke tab de periode, de plaats en de referentie. De eindklant, de projectleider en de contactpersoon staan alleen nog in Opzet.
 - **Meer houdt alles** wat er stond, ook Exporteer alle dossiers, Agenda koppelen en Archiveren, tot Pascal daar in Deel C over beslist. De stand met de ? komt in O.42, de tellingen bij de tabs van een lijst in de stap van die lijst.
 - **De filters:** Alles wissen heet overal zo; Wis de filters is weg. Na het × van een label gaat de focus naar Filter.
+
+### 3.178 De bouwstenen van een overzicht in E (31-12, O.41)
+
+- **`Band`** vervangt `InviteHead` op het dossier en de klus in de app, en het eigen vlak van het Startpunt. De klus via de link en Ondertekenen hebben sinds O.34 en O.36 al hun eigen kop. De regels over `InviteHead` in 3.140 gelden niet meer.
+- **`StatCard`** ligt met subgrid op de rijen van `StatRow`. Alle tegels zijn paars op tint.
+- **`FillTrack`** vervangt `ShareBar`, ook bij de bezoekcijfers. Voorlopig is gestreept met de utility `bg-tentative`, die ook de grafiek gebruikt.
+- **`PairedBarChart`** kan vast en voorlopig op elkaar tonen. Het Startpunt houdt Bezet en Nodig tot O.42, want `start_figures` geeft nu alleen bezet.
+- **Geen los `ActivityList`.** Alleen Recent gebruikt die vorm. Het is `quiet` op `NotificationRow`: een ring in plaats van het tegeltje. Vraagt een tweede pagina erom, dan wordt het een bouwsteen.

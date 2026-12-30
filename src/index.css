@@ -425,6 +425,15 @@
   --backdrop-menu: rgb(0 0 0 / 0.5);
 }
 
+/* Planned and not confirmed yet: thin purple stripes, in the chart and in FillTrack (O.41). */
+@utility bg-tentative {
+  background-image: repeating-linear-gradient(
+    135deg,
+    color-mix(in srgb, var(--interactive) 45%, var(--surface-raised)) 0 3px,
+    color-mix(in srgb, var(--interactive) 25%, var(--surface-raised)) 3px 6px
+  );
+}
+
 @layer base {
   html {
     scrollbar-gutter: stable;

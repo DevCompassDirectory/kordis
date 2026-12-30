@@ -12,6 +12,8 @@ export interface NotificationRowProps {
   onOpen: (item: NotificationItem) => void;
   /** In the panel the time also says the day when it is not today. */
   showDay?: boolean;
+  /** Recent on the Startpunt: a small ring in place of the tile. */
+  quiet?: boolean;
 }
 
 /** One icon per group (O.39, NI in proef.js); a deadline is a clock. Every tile is purple on tint: it says only the kind. */
@@ -33,7 +35,7 @@ export const groupIcons: Record<NotificationGroup, ReactNode> = {
  * project when the notification carries it and the time, and a purple dot while unread. A line that is gone says so
  * and opens nothing.
  */
-export function NotificationRow({ item, onOpen, showDay = false }: NotificationRowProps) {
+export function NotificationRow({ item, onOpen, showDay = false, quiet = false }: NotificationRowProps) {
   const text = useText();
   const sentence = sentenceOf(item, (key) => text(key));
   const said = text(sentence.key, sentence.values);
@@ -45,13 +47,17 @@ export function NotificationRow({ item, onOpen, showDay = false }: NotificationR
   const context = project && !said.includes(project) ? project : null;
   const body = (
     <>
-      <span
-        aria-hidden="true"
-        data-notification-icon={item.deadline ? "deadline" : item.group}
-        className="grid size-7 flex-none place-items-center rounded-lg bg-surface-tint text-interactive [&_svg]:size-[15px] [&_svg]:stroke-[1.6]"
-      >
-        {item.deadline ? groupIcons.deadline : groupIcons[item.group]}
-      </span>
+      {quiet ? (
+        <span aria-hidden="true" data-ring="" className="mt-[5px] size-[7px] flex-none rounded-full border-2 border-interactive opacity-55" />
+      ) : (
+        <span
+          aria-hidden="true"
+          data-notification-icon={item.deadline ? "deadline" : item.group}
+          className="grid size-7 flex-none place-items-center rounded-lg bg-surface-tint text-interactive [&_svg]:size-[15px] [&_svg]:stroke-[1.6]"
+        >
+          {item.deadline ? groupIcons.deadline : groupIcons[item.group]}
+        </span>
+      )}
       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
         <span className={cx("text-[13px] leading-[18px] break-words", item.read ? "text-text-secondary" : "font-medium text-text-primary")}>
           {item.deadline && <span className="sr-only">{text("notifications.deadlineMark")}: </span>}

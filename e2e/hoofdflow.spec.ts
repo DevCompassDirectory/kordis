@@ -189,8 +189,8 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
     await expect(page.getByText(t("complete:done"), { exact: true })).toBeVisible();
     await personRow(page, zzp).getByRole("button", { name: t("status:step.action.you_lock"), exact: true }).click();
     await expect(page).toHaveURL(route("dossier"));
-    // The head with the gradient is the title of the dossier (D.8).
-    await expect(page.locator("[data-invite-head]").getByRole("heading", { level: 1 })).toBeVisible();
+    // The band is the title of the dossier (D.8).
+    await expect(page.locator("[data-band]").getByRole("heading", { level: 1 })).toBeVisible();
   });
 
   await test.step("A: de planner legt het dossier vast en tekent zelf", async () => {

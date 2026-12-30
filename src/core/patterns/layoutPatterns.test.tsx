@@ -11,7 +11,7 @@ import { StatCard, StatRow } from "./overview/StatCard";
 import { SettingsBlock } from "./settings/SettingsBlock";
 
 describe("StatCard and StatRow", () => {
-  it("shows the label and the number, two by two on a phone and four on a laptop, and links when it has an address", () => {
+  it("shows the label and the number, two by two and four on a laptop, and links when it has an address", () => {
     const { container } = renderUi(
       <StatRow>
         <StatCard label="Lopende projecten" value="4" note="2 deze week" />
@@ -20,11 +20,15 @@ describe("StatCard and StatRow", () => {
     );
     const row = container.querySelector("[data-stat-row]")!;
     expect(row.className).toContain("grid-cols-2");
-    expect(row.className).toContain("md:grid-cols-4");
+    expect(row.className).toContain("min-[68.75rem]:grid-cols-4");
+    // The three lines sit on the rows of the StatRow, so a label over two lines moves no number (O.41).
+    for (const card of row.querySelectorAll("[data-stat]")) {
+      expect(card.className).toContain("row-span-3");
+      expect(card.className).toContain("grid-rows-subgrid");
+      expect(card.children).toHaveLength(3);
+    }
     expect(screen.getByText("2 deze week")).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: /Open plekken/ }).getAttribute("href"),
-    ).toBe("/projecten");
+    expect(screen.getByRole("link", { name: /Open plekken/ }).getAttribute("href")).toBe("/projecten");
   });
 });
 
@@ -32,19 +36,11 @@ describe("DetailHeader and DetailLayout", () => {
   it("shows the letters of the name on the tile, and puts the properties under the work on a phone", () => {
     const { container } = renderUi(
       <DetailLayout aside={<p>Eigenschappen</p>}>
-        <DetailHeader
-          name="Andre Rieu, Maastricht"
-          stand={<span>Lopend</span>}
-        />
+        <DetailHeader name="Andre Rieu, Maastricht" stand={<span>Lopend</span>} />
       </DetailLayout>,
     );
-    expect(
-      screen.getByRole("heading", { level: 2, name: "Andre Rieu, Maastricht" }),
-    ).toBeTruthy();
-    expect(
-      container.querySelector("[data-detail-header] [aria-hidden]")!
-        .textContent,
-    ).toBe("AR");
+    expect(screen.getByRole("heading", { level: 2, name: "Andre Rieu, Maastricht" })).toBeTruthy();
+    expect(container.querySelector("[data-detail-header] [aria-hidden]")!.textContent).toBe("AR");
     const layout = container.querySelector("[data-detail-layout]")!;
     expect(layout.className).toContain("grid-cols-[minmax(0,1fr)]");
     expect(layout.className).toContain("lg:grid-cols-[minmax(0,1fr)_260px]");
@@ -104,16 +100,10 @@ describe("PropertiesPanel", () => {
     };
     const fixed = renderUi(<PropertiesPanel blocks={[block]} />);
     const fixedList = fixed.container.querySelector("dl")!;
-    expect(fixedList.className).toContain(
-      "grid-cols-[minmax(0,96px)_minmax(0,1fr)]",
-    );
-    const auto = renderUi(
-      <PropertiesPanel blocks={[block]} labelWidth="auto" />,
-    );
+    expect(fixedList.className).toContain("grid-cols-[minmax(0,96px)_minmax(0,1fr)]");
+    const auto = renderUi(<PropertiesPanel blocks={[block]} labelWidth="auto" />);
     const autoList = auto.container.querySelector("dl")!;
-    expect(autoList.className).toContain(
-      "grid-cols-[fit-content(96px)_minmax(0,1fr)]",
-    );
+    expect(autoList.className).toContain("grid-cols-[fit-content(96px)_minmax(0,1fr)]");
     expect(autoList.className).not.toContain("minmax(0,96px)");
   });
 });
@@ -121,15 +111,9 @@ describe("PropertiesPanel", () => {
 describe("SettingsBlock", () => {
   it("puts the control next to the text, and under it on a phone", () => {
     const { container } = renderUi(
-      <SettingsBlock
-        title="Mail bij een melding"
-        description="Je krijgt een mail."
-        control={<button type="button">Aan</button>}
-      />,
+      <SettingsBlock title="Mail bij een melding" description="Je krijgt een mail." control={<button type="button">Aan</button>} />,
     );
-    expect(
-      screen.getByRole("heading", { level: 3, name: "Mail bij een melding" }),
-    ).toBeTruthy();
+    expect(screen.getByRole("heading", { level: 3, name: "Mail bij een melding" })).toBeTruthy();
     const row = container.querySelector("[data-settings-block] > div")!;
     expect(row.className).toContain("flex-col");
     expect(row.className).toContain("sm:flex-row");
@@ -138,12 +122,7 @@ describe("SettingsBlock", () => {
   });
 
   it("centres a title without an explanation on its control", () => {
-    const { container } = renderUi(
-      <SettingsBlock
-        title="Wachtwoord"
-        control={<button type="button">Wijzigen</button>}
-      />,
-    );
+    const { container } = renderUi(<SettingsBlock title="Wachtwoord" control={<button type="button">Wijzigen</button>} />);
     const row = container.querySelector("[data-settings-block] > div")!;
     expect(row.className).toContain("sm:items-center");
     expect(row.className).not.toContain("items-start");
@@ -152,22 +131,11 @@ describe("SettingsBlock", () => {
   it("keeps a small control beside the title on a phone too with inline", () => {
     const { container } = renderUi(
       <>
-        <SettingsBlock
-          title="Mail bij een melding"
-          description="Je krijgt een mail."
-          control={<button type="button">Aan</button>}
-          inline
-        />
-        <SettingsBlock
-          title="Altijd per mail"
-          control={<button type="button">Aan</button>}
-          inline
-        />
+        <SettingsBlock title="Mail bij een melding" description="Je krijgt een mail." control={<button type="button">Aan</button>} inline />
+        <SettingsBlock title="Altijd per mail" control={<button type="button">Aan</button>} inline />
       </>,
     );
-    const [withText, alone] = [
-      ...container.querySelectorAll("[data-settings-block] > div"),
-    ].map((row) => row.className.split(" "));
+    const [withText, alone] = [...container.querySelectorAll("[data-settings-block] > div")].map((row) => row.className.split(" "));
     expect(withText).toContain("flex-row");
     expect(withText).not.toContain("flex-col");
     expect(withText).toContain("items-start");
@@ -178,24 +146,8 @@ describe("SettingsBlock", () => {
 
 describe("MonthGrid", () => {
   it("marks today, darkens the weekend, mutes another month and places the bars", () => {
-    const week = [
-      "2027-01-25",
-      "2027-01-26",
-      "2027-01-27",
-      "2027-01-28",
-      "2027-01-29",
-      "2027-01-30",
-      "2027-01-31",
-    ];
-    const next = [
-      "2027-02-01",
-      "2027-02-02",
-      "2027-02-03",
-      "2027-02-04",
-      "2027-02-05",
-      "2027-02-06",
-      "2027-02-07",
-    ];
+    const week = ["2027-01-25", "2027-01-26", "2027-01-27", "2027-01-28", "2027-01-29", "2027-01-30", "2027-01-31"];
+    const next = ["2027-02-01", "2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05", "2027-02-06", "2027-02-07"];
     const { container } = renderUi(
       <MonthGrid
         month="2027-01"
@@ -216,15 +168,9 @@ describe("MonthGrid", () => {
         }
       />,
     );
-    expect(container.querySelector("[aria-current='date']")!.textContent).toBe(
-      "27",
-    );
-    expect(
-      container.querySelectorAll("[data-week='2027-01-25'] [data-weekend]"),
-    ).toHaveLength(2);
-    const feb = [
-      ...container.querySelectorAll("[data-week='2027-02-01'] span"),
-    ].find((s) => s.textContent === "1")!;
+    expect(container.querySelector("[aria-current='date']")!.textContent).toBe("27");
+    expect(container.querySelectorAll("[data-week='2027-01-25'] [data-weekend]")).toHaveLength(2);
+    const feb = [...container.querySelectorAll("[data-week='2027-02-01'] span")].find((s) => s.textContent === "1")!;
     expect(feb.className).toContain("text-text-muted");
     const bar = screen.getByText("Opbouw").parentElement!;
     expect(bar.style.gridColumn).toBe("2 / span 3");
@@ -233,21 +179,9 @@ describe("MonthGrid", () => {
 
 describe("EmptyState with points and a sketch", () => {
   it("lists what a module does, and puts the sketch beside the text", () => {
-    const { container } = renderUi(
-      <EmptyState
-        title="Planning staat uit"
-        points={["Dagen en shifts", "Je team per dag"]}
-        sketch={<div data-sketch="" />}
-      />,
-    );
+    const { container } = renderUi(<EmptyState title="Planning staat uit" points={["Dagen en shifts", "Je team per dag"]} sketch={<div data-sketch="" />} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(2);
-    expect(
-      container
-        .querySelector("[data-sketch]")!
-        .parentElement!.getAttribute("aria-hidden"),
-    ).toBe("true");
-    expect(
-      container.querySelector("[data-state='empty']")!.className,
-    ).toContain("md:grid-cols-");
+    expect(container.querySelector("[data-sketch]")!.parentElement!.getAttribute("aria-hidden")).toBe("true");
+    expect(container.querySelector("[data-state='empty']")!.className).toContain("md:grid-cols-");
   });
 });

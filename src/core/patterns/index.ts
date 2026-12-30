@@ -22,7 +22,8 @@ export { LineChart } from "./chart/LineChart";
 export { PairedBarChart } from "./chart/PairedBarChart";
 export type { PairedBarChartProps } from "./chart/PairedBarChart";
 export type { LineChartProps } from "./chart/LineChart";
-export { ShareBar } from "./chart/ShareBar";
+export { FillTrack } from "./chart/FillTrack";
+export type { FillTrackProps } from "./chart/FillTrack";
 export { Attribution } from "./evidence/Attribution";
 export type { AttributionProps, AttributionVerb } from "./evidence/Attribution";
 export { OutcomeSummary } from "./evidence/OutcomeSummary";
@@ -161,8 +162,8 @@ export { DetailHeader } from "./detail/DetailHeader";
 export type { DetailHeaderProps } from "./detail/DetailHeader";
 export { DetailLayout } from "./detail/DetailLayout";
 export type { DetailLayoutProps } from "./detail/DetailLayout";
-export { InviteHead } from "./detail/InviteHead";
-export type { InviteHeadProps } from "./detail/InviteHead";
+export { Band } from "./overview/Band";
+export type { BandProps } from "./overview/Band";
 export { PropertiesPanel } from "./detail/PropertiesPanel";
 export type {
   PropertiesBlock,

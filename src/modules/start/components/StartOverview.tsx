@@ -6,7 +6,7 @@ import { CalendarRange, FileSignature, FolderOpen, Users } from "lucide-react";
 import { Link } from "react-router";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { PairedBarChart, StatCard, StatRow } from "~/core/patterns";
+import { Band, FillTrack, PairedBarChart, StatCard, StatRow } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Avatar, Button, cx, focusRing } from "~/core/ui";
 import { type StartFigures, weekTotals } from "~/modules/start/start";
@@ -15,42 +15,23 @@ import { type StartFigures, weekTotals } from "~/modules/start/start";
 export function StartBanner({ figures }: { figures: StartFigures }) {
   const text = useText();
   if (!figures.urgent) return null;
+  const title = text("start.banner.open", { projectName: figures.urgent.name, count: figures.urgent.open });
   return (
-    <section
-      data-start-banner=""
-      aria-label={text("start.banner.open", {
-        projectName: figures.urgent.name,
-        count: figures.urgent.open,
-      })}
-      className="flex flex-wrap items-center gap-3 rounded-2xl border border-border-tint bg-surface-tint px-4 py-3 text-text-primary"
-    >
-      <p className="m-0 min-w-0 flex-1 text-[14px] leading-5">
-        <strong className="font-semibold">
-          {text("start.banner.open", {
-            projectName: figures.urgent.name,
-            count: figures.urgent.open,
-          })}
-        </strong>{" "}
-        {text("start.banner.body")}
-      </p>
-      <Button
-        variant="primary"
-        size="sm"
-        href={href("projectTeam", { id: figures.urgent.projectId })}
-      >
-        {text("start.banner.action")}
-      </Button>
+    <section data-start-banner="" aria-label={title}>
+      <Band
+        title={title}
+        body={text("start.banner.body")}
+        action={
+          <Button variant="primary" href={href("projectTeam", { id: figures.urgent.projectId })}>
+            {text("start.banner.action")}
+          </Button>
+        }
+      />
     </section>
   );
 }
 
-export function StartStats({
-  figures,
-  toSign,
-}: {
-  figures: StartFigures;
-  toSign: number | null;
-}) {
+export function StartStats({ figures, toSign }: { figures: StartFigures; toSign: number | null }) {
   const text = useText();
   return (
     <div aria-label={text("start.stat.label")} role="group">
@@ -58,28 +39,16 @@ export function StartStats({
         <StatCard
           label={text("start.stat.running")}
           value={String(figures.running)}
-          note={
-            figures.thisWeek > 0
-              ? text("start.stat.running.note", { count: figures.thisWeek })
-              : text("start.stat.running.none")
-          }
+          note={figures.thisWeek > 0 ? text("start.stat.running.note", { count: figures.thisWeek }) : text("start.stat.running.none")}
           icon={<FolderOpen />}
           href={href("projects")}
         />
         <StatCard
           label={text("start.stat.open")}
           value={String(figures.openPlaces)}
-          note={
-            figures.openProjects > 0
-              ? text("start.stat.open.note", { count: figures.openProjects })
-              : text("start.stat.open.none")
-          }
+          note={figures.openProjects > 0 ? text("start.stat.open.note", { count: figures.openProjects }) : text("start.stat.open.none")}
           icon={<Users />}
-          href={
-            figures.urgent
-              ? href("projectTeam", { id: figures.urgent.projectId })
-              : undefined
-          }
+          href={figures.urgent ? href("projectTeam", { id: figures.urgent.projectId }) : undefined}
         />
         <StatCard
           label={text("start.stat.dossiers")}
@@ -102,10 +71,8 @@ export function StartStats({
   );
 }
 
-const card =
-  "flex min-w-0 flex-col overflow-hidden rounded-lg border border-border-subtle bg-surface-raised shadow-sm";
-const head =
-  "flex min-h-12 items-center gap-3 border-b border-border-subtle px-4 py-2";
+const card = "flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-border-subtle bg-surface-raised";
+const head = "flex min-h-12 items-center gap-3 border-b border-border-subtle px-4 py-2";
 const title = "m-0 min-w-0 flex-1 truncate text-[14px] leading-5 font-semibold";
 
 export function StartOccupancy({ figures }: { figures: StartFigures }) {
@@ -113,24 +80,16 @@ export function StartOccupancy({ figures }: { figures: StartFigures }) {
   const totals = weekTotals(figures);
   const empty = figures.weeks.every((w) => w.needed === 0);
   return (
-    <section
-      aria-labelledby="start-occupancy"
-      data-start-occupancy=""
-      className={card}
-    >
+    <section aria-labelledby="start-occupancy" data-start-occupancy="" className={card}>
       <header className={head}>
         <h2 id="start-occupancy" className={title}>
           {text("start.chart.title")}
         </h2>
-        <span className="flex-none text-[12px] text-text-muted">
-          {text("start.chart.period")}
-        </span>
+        <span className="flex-none text-[12px] text-text-muted">{text("start.chart.period")}</span>
       </header>
       <div className="flex flex-col gap-4 p-4">
         {empty ? (
-          <p className="m-0 text-[14px] leading-5 text-text-secondary">
-            {text("start.chart.empty")}
-          </p>
+          <p className="m-0 text-[14px] leading-5 text-text-secondary">{text("start.chart.empty")}</p>
         ) : (
           <PairedBarChart
             label={text("start.chart.title")}
@@ -159,12 +118,8 @@ export function StartOccupancy({ figures }: { figures: StartFigures }) {
             ] as const
           ).map(([key, label, value]) => (
             <div key={key} data-occupancy={key} className="min-w-0">
-              <dt className="truncate text-[12px] leading-4 text-text-secondary">
-                {label}
-              </dt>
-              <dd className="m-0 text-[17px] leading-6 font-semibold tabular-nums">
-                {value}
-              </dd>
+              <dt className="truncate text-[12px] leading-4 text-text-secondary">{label}</dt>
+              <dd className="m-0 text-[17px] leading-6 font-semibold tabular-nums">{value}</dd>
             </div>
           ))}
         </dl>
@@ -176,27 +131,17 @@ export function StartOccupancy({ figures }: { figures: StartFigures }) {
 export function StartUpcoming({ figures }: { figures: StartFigures }) {
   const text = useText();
   return (
-    <section
-      aria-labelledby="start-upcoming"
-      data-start-upcoming=""
-      className={card}
-    >
+    <section aria-labelledby="start-upcoming" data-start-upcoming="" className={card}>
       <header className={head}>
         <h2 id="start-upcoming" className={title}>
           {text("start.upcoming.title")}
         </h2>
       </header>
       {figures.upcoming.length === 0 ? (
-        <p className="m-0 px-4 py-4 text-[14px] leading-5 text-text-secondary">
-          {text("start.upcoming.empty")}
-        </p>
+        <p className="m-0 px-4 py-4 text-[14px] leading-5 text-text-secondary">{text("start.upcoming.empty")}</p>
       ) : (
         <ul className="m-0 list-none p-0">
           {figures.upcoming.map((p) => {
-            const share =
-              p.total > 0
-                ? Math.min(100, Math.round((p.filled / p.total) * 100))
-                : 0;
             const when =
               p.startsOn === p.endsOn
                 ? formatDay(p.startsOn)
@@ -205,11 +150,7 @@ export function StartUpcoming({ figures }: { figures: StartFigures }) {
                     to: formatDay(p.endsOn),
                   });
             return (
-              <li
-                key={p.projectId}
-                data-upcoming={p.projectId}
-                className="border-b border-border-subtle last:border-b-0"
-              >
+              <li key={p.projectId} data-upcoming={p.projectId} className="border-b border-border-subtle last:border-b-0">
                 <Link
                   to={href("project", { id: p.projectId })}
                   className={cx(
@@ -217,46 +158,17 @@ export function StartUpcoming({ figures }: { figures: StartFigures }) {
                     focusRing,
                   )}
                 >
-                  <Avatar
-                    name={p.name}
-                    size="sm"
-                  />
+                  <Avatar name={p.name} size="sm" />
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-[14px] leading-5 font-medium">
-                      {p.name}
-                    </span>
-                    <span className="truncate text-[12px] leading-4 text-text-secondary">
-                      {[when, p.city].filter(Boolean).join(" · ")}
-                    </span>
+                    <span className="truncate text-[14px] leading-5 font-medium">{p.name}</span>
+                    <span className="truncate text-[12px] leading-4 text-text-secondary">{[when, p.city].filter(Boolean).join(" · ")}</span>
                   </span>
                   {p.total > 0 ? (
-                    <span
-                      className="flex items-center gap-3"
-                      aria-label={text("start.upcoming.places", {
-                        filled: p.filled,
-                        total: p.total,
-                      })}
-                    >
-                      <span
-                        aria-hidden="true"
-                        className="hidden h-1.5 w-24 overflow-hidden rounded-full bg-surface-sunken sm:block"
-                      >
-                        <span
-                          className="block h-full rounded-full bg-interactive"
-                          style={{ width: `${share}%` }}
-                        />
-                      </span>
-                      <span
-                        aria-hidden="true"
-                        className="text-[13px] leading-5 font-medium tabular-nums"
-                      >
-                        {p.filled}/{p.total}
-                      </span>
+                    <span className="w-24 sm:w-36">
+                      <FillTrack firm={p.filled} total={p.total} label={text("start.upcoming.places", { filled: p.filled, total: p.total })} />
                     </span>
                   ) : (
-                    <span className="text-[12px] text-text-muted">
-                      {text("start.upcoming.noShifts")}
-                    </span>
+                    <span className="text-[12px] text-text-muted">{text("start.upcoming.noShifts")}</span>
                   )}
                 </Link>
               </li>
@@ -265,18 +177,10 @@ export function StartUpcoming({ figures }: { figures: StartFigures }) {
         </ul>
       )}
       <footer className="mt-auto flex items-center justify-between gap-3 border-t border-border-subtle px-4 py-2.5">
-        <Link
-          to={href("projects")}
-          className={cx(
-            "rounded-sm text-[13px] font-medium text-interactive no-underline hover:text-interactive-hover",
-            focusRing,
-          )}
-        >
+        <Link to={href("projects")} className={cx("rounded-sm text-[13px] font-medium text-interactive no-underline hover:text-interactive-hover", focusRing)}>
           {text("start.upcoming.all")}
         </Link>
-        <span className="text-[12px] text-text-muted tabular-nums">
-          {text("start.upcoming.count", { count: figures.running })}
-        </span>
+        <span className="text-[12px] text-text-muted tabular-nums">{text("start.upcoming.count", { count: figures.running })}</span>
       </footer>
     </section>
   );

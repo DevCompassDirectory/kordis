@@ -857,7 +857,7 @@ DESIGN zegt niets over grafieken. Besloten bij B.3 (ARCHITECTUUR 3.48):
 |---|---|---|
 | `LineChart` | `data` (dag en aantal), `label` | een lijn over dagen in SVG, zonder pakket. De lijn in de kleur van de knoppen, lichte lijnen erachter, de dagen in de gedempte tekst. Elke dag ook als tekst voor een schermlezer. Licht en donker |
 | `PairedBarChart` | `groups` (label, twee getallen, titel), `firstLabel`, `secondLabel`, `label` | twee staven per groep, zoals bezet tegenover nodig per week (E1, D.7c). De eerste in de kleur van de knoppen, de tweede in lila, met een legenda. Elke groep ook als tekst voor een schermlezer. Nooit groen of oranje |
-| `ShareBar` | `share` | een smalle balk achter een getal voor een aandeel, in de kleur van de knoppen |
+| `FillTrack` | `firm`, `tentative`, `total`, `label` | hoeveel er gevuld is (O.41, in plaats van `ShareBar`): vast effen paars, voorlopig gestreept. Met `label` staat de telling ernaast en hoort een schermlezer hem in woorden |
 
 Nooit groen of oranje: die zijn voor de uitkomst van een dossier.
 
@@ -868,7 +868,8 @@ De patronen van DESIGN 11 die nog niet bestonden. Ze halen niets op en hebben ge
 
 | Patroon | Props | Wat het doet |
 |---|---|---|
-| `StatCard`, `StatRow` | `label`, `value`, `note`, `icon`, `tone`, `href` | een getal op een overzicht (11.2). Vier naast elkaar, twee op een telefoon. Een getal telt, het oordeelt niet: de kleur van het tegeltje zegt niets |
+| `Band` | `title`, `as`, `from`, `body`, `facts`, `action` | het zachtpaarse vlak bovenaan het Startpunt, een dossier en een klus (O.41, in plaats van `InviteHead`). Hooguit een per scherm |
+| `StatCard`, `StatRow` | `label`, `value`, `note`, `icon`, `href` | een getal op een overzicht (11.2). Vier naast elkaar vanaf 1100 pixels, daaronder twee. De drie regels liggen op de rijen van `StatRow` (subgrid), dus een lang label verschuift geen cijfer. Een getal telt, het oordeelt niet: de kleur van het tegeltje zegt niets |
 | `ChartCard` | `title`, `control` | een kaart met een kop en rechts een keuze, zoals de periode |
 | `DetailHeader` | `name`, `mono`, `stand`, `actions`, `meta`, `as` | het tegeltje in het verloop met de letters, de naam, de stand en de knoppen (11.4) |
 | `DetailLayout` | `aside`, `wide`, `asideFirstOnPhone` | het werk links, 260 pixels eigenschappen rechts (300 met `wide`, zoals Inplannen), vanaf 980 pixels; smaller staat de zijkolom onder het werk. Met `asideFirstOnPhone` staat hij dan erboven, voor een pagina waar de eigenschappen het eerste antwoord zijn, zoals E12; in de DOM blijft het werk eerst |

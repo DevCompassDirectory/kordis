@@ -3,7 +3,7 @@
 import type { UseQueryResult } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { StickyActionBar } from "~/core/layout/StickyActionBar";
-import { ErrorMessage, Forbidden, LineChart, NotFound, ShareBar } from "~/core/patterns";
+import { ErrorMessage, FillTrack, Forbidden, LineChart, NotFound } from "~/core/patterns";
 import {
   Accordion,
   AccordionCount,
@@ -93,12 +93,7 @@ function AsyncDemo() {
         skeleton={<Skeleton shape="row" count={2} />}
         isEmpty={(items) => items.length === 0}
         empty={
-          <EmptyState
-            icon="▤"
-            title="Nog geen boekingen"
-            body="Voeg de eerste persoon toe aan dit project."
-            action={<Button>Persoon toevoegen</Button>}
-          />
+          <EmptyState icon="▤" title="Nog geen boekingen" body="Voeg de eerste persoon toe aan dit project." action={<Button>Persoon toevoegen</Button>} />
         }
       >
         {(items) => (
@@ -147,7 +142,9 @@ export function AppPrimitivesCatalog() {
     <ToastProvider>
       <Section title="E: Pill, Badge, Avatar (DESIGN 2.6, 4.3, 4.13, 5.4)">
         <div className={row}>
-          <Pill tone="brand" dot>Loopt</Pill>
+          <Pill tone="brand" dot>
+            Loopt
+          </Pill>
           <Pill dot>Gepland</Pill>
           <Pill tone="alert">Te laat</Pill>
           <Pill>Crew</Pill>
@@ -174,7 +171,9 @@ export function AppPrimitivesCatalog() {
           <Button variant="link">+ Rol</Button>
           <Button variant="link-muted">Alles gelezen</Button>
           <Button variant="danger">Verwijderen</Button>
-          <Button variant="primary" size="xl">Meld je aan als pilot</Button>
+          <Button variant="primary" size="xl">
+            Meld je aan als pilot
+          </Button>
         </div>
       </Section>
 
@@ -200,7 +199,9 @@ export function AppPrimitivesCatalog() {
         </FormLayout>
         <div className={row}>
           <NumberInput name="row" value={per} onChange={setPer} min={1} look="stepper" stepperSize="row" />
-          <Checkbox name="half" checked={false} onChange={() => undefined} indeterminate>In een groep zetten</Checkbox>
+          <Checkbox name="half" checked={false} onChange={() => undefined} indeterminate>
+            In een groep zetten
+          </Checkbox>
         </div>
       </Section>
 
@@ -226,7 +227,9 @@ export function AppPrimitivesCatalog() {
             ]}
             labelledBy="pay-label"
           />
-          <span id="pay-label" className="sr-only">Hoe betaal je</span>
+          <span id="pay-label" className="sr-only">
+            Hoe betaal je
+          </span>
         </div>
       </Section>
 
@@ -238,7 +241,11 @@ export function AppPrimitivesCatalog() {
           open={panel}
           onClose={() => setPanel(false)}
           title="Persoon inhuren"
-          footer={<Button variant="primary" onClick={() => setPanel(false)}>Uitnodigen</Button>}
+          footer={
+            <Button variant="primary" onClick={() => setPanel(false)}>
+              Uitnodigen
+            </Button>
+          }
         >
           Een paneel van rechts voor iets langers. De pagina erachter blijft zichtbaar, gedimd.
         </SidePanel>
@@ -249,11 +256,7 @@ export function AppPrimitivesCatalog() {
       </Section>
 
       <Section title="EmptyState en ErrorState">
-        <EmptyState
-          icon="▤"
-          title="Nog geen boekingen"
-          body="Voeg de eerste persoon toe aan dit project. Het dossier wordt automatisch aangemaakt."
-        />
+        <EmptyState icon="▤" title="Nog geen boekingen" body="Voeg de eerste persoon toe aan dit project. Het dossier wordt automatisch aangemaakt." />
         <ErrorState title="Dit kon niet worden geladen" body="Het ligt aan ons of aan de verbinding." onRetry={() => undefined} />
       </Section>
 
@@ -267,12 +270,7 @@ export function AppPrimitivesCatalog() {
             Verwijderen, mislukt
           </Button>
         </div>
-        <Modal
-          open={modal}
-          onClose={() => setModal(false)}
-          title="Over dit dossier"
-          footer={<Button onClick={() => setModal(false)}>Sluiten</Button>}
-        >
+        <Modal open={modal} onClose={() => setModal(false)} title="Over dit dossier" footer={<Button onClick={() => setModal(false)}>Sluiten</Button>}>
           Een venster onderbreekt alleen voor iets wat niet terug te draaien is.
         </Modal>
         <ConfirmDialog
@@ -313,7 +311,11 @@ export function AppPrimitivesCatalog() {
           </AccordionItem>
         </Accordion>
         <Accordion variant="rows">
-          <AccordionItem title="Zaterdag 17-01" meta="Opbouw, 08:00 tot 17:00" lead={<input type="checkbox" aria-label="Zaterdag kiezen" className="size-4 accent-interactive" />}>
+          <AccordionItem
+            title="Zaterdag 17-01"
+            meta="Opbouw, 08:00 tot 17:00"
+            lead={<input type="checkbox" aria-label="Zaterdag kiezen" className="size-4 accent-interactive" />}
+          >
             <p className="m-0 text-[14px]">De shifts van deze dag.</p>
           </AccordionItem>
           <AccordionItem title="Alexandra Vlad" meta="Vlad Crew, 3 namen" leadSize="avatar" lead={<Avatar name="Alexandra Vlad" size="sm" />}>
@@ -372,14 +374,22 @@ export function AppPrimitivesCatalog() {
           footer={
             <>
               <Button onClick={() => setSize(null)}>Annuleren</Button>
-              <Button variant="primary" onClick={() => setSize(null)}>Dupliceren</Button>
+              <Button variant="primary" onClick={() => setSize(null)}>
+                Dupliceren
+              </Button>
             </>
           }
         >
           <p>Dit gaat mee naar de kopie.</p>
           <p>Alinea's hebben 12 ertussen.</p>
           <div className="mt-3 flex flex-col gap-3">
-            <ModalList items={[{ label: "Rollen", value: "3" }, { label: "Dagen en shifts", value: "15 dagen, 15 shifts" }, { label: "Documenten", value: "2" }]} />
+            <ModalList
+              items={[
+                { label: "Rollen", value: "3" },
+                { label: "Dagen en shifts", value: "15 dagen, 15 shifts" },
+                { label: "Documenten", value: "2" },
+              ]}
+            />
             <InlineNotice variant="highlight" title="Mensen en dossiers gaan niet mee" />
           </div>
         </Modal>
@@ -394,7 +404,9 @@ export function AppPrimitivesCatalog() {
           onConfirm={() => new Promise((resolve) => setTimeout(resolve, 600))}
         />
         <StickyActionBar summary={{ strong: "0 van 3 beantwoord", muted: "Festival Zuid" }}>
-          <Button variant="primary" size="sm">Antwoord versturen</Button>
+          <Button variant="primary" size="sm">
+            Antwoord versturen
+          </Button>
         </StickyActionBar>
       </Section>
 
@@ -443,20 +455,35 @@ export function AppPrimitivesCatalog() {
           count={3}
           tip={<InfoTip text="Wat jij of je team nu moet doen, de oudste bovenaan." />}
           flush
-          footer={<><Button variant="link" href="/start">Alles bekijken</Button><span>3 van 3</span></>}
+          footer={
+            <>
+              <Button variant="link" href="/start">
+                Alles bekijken
+              </Button>
+              <span>3 van 3</span>
+            </>
+          }
         >
           <List columns={["minmax(0,1.4fr)", "minmax(0,1fr)", "auto", "auto"]} bare>
             <ListRow
               primary="Andre Rieu, Maastricht Vrijthof Opbouw en afbouw van het podium aan de noordkant"
               secondary={["Dossier van Sven de Vries tekenen"]}
               aside={{ strong: "vr 12 juni", muted: "nog 4 dagen" }}
-              trailing={<Button variant="secondary" size="sm">Tekenen</Button>}
+              trailing={
+                <Button variant="secondary" size="sm">
+                  Tekenen
+                </Button>
+              }
             />
             <ListRow
               primary="Festival Zuid"
               secondary={["Alexandra Vlad zei ja op 3 shifts"]}
               aside={{ strong: "za 13 juni" }}
-              trailing={<Button variant="secondary" size="sm">Bekijk</Button>}
+              trailing={
+                <Button variant="secondary" size="sm">
+                  Bekijk
+                </Button>
+              }
             />
             <ListRow primary="Beurs Noord" secondary={["Twee vragen nog open"]} trailing={<Pill tone="neutral">Concept</Pill>} />
           </List>
@@ -472,7 +499,16 @@ export function AppPrimitivesCatalog() {
         <Card title="Recent" flush>
           <EmptyState variant="line" title="Hier wacht nu niets" />
         </Card>
-        <InlineNotice variant="info" title="Festival Zuid heeft nog 6 open plekken" body="In de komende 30 dagen." action={<Button variant="secondary" size="sm">Uitvragen</Button>} />
+        <InlineNotice
+          variant="info"
+          title="Festival Zuid heeft nog 6 open plekken"
+          body="In de komende 30 dagen."
+          action={
+            <Button variant="secondary" size="sm">
+              Uitvragen
+            </Button>
+          }
+        />
         <InlineNotice variant="highlight" title="Dit geldt voor alle dagen van het project" />
       </Section>
 
@@ -528,8 +564,24 @@ export function AppPrimitivesCatalog() {
           current="team"
           steps={[
             { key: "setup", number: 1, label: "Opzet", question: "Wat heb je nodig?", state: "3 rollen, 4 dagen met 9 shifts", href: "#opzet" },
-            { key: "team", number: 2, label: "Inhuur", question: "Wie komt er?", state: "18 van de 42 plekken bezet", waiting: { count: 2, label: "2 wachten op jou" }, href: "#inhuur" },
-            { key: "dossiers", number: 3, label: "Dossiers", question: "Is het geregeld?", state: "4 van de 12 dossiers compleet", waiting: { count: 1, label: "1 wacht op jou" }, href: "#dossiers" },
+            {
+              key: "team",
+              number: 2,
+              label: "Inhuur",
+              question: "Wie komt er?",
+              state: "18 van de 42 plekken bezet",
+              waiting: { count: 2, label: "2 wachten op jou" },
+              href: "#inhuur",
+            },
+            {
+              key: "dossiers",
+              number: 3,
+              label: "Dossiers",
+              question: "Is het geregeld?",
+              state: "4 van de 12 dossiers compleet",
+              waiting: { count: 1, label: "1 wacht op jou" },
+              href: "#dossiers",
+            },
           ]}
         />
       </Section>
@@ -576,28 +628,21 @@ export function AppPrimitivesCatalog() {
         </SystemFrame>
       </Section>
 
-      <Section title="LineChart en ShareBar (T4, het bezoek)">
+      <Section title="LineChart en FillTrack (T4, het bezoek)">
         <div className="max-w-[640px] rounded-md border border-border-subtle bg-surface p-4">
           <LineChart
             label="Voorbeeld: bekeken pagina's per dag"
             data={Array.from({ length: 30 }, (_, i) => ({ day: `2026-12-${String(i + 1).padStart(2, "0")}`, views: [12, 18, 9, 22, 30, 14, 8][i % 7]! + i }))}
           />
           <div className="mt-4 flex flex-col gap-2">
-            <ShareBar share={50} />
-            <ShareBar share={12.5} />
+            <FillTrack firm={50} total={100} />
+            <FillTrack firm={3} tentative={6} total={15} label="9 van de 15 plekken bezet" />
           </div>
         </div>
       </Section>
       <Section title="I3 Er ging iets mis">
         <SystemFrame>
-          <ErrorMessage
-            signedIn
-            reference="K7Q2M9XA"
-            startHref="/start"
-            homeHref="/"
-            contactHref="/contact"
-            onRetry={() => undefined}
-          />
+          <ErrorMessage signedIn reference="K7Q2M9XA" startHref="/start" homeHref="/" contactHref="/contact" onRetry={() => undefined} />
         </SystemFrame>
       </Section>
     </ToastProvider>

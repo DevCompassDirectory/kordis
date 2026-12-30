@@ -3,7 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { VisitBlocks, VisitPeriod } from "~/core/auth/admin";
 import { useText } from "~/core/i18n/useText";
 import { postTitles } from "~/modules/admin/postTitles";
-import { ShareBar } from "~/core/patterns";
+import { FillTrack } from "~/core/patterns";
 import { Empty, VisitBlock } from "./VisitBlock";
 
 function PageList({ data }: { data: VisitBlocks["pages"] }) {
@@ -18,7 +18,9 @@ function PageList({ data }: { data: VisitBlocks["pages"] }) {
               {p.views} · {p.share}%
             </span>
           </div>
-          <ShareBar share={p.share} />
+          <div className="mt-1.5">
+            <FillTrack firm={p.share} total={100} />
+          </div>
         </li>
       ))}
     </ol>
@@ -49,7 +51,9 @@ export function Referrers({ days }: { days: VisitPeriod }) {
                   <span className="min-w-0 truncate text-text-primary">{r.host ?? text("admin.visits.direct")}</span>
                   <span className="flex-none text-text-secondary tabular-nums">{r.visits}</span>
                 </div>
-                <ShareBar share={(100 * r.visits) / total} />
+                <div className="mt-1.5">
+                  <FillTrack firm={r.visits} total={total} />
+                </div>
               </li>
             ))}
           </ol>
