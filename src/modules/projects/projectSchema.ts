@@ -27,6 +27,7 @@ export const projectSchema = z
           v === "" || (v.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)),
         "email",
       ),
+    confirmed: z.boolean(),
   })
   .superRefine((value, ctx) => {
     if (value.startsOn && value.endsOn && value.endsOn < value.startsOn) {
@@ -47,4 +48,5 @@ export const emptyProject = () => ({
   contactName: "",
   contactPhone: "",
   contactEmail: "",
+  confirmed: false,
 });

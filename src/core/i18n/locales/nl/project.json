@@ -142,5 +142,18 @@
   "delete.name.hint": "Zo staat hij er: {name}",
   "delete.error.name": "Dit is niet de naam van het project.",
   "delete.disabled": "Verwijderen staat uit.",
-  "delete.done": "{name} is verwijderd."
+  "delete.done": "{name} is verwijderd.",
+  "stand": "Stand",
+  "stand.option": "Optie",
+  "stand.option.tip": "Je opdrachtgever heeft dit project nog niet bevestigd. Je kunt al uitvragen en voorlopig inplannen.",
+  "stand.provisional": "Voorlopig",
+  "stand.provisional.tip": "Je opdrachtgever heeft dit project bevestigd. De planning is nog niet bevestigd.",
+  "stand.firm": "Vast",
+  "stand.firm.tip": "Je opdrachtgever heeft dit project bevestigd, en de planning is bevestigd.",
+  "stand.confirm": "Opdrachtgever heeft bevestigd",
+  "stand.confirm.done": "Het project is bevestigd door je opdrachtgever.",
+  "stand.confirmed": "Bevestigd door je opdrachtgever",
+  "stand.hint": "Bij een optie kun je al uitvragen en voorlopig inplannen. De planning bevestigen kan pas als je opdrachtgever heeft bevestigd.",
+  "stand.wait": "Dit project is nog een optie. Heeft je opdrachtgever bevestigd, dan kun je de planning bevestigen.",
+  "stand.wait.lead": "Dit project is nog een optie. Een eigenaar of planner legt vast dat de opdrachtgever heeft bevestigd. Daarna kun je de planning bevestigen."
 }

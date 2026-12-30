@@ -4,6 +4,7 @@
 import "~/core/i18n/projects";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
+import { FillTrack, ProjectStand } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import {
   AccordionCount,
@@ -88,11 +89,21 @@ export function ProjectRow({ project }: { project: Project }) {
         </span>
       }
       meta={place ? `${period} · ${place}` : period}
-      aside={waitingText && <AccordionCount>{waitingText}</AccordionCount>}
+      aside={
+        <span className="flex flex-wrap items-center justify-end gap-2">
+          {!project.archivedAt && <ProjectStand {...project} />}
+          {waitingText && <AccordionCount>{waitingText}</AccordionCount>}
+        </span>
+      }
     >
       <dl className="m-0">
         <DefinitionRow label={text("projects.row.label.places")}>
           {placesText}
+          {places && places.total > 0 && (
+            <span className="mt-1.5 block max-w-52">
+              <FillTrack firm={places.firm} tentative={places.filled - places.firm} total={places.total} />
+            </span>
+          )}
         </DefinitionRow>
         <DefinitionRow label={text("projects.row.label.dossiers")}>
           {figures.dossiers.total > 0

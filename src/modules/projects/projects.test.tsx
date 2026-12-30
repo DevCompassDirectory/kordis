@@ -118,7 +118,7 @@ function open(
       create_project: "p9",
       update_project: [{ outcome: "ok", names: null }],
       set_project_archived: "ok",
-      project_places: [{ project_id: "p1", total: 6, filled: 2 }],
+      project_places: [{ project_id: "p1", total: 6, filled: 2, firm: 1 }],
       // Festival Noord has a role and no shifts yet; Beurs Zuid has nothing yet.
       project_roles_overview: (args: { p_project: string }) =>
         args.p_project === "p1"
@@ -405,6 +405,7 @@ describe("E3 Project aanmaken", () => {
     const call = page.calls.find((c) => c.name === "create_project");
     expect(call?.args).toMatchObject({
       target_org: "a",
+      p_confirmed: false,
       project_name: "Opbouw hal 2",
       starts: "2099-05-10",
       ends: "2099-05-12",
@@ -792,6 +793,27 @@ describe("E5 Project bewerken", () => {
     expect(screen.getByText("Nog niets veranderd")).toBeTruthy();
   });
 
+  it("back to an option goes through its own call, and only while the planning is not confirmed (O.42)", async () => {
+    const at = "2099-01-01T10:00:00Z";
+    const page = open("/projecten/p1/bewerken", {
+      rpc: { project_detail: [{ ...festival, client_confirmed_at: at }], set_project_client_confirmed: "ok" },
+    });
+    const option = await screen.findByRole("radio", { name: "Optie" });
+    expect(screen.getByRole("radio", { name: "Bevestigd door je opdrachtgever" })).toBeChecked();
+    await page.user.click(option);
+    await page.user.click(screen.getByRole("button", { name: "Opslaan" }));
+    await waitFor(() =>
+      expect(page.calls.find((c) => c.name === "set_project_client_confirmed")?.args).toEqual({ p_project: "p1", p_confirmed: false }),
+    );
+  });
+
+  it("with a confirmed planning the stand is not in the form (O.42)", async () => {
+    const at = "2099-01-01T10:00:00Z";
+    open("/projecten/p1/bewerken", { rpc: { project_detail: [{ ...festival, client_confirmed_at: at, planning_confirmed_at: at }] } });
+    await screen.findByLabelText("Naam");
+    expect(screen.queryByRole("radio", { name: "Optie" })).toBeNull();
+  });
+
   it("the project lead does not see the field Projectleider", async () => {
     const page = open("/projecten/p1/bewerken", {
       role: "project_lead",
@@ -799,6 +821,7 @@ describe("E5 Project bewerken", () => {
     });
     await screen.findByLabelText("Naam");
     expect(document.querySelector("[data-field=leads]")).toBeNull();
+    expect(screen.queryByRole("radio", { name: "Optie" })).toBeNull();
     // Nothing changed yet: the bar says so and Opslaan is off (O.40).
     expect(screen.getByText("Nog niets veranderd")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Opslaan" })).toBeDisabled();

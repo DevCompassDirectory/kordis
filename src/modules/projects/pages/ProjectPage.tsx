@@ -15,6 +15,7 @@ import { hasPermission } from "~/core/auth/permissions";
 import { useText } from "~/core/i18n/useText";
 import { type PageAction, PageShell, PageTabs } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
+import { ProjectStand } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import "~/core/i18n/calendar";
 import { Button, ConfirmDialog, Dropdown, ErrorState, InlineNotice, Modal, Skeleton, useToast } from "~/core/ui";
@@ -261,7 +262,14 @@ export default function ProjectPage() {
             </span>
           ) : undefined
         }
-        titleAside={menu ?? undefined}
+        titleAside={
+          p ? (
+            <span className="flex items-center gap-3">
+              {!p.archivedAt && <ProjectStand {...p} tip />}
+              {menu}
+            </span>
+          ) : undefined
+        }
         crumb={p ? [{ label: text("projects.title"), href: href("projects") }, { label: p.name }] : undefined}
         subtitle={p ? projectFacts : undefined}
         // Persoon inhuren shows its buttons in its summary from 640 pixels, and on a phone in the bar (rule 3).

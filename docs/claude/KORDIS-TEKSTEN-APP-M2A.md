@@ -168,6 +168,19 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.form.what` | Het project |
 | `project.form.where` | Waar |
 | `project.form.who` | Wie er leidt |
+| `project.stand` | Stand |
+| `project.stand.option` | Optie |
+| `project.stand.option.tip` | Je opdrachtgever heeft dit project nog niet bevestigd. Je kunt al uitvragen en voorlopig inplannen. |
+| `project.stand.provisional` | Voorlopig |
+| `project.stand.provisional.tip` | Je opdrachtgever heeft dit project bevestigd. De planning is nog niet bevestigd. |
+| `project.stand.firm` | Vast |
+| `project.stand.firm.tip` | Je opdrachtgever heeft dit project bevestigd, en de planning is bevestigd. |
+| `project.stand.confirm` | Opdrachtgever heeft bevestigd |
+| `project.stand.confirm.done` | Het project is bevestigd door je opdrachtgever. |
+| `project.stand.confirmed` | Bevestigd door je opdrachtgever |
+| `project.stand.hint` | Bij een optie kun je al uitvragen en voorlopig inplannen. De planning bevestigen kan pas als je opdrachtgever heeft bevestigd. |
+| `project.stand.wait` | Dit project is nog een optie. Heeft je opdrachtgever bevestigd, dan kun je de planning bevestigen. |
+| `project.stand.wait.lead` | Dit project is nog een optie. Een eigenaar of planner legt vast dat de opdrachtgever heeft bevestigd. Daarna kun je de planning bevestigen. |
 | `project.leads` | Projectleider |
 | `project.leads.hint` | Een of meer collega's. Een projectleider ziet alleen de projecten waar hij leider van is. |
 | `project.contact` | Projectleider op locatie |

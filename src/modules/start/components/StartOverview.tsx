@@ -4,9 +4,9 @@
 // Nowhere a price or an outcome.
 import { CalendarRange, FileSignature, FolderOpen, Users } from "lucide-react";
 import { Link } from "react-router";
-import { formatDay } from "~/core/i18n/format";
+import { addDays, formatDay, formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Band, FillTrack, PairedBarChart, StatCard, StatRow } from "~/core/patterns";
+import { Band, FillTrack, PairedBarChart, ProjectStand, StatCard, StatRow } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Avatar, Button, cx, focusRing } from "~/core/ui";
 import { type StartFigures, weekTotals } from "~/modules/start/start";
@@ -93,18 +93,32 @@ export function StartOccupancy({ figures }: { figures: StartFigures }) {
         ) : (
           <PairedBarChart
             label={text("start.chart.title")}
-            firstLabel={text("start.chart.filled")}
+            firstLabel={text("start.chart.firm")}
+            tentativeLabel={text("start.chart.tentative")}
             secondLabel={text("start.chart.needed")}
             groups={figures.weeks.map((w) => ({
               key: w.startsOn,
               label: text("start.chart.week", { week: w.week }),
-              first: w.filled,
+              first: w.firm,
+              tentative: w.filled - w.firm,
               second: w.needed,
               title: text("start.chart.bar", {
                 week: w.week,
                 filled: w.filled,
+                firm: w.firm,
                 needed: w.needed,
               }),
+              detail: {
+                title: text("start.chart.detail", { week: w.week }),
+                note: text("common.period", { from: formatShortDay(w.startsOn), to: formatShortDay(addDays(w.startsOn, 6)) }),
+                rows: [
+                  { label: text("start.chart.firm"), value: w.firm },
+                  { label: text("start.chart.tentative"), value: w.filled - w.firm },
+                  { label: text("start.chart.needed"), value: w.needed },
+                  { label: text("start.chart.open"), value: w.open },
+                  { label: text("start.chart.shifts"), value: w.shifts },
+                ],
+              },
             }))}
           />
         )}
@@ -160,12 +174,20 @@ export function StartUpcoming({ figures }: { figures: StartFigures }) {
                 >
                   <Avatar name={p.name} size="sm" />
                   <span className="flex min-w-0 flex-col">
-                    <span className="truncate text-[14px] leading-5 font-medium">{p.name}</span>
+                    <span className="flex min-w-0 items-center gap-2">
+                      <span className="truncate text-[14px] leading-5 font-medium">{p.name}</span>
+                      <ProjectStand {...p} />
+                    </span>
                     <span className="truncate text-[12px] leading-4 text-text-secondary">{[when, p.city].filter(Boolean).join(" · ")}</span>
                   </span>
                   {p.total > 0 ? (
                     <span className="w-24 sm:w-36">
-                      <FillTrack firm={p.filled} total={p.total} label={text("start.upcoming.places", { filled: p.filled, total: p.total })} />
+                      <FillTrack
+                        firm={p.firm}
+                        tentative={p.filled - p.firm}
+                        total={p.total}
+                        label={text("start.upcoming.places", { filled: p.filled, total: p.total, firm: p.firm })}
+                      />
                     </span>
                   ) : (
                     <span className="text-[12px] text-text-muted">{text("start.upcoming.noShifts")}</span>

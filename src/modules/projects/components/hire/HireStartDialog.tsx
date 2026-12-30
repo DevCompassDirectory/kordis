@@ -86,6 +86,7 @@ export function HireStartDialog({
           contactName: "",
           contactPhone: "",
           contactEmail: "",
+          confirmed: false,
         },
         false,
       );

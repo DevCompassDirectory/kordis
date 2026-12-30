@@ -60,8 +60,11 @@ export interface Project {
   /** One per job that was not declined or cancelled, as personStep wants it. */
   people: PersonStepInput[];
   viewer: Viewer;
-  /** The places of the shifts, filled never more than needed (0078). Only the list gives them; null without. */
-  places: { total: number; filled: number } | null;
+  /** The places of the shifts, filled never more than needed (0078), firm once confirmed (0119). Only the list. */
+  places: { total: number; filled: number; firm: number } | null;
+  /** Optie, Voorlopig or Vast follows from these two (projectStand, O.42). */
+  clientConfirmedAt: string | null;
+  planningConfirmedAt: string | null;
 }
 
 export interface ProjectContact {
@@ -88,6 +91,8 @@ interface ProjectRow {
   people: unknown;
   viewer: string;
   contact?: unknown;
+  client_confirmed_at: string | null;
+  planning_confirmed_at: string | null;
 }
 
 export function contactFrom(raw: unknown): ProjectContact | null {
@@ -137,6 +142,8 @@ function toProject(row: ProjectRow): Project {
     people: people.map((p) => stepInput(p, viewer)),
     viewer,
     places: null,
+    clientConfirmedAt: row.client_confirmed_at ?? null,
+    planningConfirmedAt: row.planning_confirmed_at ?? null,
   };
 }
 
@@ -150,7 +157,7 @@ export async function fetchProjects(orgId: string): Promise<Project[]> {
   const byProject = new Map(
     (places.data ?? []).map((p) => [
       p.project_id,
-      { total: p.total, filled: p.filled },
+      { total: p.total, filled: p.filled, firm: p.firm },
     ]),
   );
   return ((overview.data ?? []) as ProjectRow[]).map((row) => ({
@@ -194,6 +201,8 @@ export interface ProjectValues {
   contactName: string;
   contactPhone: string;
   contactEmail: string;
+  /** The client confirmed the project: no longer an option. Only owner and planner set it. */
+  confirmed: boolean;
 }
 
 export const projectValues = (project: Project): ProjectValues => ({
@@ -209,6 +218,7 @@ export const projectValues = (project: Project): ProjectValues => ({
   contactName: project.contact?.name ?? "",
   contactPhone: project.contact?.phone ?? "",
   contactEmail: project.contact?.email ?? "",
+  confirmed: project.clientConfirmedAt !== null,
 });
 
 const contactOf = (values: ProjectValues) => ({
@@ -235,6 +245,7 @@ export async function createProject(
     client: values.clientName,
     leads: assignLeads ? values.leads : (null as unknown as string[]),
     contact: contactOf(values),
+    p_confirmed: values.confirmed,
   });
   if (error) throw error;
   return data as string;
@@ -307,6 +318,7 @@ export async function duplicateProject(
     contact: contactOf(values),
     p_roles: what.roles,
     p_days: what.days,
+    p_confirmed: values.confirmed,
   });
   if (error) throw error;
   return data as string;
@@ -344,6 +356,19 @@ export async function updateProject(
     outcome: (row?.outcome ?? "invalid") as
       "not_allowed" | "not_found" | "archived" | "invalid",
   };
+}
+
+/** Owner and planner only. Back to an option is refused once the planning is confirmed (planned). */
+export async function setClientConfirmed(
+  id: string,
+  confirmed: boolean,
+): Promise<boolean> {
+  const { data, error } = await client().rpc("set_project_client_confirmed", {
+    p_project: id,
+    p_confirmed: confirmed,
+  });
+  if (error) throw error;
+  return data === "ok";
 }
 
 export type ArchiveOutcome = "ok" | "busy" | "not_allowed" | "not_found";

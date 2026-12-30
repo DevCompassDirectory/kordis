@@ -236,11 +236,12 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
       const submit = signPage.getByRole("button", { name: t("sign:submit"), exact: true });
       const done = signPage.getByText(t("sign:done.title"), { exact: true });
       const unread = signPage.getByText(t("sign:unread"), { exact: true });
+      // The last signature also confirms his places and mails the planners (3.139): give it time, as flow.ts does.
       await submit.click();
-      await expect(done.or(unread)).toBeVisible();
+      await expect(done.or(unread)).toBeVisible({ timeout: 60_000 });
       // The form asks once whether he read it when the end of the text was not seen; the second click signs.
       if (await unread.isVisible()) await submit.click();
-      await expect(done).toBeVisible();
+      await expect(done).toBeVisible({ timeout: 60_000 });
     } finally {
       await signer.close();
     }

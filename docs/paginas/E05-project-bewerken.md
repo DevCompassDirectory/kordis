@@ -44,6 +44,10 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). De periode bepaalt welke dag
 - **Een kortere periode** kan niet als er mensen op shifts van de dagen staan die wegvallen. De pagina zegt wie, en op welke dagen. Staan er alleen shifts zonder mensen, dan gaan die dagen met hun shifts weg, na een bevestiging die zegt hoeveel shifts het zijn.
 - **Een dag buiten de periode** toevoegen in Dagen (J1) vraagt eerst of de periode groter wordt. Dan geldt wat hierboven staat bij een langere periode.
 
+## De stand (O.42, 31-12)
+
+Eigenaar en planner wisselen tussen Optie en Bevestigd door je opdrachtgever, tot de planning is bevestigd. Daarna staat de keuze er niet meer.
+
 ## Klaar wanneer
 
 Een planner past de locatie van een project aan, de mensen op het project weten het, en geen vastgelegd dossier is veranderd.

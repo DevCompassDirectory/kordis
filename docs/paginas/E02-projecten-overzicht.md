@@ -56,6 +56,10 @@ Het project vinden waar je aan werkt.
 - **De volgorde is de startdatum**, het eerstvolgende bovenaan.
 - **Op een telefoon** hetzelfde accordeon; de naam en de periode passen op een regel elk.
 
+## De stand (O.42, 31-12)
+
+Elke rij heeft de stand: Optie, Voorlopig of Vast. Open staat onder Plekken een balk met vast en voorlopig. In het archief staat geen stand.
+
 ## Klaar wanneer
 
 Een planner met veertig projecten in een seizoen vindt het juiste project in een paar tellen.

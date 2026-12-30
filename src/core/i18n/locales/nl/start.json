@@ -55,7 +55,7 @@
   "chart.filled": "Bezet",
   "chart.needed": "Nodig",
   "chart.week": "wk {week}",
-  "chart.bar": "Week {week}: {filled} van de {needed} plekken bezet",
+  "chart.bar": "Week {week}: {filled} van de {needed} plekken bezet, waarvan {firm} vast",
   "chart.shifts": "Shifts",
   "chart.open": "Open",
   "chart.crew": "Via leveranciers",
@@ -72,7 +72,7 @@
   "tag.expiring": "Loopt af",
   "tag.others": "Wacht op ander",
   "upcoming.title": "Komende projecten",
-  "upcoming.places": "{filled} van de {total} plekken bezet",
+  "upcoming.places": "{filled} van de {total} plekken bezet, waarvan {firm} vast",
   "upcoming.noShifts": "Nog geen shifts",
   "upcoming.all": "Alle projecten",
   "upcoming.count_one": "{count} lopend en komend",
@@ -85,5 +85,8 @@
   "tip.calendar.title": "Koppel je agenda",
   "tip.calendar.body": "Dan ziet je planner wanneer je al bezet bent, en staan je shifts in je eigen agenda.",
   "tip.calendar.action": "Agenda koppelen",
-  "tip.calendar.later": "Later"
+  "tip.calendar.later": "Later",
+  "chart.firm": "Vast",
+  "chart.tentative": "Voorlopig",
+  "chart.detail": "Week {week}"
 }

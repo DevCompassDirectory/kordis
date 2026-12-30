@@ -6,7 +6,7 @@ import { type FormEvent, type ReactNode, type Ref, useEffect, useState } from "r
 import { useBlocker } from "react-router";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
-import { Button, Checkbox, Card, DateInput, Field, InlineNotice, Modal, Select, TextInput } from "~/core/ui";
+import { Button, Checkbox, Card, ChoiceGroup, DateInput, Field, InlineNotice, Modal, Select, TextInput } from "~/core/ui";
 import { projectSchema } from "~/modules/projects/projectSchema";
 import { countryKey, type Lead, leadName, type ProjectValues, workCountries } from "~/modules/projects/projects";
 
@@ -16,6 +16,8 @@ interface Props {
   initial: ProjectValues;
   /** The colleagues who can lead; null hides the field (a project lead, or nobody to choose). */
   candidates: Lead[] | null;
+  /** Shows Optie or Bevestigd door je opdrachtgever: for owner and planner, until the planning is confirmed. */
+  withStand?: boolean;
   /** Told when saving starts and ends, so the handling of the page shows that it is busy. */
   onBusyChange?: (busy: boolean) => void;
   /** Told how many fields differ from how they were, for the bar of Project bewerken. */
@@ -30,7 +32,7 @@ interface Props {
 
 type Errors = Partial<Record<"name" | "startsOn" | "endsOn" | "contactName" | "contactPhone" | "contactEmail" | "form", string>>;
 
-export function ProjectForm({ ref, initial, candidates, onBusyChange, onChanges, notes, periodHint, onSubmit }: Props) {
+export function ProjectForm({ ref, initial, candidates, withStand = false, onBusyChange, onChanges, notes, periodHint, onSubmit }: Props) {
   const text = useText();
   const [values, setValues] = useState<ProjectValues>(initial);
   const [errors, setErrors] = useState<Errors>({});
@@ -129,6 +131,20 @@ export function ProjectForm({ ref, initial, candidates, onBusyChange, onChanges,
               </Field>
             </div>
           </fieldset>
+          {withStand && (
+            <Field label={text("project.stand")} hint={text("project.stand.hint")}>
+              <ChoiceGroup
+                name="confirmed"
+                layout="row"
+                value={values.confirmed}
+                onChange={(value) => set("confirmed", value)}
+                options={[
+                  { value: false, label: text("project.stand.option") },
+                  { value: true, label: text("project.stand.confirmed") },
+                ]}
+              />
+            </Field>
+          )}
           <div className="grid gap-x-4 gap-y-5 sm:grid-cols-2">
             <Field label={text("project.reference")} hint={text("project.reference.hint")} optional>
               <TextInput name="reference" autoComplete="off" value={values.reference} onChange={(value) => set("reference", value)} />

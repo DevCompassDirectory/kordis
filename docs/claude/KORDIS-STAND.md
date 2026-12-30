@@ -189,7 +189,8 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | O.39 | gebouwd op 30-12: de bovenbalk in E (ARCHITECTUUR 3.176). 56 hoog met de naam van de pagina en geen pad, de bel van 30 met het paneel van 360 en een tegel per soort, het accountmenu met Account, de balk zonder verbinding onder de bovenbalk. `npm run check` groen (2483 tests). In de browser nagekeken, ingelogd, op 1440, 1280 en 375 |
 | O.40 | gebouwd op 30-12: de kop van een pagina in E (ARCHITECTUUR 3.177). De kolom links tot 1240, titel 34, de kruimel op een project, de knoppen op elke breedte in de kop, een vaste balk voor formulieren en labels voor filters. Alle onderdelen van `npm run check` groen. In de browser nagekeken op 375, 820 en 1440; de e2e is niet gedraaid. Staat op main |
 | O.41 | gebouwd op 31-12: de bouwstenen van een overzicht (ARCHITECTUUR 3.178). `Band`, `FillTrack`, `StatCard` met subgrid, `PairedBarChart` met voorlopig, Recent als rustige lijst; `InviteHead` en `ShareBar` zijn weg. Alle onderdelen van `npm run check` groen. Het Startpunt in de browser nagekeken op 375, 820 en 1440; de e2e is niet gedraaid. Wacht op nakijken |
-| Volgende | O.42 uit het OMBOUWPLAN: de stand van een project, met een migratie. U.8b, U.8c en U.8d blijven open voor OG Opruimen |
+| O.42 | gebouwd op 31-12: de stand van een project (ARCHITECTUUR 3.179), migratie 0119. `ProjectStand`, Opdrachtgever heeft bevestigd in Opzet en Rond maken, de keuze in Project aanmaken en bewerken, en Vast en Voorlopig op het Startpunt. 1093 controles goed, de tegenproef geeft 239 fouten. De migratie en `confirm-planning` staan sinds 31-12 in het project. De grafiek op het Startpunt toont de cijfers per week bij hover. De drie flows van de e2e slagen |
+| Volgende | O.41a uit het OMBOUWPLAN: Popover, Table, MultiPicker en SectionNav. U.8b, U.8c en U.8d blijven open voor OG Opruimen |
 
 ## 1. Waar we staan
 

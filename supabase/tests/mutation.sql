@@ -757,3 +757,22 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+
+-- O.42 (0119): een projectleider zet de stand, een optie wordt bevestigd, terug naar optie na Planning bevestigen, en
+-- vast telt wat niet bevestigd is.
+do $$
+declare
+  fixes text[][] := array[
+    ['set_project_client_confirmed(uuid, boolean)', 'if not is_project_admin(p_project) then', 'if false then'],
+    ['set_project_client_confirmed(uuid, boolean)', 'and p.planning_confirmed_at is not null', 'and false'],
+    ['confirm_planning(uuid, uuid)', 'if p.client_confirmed_at is null then', 'if false then'],
+    ['project_places(uuid)', 'and a.confirmed_at is not null', 'and a.confirmed_at is null']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

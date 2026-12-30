@@ -137,6 +137,7 @@ const figures = {
     shifts: 2,
     needed: 6,
     filled: 5,
+    firm: 3,
     crew: 1,
     open: 1,
   })),
@@ -147,7 +148,10 @@ const figures = {
       startsOn: addDays(day, 2),
       endsOn: addDays(day, 4),
       city: "Groningen",
+      clientConfirmedAt: "2026-12-01T10:00:00Z",
+      planningConfirmedAt: null,
       filled: 21,
+      firm: 9,
       total: 31,
     },
   ],
@@ -259,9 +263,11 @@ describe("E1 Startpunt", () => {
     expect(screen.getByRole("link", { name: /Dossiers niet compleet/ }).textContent).toContain("van 19 dossiers");
     expect(document.querySelector("[data-occupancy='shifts']")?.textContent).toContain("12");
     expect(document.querySelector("[data-occupancy='crew']")?.textContent).toContain("6");
-    expect(screen.getByText("Week 10: 5 van de 6 plekken bezet")).toBeTruthy();
+    expect(screen.getByText("Week 10: 5 van de 6 plekken bezet, waarvan 3 vast")).toBeTruthy();
     const upcoming = screen.getByRole("region", { name: "Komende projecten" });
-    expect(within(upcoming).getByText("21 van de 31 plekken bezet")).toBeTruthy();
+    expect(within(upcoming).getByText("21 van de 31 plekken bezet, waarvan 9 vast")).toBeTruthy();
+    // The client confirmed, the planning is not (O.42).
+    expect(within(upcoming).getByText("Voorlopig")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/€|Zelfstandig|Aandachtspunten/);
   });
 

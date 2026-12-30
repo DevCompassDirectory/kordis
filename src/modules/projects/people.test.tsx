@@ -30,6 +30,8 @@ const project = {
   archived_at: null,
   leads: [],
   people: [],
+  client_confirmed_at: "2099-01-01T10:00:00Z",
+  planning_confirmed_at: null,
   viewer: "manager",
 };
 
@@ -711,5 +713,43 @@ describe("Rond maken: bevestigd, en iemand is nog niet rond (3.139)", () => {
     functions(() => ({ ok: true, data: {} }));
     open(list([]), { rpc: { project_planning: { ...planning, shifts: [shift], confirmedAt: "2099-06-01T10:00:00Z", changedSinceConfirm: true } } });
     expect((await screen.findAllByRole("button", { name: "Opnieuw bevestigen" })).length).toBeGreaterThan(0);
+  });
+
+  it("een optie: eerst Opdrachtgever heeft bevestigd, dan pas Planning bevestigen (O.42)", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    let confirmed = false;
+    const set = vi.fn();
+    const { user } = open(list([]), {
+      rpc: {
+        project_planning: { ...planning, shifts: [shift] },
+        project_detail: () => [{ ...project, client_confirmed_at: confirmed ? "2099-01-01T10:00:00Z" : null }],
+        set_project_client_confirmed: (args: unknown) => {
+          set(args);
+          confirmed = true;
+          return "ok";
+        },
+      },
+    });
+    const button = await screen.findByRole("button", { name: "Opdrachtgever heeft bevestigd" });
+    expect(screen.queryByRole("button", { name: "Planning bevestigen" })).toBeNull();
+    expect(document.querySelector("[data-stand]")?.getAttribute("data-stand")).toBe("option");
+    await user.click(button);
+    expect(await screen.findByRole("button", { name: "Planning bevestigen" })).toBeTruthy();
+    expect(set).toHaveBeenCalledWith({ p_project: "p1", p_confirmed: true });
+    expect(document.querySelector("[data-stand]")?.getAttribute("data-stand")).toBe("provisional");
+  });
+
+  it("een projectleider ziet bij een optie wie het omzet, zonder knop", async () => {
+    functions(() => ({ ok: true, data: {} }));
+    open(list([], { viewer: "project_lead" }), {
+      orgRole: "project_lead",
+      rpc: {
+        project_planning: { ...planning, shifts: [shift] },
+        project_detail: [{ ...project, viewer: "project_lead", client_confirmed_at: null }],
+      },
+    });
+    expect(await screen.findByText(/Een eigenaar of planner legt vast/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "Opdrachtgever heeft bevestigd" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Planning bevestigen" })).toBeNull();
   });
 });

@@ -12,7 +12,7 @@ import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
 import { ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { ProjectForm } from "~/modules/projects/components/ProjectForm";
-import { fetchLeadCandidates, type Lead, type Project, projectValues, updateProject } from "~/modules/projects/projects";
+import { fetchLeadCandidates, type Lead, type Project, projectValues, setClientConfirmed, updateProject } from "~/modules/projects/projects";
 import { projectKey, useProject } from "~/modules/projects/useProject";
 
 export default function ProjectEditPage() {
@@ -135,6 +135,7 @@ function EditForm({
       ref={formRef}
       initial={projectValues(project)}
       candidates={assigns ? candidates : null}
+      withStand={assigns && !project.planningConfirmedAt}
       onBusyChange={onBusyChange}
       onChanges={onChanges}
       notes={(values) => {
@@ -156,6 +157,8 @@ function EditForm({
             names: result.names.join(", "),
           });
         if (result.outcome !== "ok") return text("common.error.generic");
+        const wasConfirmed = project.clientConfirmedAt !== null;
+        if (values.confirmed !== wasConfirmed && !(await setClientConfirmed(project.id, values.confirmed))) return text("common.error.generic");
         await onSaved();
         return null;
       }}

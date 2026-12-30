@@ -11,7 +11,20 @@ import { expect, type Page, test } from "@playwright/test";
 import { href } from "../src/core/routing/paths.ts";
 import { type Account, connect, createMember, createPlanner, createWorker, giveRole, type Planner, runMark } from "./support/accounts.ts";
 import { removeFiles, runFolders } from "./support/cleanup.ts";
-import { addRole, completeDossier, createProject, dayFromToday, fillIntake, freshContext, lockAndSign, logIn, mailSince, openStep, roleName, route } from "./support/flow.ts";
+import {
+  addRole,
+  completeDossier,
+  createProject,
+  dayFromToday,
+  fillIntake,
+  freshContext,
+  lockAndSign,
+  logIn,
+  mailSince,
+  openStep,
+  roleName,
+  route,
+} from "./support/flow.ts";
 import { linkIn, waitForMail } from "./support/mailbox.ts";
 import { t } from "./support/texts.ts";
 
@@ -40,7 +53,10 @@ test.afterAll(async () => {
 /** Opens the day of the shift in Inplannen (Per dag), where its places stand. */
 async function openDay(page: Page): Promise<void> {
   // A day is an accordion (details and summary): open it only when it is shut.
-  const day = page.locator("details").filter({ has: page.locator("summary [data-day]") }).first();
+  const day = page
+    .locator("details")
+    .filter({ has: page.locator("summary [data-day]") })
+    .first();
   if ((await day.getAttribute("open")) === null) await day.locator("summary").click();
   await expect(day.locator("[data-shift]").first()).toBeVisible();
 }
@@ -54,13 +70,26 @@ async function onProject(page: Page, name: string): Promise<void> {
 
 /** The agenda (G1) of whoever stands on the shift: his shift on its day, as confirmed. Steps on to its month. */
 async function shiftInAgenda(page: Page, projectName: string): Promise<void> {
+  // The shifts of a month come in their own answer. Stepping on before it is in passes the month of the shift.
+  const shiftsIn = () => page.waitForResponse((r) => r.url().includes("/rpc/my_shifts") && r.request().method() === "POST" && r.ok());
+  const first = shiftsIn();
   await page.goto(href("agenda"));
   await expect(page).toHaveURL(route("agenda"));
+  await first;
   // A shift chip reads its start and the project (agenda.item.shift.short).
   const chip = page.locator("[data-agenda-item='shift']").filter({ hasText: projectName });
-  for (let step = 0; step < 3 && !(await chip.first().isVisible()); step += 1) {
+  const here = () =>
+    chip
+      .first()
+      .waitFor({ timeout: 1_000 })
+      .then(
+        () => true,
+        () => false,
+      );
+  for (let step = 0; step < 3 && !(await here()); step += 1) {
+    const next = shiftsIn();
     await page.getByRole("button", { name: t("agenda:next"), exact: true }).click();
-    await page.waitForTimeout(500);
+    await next;
   }
   await expect(chip.first()).toBeVisible();
   await expect(chip.first()).toHaveAttribute("data-confirmed", "true");
@@ -90,7 +119,10 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
 
   await test.step("A: de planner zet in Opzet een shift met twee plekken (J1)", async () => {
     await openStep(page, "setup", "projectRoles");
-    await page.getByRole("button", { name: t("days:shift.add"), exact: true }).first().click();
+    await page
+      .getByRole("button", { name: t("days:shift.add"), exact: true })
+      .first()
+      .click();
     const form = page.getByRole("dialog");
     await expect(form).toBeVisible();
     await form.getByLabel(t("days:shift.name"), { exact: true }).fill(shiftName);
@@ -106,7 +138,10 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
   await test.step("A: in Inplannen plant de planner de medewerker meteen in (J2, PL-5)", async () => {
     await openStep(page, "team", "projectTeam");
     await openDay(page);
-    await page.getByRole("button", { name: t("team:place.choose"), exact: true }).first().click();
+    await page
+      .getByRole("button", { name: t("team:place.choose"), exact: true })
+      .first()
+      .click();
     const who = page.getByRole("dialog");
     await who.getByRole("tab", { name: t("team:who.tab.staff"), exact: true }).click();
     const row = who.getByRole("listitem").filter({ hasText: member.lastName });
@@ -116,7 +151,10 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
 
   await test.step("A: hij nodigt de zzp'er uit zijn netwerk uit voor de andere plek, met afspraken", async () => {
     await openDay(page);
-    await page.getByRole("button", { name: t("team:place.choose"), exact: true }).first().click();
+    await page
+      .getByRole("button", { name: t("team:place.choose"), exact: true })
+      .first()
+      .click();
     const who = page.getByRole("dialog");
     await who.getByRole("tab", { name: t("team:who.tab.network"), exact: true }).click();
     const row = who.getByRole("listitem").filter({ hasText: zzp.lastName });
@@ -147,7 +185,11 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
   });
 
   await test.step("B: de zzp'er vult zijn intake in", async () => {
-    await zzpPage.getByRole("listitem").filter({ hasText: t("job:todo.intake") }).getByRole("link", { name: t("job:todo.fill"), exact: true }).click();
+    await zzpPage
+      .getByRole("listitem")
+      .filter({ hasText: t("job:todo.intake") })
+      .getByRole("link", { name: t("job:todo.fill"), exact: true })
+      .click();
     await fillIntake(zzpPage);
   });
 
@@ -160,7 +202,15 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
   });
 
   await test.step("A: de planner bevestigt de planning in Rond maken; de zzp'er is nog niet rond (3.139)", async () => {
-    await page.getByRole("button", { name: t("team:confirm"), exact: true }).first().click();
+    // A new project is an option (O.42): first the client confirms.
+    await page
+      .getByRole("button", { name: t("project:stand.confirm"), exact: true })
+      .first()
+      .click();
+    await page
+      .getByRole("button", { name: t("team:confirm"), exact: true })
+      .first()
+      .click();
     const dialog = page.getByRole("dialog", { name: t("team:confirm.title") });
     await dialog.getByRole("button", { name: t("team:confirm.confirm"), exact: true }).click();
     await expect(page.getByText(t("team:confirm.done.waiting_one", { count: 1 }), { exact: true })).toBeVisible();

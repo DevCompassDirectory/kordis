@@ -37,5 +37,7 @@
   "changes": "Wat er veranderde",
   "open.job": "Naar de klus",
   "open.dossier": "Naar het dossier",
-  "someone": "Iemand"
+  "someone": "Iemand",
+  "event.project.client_confirmed": "{actor} legde vast dat de opdrachtgever het project heeft bevestigd",
+  "event.project.client_option": "{actor} zette het project terug naar optie"
 }

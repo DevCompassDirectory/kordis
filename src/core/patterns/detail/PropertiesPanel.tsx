@@ -11,6 +11,8 @@ export interface PropertiesBlock {
   /** Shows Wijzigen. Only when the role may change it. */
   onEdit?: () => void;
   defaultOpen?: boolean;
+  /** A handling of its own under the rows, before Wijzigen. */
+  footer?: ReactNode;
 }
 
 export interface PropertiesPanelProps {
@@ -74,6 +76,7 @@ export function PropertiesPanel({
                 </div>
               ))}
             </dl>
+            {block.footer && <div className="mt-3">{block.footer}</div>}
             {block.onEdit && (
               <button
                 type="button"

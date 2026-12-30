@@ -115,6 +115,10 @@ Elke telling staat op een plek: bovenaan de stap waar hij hoort. Zo lijken twee 
 - **Eigen medewerkers en crew van een leverancier staan in Inplannen, niet bij de dossiers.** Met hen heeft het bedrijf geen dossier (J6, J12 9). Planning bevestigen in Rond maken bevestigt hen meteen (J3).
 - **Op een telefoon** staan de vier stappen als een rij van vier, met het nummer, de naam en het getal. De vraag en de stand staan bovenaan de gekozen stap. Chat en Historie staan eronder als links.
 
+## De stand (O.42, 31-12)
+
+In de projectkop staat de stand met een ?. Eigenaar en planner zetten een optie om met Opdrachtgever heeft bevestigd, in Opzet en in Rond maken. In Rond maken staat die knop op de plek van Planning bevestigen; een projectleider leest daar wie het omzet.
+
 ## Klaar wanneer
 
 Een planner opent een project en ziet in een blik in welke stap hij is, wat er in elke stap op hem wacht en wat de volgende stap is, zonder dat twee tellingen op elkaar lijken.

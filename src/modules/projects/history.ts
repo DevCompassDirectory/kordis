@@ -16,6 +16,8 @@ function client() {
 export const historyKinds = [
   "project.created",
   "project.edited",
+  "project.client_confirmed",
+  "project.client_option",
   "project.archived",
   "project.unarchived",
   "role.added",

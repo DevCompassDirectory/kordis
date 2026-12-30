@@ -127,6 +127,8 @@ describe("copy-shifts and remove-shift", () => {
 
   it("maps every code of the database", () => {
     expect(planningError("invalid")).toEqual({ code: "invalid_input" });
+    // Planning bevestigen on an option (0119).
+    expect(planningError("option")).toEqual({ code: "conflict", reason: "option" });
     expect(planningError("something_new")).toEqual({ code: "unavailable" });
   });
 });

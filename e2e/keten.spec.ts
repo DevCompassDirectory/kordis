@@ -161,6 +161,8 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
 
   await test.step("bedrijf: rondt het dossier met A af en bevestigt de planning, B wordt mee bevestigd (P.24)", async () => {
     await completeDossier(page, projectId, zzpA);
+    // A new project is an option (O.42): first the client confirms.
+    await page.getByRole("button", { name: t("project:stand.confirm"), exact: true }).first().click();
     await page.getByRole("button", { name: t("team:confirm"), exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: t("team:confirm.title") });
     await dialog.getByRole("button", { name: t("team:confirm.confirm"), exact: true }).click();

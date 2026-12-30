@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { cx, focusRing } from "~/core/ui";
+
 // Two bars per group, such as bezet against nodig per week (COMPONENTS 4, first used by E1 in D.7c). Drawn
 // with the tokens and without a package: the first bar in the colour of the buttons, the second in lila, light
 // lines behind, the labels in the muted text. Works in light and dark. Never green or orange. Each group gets a
@@ -12,6 +15,8 @@ export interface PairedBarChartProps {
     tentative?: number;
     second: number;
     title: string;
+    /** The figures of the group, in a small card on hover, focus or tap. Never the only place of something to act on. */
+    detail?: { title: string; note?: string; rows: Array<{ label: string; value: number }> };
   }>;
   /** The names of the two bars, for the legend. */
   firstLabel: string;
@@ -31,6 +36,7 @@ function niceMax(value: number): number {
 export function PairedBarChart({ groups, firstLabel, tentativeLabel, secondLabel, label }: PairedBarChartProps) {
   const max = niceMax(Math.max(0, ...groups.flatMap((g) => [g.first + (g.tentative ?? 0), g.second])));
   const ticks = [max, (max * 3) / 4, max / 2, max / 4, 0];
+  const [open, setOpen] = useState<string | null>(null);
   const share = (v: number) => `${Math.min(100, (v / max) * 100)}%`;
   return (
     <figure className="m-0 flex flex-col gap-3" data-chart="paired-bars">
@@ -64,8 +70,21 @@ export function PairedBarChart({ groups, firstLabel, tentativeLabel, secondLabel
             ))}
           </div>
           <ul className="relative m-0 flex h-full list-none items-end justify-around gap-2 p-0">
-            {groups.map((g) => (
-              <li key={g.key} className="flex h-full min-w-0 flex-1 items-end justify-center gap-1" title={g.title}>
+            {groups.map((g, index) => (
+              <li
+                key={g.key}
+                className={cx("relative flex h-full min-w-0 flex-1 items-end justify-center gap-1 rounded-md", g.detail && "hover:bg-interactive-subtle", focusRing)}
+                {...(g.detail
+                  ? {
+                      tabIndex: 0,
+                      onMouseEnter: () => setOpen(g.key),
+                      onMouseLeave: () => setOpen(null),
+                      onFocus: () => setOpen(g.key),
+                      onBlur: () => setOpen(null),
+                      onKeyDown: (event) => event.key === "Escape" && setOpen(null),
+                    }
+                  : { title: g.title })}
+              >
                 <span className="sr-only">{g.title}</span>
                 <span aria-hidden="true" className="flex h-full w-full max-w-5 flex-col justify-end">
                   {g.tentative ? <span data-bar="tentative" className="bg-tentative block rounded-t-[5px]" style={{ height: share(g.tentative) }} /> : null}
@@ -76,6 +95,27 @@ export function PairedBarChart({ groups, firstLabel, tentativeLabel, secondLabel
                   />
                 </span>
                 <span aria-hidden="true" className="block w-full max-w-5 rounded-t-[5px] bg-chart-needed" style={{ height: share(g.second) }} />
+                {g.detail && open === g.key && (
+                  // Beside the bars and inside the chart, so the card around it never cuts it off.
+                  <div
+                    data-chart-detail=""
+                    className={cx(
+                      "pointer-events-none absolute top-0 z-10 w-40 rounded-md border border-border-subtle bg-surface-raised px-3 py-2 text-[12px] leading-[18px] shadow-md",
+                      index < groups.length / 2 ? "left-full" : "right-full",
+                    )}
+                  >
+                    <p className="m-0 font-semibold">{g.detail.title}</p>
+                    {g.detail.note && <p className="m-0 text-text-muted">{g.detail.note}</p>}
+                    <dl className="m-0 mt-1">
+                      {g.detail.rows.map((row) => (
+                        <div key={row.label} className="flex justify-between gap-3">
+                          <dt className="text-text-secondary">{row.label}</dt>
+                          <dd className="m-0 font-semibold tabular-nums">{row.value}</dd>
+                        </div>
+                      ))}
+                    </dl>
+                  </div>
+                )}
               </li>
             ))}
           </ul>

@@ -130,6 +130,8 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `history.becomes` | Is nu: {value} |
 | `history.event.project.created` | {actor} maakte het project aan |
 | `history.event.project.edited` | {actor} wijzigde het project: {fields} |
+| `history.event.project.client_confirmed` | {actor} legde vast dat de opdrachtgever het project heeft bevestigd |
+| `history.event.project.client_option` | {actor} zette het project terug naar optie |
 | `history.event.project.archived` | {actor} archiveerde het project |
 | `history.event.role.added` | {actor} voegde de rol {role} toe |
 | `history.event.role.requirement` | {actor} voegde bij {role} een eis toe: {certificate} |
@@ -274,9 +276,12 @@ Zoals `docs/ontwerp/proef-startpunt.html` (ARCHITECTUUR 3.118). Nergens een prij
 | `start.chart.title` | Bezetting |
 | `start.chart.period` | Komende 6 weken |
 | `start.chart.filled` | Bezet |
+| `start.chart.firm` | Vast |
+| `start.chart.tentative` | Voorlopig |
 | `start.chart.needed` | Nodig |
 | `start.chart.week` | wk {week} |
-| `start.chart.bar` | Week {week}: {filled} van de {needed} plekken bezet |
+| `start.chart.bar` | Week {week}: {filled} van de {needed} plekken bezet, waarvan {firm} vast |
+| `start.chart.detail` | Week {week} |
 | `start.chart.shifts` | Shifts |
 | `start.chart.open` | Open |
 | `start.chart.crew` | Via leveranciers |
@@ -293,7 +298,7 @@ Zoals `docs/ontwerp/proef-startpunt.html` (ARCHITECTUUR 3.118). Nergens een prij
 | `start.tag.expiring` | Loopt af |
 | `start.tag.others` | Wacht op ander |
 | `start.upcoming.title` | Komende projecten |
-| `start.upcoming.places` | {filled} van de {total} plekken bezet |
+| `start.upcoming.places` | {filled} van de {total} plekken bezet, waarvan {firm} vast |
 | `start.upcoming.noShifts` | Nog geen shifts |
 | `start.upcoming.all` | Alle projecten |
 | `start.upcoming.count_one` | {count} lopend en komend |

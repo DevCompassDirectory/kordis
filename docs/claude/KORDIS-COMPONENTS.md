@@ -521,7 +521,7 @@ function addCounts(counts: SlotCount[]): SlotCount;                          // 
 
 ```
 core/patterns/
-  status/      OutcomePill, StatusChip, DeadlineRow, PersonStepRow, ChainLink
+  status/      OutcomePill, ProjectStand, StatusChip, DeadlineRow, PersonStepRow, ChainLink
   evidence/    OutcomeSummary, Attribution, SourceNote
   parties/     PartyLine, PartyCard
   terms/       TermsForm, TermsSummary, TermsChanges, PresumptionNotice, termsSchema
@@ -858,6 +858,7 @@ DESIGN zegt niets over grafieken. Besloten bij B.3 (ARCHITECTUUR 3.48):
 | `LineChart` | `data` (dag en aantal), `label` | een lijn over dagen in SVG, zonder pakket. De lijn in de kleur van de knoppen, lichte lijnen erachter, de dagen in de gedempte tekst. Elke dag ook als tekst voor een schermlezer. Licht en donker |
 | `PairedBarChart` | `groups` (label, twee getallen, titel), `firstLabel`, `secondLabel`, `label` | twee staven per groep, zoals bezet tegenover nodig per week (E1, D.7c). De eerste in de kleur van de knoppen, de tweede in lila, met een legenda. Elke groep ook als tekst voor een schermlezer. Nooit groen of oranje |
 | `FillTrack` | `firm`, `tentative`, `total`, `label` | hoeveel er gevuld is (O.41, in plaats van `ShareBar`): vast effen paars, voorlopig gestreept. Met `label` staat de telling ernaast en hoort een schermlezer hem in woorden |
+| `ProjectStand` | `clientConfirmedAt`, `planningConfirmedAt`, `tip` | de stand van een project (O.42): Optie en Vast paars, Voorlopig grijs. `tip` zet de ? erbij, niet in een link of knop. `projectStand` geeft alleen de stand |
 
 Nooit groen of oranje: die zijn voor de uitkomst van een dossier.
 

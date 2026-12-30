@@ -4,6 +4,7 @@
 import "~/core/i18n/projects";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
+import { canConfirmClient, ClientConfirmedButton } from "~/modules/projects/components/ClientConfirmedButton";
 import { useProjectPlace } from "~/modules/projects/components/ProjectRow";
 import { contactLine, leadName, type Project } from "~/modules/projects/projects";
 
@@ -37,7 +38,8 @@ export function ProjectHeader({ project }: { project: Project }) {
       : null,
   ].filter(Boolean);
   const contact = project.contact;
-  if (facts.length === 0 && !contact) return null;
+  const option = canConfirmClient(project);
+  if (facts.length === 0 && !contact && !option) return null;
   return (
     <div data-project-header="" className="flex flex-col gap-1">
       {facts.length > 0 && <p className="m-0 text-[14px] leading-5 text-text-secondary">{facts.join(" · ")}</p>}
@@ -45,6 +47,11 @@ export function ProjectHeader({ project }: { project: Project }) {
         <p data-project-contact="" className="m-0 text-[14px] leading-5 text-text-secondary">
           {text("project.head.contact", { contact: contactLine(contact) })}
         </p>
+      )}
+      {option && (
+        <div className="mt-2 sm:max-w-xs">
+          <ClientConfirmedButton project={project} />
+        </div>
       )}
     </div>
   );

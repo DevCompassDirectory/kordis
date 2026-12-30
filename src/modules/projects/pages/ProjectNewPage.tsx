@@ -103,8 +103,9 @@ function NewProject({ party, from, title }: { party: Parameters<typeof useHireSt
         ) : (
           <ProjectForm
             ref={form}
-            initial={copy ? { ...projectValues(copy.project), startsOn: "", endsOn: "" } : emptyProject()}
+            initial={copy ? { ...projectValues(copy.project), startsOn: "", endsOn: "", confirmed: false } : emptyProject()}
             candidates={assigns ? (candidates.data ?? []) : null}
+            withStand={assigns}
             onBusyChange={setBusy}
             periodHint={
               copy

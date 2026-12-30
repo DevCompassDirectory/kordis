@@ -5110,6 +5110,8 @@ export type Database = {
         Row: {
           archived_at: string | null
           city: string | null
+          client_confirmed_at: string | null
+          client_confirmed_by: string | null
           client_name: string | null
           contact_email: string | null
           contact_name: string | null
@@ -5134,6 +5136,8 @@ export type Database = {
         Insert: {
           archived_at?: string | null
           city?: string | null
+          client_confirmed_at?: string | null
+          client_confirmed_by?: string | null
           client_name?: string | null
           contact_email?: string | null
           contact_name?: string | null
@@ -5155,6 +5159,8 @@ export type Database = {
         Update: {
           archived_at?: string | null
           city?: string | null
+          client_confirmed_at?: string | null
+          client_confirmed_by?: string | null
           client_name?: string | null
           contact_email?: string | null
           contact_name?: string | null
@@ -5174,6 +5180,20 @@ export type Database = {
           updated_at?: string
         }
         Relationships: [
+          {
+            foreignKeyName: "projects_client_confirmed_by_fkey"
+            columns: ["client_confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "projects_client_confirmed_by_fkey"
+            columns: ["client_confirmed_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
           {
             foreignKeyName: "projects_org_id_fkey"
             columns: ["org_id"]
@@ -7924,6 +7944,7 @@ export type Database = {
           ends: string
           leads?: string[]
           location?: string
+          p_confirmed?: boolean
           project_city?: string
           project_name: string
           reference_code?: string
@@ -8385,6 +8406,7 @@ export type Database = {
           ends: string
           leads?: string[]
           location?: string
+          p_confirmed?: boolean
           p_days?: boolean
           p_roles?: boolean
           p_source: string
@@ -9462,6 +9484,7 @@ export type Database = {
         Returns: {
           archived_at: string
           city: string
+          client_confirmed_at: string
           client_name: string
           contact: Json
           country_code: string
@@ -9473,6 +9496,7 @@ export type Database = {
           name: string
           org_id: string
           people: Json
+          planning_confirmed_at: string
           reference: string
           starts_on: string
           viewer: string
@@ -9502,6 +9526,7 @@ export type Database = {
         Returns: {
           archived_at: string
           city: string
+          client_confirmed_at: string
           client_name: string
           country_code: string
           ends_on: string
@@ -9511,6 +9536,7 @@ export type Database = {
           location_name: string
           name: string
           people: Json
+          planning_confirmed_at: string
           reference: string
           starts_on: string
           viewer: string
@@ -9521,6 +9547,7 @@ export type Database = {
         Args: { p_org: string }
         Returns: {
           filled: number
+          firm: number
           project_id: string
           total: number
         }[]
@@ -10172,6 +10199,10 @@ export type Database = {
       }
       set_project_archived: {
         Args: { p_archived: boolean; p_project: string }
+        Returns: string
+      }
+      set_project_client_confirmed: {
+        Args: { p_confirmed: boolean; p_project: string }
         Returns: string
       }
       set_project_leads: {

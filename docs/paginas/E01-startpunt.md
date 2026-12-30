@@ -71,6 +71,10 @@ De cijfers, de bezetting, de band en de komende projecten komen uit `start_figur
 - **De lijst groeit met de modules.** Uren die wachten, keuringen die verlopen. Elke module voegt een groep toe, geen eigen startpagina.
 - **Meldingen (G3) en het Startpunt zijn niet hetzelfde.** Een melding zegt dat er iets is gebeurd. Het Startpunt zegt wat er nog moet. Is het gedaan, dan verdwijnt de regel hier vanzelf.
 
+## De stand (O.42, 31-12)
+
+Bezetting toont Vast, Voorlopig (gestreept) en Nodig. Bij Komende projecten staat de stand naast de naam: Optie, Voorlopig of Vast (ARCHITECTUUR 3.179).
+
 ## Klaar wanneer
 
 Een planner die inlogt, ziet zonder te zoeken wat er vandaag van hem gevraagd wordt, en een lege lijst betekent echt dat hij bij is.

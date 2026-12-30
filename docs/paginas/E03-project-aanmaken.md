@@ -67,6 +67,10 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). De flow van de planner loopt
 - **Een project uit een ander project** (PL-12). In het menu van een project staat Dupliceren. Dat opent dit formulier met de velden van het oude project ingevuld, behalve de periode, en een blok Wat gaat mee: de rollen met hun antwoorden, de dagen en shifts met wat nodig is, en, als die module er is, het materiaal. De dagen schuiven mee naar de nieuwe periode. Namen, klussen en dossiers gaan nooit mee. Na opslaan staat de planner op Inplannen, met alleen open plekken. Gebouwd in P.18 (26-12): het adres is `/projecten/nieuw?van=<id>`, de antwoorden van een rol komen mee als voorstel dat de planner per rol in een keer bevestigt (ARCHITECTUUR 3.125).
 - **Projectdagen, shifts en budget** uit hoofdstuk 8 zijn Dagen en shifts, in Opzet. Het budget is daar het aantal mensen per rol per shift, geen bedrag (J1 8).
 
+## De stand (O.42, 31-12)
+
+Eigenaar en planner kiezen Optie of Bevestigd door je opdrachtgever. Optie staat voor, ook bij Dupliceren. Een projectleider ziet de keuze niet en begint altijd met een optie.
+
 ## Klaar wanneer
 
 Een planner maakt in een halve minuut een project en staat daarna op de plek waar hij de eerste rol toevoegt.

@@ -50,6 +50,7 @@ import ProjectDocumentsTab from "~/modules/projects/pages/ProjectDocumentsTab";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { stepFigures } from "~/modules/projects/projectSteps";
 import { dossierSections } from "~/modules/projects/projectSteps";
+import { ClientConfirmedButton } from "~/modules/projects/components/ClientConfirmedButton";
 import { projectKey } from "~/modules/projects/useProject";
 import { useOpenDossier } from "~/modules/projects/useOpenDossier";
 
@@ -94,6 +95,7 @@ export default function ProjectDossiersTab() {
     void refetch();
     void queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
     void queryClient.invalidateQueries({ queryKey: planningKey(project.id) });
+    void queryClient.invalidateQueries({ queryKey: ["projects"] });
   };
   const plan = planning.data ?? null;
   const canConfirm = Boolean(plan?.open && !project.archivedAt);
@@ -163,6 +165,16 @@ export default function ProjectDossiersTab() {
               canEdit={canConfirm}
               onConfirm={() => setConfirming(true)}
               waitingDossier={waitingDossier}
+              option={
+                project.clientConfirmedAt ? undefined : (
+                  <div data-overview-option="" className="flex flex-col gap-2">
+                    <ClientConfirmedButton project={project} primary />
+                    <p className="m-0 text-center text-[12px] leading-4 text-text-secondary">
+                      {text(project.viewer === "manager" ? "project.stand.wait" : "project.stand.wait.lead")}
+                    </p>
+                  </div>
+                )
+              }
             />
           }
         >

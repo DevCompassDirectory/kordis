@@ -5,8 +5,9 @@ import "~/core/i18n/projects";
 import { useNavigate } from "react-router";
 import { formatDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { PropertiesPanel, type PropertiesBlock } from "~/core/patterns";
+import { ProjectStand, PropertiesPanel, type PropertiesBlock } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
+import { canConfirmClient, ClientConfirmedButton } from "~/modules/projects/components/ClientConfirmedButton";
 import {
   countryKey,
   isWorkCountry,
@@ -30,7 +31,9 @@ export function ProjectProperties({ project }: { project: Project }) {
       key: "where",
       title: text("project.period"),
       onEdit: edit,
+      footer: canConfirmClient(project) ? <ClientConfirmedButton project={project} /> : undefined,
       rows: [
+        ...(project.archivedAt ? [] : [{ label: text("project.stand"), value: <ProjectStand {...project} tip /> }]),
         ...row(text("project.period.from"), formatDay(project.startsOn)),
         ...row(text("project.period.to"), formatDay(project.endsOn)),
         ...row(text("project.location"), project.locationName),

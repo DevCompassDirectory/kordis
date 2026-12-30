@@ -5191,6 +5191,7 @@ select test.ok('N731 in Inhuur van het bedrijf staat B op de shift, geaccepteerd
   and test.got('n731') ->> 'via' = person_name(test.id('Z1'))
   and test.got('n731') ->> 'name' = person_name(test.id('Z2')));
 -- P.24: bevestigen wacht op een afgerond dossier (0101).
+update projects set client_confirmed_at = now() where id = test.id('prP4');
 select test.keep('n741', confirm_planning(test.id('O'), test.id('prP4')));
 set role authenticated;
 select test.as('P');
@@ -10890,6 +10891,7 @@ select test.ok('N798 de laatste handtekening voor Planning bevestigen: klaar, ma
   and (select bool_and(confirmed_at is null) from shift_assignments where booking_id = test.id('bRT2'))
   and test.rtconfirmed('Z2') = 0);
 
+update projects set client_confirmed_at = now() where id = test.id('prRT');
 select test.keep('n799', confirm_planning(test.id('O'), test.id('prRT')));
 set role authenticated;
 select test.as('P');
@@ -11425,6 +11427,63 @@ select test.ok('N838 een crewlid zonder rollen krijgt een lege lijst, een planne
 set role authenticated;
 select test.as('O');
 select test.ok('N839 een ingelogde gebruiker roept invite_view niet zelf aan', test.throws($$select invite_view('hash-u18-emp')$$));
+reset role;
+
+-- ------------------------------------------------------------------ de stand van een project (0119)
+reset role; set role authenticated;
+select test.as('O');
+select test.put('u42a', create_project(test.id('A'), 'Optie U42', current_date + 40, current_date + 41));
+select test.put('u42b', create_project(test.id('A'), 'Bevestigd U42', current_date + 40, current_date + 41, p_confirmed => true));
+select test.put('u42c', duplicate_project(test.id('u42b'), 'Kopie U42', current_date + 50, current_date + 51));
+select test.keep('n840', (select jsonb_object_agg(d.name, d.client_confirmed_at is not null)
+  from project_overview(test.id('A')) d where d.name like '% U42'));
+select test.ok('N840 een nieuw en een gedupliceerd project begint als optie, tenzij de planner het bevestigd aanmaakt',
+  test.got('n840') = '{"Optie U42": false, "Bevestigd U42": true, "Kopie U42": false}'::jsonb
+  and (select client_confirmed_at is null from project_detail(test.id('u42a'))));
+select test.as('L');
+select test.put('u42l', create_project(test.id('A'), 'Van de leider', current_date + 40, current_date + 41, p_confirmed => true));
+select test.ok('N841 een projectleider maakt altijd een optie en zet de stand niet, ook niet op zijn eigen project',
+  (select client_confirmed_at is null from project_detail(test.id('u42l')))
+  and set_project_client_confirmed(test.id('u42l'), true) = 'not_allowed'
+  and (select client_confirmed_at is null from project_detail(test.id('u42l'))));
+select test.as('X');
+select test.ok('N842 een ander bedrijf zet de stand niet, wijzigt en leest de kolom niet',
+  set_project_client_confirmed(test.id('u42a'), true) = 'not_found'
+  and (select count(*) from projects where id = test.id('u42a')) = 0
+  and test.throws(format('update projects set client_confirmed_at = now() where id = %L', test.id('u42a'))));
+reset role; set role anon;
+select test.ok('N843 zonder sessie bestaat de functie niet', test.throws($$select set_project_client_confirmed(gen_random_uuid(), true)$$));
+reset role;
+select test.keep('n844', confirm_planning(test.id('O'), test.id('u42a')));
+select test.ok('N844 een optie bevestig je niet: niets verandert',
+  test.got('n844') ->> 'code' = 'option' and (select planning_confirmed_at is null from projects where id = test.id('u42a')));
+set role authenticated;
+select test.as('P');
+select test.ok('N845 een planner bevestigt voor de opdrachtgever, twee keer is een keer',
+  set_project_client_confirmed(test.id('u42a'), true) = 'ok' and set_project_client_confirmed(test.id('u42a'), true) = 'ok');
+select test.ok('N846 terug naar optie kan voor Planning bevestigen',
+  set_project_client_confirmed(test.id('u42a'), false) = 'ok' and set_project_client_confirmed(test.id('u42a'), true) = 'ok');
+reset role;
+select test.keep('n847', confirm_planning(test.id('O'), test.id('u42a')));
+set role authenticated;
+select test.as('O');
+select test.keep('n848', project_history(test.id('u42a'), null, '{}'::jsonb));
+select test.ok('N847 na Planning bevestigen kan het niet meer terug',
+  test.got('n847') ->> 'code' = 'ok' and set_project_client_confirmed(test.id('u42a'), false) = 'planned');
+select test.ok('N848 de historie noemt elke stand een keer, met wie het deed',
+  (select string_agg(r ->> 'kind', ',' order by r ->> 'kind') from jsonb_array_elements(test.got('n848') -> 'rows') r)
+    = 'project.client_confirmed,project.client_confirmed,project.client_option,project.created'
+  and (select bool_and(r ->> 'actor' is not null) from jsonb_array_elements(test.got('n848') -> 'rows') r));
+reset role;
+update shift_assignments a set confirmed_at = now() from shifts s join projects p on p.id = s.project_id
+ where s.id = a.shift_id and p.name = 'Crew P13' and assignment_state(a) in ('employee', 'accepted', 'awaiting_times', 'crew', 'crew_change');
+set role authenticated;
+select test.as('O');
+select test.ok('N849 vast is nooit meer dan gevuld, en telt wat bevestigd is',
+  (select bool_and(firm <= filled) and sum(firm) > 0 from project_places(test.id('A')))
+  and (select bool_and((w ->> 'firm')::int <= (w ->> 'filled')::int) from jsonb_array_elements(start_figures(test.id('A')) -> 'weeks') w)
+  and (select sum((u ->> 'firm')::int) > 0 and bool_and(u ? 'clientConfirmedAt' and (u ->> 'firm')::int <= (u ->> 'filled')::int)
+         from jsonb_array_elements(start_figures(test.id('A')) -> 'upcoming') u));
 reset role;
 
 \echo

@@ -3056,3 +3056,15 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **`FillTrack`** vervangt `ShareBar`, ook bij de bezoekcijfers. Voorlopig is gestreept met de utility `bg-tentative`, die ook de grafiek gebruikt.
 - **`PairedBarChart`** kan vast en voorlopig op elkaar tonen. Het Startpunt houdt Bezet en Nodig tot O.42, want `start_figures` geeft nu alleen bezet.
 - **Geen los `ActivityList`.** Alleen Recent gebruikt die vorm. Het is `quiet` op `NotificationRow`: een ring in plaats van het tegeltje. Vraagt een tweede pagina erom, dan wordt het een bouwsteen.
+
+### 3.179 De stand van een project: Optie, Voorlopig, Vast (31-12, O.42, migratie 0119)
+
+- **De stand is afgeleid**, nooit opgeslagen: Optie zonder `client_confirmed_at`, Voorlopig zonder `planning_confirmed_at`, anders Vast. `projectStand` in `core/patterns/status` is de enige plek die dat bepaalt.
+- **Elk project dat er al was, is bevestigd** door de migratie, zodat geen planning vastloopt. Er staat geen naam bij, dus de historie zegt er niets over. Een nieuw of gedupliceerd project begint als Optie, tenzij eigenaar of planner het bij het aanmaken als bevestigd kiest.
+- **`set_project_client_confirmed`** is een gewone functie in de database voor eigenaar en planner, zonder edge function, want er gaat geen mail of melding uit. Een projectleider krijgt `not_allowed` en leest in Rond maken wie het omzet.
+- **Terug naar Optie** kan in Project bewerken tot de planning is bevestigd. Daarna staat de keuze er niet meer.
+- **Opdrachtgever heeft bevestigd** staat in Opzet en in Rond maken op de plek van Planning bevestigen. Het venster heeft hem daarom niet nodig. Verhuist Planning bevestigen naar Inplannen, dan gaat hij mee.
+- **Verandert er iets na het bevestigen**, dan blijft het project Vast en zegt de melding Sinds het bevestigen is er iets veranderd wat er is.
+- **Vast per plek** (`firm`) telt een bevestigde plek die ook bezet is, nooit meer dan nodig. `project_places` en `start_figures` geven hem; de grafiek en de komende projecten tonen Vast, Voorlopig en Nodig.
+- **De ? staat bij de projectkop en in Opzet**, niet in een rij die zelf een link of knop is. Er staat nog geen Meer in Help bij: het artikel over de stand bestaat nog niet.
+- **De grafiek op het Startpunt toont de cijfers van een week** als je erover gaat, erop tikt of er met Tab komt: de dagen, Vast, Voorlopig, Nodig, Open en Shifts (wens van Pascal). `detail` op `PairedBarChart`.

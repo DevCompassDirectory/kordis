@@ -5,6 +5,7 @@
 // changed right under it (rule 10). Too many, too few and clashes per day and role stand on the days themselves.
 // Kordis judges nothing: words and purple, never green or orange. Since P.24 the button stands in Rond maken, with
 // how many wait on an afgerond dossier; Inplannen shows the way there instead (ARCHITECTUUR 3.134).
+import type { ReactNode } from "react";
 import { formatMomentDate } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { Button } from "~/core/ui";
@@ -17,6 +18,8 @@ export interface TeamOverviewProps {
   /** Planning bevestigen, in Rond maken. Without it the overview shows the way to Rond maken (confirmHref). */
   onConfirm?: () => void;
   confirmHref?: string;
+  /** The project is an option (O.42): this stands in the place of Planning bevestigen. */
+  option?: ReactNode;
   /** People whose dossier is not afgerond: they are not confirmed yet. */
   waitingDossier?: number;
   /** Kan (U.9e): who can on an open place, and who can on a full one and waits on Laten weten. */
@@ -29,6 +32,7 @@ export function TeamOverview({
   canEdit,
   onConfirm,
   confirmHref,
+  option,
   waitingDossier = 0,
   can = 0,
   waitingWord = 0,
@@ -137,6 +141,8 @@ export function TeamOverview({
               </p>
             </div>
           ) : null
+        ) : option && canEdit ? (
+          option
         ) : canEdit && (!again || planning.changedSinceConfirm) ? (
           <div className="flex flex-col gap-2">
             <Button
