@@ -91,7 +91,7 @@ export default [
       route(routePath("reviews"), "modules/reviews/pages/ReviewsPage.tsx"),
       route(routePath("review"), "modules/reviews/pages/ReviewPage.tsx"),
     ]),
-    route(routePath("inquiries"), "modules/inquiries/pages/InquiriesPage.tsx"),
+    route(routePath("inquiries"), "modules/inquiries/pages/InquiryRedirectPage.tsx", { id: "inquiries" }),
     route(routePath("inquiryNew"), "modules/inquiries/pages/InquiryRedirectPage.tsx", { id: "inquiry-new" }),
     route(routePath("inquiryEdit"), "modules/inquiries/pages/InquiryRedirectPage.tsx", { id: "inquiry-edit" }),
     route(routePath("inquiry"), "modules/inquiries/pages/InquiryRedirectPage.tsx"),

@@ -1162,6 +1162,8 @@ De inhoud zelf is wat de app ook toont: de blokken van de klus worden een keer g
 
 ### 5.4 De navigatie
 
+**Sinds O.38 (30-12, ARCHITECTUUR 3.175):** de zijbalk is 232 breed (240 hieronder klopt niet meer), ingeklapt 64, bewaard in `kordis-rail`; onder 960 een paneel van 280 of 86 procent. Bovenaan het blok van de onderneming (`PartySwitcher`: tegel van 26 met initialen, naam, en wat je er bent), onderaan Instellingen en voor de beheerder Beheer. Bedrijf: Startpunt; Plannen (Projecten, Planbord, Agenda); Mensen (Netwerk, Dossiers); Voor jou (Paspoort, Berichten, Te ondertekenen). Zzp'er: Paspoort (tot zijn Startpunt er is); Werk (Uitvragen, Klussen, Agenda, Opdrachtgevers); Inhuren als hij zelf inhuurt; Voor jou (Voorwaarden, Berichten, Te ondertekenen). Mijn mensen (Crew, Aanvragen) als Crew leveren aan stond. Uitvragen van het bedrijf en Meldingen staan niet in het menu; `/uitvragen` stuurt door naar Projecten. Er is geen knop + meer. Waar de tekst hieronder iets anders zegt, geldt dit.
+
 De app volgt de onderneming waarvoor je op dat moment werkt, niet de gebruiker. Er is een navigatie, opgebouwd uit die onderneming.
 
 ```ts

@@ -2,7 +2,6 @@
 // (built or not), the switcher, PageShell and HireGate. Only in npm run dev.
 import "~/core/i18n/app";
 import { QueryClientProvider } from "@tanstack/react-query";
-import { useState } from "react";
 import { createQueryClient } from "~/core/data/queryClient";
 import type { ActiveParty } from "~/core/auth/activeParty";
 import { HireGate } from "~/core/auth/HireGate";
@@ -64,25 +63,21 @@ const examples: Array<{
   },
 ];
 
-function RailExample({
-  party,
-  parties,
-}: {
-  party: ActiveParty;
-  parties?: ActiveParty[];
-}) {
-  const [collapsed, setCollapsed] = useState(false);
+function RailExample({ party, parties }: { party: ActiveParty; parties?: ActiveParty[] }) {
   return (
-    <div className="h-[560px] overflow-hidden rounded-lg border border-border-subtle [&_aside]:h-full">
-      <AppRail
-        party={party}
-        parties={parties ?? [party]}
-        onSwitch={() => undefined}
-        collapsed={collapsed}
-        onToggle={() => setCollapsed((c) => !c)}
-        items={buildNavigation(party)}
-        counts={{ signatures: 3, dossiers_open: 2 }}
-      />
+    <div className="flex flex-wrap gap-4">
+      {[false, true].map((collapsed) => (
+        <div key={String(collapsed)} className="h-[600px] overflow-hidden rounded-lg border border-border-subtle [&_aside]:h-full">
+          <AppRail
+            party={party}
+            parties={parties ?? [party]}
+            onSwitch={() => undefined}
+            collapsed={collapsed}
+            items={buildNavigation(party)}
+            counts={{ signatures: 3, dossiers_open: 2, messages: 2 }}
+          />
+        </div>
+      ))}
     </div>
   );
 }
@@ -110,30 +105,22 @@ export function AppShellCatalog() {
     <QueryClientProvider client={catalogueClient}>
       <div className="flex flex-col gap-10">
         <section className="flex flex-col gap-4">
-          <h2 className="m-0 text-[20px] font-semibold">
-            De rail (elk onderdeel, ook wat nog niet gebouwd is)
-          </h2>
+          <h2 className="m-0 text-[20px] font-semibold">De rail (elk onderdeel, ook wat nog niet gebouwd is)</h2>
           <div className="flex flex-wrap gap-6">
             {examples.map((example) => (
               <div key={example.title} className="flex flex-col gap-2">
-                <p className="m-0 text-[13px] text-text-muted">
-                  {example.title}
-                </p>
+                <p className="m-0 text-[13px] text-text-muted">{example.title}</p>
                 <RailExample party={example.party} parties={example.parties} />
               </div>
             ))}
           </div>
         </section>
         <section className="flex flex-col gap-4">
-          <h2 className="m-0 text-[20px] font-semibold">De bovenbalk (D.5: pad, +, je account)</h2>
+          <h2 className="m-0 text-[20px] font-semibold">De bovenbalk (de knop voor het menu, het pad, je account)</h2>
           <ShellProvider>
             <div className="overflow-visible rounded-lg border border-border-subtle">
               <TopBar
                 section={{ label: "Projecten", href: "/_dev/ui" }}
-                newActions={[
-                  { label: "Project aanmaken", href: "/_dev/ui" },
-                  { label: "Uitvraag maken", href: "/_dev/ui" },
-                ]}
                 account={<AccountMenu name="Pascal Meers" settingsHref="/_dev/ui" onSignOut={() => undefined} />}
               />
               <TitleExample />
@@ -169,9 +156,7 @@ export function AppShellCatalog() {
                 />
               }
             >
-              <p className="m-0 text-[14px] text-text-secondary">
-                De inhoud van de pagina.
-              </p>
+              <p className="m-0 text-[14px] text-text-secondary">De inhoud van de pagina.</p>
             </PageShell>
           </div>
         </section>

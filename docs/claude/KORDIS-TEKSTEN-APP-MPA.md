@@ -28,7 +28,7 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`, `{start}`, `{end}`
 | `app.nav.messages` | Berichten |
 | `app.nav.group.crew` | Crew leveren |
 | `app.nav.crewRequests` | Aanvragen |
-| `app.nav.crew` | Mijn crew |
+| `app.nav.crew` | Crew |
 
 ### De stappen van het project (`project.steps`)
 

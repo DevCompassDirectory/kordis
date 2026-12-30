@@ -31,12 +31,9 @@
   "report.limited": "Je hebt vandaag al tien meldingen gestuurd. Morgen kan het weer.",
   "nav.group.crew": "Crew leveren",
   "nav.crewRequests": "Aanvragen",
-  "nav.crew": "Mijn crew",
+  "nav.crew": "Crew",
   "nav.messages": "Berichten",
   "top.path": "Waar je bent",
-  "top.new": "Nieuw",
-  "top.new.project": "Project aanmaken",
-  "top.new.inquiry": "Uitvraag maken",
   "top.menuOpen": "Menu openen",
   "top.menuClose": "Menu sluiten",
   "account.label": "Je account",
@@ -49,5 +46,9 @@
   "nav.group.plan": "Plannen",
   "nav.group.people": "Mensen",
   "nav.group.hire": "Inhuren",
-  "nav.group.you": "Voor jou"
+  "nav.group.you": "Voor jou",
+  "nav.terms": "Voorwaarden",
+  "nav.group.mine": "Mijn mensen",
+  "nav.kind.soleTrader": "Zzp'er",
+  "nav.kind.supplier": "Zzp'er met mensen"
 }

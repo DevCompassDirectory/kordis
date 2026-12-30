@@ -117,15 +117,17 @@ describe("the legal pages (V.16)", () => {
     }
   });
 
-  it("lists on Cookies what the site keeps: the theme and the place on a page, and the rows for logging in, an invitation, a link and the intake", () => {
+  it("lists on Cookies what the site keeps: the theme and the place on a page, and the rows for logging in and the menu, an invitation, a link and the intake", () => {
     const { container } = renderPage("cookies");
     const rows = [...container.querySelectorAll("tbody tr")].map((row) => row.textContent ?? "");
-    expect(rows).toHaveLength(8);
+    expect(rows).toHaveLength(9);
     expect(rows[0]).toContain("licht of donker");
     expect(rows[1]).toContain("tabblad");
-    expect(rows.slice(2, 5).every((row) => row.includes("Als je inlogt"))).toBe(true);
-    expect(rows[5]).toContain("Als je een uitnodiging opent");
-    expect(rows[6]).toContain("Als je een link aanvraagt");
-    expect(rows[7]).toContain("ondernemers-intake");
+    expect(rows.slice(2, 6).every((row) => row.includes("Als je inlogt"))).toBe(true);
+    // O.38: the collapsed menu, kept under kordis-rail.
+    expect(rows[4]).toContain("het menu hebt ingeklapt");
+    expect(rows[6]).toContain("Als je een uitnodiging opent");
+    expect(rows[7]).toContain("Als je een link aanvraagt");
+    expect(rows[8]).toContain("ondernemers-intake");
   });
 });

@@ -135,11 +135,19 @@ describe("Mijn crew met een zzp'er (J13, P.13b)", () => {
     await user.click(within(form).getByRole("button", { name: "Uitnodiging versturen" }));
     await waitFor(() => expect(sent.find((s) => s.name === "invite-connection")).toBeTruthy());
     expect(sent.find((s) => s.name === "invite-member")).toBeUndefined();
-    expect(sent.find((s) => s.name === "invite-connection")!.body).toEqual({ orgId: "s", side: "hiring_org", email: "zoe@zelf.nl", name: "Zoë Zelf", crewRoles: ["r1"] });
+    expect(sent.find((s) => s.name === "invite-connection")!.body).toEqual({
+      orgId: "s",
+      side: "hiring_org",
+      email: "zoe@zelf.nl",
+      name: "Zoë Zelf",
+      crewRoles: ["r1"],
+    });
   });
 
   it("J13 (U.6): per crewlid whether he consented to sharing; someone in service follows the choice per client", async () => {
-    open("/crew", { crew_list: { open: true, members: [member(1, { name: "Zoë Zelf", shared: true }), member(2, { name: "Jan Dienst", shared: null })], invitations: [] } });
+    open("/crew", {
+      crew_list: { open: true, members: [member(1, { name: "Zoë Zelf", shared: true }), member(2, { name: "Jan Dienst", shared: null })], invitations: [] },
+    });
     expect(await screen.findByText(/Een zzp'er kiest zelf of zijn naam en beschikbaarheid gedeeld worden/)).toBeTruthy();
     expect(document.querySelector('[data-crew-share="yes"]')?.textContent).toBe("Stemde in");
     expect(document.querySelector('[data-crew-share="employee"]')?.textContent).toBe("Volgt jouw keuze");
@@ -160,11 +168,22 @@ describe("Mijn crew met een zzp'er (J13, P.13b)", () => {
 
   it("his invitation waits under Uitnodigingen die openstaan: Herinner is invite-connection with the relation, Intrekken ends the kennismaking", async () => {
     const sent = edge({ ok: true, data: { connectionId: "x1", email: "zoe@zelf.nl" } });
-    const invited = member(1, { name: "Zoë Zelf", email: "zoe@zelf.nl", invited: true, invitedAt: "2026-12-20T10:00:00+01:00", roles: [{ id: "r9", name: "Lichttechnicus" }] });
+    const invited = member(1, {
+      name: "Zoë Zelf",
+      email: "zoe@zelf.nl",
+      invited: true,
+      invitedAt: "2026-12-20T10:00:00+01:00",
+      roles: [{ id: "r9", name: "Lichttechnicus" }],
+    });
     const { user, calls } = open(
       "/crew",
       { crew_list: { open: true, members: [member(2), invited], invitations: [] }, revoke_connection_invite: "ok" },
-      { crew_members: [{ id: "c1", connection_id: "x1", org_id: "s", removed_at: null }, { id: "c2", connection_id: null, org_id: "s", removed_at: null }] },
+      {
+        crew_members: [
+          { id: "c1", connection_id: "x1", org_id: "s", removed_at: null },
+          { id: "c2", connection_id: null, org_id: "s", removed_at: null },
+        ],
+      },
     );
     const pending = await waitFor(() => {
       const el = document.querySelector("[data-pending-invitations]");
@@ -197,7 +216,17 @@ describe("Mijn crew met een zzp'er (J13, P.13b)", () => {
 
   it("J14 leads from the coming weeks to Beschikbaarheid of the whole crew", async () => {
     open("/crew/c2", {
-      crew_member_detail: { id: "c2", kind: "employee", name: "Crewlid 02", invited: false, addedAt: "2026-12-01T09:00:00+01:00", removedAt: null, roles: [], certificates: [], deployments: [] },
+      crew_member_detail: {
+        id: "c2",
+        kind: "employee",
+        name: "Crewlid 02",
+        invited: false,
+        addedAt: "2026-12-01T09:00:00+01:00",
+        removedAt: null,
+        roles: [],
+        certificates: [],
+        deployments: [],
+      },
       crew_availability: availability,
     });
     const link = await screen.findByRole("link", { name: "Bekijk de beschikbaarheid van je crew" });
@@ -208,7 +237,7 @@ describe("Mijn crew met een zzp'er (J13, P.13b)", () => {
     open("/crew");
     const tab = await screen.findByRole("link", { name: "Beschikbaarheid" });
     expect(tab.getAttribute("href")).toBe("/crew/beschikbaarheid");
-    expect(screen.getByRole("link", { name: "Crew" }).getAttribute("href")).toBe("/crew");
+    expect(within(screen.getByRole("main")).getByRole("link", { name: "Crew" }).getAttribute("href")).toBe("/crew");
   });
 });
 
@@ -281,7 +310,9 @@ describe("Beschikbaarheid (J15)", () => {
     await pickOption(user, screen.getByRole("combobox", { name: "Soort" }), "Zzp'er");
     await waitFor(() => expect(grid.querySelectorAll("tbody tr")).toHaveLength(forty.filter((m) => m.roles[0]!.id === "r2" && m.kind === "worker").length));
     await user.click(screen.getByRole("button", { name: "Volgende" }));
-    await waitFor(() => expect(calls.filter((c) => c.name === "crew_availability").map((c) => c.args)).toContainEqual({ p_org: "s", p_from: "2027-01-11", p_to: "2027-01-17" }));
+    await waitFor(() =>
+      expect(calls.filter((c) => c.name === "crew_availability").map((c) => c.args)).toContainEqual({ p_org: "s", p_from: "2027-01-11", p_to: "2027-01-17" }),
+    );
   });
 
   it("without crew it explains and leads to Mijn crew", async () => {

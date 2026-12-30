@@ -1,13 +1,34 @@
-import { Bell, Briefcase, Building2, CalendarDays, ClipboardList, FileText, FolderKanban, House, IdCard, LayoutGrid, MessageCircle, MessagesSquare, PenLine, Settings, UserRoundCheck, Users } from "lucide-react";
+import {
+  AppWindow,
+  Bell,
+  Briefcase,
+  Building2,
+  CalendarDays,
+  ClipboardList,
+  Columns3,
+  FileText,
+  House,
+  IdCard,
+  List,
+  MessageCircle,
+  PenLine,
+  ScrollText,
+  Settings,
+  UsersRound,
+  Users,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import type { NavIcon } from "~/app/navigation";
 
-/** One icon per part of the navigation, from the set the site uses (lucide). */
+/**
+ * One icon per part of the menu (O.38), from lucide in the nearest shape of the proef; RailItem draws them with a
+ * line of 1.6.
+ */
 export const navIcons: Record<NavIcon, ReactNode> = {
   start: <House />,
-  projects: <FolderKanban />,
-  planBoard: <LayoutGrid />,
-  inquiries: <MessagesSquare />,
+  projects: <AppWindow />,
+  planBoard: <Columns3 />,
+  inquiries: <List />,
   dossiers: <FileText />,
   network: <Users />,
   passport: <IdCard />,
@@ -15,9 +36,10 @@ export const navIcons: Record<NavIcon, ReactNode> = {
   clients: <Building2 />,
   agenda: <CalendarDays />,
   crewRequests: <ClipboardList />,
-  crew: <UserRoundCheck />,
+  crew: <UsersRound />,
   messages: <MessageCircle />,
   signing: <PenLine />,
   notifications: <Bell />,
+  terms: <ScrollText />,
   settings: <Settings />,
 };

@@ -35,6 +35,7 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `app.nav.signing` | Te ondertekenen |
 | `app.nav.notifications` | Meldingen |
 | `app.nav.settings` | Instellingen |
+| `app.nav.terms` | Voorwaarden |
 | `app.nav.admin` | Beheer |
 | `app.nav.collapse` | Menu inklappen |
 | `app.nav.expand` | Menu uitklappen |
@@ -46,11 +47,11 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `app.nav.group.people` | Mensen |
 | `app.nav.group.hire` | Inhuren |
 | `app.nav.group.you` | Voor jou |
+| `app.nav.group.mine` | Mijn mensen |
+| `app.nav.kind.soleTrader` | Zzp'er |
+| `app.nav.kind.supplier` | Zzp'er met mensen |
 | `app.meta.title` | {page} \| Kordis |
 | `app.top.path` | Waar je bent |
-| `app.top.new` | Nieuw |
-| `app.top.new.project` | Project aanmaken |
-| `app.top.new.inquiry` | Uitvraag maken |
 | `app.top.menuOpen` | Menu openen |
 | `app.top.menuClose` | Menu sluiten |
 | `app.account.label` | Je account |

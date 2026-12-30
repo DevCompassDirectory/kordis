@@ -1,4 +1,3 @@
-import { useState } from "react";
 import type { ReactNode } from "react";
 import { AppFrame } from "./AppFrame";
 import { Rail } from "./Rail";
@@ -22,7 +21,6 @@ export interface AdminFrameProps {
  * its own menu, and no choice of a company, because the admin belongs to Kordis and not to a company.
  */
 export function AdminFrame({ home, navLabel, items, footer, children }: AdminFrameProps) {
-  const [collapsed, setCollapsed] = useState(false);
   const active = items.find((item) => item.active);
   return (
     <div data-frame="admin">
@@ -30,17 +28,7 @@ export function AdminFrame({ home, navLabel, items, footer, children }: AdminFra
         // The path and, on a phone, the button for the menu. No + and no bell: the admin makes nothing new
         // from the top bar and has no notifications of its own (ARCHITECTUUR 3.114).
         topBar={<TopBar section={active ? { label: active.label, href: active.href } : undefined} />}
-        rail={
-          <Rail
-            home={home}
-            navLabel={navLabel}
-            switcher={null}
-            groups={[{ key: "admin", items }]}
-            footer={footer}
-            collapsed={collapsed}
-            onToggle={() => setCollapsed((c) => !c)}
-          />
-        }
+        rail={<Rail home={home} navLabel={navLabel} switcher={null} groups={[{ key: "admin", items }]} footer={footer} />}
       >
         {children}
       </AppFrame>

@@ -1,6 +1,6 @@
-// /uitvragen/nieuw, /uitvragen/:id and /uitvragen/:id/bewerken (U.8): E14 and E15 are gone, but these addresses
-// were mailed. An inquiry opens in Uitvragen of its project (J16), with ?uitvraag= so Wat er binnenkwam opens it.
-// Without an id, or when the inquiry is not found or not his, Uitvragen (E13).
+// /uitvragen, /uitvragen/nieuw, /uitvragen/:id and /uitvragen/:id/bewerken (U.8, O.38): E13, E14 and E15 are gone,
+// but these addresses were mailed. An inquiry opens in Uitvragen of its project (J16), with ?uitvraag= so Wat er
+// binnenkwam opens it. Without an id, or when the inquiry is not found or not his, Projecten.
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, useParams } from "react-router";
 import { useText } from "~/core/i18n/useText";
@@ -17,15 +17,11 @@ export default function InquiryRedirectPage() {
     queryFn: () => fetchInquiryProject(id!),
     enabled: id !== null,
   });
-  if (id === null) return <Navigate replace to={href("inquiries")} />;
+  if (id === null) return <Navigate replace to={href("projects")} />;
   if (project.isError) {
     return (
       <PageShell title={null} primaryAction={null}>
-        <ErrorState
-          title={text("common.state.failed.title")}
-          body={text("common.state.failed.body")}
-          onRetry={() => void project.refetch()}
-        />
+        <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void project.refetch()} />
       </PageShell>
     );
   }
@@ -36,6 +32,6 @@ export default function InquiryRedirectPage() {
       </PageShell>
     );
   }
-  if (!project.data) return <Navigate replace to={href("inquiries")} />;
+  if (!project.data) return <Navigate replace to={href("projects")} />;
   return <Navigate replace to={`${href("projectAsk", { id: project.data })}?uitvraag=${id}`} />;
 }

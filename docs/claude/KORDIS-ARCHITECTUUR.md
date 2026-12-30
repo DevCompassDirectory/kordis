@@ -2461,6 +2461,8 @@ Een zzp'er A die iemand meeneemt (KE-5) koos alleen dagen. Nu kiest hij van zijn
 
 ### 3.131 De rail in groepen (27-12)
 
+De groepen zijn sinds O.38 die van 3.175.
+
 Pascal vroeg de links te groeperen. Gekozen: groepen naar wat je doet, met een kop, zoals Crew leveren al had.
 
 | Keuze | Waarom |
@@ -3016,4 +3018,15 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Het adres van de site** voor die links komt uit `siteOrigin`, anders uit `settingsUrl`, anders uit `SITE_ORIGINS`. Zonder adres staan er geen links. `TERMS_PATH` en `PRIVACY_PATH` zijn gelijk aan het register; een test houdt ze gelijk.
 - **Geen titel en regel in het lichtpaarse vak,** zoals de proef bij een uitvraag toont (Festival Zuid · Utrecht · data). Dat zou alle 32 plekken raken; het project en de data staan al in de tekst. Het vak toont de rijen van de mail.
 - **Nieuwe sleutels:** `mail.footer.terms` en `mail.footer.privacy`.
+
+### 3.175 De zijbalk in E (30-12, O.38)
+
+- **Vorm** zoals `side` in `proef.js` en `app-E.css`: 232 breed op `--surface-side`, geen schaduw, het blok van de onderneming bovenaan (geen Wordmark), groepskoppen in 12 grijs, een onderdeel in 14,5 met een icoon van 16 en lijn 1,6. Actief wit met een lijn van 1, donkere tekst en een paars icoon.
+- **Inklappen** met de knop links in de bovenbalk: 64 breed, alleen iconen, een lijn in plaats van een groepskop, de teller klein op het icoon, de naam als tooltip. De stand staat in de opslag van de browser onder `kordis-rail` (in `shell.tsx`), en de cookiepagina noemt hem (versie pilot 0.7).
+- **Onder 960** is het menu een paneel van 280 of 86 procent van links, met een donkere achtergrond. De knop in de bovenbalk opent het; Esc, een tik ernaast, Menu sluiten in het paneel of een keuze sluit het. De focus gaat naar de eerste link en terug naar de knop. Ingeklapt geldt alleen vanaf 960.
+- **Het actieve onderdeel** is het langste pad dat past (`activePath`), zodat Voorwaarden (`/paspoort/voorwaarden`) Paspoort niet mee laat oplichten.
+- **Wat eruit ging:** Uitvragen van het bedrijf (E13, een tab van het project sinds U.8; `/uitvragen` stuurt door naar Projecten, met de oude adressen van E14 en E15), Meldingen (achter de bel), de knop + en `newActions.ts`. De teksten van E13 blijven voor het opruimen.
+- **De zzp'er** begint op Paspoort tot zijn Startpunt is gebouwd (Deel D). Mijn mensen houdt Aanvragen tot de pagina's van crew in Deel E het in Uitvragen opnemen.
+- **Onder de naam** staat de rol bij een bedrijf, en Zzp'er of Zzp'er met mensen bij een eigen onderneming. Werkt via {count} leveranciers komt met de samengenomen partij van Deel F.
+- **Help** staat onderaan zodra de kennisbank er is; een onderdeel staat in het menu zodra zijn pagina bestaat (builtPages).
 

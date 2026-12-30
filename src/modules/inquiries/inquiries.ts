@@ -5,7 +5,6 @@
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
-import { today } from "~/core/i18n/format";
 import { fromRow, type TermsRow } from "~/core/patterns/terms/termsSchema";
 import type { TermsValues } from "~/core/patterns/types";
 import type { InquiryState } from "~/core/status/enums";
@@ -82,54 +81,6 @@ function responseFrom(raw: Record<string, unknown> | null): Response | null {
   if (!raw) return null;
   const r = raw as unknown as Response & { proposedTerms: TermsRow | null };
   return { ...r, proposedTerms: r.proposedTerms ? fromRow(r.proposedTerms as TermsRow) : null };
-}
-
-// ------------------------------------------------------------------ E13
-export interface InquiryRow {
-  id: string;
-  title: string | null;
-  state: InquiryState;
-  createdAt: string;
-  sentAt: string | null;
-  closedAt: string | null;
-  feedbackBy: string;
-  /** An inquiry of a project (J16): its row opens Uitvragen of that project. */
-  projectId: string | null;
-  lines: number;
-  people: number;
-  answered: number;
-  places: number;
-  assigned: number;
-  toAssign: number;
-  from: string | null;
-  to: string | null;
-}
-
-export async function fetchInquiries(orgId: string): Promise<InquiryRow[]> {
-  return (await rpc<InquiryRow[] | null>("inquiry_overview", { p_org: orgId })) ?? [];
-}
-
-export type CompanyTab = "draft" | "running" | "closed";
-
-export function companyTab(row: Pick<InquiryRow, "state">): CompanyTab {
-  return row.state === "draft" ? "draft" : row.state === "sent" ? "running" : "closed";
-}
-
-/** Past the date and not everything assigned: the yeses no longer hold, so it goes on top (E13 5). */
-export function lapsedOpen(row: InquiryRow, now: Date = new Date()): boolean {
-  return row.state === "sent" && row.feedbackBy < today(now) && row.assigned < row.places;
-}
-
-
-/** E13 5: an empty network goes first. Whether the company has no active relation yet. */
-export async function fetchNetworkEmpty(orgId: string): Promise<boolean> {
-  const { count, error } = await client()
-    .from("connections")
-    .select("id", { count: "exact", head: true })
-    .eq("hiring_org_id", orgId)
-    .eq("state", "active");
-  if (error) throw error;
-  return (count ?? 0) === 0;
 }
 
 // ------------------------------------------------------------------ F7

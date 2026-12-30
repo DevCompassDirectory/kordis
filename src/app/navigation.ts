@@ -20,6 +20,7 @@ export type NavIcon =
   | "messages"
   | "signing"
   | "notifications"
+  | "terms"
   | "settings";
 
 export interface NavItem {
@@ -27,10 +28,10 @@ export interface NavItem {
   labelKey: `app.nav.${NavIcon}`;
   icon: NavIcon;
   /**
-   * Where it stands in the rail (COMPONENTS 5.4, 27-12): home without a heading, then Plannen and Mensen for a
-   * company, Werk and Inhuren for a sole trader, Crew leveren, Voor jou, and Instellingen at the bottom.
+   * Where it stands in the rail (O.38, COMPONENTS 5.4): home without a heading, then Plannen and Mensen for a
+   * company, Werk and Inhuren for a sole trader, Mijn mensen, Voor jou, and Instellingen at the bottom.
    */
-  group: "home" | "plan" | "people" | "work" | "hire" | "crew" | "modules" | "everyone" | "footer";
+  group: "home" | "plan" | "people" | "work" | "hire" | "mine" | "everyone" | "footer";
   counter?: "messages" | "signatures" | "notifications" | "dossiers_open" | "inquiries_open";
   permission?: PermissionKey;
 }
@@ -43,28 +44,24 @@ const item = (route: RouteKey, icon: NavIcon, group: NavItem["group"], extra: Pa
   ...extra,
 });
 
-// A company: Plannen is the work on projects, from asking to the agenda; Mensen who you work with and their
-// dossiers (COMPONENTS 5.4, 27-12). Uitvragen stands under Plannen, after the Planbord (J5 2): asking is part of
-// planning (P.24).
+// A company (O.38, PARTY in proef.js): Plannen is the work on projects, Mensen who you work with and their dossiers.
+// Uitvragen is a tab of the project since U.8, so it is not in the menu of a company.
 const projects = item("projects", "projects", "plan", { permission: "project.manage" });
 // Het Planbord (J5 2): right after Projecten, for owner and planner.
 const planBoard = item("planBoard", "planBoard", "plan", { permission: "planning.board" });
 const agenda = item("agenda", "agenda", "plan");
-const inquiries = item("inquiries", "inquiries", "plan", { permission: "inquiry.manage", counter: "inquiries_open" });
 const network = item("network", "network", "people", { permission: "network.view" });
 const dossiers = item("dossiers", "dossiers", "people", { permission: "dossier.view", counter: "dossiers_open" });
 // Everyone has an own passport for his certificates (E00 1, F1 5); in a company it stands under Voor jou.
 const passport = item("passport", "passport", "everyone");
 // Berichten for everyone, before Te ondertekenen (J8 2); the number counts conversations with something unread.
-const inbox = [
-  item("messages", "messages", "everyone", { counter: "messages" }),
-  item("signing", "signing", "everyone", { counter: "signatures" }),
-  item("notifications", "notifications", "everyone", { counter: "notifications" }),
-];
+// Meldingen is behind the bell in the top bar (O.38), not in the menu.
+const inbox = [item("messages", "messages", "everyone", { counter: "messages" }), item("signing", "signing", "everyone", { counter: "signatures" })];
 const footer = [item("settings", "settings", "footer")];
-// Crew leveren (COMPONENTS 5.4, H4 10): its own group, for owner and planner of whoever turned it on, a
-// company or a sole trader who hires. It stays once it was on (crewSupplySince); the pages say when it is off.
-const crewGroup = [item("crewRequests", "crewRequests", "crew", { permission: "crew.supply" }), item("crew", "crew", "crew", { permission: "crew.supply" })];
+// Mijn mensen (O.38, before Crew leveren; COMPONENTS 5.4, H4 10): its own group, for owner and planner of whoever
+// turned crew on. It stays once it was on (crewSupplySince); the pages say when it is off. Aanvragen goes into
+// Uitvragen with the pages of crew in Deel E; until then it stands here.
+const crewGroup = [item("crew", "crew", "mine", { permission: "crew.supply" }), item("crewRequests", "crewRequests", "mine", { permission: "crew.supply" })];
 
 /**
  * Every part of the navigation for this company, in order (the table in COMPONENTS 5.4). A part the role
@@ -75,20 +72,21 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
   const regroup = (nav: NavItem, group: NavItem["group"]): NavItem => ({ ...nav, group });
   const parts: NavItem[] =
     party.kind === "company"
-      ? [item("start", "start", "home"), projects, planBoard, inquiries, agenda, network, dossiers, passport, ...inbox]
+      ? [item("start", "start", "home"), projects, planBoard, agenda, network, dossiers, passport, ...inbox]
       : [
-          // The passport is the start of a sole trader (F1); his own work under Werk.
+          // The passport is the start of a sole trader (F1) until his Startpunt is built (Deel D); his work under Werk.
           regroup(passport, "home"),
-          item("jobs", "jobs", "work"),
           item("myInquiries", "inquiries", "work", { counter: "inquiries_open" }),
-          item("clients", "clients", "work"),
+          item("jobs", "jobs", "work"),
           regroup(agenda, "work"),
+          item("clients", "clients", "work"),
           // A sole trader who hires gets the group Inhuren, in the same navigation (COMPONENTS 5.4).
           ...(party.canHostProjects ? [projects, planBoard, network, dossiers].map((nav) => regroup(nav, "hire")) : []),
+          item("ownTerms", "terms", "everyone"),
           ...inbox,
         ];
   const crew = party.crewSupplySince ? crewGroup : [];
-  // Crew leveren stands before Voor jou.
+  // Mijn mensen stands before Voor jou.
   const at = parts.findIndex((nav) => nav.group === "everyone");
   return [...parts.slice(0, at), ...crew, ...parts.slice(at), ...footer].filter(
     (nav) => !nav.permission || hasPermission(party.role, nav.permission, { isProjectLead: true }),
@@ -99,7 +97,27 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
  * The pages that exist. A part stands in the rail once its page does (COMPONENTS 5.4); a test keeps
  * every key here equal to a route.
  */
-export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>(["start", "settings", "passport", "projects", "network", "clients", "jobs", "signing", "inquiries", "myInquiries", "dossiers", "agenda", "notifications", "crewRequests", "crew", "messages", "planBoard", "reviews", "review"]);
+export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>([
+  "start",
+  "settings",
+  "passport",
+  "projects",
+  "network",
+  "clients",
+  "jobs",
+  "signing",
+  "myInquiries",
+  "ownTerms",
+  "dossiers",
+  "agenda",
+  "notifications",
+  "crewRequests",
+  "crew",
+  "messages",
+  "planBoard",
+  "reviews",
+  "review",
+]);
 
 /** What the rail shows: the navigation, without the parts whose page is not built yet. */
 export function visibleNavigation(party: ActiveParty, built: ReadonlySet<RouteKey> = builtPages): NavItem[] {

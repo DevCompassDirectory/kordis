@@ -168,6 +168,7 @@ De ombouw staat in `docs/claude/KORDIS-OMBOUWPLAN.md`. Deze stappen wachten op j
 1. **Het eigen domein en de apps bij Google en Microsoft** (5b). Nodig voor O.74, Agenda's koppelen, en daarna O.76, de teksten erover.
 2. **De jurist**, bij punt 8 hieronder: Crew leveren, iemand die via twee leveranciers werkt met één account (een leverancier ziet de ander niet), de beschermtermijn in de vaste afspraak met een crew-leverancier (de leverancier bepaalt hem, het bedrijf tekent, hij geldt zolang iemand in zijn crew staat), en de koppeling met Google en Outlook. Crew leveren, de twee leveranciers en de treden staan sinds O.28 al in de voorwaarden pilot 0.3, de privacyverklaring pilot 1.3 en de pilotafspraak pilot 0.4, en zijn live (jouw keuze van 30-12): de jurist leest ze daarna, met de vraag of de dertig dagen vooraf van artikel 12 in de pilot gelden (JURIDISCH 7 punt 15). Nodig voor O.76 en O.85 (de vaste afspraak met beschermtermijn).
 3. **Het abonnement bij een zzp'er met eigen mensen:** per onderneming of per persoon (`proef/alexandra/instellingen.html`). Dit kost geld, dus het is jouw keuze. Nodig voor O.88. Tot dan toont Abonnement alleen wat er nu is.
+4. **De teksten van de publieke pagina's nalezen** (30-12): de pagina's in E staan, jij komt nog terug op teksten. Voor de site vindbaar wordt en live gaat; zeg welke teksten anders moeten, dan zet ik ze in TEKSTEN-SITE.
 
 ## 6. Het beheer (MB)
 

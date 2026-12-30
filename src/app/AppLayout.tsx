@@ -13,11 +13,10 @@ import { forgetParty } from "~/core/auth/activeParty";
 import { AccountMenu, AppFrame, TopBar } from "~/core/layout";
 import { href, paths } from "~/core/routing/paths";
 import { ErrorState, OfflineBar, Skeleton, ToastProvider } from "~/core/ui";
-import { AppRail, isActive } from "~/app/AppRail";
+import { activePath, AppRail } from "~/app/AppRail";
 import { fetchSigningWaiting } from "~/app/counts";
 import { RequireSession } from "~/app/guards/RequireSession";
 import { startOf, visibleNavigation } from "~/app/navigation";
-import { newActions } from "~/app/newActions";
 import { PartyContext, type PartyContextValue } from "~/app/party";
 import { ReportProvider } from "~/app/ReportDialog";
 import { Signals } from "~/app/Signals";
@@ -27,7 +26,7 @@ import { useMessagesCount } from "~/modules/messages";
 function Loading() {
   return (
     <div data-frame="app-loading" aria-busy="true" className="flex min-h-dvh bg-surface-sunken">
-      <div className="hidden w-[232px] flex-none border-r border-border-subtle bg-surface-side sm:block" />
+      <div className="hidden w-[232px] flex-none border-r border-border-subtle bg-surface-side md:block" />
       <div className="mx-auto w-full max-w-[720px] px-4 pt-8 sm:px-8">
         <Skeleton shape="text" count={3} />
       </div>
@@ -41,7 +40,6 @@ function WithParty({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const text = useText();
-  const [collapsed, setCollapsed] = useState(false);
   const { pathname } = useLocation();
   const userId = session.status === "signed_in" ? session.userId : null;
   const profile = useQuery({ queryKey: ["profile", userId], queryFn: () => fetchProfile(userId!), enabled: userId !== null });
@@ -74,7 +72,12 @@ function WithParty({ children }: { children: ReactNode }) {
   }
   // Signed in without any company: that cannot happen after registering. I3, with a reference.
   if (!value) throw new Error("no_active_party");
-  const section = visibleNavigation(value.party).find((nav) => isActive(paths[nav.route].path, pathname));
+  const visible = visibleNavigation(value.party);
+  const current = activePath(
+    visible.map((nav) => paths[nav.route].path),
+    pathname,
+  );
+  const section = visible.find((nav) => paths[nav.route].path === current);
   const name = profile.data ? `${profile.data.firstName} ${profile.data.lastName}`.trim() : value.party.name;
   const signOutHere = async () => {
     await signOutFrom("local");
@@ -83,17 +86,12 @@ function WithParty({ children }: { children: ReactNode }) {
   };
   return (
     <PartyContext.Provider value={value}>
-      <Signals
-        profileId={session.status === "signed_in" ? session.userId : null}
-        orgId={value.party.orgId}
-        role={value.party.role}
-      />
+      <Signals profileId={session.status === "signed_in" ? session.userId : null} orgId={value.party.orgId} role={value.party.role} />
       <AppFrame
         banner={<OfflineBar />}
         topBar={
           <TopBar
             section={section ? { label: text(section.labelKey), href: paths[section.route].path } : undefined}
-            newActions={newActions(value.party).map((action) => ({ label: text(action.labelKey), href: href(action.route) }))}
             bell={<NotificationBell orgId={value.party.orgId} />}
             account={<AccountMenu name={name} settingsHref={href("settings")} onSignOut={() => void signOutHere()} />}
           />
@@ -103,8 +101,6 @@ function WithParty({ children }: { children: ReactNode }) {
             party={value.party}
             parties={value.parties}
             onSwitch={switchTo}
-            collapsed={collapsed}
-            onToggle={() => setCollapsed((c) => !c)}
             counts={{ messages: messages.count, signatures: signatures.data ?? 0, notifications: notifications.data?.unread ?? 0 }}
           />
         }

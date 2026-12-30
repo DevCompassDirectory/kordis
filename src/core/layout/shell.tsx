@@ -1,4 +1,15 @@
-import { createContext, type ReactNode, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
+
+/** Where the browser keeps a collapsed menu (O.38), as the table on the cookie page says. */
+export const railKey = "kordis-rail";
+
+function readCollapsed(): boolean {
+  try {
+    return typeof window !== "undefined" && window.localStorage.getItem(railKey) === "collapsed";
+  } catch {
+    return false;
+  }
+}
 
 /**
  * What the parts of the shell share (D.5, ARCHITECTUUR 3.114): the title the page sets, for the path in
@@ -9,6 +20,9 @@ interface ShellState {
   setTitle: (title: string | null) => void;
   menuOpen: boolean;
   setMenuOpen: (open: boolean) => void;
+  /** The menu from 960 pixels: 232 wide, or 64 with only the icons. Kept in the browser. */
+  collapsed: boolean;
+  toggleCollapsed: () => void;
 }
 
 const ShellContext = createContext<ShellState | null>(null);
@@ -16,7 +30,20 @@ const ShellContext = createContext<ShellState | null>(null);
 export function ShellProvider({ children }: { children: ReactNode }) {
   const [title, setTitle] = useState<string | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
-  const value = useMemo(() => ({ title, setTitle, menuOpen, setMenuOpen }), [title, menuOpen]);
+  const [collapsed, setCollapsed] = useState(readCollapsed);
+  const toggleCollapsed = useCallback(() => {
+    setCollapsed((was) => {
+      const next = !was;
+      try {
+        if (next) window.localStorage.setItem(railKey, "collapsed");
+        else window.localStorage.removeItem(railKey);
+      } catch {
+        // Without storage the choice holds until the page reloads.
+      }
+      return next;
+    });
+  }, []);
+  const value = useMemo(() => ({ title, setTitle, menuOpen, setMenuOpen, collapsed, toggleCollapsed }), [title, menuOpen, collapsed, toggleCollapsed]);
   return <ShellContext.Provider value={value}>{children}</ShellContext.Provider>;
 }
 

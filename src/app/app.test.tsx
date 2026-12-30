@@ -26,7 +26,14 @@ function open(path: string, page: React.ReactNode = <p>inhoud</p>) {
           { path: "/paspoort", element: <div data-page="passport" /> },
           { path: "/instellingen/team", element: <RequireRole permission="team.manage">{page}</RequireRole> },
           { path: "/projecten", element: <RequireParty kinds={["company"]}>{page}</RequireParty> },
-          { path: "/planning", element: <RequireModule module="planning" moduleName="Planning">{page}</RequireModule> },
+          {
+            path: "/planning",
+            element: (
+              <RequireModule module="planning" moduleName="Planning">
+                {page}
+              </RequireModule>
+            ),
+          },
         ],
       },
       { path: "*", element: <Outlet /> },
@@ -73,8 +80,9 @@ describe("the rail", () => {
     expect(within(nav).getByRole("link", { name: "Projecten" }).getAttribute("href")).toBe("/projecten");
     expect(within(nav).getByRole("link", { name: "Dossiers" }).getAttribute("href")).toBe("/dossiers");
     expect(within(nav).getByRole("link", { name: "Agenda" }).getAttribute("href")).toBe("/agenda");
-    // Meldingen came with step 3.3, with the number of what is unread.
-    expect(within(nav).getByRole("link", { name: /^Meldingen/ }).getAttribute("href")).toBe("/meldingen");
+    // Meldingen is behind the bell since O.38, Instellingen at the bottom of the menu.
+    expect(within(nav).queryByRole("link", { name: /^Meldingen/ })).toBeNull();
+    expect(within(nav).getAllByRole("link").at(-1)).toHaveTextContent("Instellingen");
     const switcher = document.querySelector('[data-switcher="single"]')!;
     expect(switcher.textContent).toContain("Stagelight BV");
     expect(switcher.textContent).toContain("Eigenaar");
