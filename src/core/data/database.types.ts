@@ -568,10 +568,6 @@ export type Database = {
           origin: string
           parent_booking_id: string | null
           project_id: string
-          referral_fee_cents: number | null
-          referral_fee_payer: string | null
-          referral_fee_unit: string | null
-          referred_by_org_id: string | null
           reminded_at: string | null
           responded_at: string | null
           response_deadline: string | null
@@ -659,10 +655,6 @@ export type Database = {
           origin?: string
           parent_booking_id?: string | null
           project_id: string
-          referral_fee_cents?: number | null
-          referral_fee_payer?: string | null
-          referral_fee_unit?: string | null
-          referred_by_org_id?: string | null
           reminded_at?: string | null
           responded_at?: string | null
           response_deadline?: string | null
@@ -706,10 +698,6 @@ export type Database = {
           origin?: string
           parent_booking_id?: string | null
           project_id?: string
-          referral_fee_cents?: number | null
-          referral_fee_payer?: string | null
-          referral_fee_unit?: string | null
-          referred_by_org_id?: string | null
           reminded_at?: string | null
           responded_at?: string | null
           response_deadline?: string | null
@@ -796,20 +784,6 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "bookings_referred_by_org_id_fkey"
-            columns: ["referred_by_org_id"]
-            isOneToOne: false
-            referencedRelation: "org_cards"
-            referencedColumns: ["id"]
-          },
-          {
-            foreignKeyName: "bookings_referred_by_org_id_fkey"
-            columns: ["referred_by_org_id"]
-            isOneToOne: false
-            referencedRelation: "organizations"
             referencedColumns: ["id"]
           },
           {
@@ -3552,10 +3526,6 @@ export type Database = {
             origin: string
             parent_booking_id: string | null
             project_id: string
-            referral_fee_cents: number | null
-            referral_fee_payer: string | null
-            referral_fee_unit: string | null
-            referred_by_org_id: string | null
             reminded_at: string | null
             responded_at: string | null
             response_deadline: string | null
@@ -7595,11 +7565,8 @@ export type Database = {
           depth: number
           ends_on: string
           has_locked_dossier: boolean
-          hours_per_day: number
           missing_required_certificates: number
           parent_booking_id: string
-          rate_cents: number
-          rate_unit: string
           role_names: string[]
           starts_on: string
           worker_name: string
@@ -7634,10 +7601,6 @@ export type Database = {
           origin: string
           parent_booking_id: string | null
           project_id: string
-          referral_fee_cents: number | null
-          referral_fee_payer: string | null
-          referral_fee_unit: string | null
-          referred_by_org_id: string | null
           reminded_at: string | null
           responded_at: string | null
           response_deadline: string | null
@@ -8180,10 +8143,6 @@ export type Database = {
           origin: string
           parent_booking_id: string | null
           project_id: string
-          referral_fee_cents: number | null
-          referral_fee_payer: string | null
-          referral_fee_unit: string | null
-          referred_by_org_id: string | null
           reminded_at: string | null
           responded_at: string | null
           response_deadline: string | null
@@ -8684,10 +8643,6 @@ export type Database = {
           origin: string
           parent_booking_id: string | null
           project_id: string
-          referral_fee_cents: number | null
-          referral_fee_payer: string | null
-          referral_fee_unit: string | null
-          referred_by_org_id: string | null
           reminded_at: string | null
           responded_at: string | null
           response_deadline: string | null
