@@ -98,16 +98,17 @@ export default function LoginPage() {
             />
           </div>
         )}
-        <Button variant="primary" type="submit" block loading={formState.isSubmitting || signedIn !== null}>
+        <Button size="lg" variant="primary" type="submit" block loading={formState.isSubmitting || signedIn !== null}>
           {text(formState.isSubmitting || signedIn !== null ? "auth.login.busy" : "auth.login.submit")}
         </Button>
         <Link to={href("forgotPassword")} state={{ email: getValues("email") }} className={cx(authLink, "self-start", focusRing)}>
           {text("auth.login.forgot")}
         </Link>
       </form>
-      <p className="m-0 mt-6 border-t border-border-subtle pt-5 text-[14px] leading-[22px] text-text-secondary">
+      <p className="m-0 mt-7 border-t border-border-subtle pt-5 text-[14px] leading-[22px] text-text-secondary">
+        {text("auth.login.noAccount.pilot")}{" "}
         <Link to={href("pilot")} className={cx(authLink, focusRing)}>
-          {text("auth.login.noAccount.pilot")}
+          {text("auth.login.noAccount.pilot.link")}
         </Link>
       </p>
     </AuthPage>

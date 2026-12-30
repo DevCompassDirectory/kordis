@@ -22,10 +22,10 @@ Vanaf oktober 2027 van elke primaire actie op de site. Daarna naar het formulier
 
 | Kaart | Wat erop staat |
 |---|---|
-| Bedrijf | je huurt mensen in. Wat erin zit in drie punten, en de prijs |
+| Bedrijf | je huurt mensen in. Wat erin zit in drie punten, en de prijs van de kleinste trede: vanaf € 29 per maand |
 | Zzp'er | je wordt ingehuurd. Wat erin zit in drie punten, en dat het gratis is |
 
-3. Onder de kaarten: een regel voor de zzp'er die zelf mensen inhuurt. Hij begint als zzp'er en zet Zelf mensen inhuren later aan in Instellingen.
+3. Onder de kaarten, in een Tint-vlak: een regel voor de zzp'er die zelf mensen inhuurt of crew levert. Hij begint als zzp'er en zet Zelf mensen inhuren of Crew leveren later aan in Instellingen (OMBOUWPLAN besluit 10).
 4. Onderaan: al een account, met de link naar Inloggen.
 
 ## 5. Standen

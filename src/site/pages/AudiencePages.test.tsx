@@ -147,7 +147,7 @@ describe("Voor zzp'ers (A12)", () => {
 
   it("says it is free, and answers first what a client sees, as a switch", async () => {
     const { container, user } = await renderPage("WorkersPage");
-    expect(container.querySelector("section[data-layout=intro-split] [data-free]")).toHaveTextContent("Gratis, en dat blijft zo.");
+    expect(container.querySelector("section[data-layout=intro-split] [data-free]")).toHaveTextContent("Gratis");
     const second = container.querySelectorAll<HTMLElement>("main > section")[1]!;
     expect(within(second).getByRole("heading", { level: 2 })).toHaveTextContent("Wat je opdrachtgever van je ziet");
     const block = second.querySelector<HTMLElement>("[data-before-after]")!;

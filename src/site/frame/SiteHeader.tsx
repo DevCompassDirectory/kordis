@@ -35,10 +35,7 @@ function GroupMenu({ group }: { group: NavGroup }) {
               to={child.to}
               end
               onClick={close}
-              className={cx(
-                "block rounded-[8px] px-3 py-2 text-[15px] font-medium text-text-primary no-underline hover:bg-surface-sunken",
-                focusRing,
-              )}
+              className={cx("block rounded-[8px] px-3 py-2 text-[15px] font-medium text-text-primary no-underline hover:bg-surface-sunken", focusRing)}
             >
               {text(child.key)}
             </RouterLink>
@@ -97,7 +94,12 @@ export function SiteHeader() {
   return (
     <header className="print:hidden">
       <div className={siteWrap}>
-        <nav ref={nav} aria-label={text("site.nav.label")} data-folded={folded === undefined ? undefined : String(folded)} className="relative flex items-center gap-x-[30px] overflow-x-clip py-[22px]">
+        <nav
+          ref={nav}
+          aria-label={text("site.nav.label")}
+          data-folded={folded === undefined ? undefined : String(folded)}
+          className="relative flex items-center gap-x-[30px] overflow-x-clip py-[22px]"
+        >
           <span ref={brand} className="mr-auto flex-none">
             <Wordmark to={href("home")} />
           </span>
@@ -122,7 +124,12 @@ export function SiteHeader() {
               ),
             )}
           </div>
-          <div ref={end} className={cx("flex flex-none items-center gap-3", folded === undefined && "max-lg:hidden", folded && "pointer-events-none invisible absolute")} aria-hidden={folded ? true : undefined} inert={folded ? true : undefined}>
+          <div
+            ref={end}
+            className={cx("flex flex-none items-center gap-3", folded === undefined && "max-lg:hidden", folded && "pointer-events-none invisible absolute")}
+            aria-hidden={folded ? true : undefined}
+            inert={folded ? true : undefined}
+          >
             <RouterLink to={href("login")} className={loginClass}>
               {text("site.nav.login")}
             </RouterLink>

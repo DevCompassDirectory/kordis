@@ -232,7 +232,8 @@ Wat een rol kan, als eigen tekst voor D1 (ARCHITECTUUR 3.41):
 | `auth.login.submit` | Inloggen |
 | `auth.login.busy` | Bezig met inloggen |
 | `auth.login.forgot` | Wachtwoord vergeten |
-| `auth.login.noAccount.pilot` | Nog geen account? Kordis werkt nu met uitgenodigde bedrijven. Meld je aan als pilot. |
+| `auth.login.noAccount.pilot` | Nog geen account? Kordis werkt nu met uitgenodigde bedrijven. |
+| `auth.login.noAccount.pilot.link` | Meld je aan als pilot |
 | `auth.login.noAccount.open` | Nog geen account? Maak er een. |
 | `auth.login.wrong` | Het e-mailadres of het wachtwoord klopt niet. |
 | `auth.login.tooMany` | Te veel pogingen. Probeer het over {minutes} minuten opnieuw. |
@@ -254,14 +255,14 @@ Wat een rol kan, als eigen tekst voor D1 (ARCHITECTUUR 3.41):
 | `auth.choose.company.1` | Projecten met rollen en mensen |
 | `auth.choose.company.2` | Een dossier per persoon, vastgelegd en getekend |
 | `auth.choose.company.3` | Collega's die meewerken |
-| `auth.choose.company.price` | € 49,50 per maand, zonder btw |
+| `auth.choose.company.price` | Vanaf € 29 per maand, zonder btw |
 | `auth.choose.worker.title` | Zzp'er |
 | `auth.choose.worker.body` | Je wordt ingehuurd. |
 | `auth.choose.worker.1` | Je werk-paspoort met certificaten |
 | `auth.choose.worker.2` | Je eigen prijs en voorwaarden |
 | `auth.choose.worker.3` | Je klussen en je dossiers |
-| `auth.choose.worker.price` | Gratis, en dat blijft zo |
-| `auth.choose.crew` | Huur je als zzp'er ook zelf mensen in? Begin als zzp'er. Zelf mensen inhuren zet je later aan in Instellingen. |
+| `auth.choose.worker.price` | Gratis |
+| `auth.choose.crew` | Huur je als zzp'er ook zelf mensen in, of lever je crew? Begin als zzp'er. Zelf mensen inhuren en Crew leveren zet je later aan in Instellingen. |
 | `auth.choose.hasAccount` | Heb je al een account? Log in. |
 | `auth.choose.pilot.title` | Kordis werkt nu op uitnodiging |
 | `auth.choose.pilot.body` | Tot oktober 2027 werken we met een klein aantal bedrijven. Wil je meedoen, meld je dan aan. |

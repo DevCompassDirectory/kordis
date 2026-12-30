@@ -51,7 +51,7 @@ describe("Prijzen", () => {
     expect(included).toHaveTextContent("In elke trede zit");
     expect(within(included).getAllByRole("listitem")).toHaveLength(10);
     expect(included).toHaveTextContent("De planning in dagen en shifts met je team");
-    expect(worker).toHaveTextContent("Gratis, altijd");
+    expect(worker).toHaveTextContent("Gratis");
     expect(worker).toHaveTextContent("Wat erin zit");
     expect(worker).not.toHaveTextContent("In elke trede zit");
     expect(within(worker).getAllByRole("listitem")).toHaveLength(6);
@@ -152,7 +152,7 @@ describe("Prijzen", () => {
     expect(shown("large")).toContain("€ 1.490 per jaar");
     // Both periods stay in the same cell, so the card does not move: only which one shows changes.
     expect(container.querySelector("[data-price-card=medium] [data-price]")!.innerHTML.length).toBe(height);
-    expect(shown("worker")).toContain("Gratis, altijd");
+    expect(shown("worker")).toContain("Gratis");
     expect(shown("crew")).toContain("Dezelfde treden");
   });
 

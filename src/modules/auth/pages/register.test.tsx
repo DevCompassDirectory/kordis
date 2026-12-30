@@ -65,9 +65,9 @@ const validInvite = (body: Record<string, unknown>) =>
       ? { ok: true, data: { email: "mark@dewit.nl", kind: "company", pilot: true } }
       : body.invite === "kennis-token-0123456789"
         ? { ok: true, data: { email: "mark@dewit.nl", kind: "sole_trader", pilot: false } }
-      : body.invite === "oud-token-0123456789"
-        ? { ok: false, error: { code: "token_expired" } }
-        : { ok: false, error: { code: "token_invalid" } }
+        : body.invite === "oud-token-0123456789"
+          ? { ok: false, error: { code: "token_expired" } }
+          : { ok: false, error: { code: "token_invalid" } }
     : { ok: true, data: {} };
 
 function open(path: string, state?: unknown) {

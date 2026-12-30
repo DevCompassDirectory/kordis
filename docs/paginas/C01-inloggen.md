@@ -17,11 +17,11 @@ Uit de kop van de site, of omdat een pagina in de app een sessie vroeg. Na het i
 
 ## 3. Wat erop staat
 
-1. Het woordmerk en de titel.
+1. De titel, op het papier van de site. Op een breed scherm staat rechts het Planbord met de regel uit de voet (O.30). Het woordmerk staat in de kop van de site erboven.
 2. E-mailadres en wachtwoord, met een knop om het wachtwoord te tonen.
 3. De knop Inloggen.
 4. Een link Wachtwoord vergeten (C5).
-5. Onderaan: nog geen account. Tijdens de pilot leidt dat naar de aanmelding (A10), daarna naar Registreren (C2).
+5. Onderaan: nog geen account. De vraag staat als tekst, alleen de actie is een link. Tijdens de pilot leidt die naar de aanmelding (A10), daarna naar Registreren (C2).
 
 ## 4. Wat je er kunt doen
 

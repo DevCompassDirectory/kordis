@@ -26,9 +26,18 @@ import { type RegisterValues, registerErrorKey, registerSchema } from "~/modules
 export const sectors = ["events"] as const;
 
 const countryOptions: Country[] = ["NL", "BE", "DE", "other"];
-const countryLabel = { NL: "auth.register.country.nl", BE: "auth.register.country.be", DE: "auth.register.country.de", other: "auth.register.country.other" } as const;
+const countryLabel = {
+  NL: "auth.register.country.nl",
+  BE: "auth.register.country.be",
+  DE: "auth.register.country.de",
+  other: "auth.register.country.other",
+} as const;
 
-type Invite = { state: "none" } | { state: "checking"; token: string } | { state: "valid"; token: string; email: string; kind: "company" | "sole_trader"; pilot: boolean } | { state: "expired" };
+type Invite =
+  | { state: "none" }
+  | { state: "checking"; token: string }
+  | { state: "valid"; token: string; email: string; kind: "company" | "sole_trader"; pilot: boolean }
+  | { state: "expired" };
 
 export default function RegisterPage() {
   const text = useText();
@@ -98,7 +107,7 @@ export default function RegisterPage() {
   if (invite.state === "expired") {
     return (
       <AuthPage page="C3" title={text("auth.register.invite.expired.title")} lead={text("auth.register.invite.expired.body")}>
-        <Button variant="primary" block href={href("contact")}>
+        <Button size="lg" variant="primary" block href={href("contact")}>
           {text("auth.register.invite.request")}
         </Button>
       </AuthPage>
@@ -295,7 +304,7 @@ export default function RegisterPage() {
             <InlineNotice variant="alert" title={text(failure.key, failure.values)} />
           </div>
         )}
-        <Button variant="primary" type="submit" block loading={formState.isSubmitting || signedIn}>
+        <Button size="lg" variant="primary" type="submit" block loading={formState.isSubmitting || signedIn}>
           {text(formState.isSubmitting ? "auth.register.busy" : "auth.register.submit")}
         </Button>
       </form>

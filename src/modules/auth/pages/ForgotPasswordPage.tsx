@@ -66,7 +66,7 @@ export default function ForgotPasswordPage() {
             />
           </div>
         )}
-        <Button variant="primary" type="submit" block loading={formState.isSubmitting}>
+        <Button size="lg" variant="primary" type="submit" block loading={formState.isSubmitting}>
           {text("auth.forgot.submit")}
         </Button>
         <p className="m-0">{back}</p>

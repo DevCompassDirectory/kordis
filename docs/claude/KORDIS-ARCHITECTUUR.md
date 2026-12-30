@@ -2949,3 +2949,12 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Elke knop in de grote maat van de site** (`xl`), Contact en Naar je startpunt als tweede knop in plaats van een link.
 - **Loading blijft** tot Deel C, want het volgt de schil van de app.
 
+### 3.166 Inloggen en registreren in E (30-12, O.30)
+
+- **Twee helften** (Pascal, 30-12: de kaart alleen was saai; versie A uit `docs/ontwerp/proef/bezoeker/inloggen-versies.html`, naar Lindy, Todoist en Productboard op Mobbin). Links de pagina op het papier, zonder kaart en zonder schaduw (`AuthFrame`). Rechts, vanaf 1100 pixels, een Tint-vlak met de regel uit de voet en het Planbord van de site, dat over de rand doorloopt (`site/frame/AuthAside.tsx`, in `SiteLayout`, zodat de module van inloggen de site niet kent). Het bord is versiering: `MiniBoard decorative` heeft geen legenda, geen focus en is verborgen voor een schermlezer. Op een kleiner scherm alleen de pagina, in de breedte van de kop.
+- **Elke pagina van C noemt zich in het tabblad**, in de vorm van de site: Inloggen | Kordis. De pagina's van C worden niet vooraf gebouwd, dus de titel komt als de app geladen is.
+- **Onder Inloggen staat de vraag als tekst en alleen de actie als link** (`auth.login.noAccount.pilot.link`), zoals bij Stripe en ClickUp.
+- **De hoofdknop in de maat lg** op alle pagina's van C.
+- **C2** heeft twee even grote kaarten op papier, met de prijs van de kleinste trede, en de regel over Zelf mensen inhuren en Crew leveren in een Tint-vlak. C2 blijft dicht tijdens de pilot; `choose.test.tsx` test hem zoals hij na de pilot staat.
+- **Gratis zonder belofte voor later** (Pascal, 30-12): de kaart Zzp'er, Prijzen en Voor zzp'ers zeggen Gratis, niet meer altijd of en dat blijft zo, omdat de voorwaarden zeggen dat wij de prijzen mogen aanpassen (3.163).
+

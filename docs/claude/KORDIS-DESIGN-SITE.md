@@ -202,6 +202,14 @@ Bestaat niet, Hier kun je niet bij en Er ging iets mis (O.29, ARCHITECTUUR 3.165
 - **Wat beweegt**, de lucht uit de band en de rook van de spot, beweegt alleen als het toestel beweging toestaat.
 - **De grap staat in de tekening en de titel.** De zin zegt gewoon wat er is, en het tabblad noemt de gewone naam.
 
+## 14. Inloggen en registreren
+
+De pagina's van C (O.30, ARCHITECTUUR 3.166), naar versie A van `proef/bezoeker/inloggen-versies.html`.
+
+- **Twee helften** binnen de breedte van de kop: links het formulier op het papier, rechts een Tint-vlak met radius 22, de regel uit de voet in de maat van een kop en het Planbord van de site, kleiner en over de rand.
+- **Vanaf 1100 pixels.** Daaronder staat alleen de pagina, gecentreerd, zonder kaart.
+- **De hoofdknop in lg**, de titel op 28, en onder Inloggen de vraag als tekst met alleen de actie als link.
+
 ---
 
 *Dit document volgt het voorbeeld. Verandert het voorbeeld, dan verandert dit document mee.*

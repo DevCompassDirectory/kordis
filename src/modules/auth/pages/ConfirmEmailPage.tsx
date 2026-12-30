@@ -101,11 +101,11 @@ export default function ConfirmEmailPage() {
   }
 
   const resendButton = email ? (
-    <Button variant={link === "expired" ? "primary" : "secondary"} block onClick={resend} disabled={seconds > 0}>
+    <Button size="lg" variant={link === "expired" ? "primary" : "secondary"} block onClick={resend} disabled={seconds > 0}>
       {text("auth.confirm.resend")}
     </Button>
   ) : (
-    <Button variant="primary" block href={href("login")}>
+    <Button size="lg" variant="primary" block href={href("login")}>
       {text("auth.login.submit")}
     </Button>
   );

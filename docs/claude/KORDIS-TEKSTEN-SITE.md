@@ -680,7 +680,7 @@ De vensters bij de functies. Alles is een voorbeeld in het project Festival Zuid
 | `site.pricing.company.list` | Projecten en rollen. De planning in dagen en shifts met je team. Het planbord en je eigen personeel. Dossiers zonder limiet. Het paspoort van wie het met je deelt. Vaste afspraken. Uitvragen. Ondertekenen zonder kosten per document. Buitenland. Collega's die meewerken, zoveel als je wilt. |
 | `site.pricing.worker.title` | Zzp'er |
 | `site.pricing.worker.for` | Voor wie als zzp'er werkt, of als crewlid via een leverancier |
-| `site.pricing.worker.price` | Gratis, altijd |
+| `site.pricing.worker.price` | Gratis |
 | `site.pricing.worker.list` | Je werk-paspoort. Je eigen voorwaarden. Klussen en uitvragen. Ondertekenen. Je eigen dossier bij elke klus. Werk je als crewlid via een leverancier, dan betaal je ook niets. |
 | `site.pricing.crew.title` | Zzp'er met eigen mensen |
 | `site.pricing.crew.for` | Voor wie zelf mensen inhuurt of crew levert |
@@ -1021,7 +1021,7 @@ De termijn staat bij Contact, in `site.contact.term`. Deze zinnen gebruiken hem 
 |---|---|
 | `site.workers.title` | Jij zegt wat je kunt, en wanneer. |
 | `site.workers.lead` | Vraagt een opdrachtgever via Kordis of je kunt werken? Dan zeg je per shift of je kunt, met je eigen voorwaarden. Je opdrachtgever ziet alleen je antwoord en wat jij deelt. |
-| `site.workers.free` | Gratis, en dat blijft zo. |
+| `site.workers.free` | Gratis |
 | `site.workers.pane.asks` | {org} vraagt of je kunt |
 | `site.workers.pane.free` | Je bent vrij |
 | `site.workers.pane.clash` | Botst met {project}, daar ben je tot {until} |

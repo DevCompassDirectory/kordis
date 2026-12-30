@@ -67,7 +67,7 @@ export default function ResetPasswordPage() {
   if (link === "expired")
     return (
       <AuthPage page="C6" title={text("auth.reset.expired.title")} lead={text("auth.reset.expired.body")}>
-        <Button variant="primary" href={href("forgotPassword")}>
+        <Button size="lg" variant="primary" href={href("forgotPassword")}>
           {text("auth.reset.expired.again")}
         </Button>
       </AuthPage>
@@ -102,7 +102,7 @@ export default function ResetPasswordPage() {
             <InlineNotice variant="alert" title={text("common.error.generic")} />
           </div>
         )}
-        <Button variant="primary" type="submit" block loading={formState.isSubmitting}>
+        <Button size="lg" variant="primary" type="submit" block loading={formState.isSubmitting}>
           {text("auth.reset.submit")}
         </Button>
       </form>

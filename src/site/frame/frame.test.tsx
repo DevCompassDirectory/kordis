@@ -240,3 +240,17 @@ describe("Terug naar boven", () => {
     delete (window as { innerHeight?: number }).innerHeight;
   });
 });
+
+describe("the pages of logging in (O.30)", () => {
+  it("puts the Planbord beside the page, as decoration that a keyboard and a screen reader skip", async () => {
+    const { AuthAside } = await import("./AuthAside");
+    const { container } = renderUi(<AuthAside />);
+    const aside = container.querySelector("[data-auth-aside]")!;
+    expect(aside).toHaveTextContent("Planning en afspraken voor de evenementensector.");
+    const board = aside.querySelector("[data-board]")!;
+    expect(board.getAttribute("aria-hidden")).toBe("true");
+    expect(aside.querySelector("[tabindex], a, button")).toBeNull();
+    expect(aside.querySelector("[data-board-legend]")).toBeNull();
+    expect(aside.className).toMatch(/hidden/);
+  });
+});

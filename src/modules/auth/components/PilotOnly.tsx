@@ -10,7 +10,7 @@ export function PilotOnly({ page }: { page: string }) {
   return (
     <AuthPage page={page} title={text("auth.choose.pilot.title")} lead={text("auth.choose.pilot.body")}>
       <div data-pilot-only="" className="flex flex-col gap-5">
-        <Button variant="primary" block href={href("pilot")}>
+        <Button size="lg" variant="primary" block href={href("pilot")}>
           {text("site.cta.pilot")}
         </Button>
         <Link to={href("login")} className={cx(authLink, "self-start", focusRing)}>

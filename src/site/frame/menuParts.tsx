@@ -57,11 +57,7 @@ export function MenuButton({
       aria-expanded={open}
       aria-controls={controls}
       onClick={onClick}
-      className={cx(
-        linkClass,
-        "flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-[inherit]",
-        (open || current) && "text-text-primary",
-      )}
+      className={cx(linkClass, "flex cursor-pointer items-center gap-1 border-0 bg-transparent p-0 font-[inherit]", (open || current) && "text-text-primary")}
     >
       {children}
       <svg aria-hidden="true" viewBox="0 0 10 6" className={cx("h-1.5 w-2.5 transition-transform", open && "rotate-180")}>

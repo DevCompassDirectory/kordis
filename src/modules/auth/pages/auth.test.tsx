@@ -145,6 +145,18 @@ describe("C1 Inloggen", () => {
   });
 });
 
+describe("the frame of the pages (O.30)", () => {
+  it("names the page in the tab, and asks the question as text with only the action as a link", async () => {
+    fakeAuth();
+    open("/inloggen");
+    expect(document.title).toBe("Inloggen | Kordis");
+    const link = screen.getByRole("link", { name: "Meld je aan als pilot" });
+    expect(link.getAttribute("href")).toBe("/pilot");
+    expect(link.parentElement?.textContent).toBe("Nog geen account? Kordis werkt nu met uitgenodigde bedrijven. Meld je aan als pilot");
+    expect(document.querySelector("[data-auth-card]")?.className).not.toMatch(/shadow/);
+  });
+});
+
 describe("the page to go back to", () => {
   it("only takes a path of the app or a link page", () => {
     expect(safeReturn("/projecten/abc123")).toBe("/projecten/abc123");
