@@ -3092,4 +3092,16 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Herinneren blijft**, al toont de proef het niet, en alleen bij wie nog niets zei.
 - **Geen puntje voor Ja** in de lijst met shifts: het woord staat er al.
 - **Een zzp'er die ook mensen heeft**, krijgt twee rijen als je hem voor beide vroeg: het zijn twee vragen met twee antwoorden.
-- **Het vragen zelf is nog het venster** van hoofdstuk 4 in J16, tot O.49b. Komt erop terug volgt in O.69.
+- Komt erop terug volgt in O.69.
+
+### 3.182 Uitvragen, de weergave Vragen (31-12, O.49b, migratie 0121)
+
+- **Het vragen is een weergave van de pagina**, geen venster. Zonder uitvraag begint de pagina daar.
+- **Wie gekozen is, volgt uit de shifts en aantallen.** Niemand kan gekozen zijn zonder shift. Vooraf instellen hoeveel plekken je zoekt is weg: elke plek gaat mee met wat er open is.
+- **Alleen de shifts van zijn rol**, dus van wat iemand eerder voor je deed. Is er geen rol bekend, dan alle shifts: anders is een nieuw iemand niet te vragen.
+- **De prijs uit de vaste afspraak** komt uit `ask_network` en alleen voor eigenaar en planner. Kordis stelt geen prijs voor.
+- **Wie al op het project staat, is hier niet te vragen.** De server slaat zijn regels over (`send_or_merge_inquiry_as`), dus het scherm zegt dat meer shifts via Inplannen gaan.
+- **Het bericht en de dag gelden voor de hele uitvraag.** Eerst gaat `update-ask-message`, dan `send-ask`, zodat een nieuwe ontvanger het nieuwe bericht leest.
+- **Kies je meer namen dan mensen**, dan gaan de eerste mee en noemt het scherm wie niet.
+- **Niet in de proef en toch gebleven:** Opslaan als concept en Kies iedereen in deze lijst. Weg: Alleen wie op alle gekozen shifts kan.
+- **Boven de 200 shifts** vraagt de app het netwerk in delen op, omdat `ask_network` er 200 per keer neemt.

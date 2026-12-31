@@ -31,6 +31,10 @@ export interface NetWorker {
   orgId: string | null;
   businessName: string | null;
   standing: boolean;
+  /** Per role of this project the standing agreement that holds (0121). The price only for owner and planner. */
+  agreements?: Array<{ roleId: string; rateCents: number | null; rateUnit: "hour" | "day" | null }>;
+  /** He has a running booking on this project: more shifts go through Inplannen. */
+  booked?: boolean;
   /** The roles of this project he did for you before, or a supplier has crew for: for the filter on role. */
   roleIds: string[];
   shifts: Array<{ shiftId: string; answer: ShiftAnswer; onProject: boolean }>;
@@ -42,6 +46,8 @@ export interface NetSupplier {
   name: string;
   /** The supplier set its crew visible for you (J10): names besides the counts. */
   visible: boolean;
+  /** How many people stand in his crew (0121). */
+  people?: number;
   /** The roles of this project he did for you before, or a supplier has crew for: for the filter on role. */
   roleIds: string[];
 }
@@ -51,10 +57,21 @@ export interface Network {
   suppliers: NetSupplier[];
 }
 
+const SHIFTS_MAX = 200;
+
 export const networkKey = (projectId: string, shiftIds: string[]) => ["askNetwork", projectId, [...shiftIds].sort().join(",")];
 
 export async function fetchNetwork(projectId: string, shiftIds: string[]): Promise<Network | null> {
-  return rpc<Network | null>("ask_network", { p_project: projectId, p_shifts: shiftIds });
+  // The function takes 200 shifts at a time; a longer project comes in parts, with everyone in each part.
+  const parts: string[][] = [];
+  for (let i = 0; i === 0 || i < shiftIds.length; i += SHIFTS_MAX) parts.push(shiftIds.slice(i, i + SHIFTS_MAX));
+  const [first, ...rest] = await Promise.all(
+    parts.map((p_shifts) => rpc<Network | null>("ask_network", { p_project: projectId, p_shifts })),
+  );
+  if (!first) return null;
+  const more = new Map<string, NetWorker["shifts"]>();
+  for (const net of rest) for (const w of net?.workers ?? []) more.set(w.connectionId, [...(more.get(w.connectionId) ?? []), ...w.shifts]);
+  return { ...first, workers: first.workers.map((w) => ({ ...w, shifts: [...w.shifts, ...(more.get(w.connectionId) ?? [])] })) };
 }
 
 /** One party in the list: a zzp'er, a supplier, or a zzp'er who also supplies crew, once (J16 4.2). */
@@ -64,10 +81,6 @@ export interface Party {
   worker: NetWorker | null;
   supplier: NetSupplier | null;
 }
-
-export type PartyKind = "worker" | "supplier" | "both";
-
-export const partyKind = (p: Party): PartyKind => (p.worker && p.supplier ? "both" : p.worker ? "worker" : "supplier");
 
 /** The zzp'ers and the suppliers in one list, by name; a zzp'er whose business supplies crew is one line. */
 export function parties(net: Network): Party[] {
@@ -82,12 +95,6 @@ export function parties(net: Network): Party[] {
     if (!used.has(s.supplierConnectionId)) list.push({ key: `s-${s.supplierConnectionId}`, name: s.name, worker: null, supplier: s });
   }
   return list.sort((a, b) => a.name.localeCompare(b.name, "nl") || a.key.localeCompare(b.key));
-}
-
-/** Kan op alles, Kan op {n} van {m}, or Kan niet: the shifts he can, of the shifts he is not on already. */
-export function canWord(worker: NetWorker, shiftIds: string[]): { can: number; total: number } {
-  const own = worker.shifts.filter((s) => shiftIds.includes(s.shiftId) && !s.onProject);
-  return { can: own.filter((s) => s.answer === "can").length, total: own.length };
 }
 
 /** What crew_for_client (0102) gives: counts per shift and role, names only when the supplier shows them. */
@@ -236,7 +243,7 @@ export async function fetchProjectAsks(projectId: string): Promise<ProjectAsk[] 
   }));
 }
 
-// The form of the panel (J16 4).
+// The places, as the asking (compose.ts) and Lopend read them.
 
 /** One open place to choose: a role on a shift, with how many are open and not asked. */
 export interface Place {
@@ -258,151 +265,14 @@ export interface Place {
 
 export const placeKey = (shiftId: string, roleId: string) => `${shiftId}|${roleId}`;
 
-export interface WorkerChoice {
-  /** The shifts he is not asked for. */
-  off: string[];
-}
-
-export interface SupplierChoice {
-  /** Per place how many of his crew, and the names you prefer. */
-  lines: Record<string, { count: number; preferred: string[] }>;
-}
-
-export interface AskForm {
-  /** Per chosen place how many you look for. */
-  places: Record<string, number>;
-  workers: Record<string, WorkerChoice>;
-  suppliers: Record<string, SupplierChoice>;
-  message: string;
-  feedbackBy: string | null;
-}
-
 /** Standard three days from today, never after the first chosen day (J16 4.3). */
 export function defaultFeedbackBy(firstDay: string | null, now: Date = new Date()): string {
   const three = addDays(today(now), 3);
   return firstDay && firstDay < three ? (firstDay < today(now) ? today(now) : firstDay) : three;
 }
 
-export function emptyForm(chosen: Place[], now: Date = new Date()): AskForm {
-  const firstDay = chosen.map((p) => p.day).sort()[0] ?? null;
-  return {
-    places: Object.fromEntries(chosen.map((p) => [p.key, p.open])),
-    workers: {},
-    suppliers: {},
-    message: "",
-    feedbackBy: defaultFeedbackBy(firstDay, now),
-  };
-}
-
-/** A concept again as a form: what you chose, as you left it. */
-export function formFromAsk(ask: ProjectAsk): AskForm {
-  const items = new Map(ask.items.map((it) => [it.index, it]));
-  const keyOf = (index: number) => {
-    const it = items.get(index);
-    return it?.shiftId ? placeKey(it.shiftId, it.roleId) : null;
-  };
-  const shiftsOf = (indexes: number[]) => [...new Set(indexes.map((i) => items.get(i)?.shiftId).filter((s): s is string => !!s))];
-  return {
-    places: Object.fromEntries(ask.items.filter((it) => it.shiftId).map((it) => [placeKey(it.shiftId as string, it.roleId), it.slotCount])),
-    workers: Object.fromEntries(ask.recipients.map((r) => {
-      // A shift is off when every line on it is skipped.
-      const off = shiftsOf(r.skip).filter((shift) =>
-        ask.items.filter((it) => it.shiftId === shift).every((it) => r.skip.includes(it.index)));
-      return [r.connectionId, { off }];
-    })),
-    suppliers: Object.fromEntries(ask.suppliers.map((s) => [s.supplierConnectionId, {
-      lines: Object.fromEntries((s.lines ?? []).flatMap((l) => {
-        const key = keyOf(l.index);
-        return key ? [[key, { count: l.count, preferred: l.preferred }]] : [];
-      })),
-    }])),
-    message: ask.message ?? "",
-    feedbackBy: ask.feedbackBy,
-  };
-}
-
-/** The shifts a zzp'er is asked for at first: those he can, or of which we do not know; not when he is busy, held or on it. */
-export function defaultOff(worker: NetWorker, shiftIds: string[]): string[] {
-  return worker.shifts
-    .filter((s) => shiftIds.includes(s.shiftId) && (s.answer === "busy" || s.answer === "held" || s.onProject))
-    .map((s) => s.shiftId);
-}
-
 export const LINE_MAX = 100;
 export const ASK_MAX = 500;
-
-export type AskError =
-  | { key: "noPlaces" }
-  | { key: "nobody" }
-  | { key: "empty"; name: string }
-  | { key: "message" }
-  | { key: "feedbackBy" }
-  | { key: "feedbackByLate"; date: string }
-  | { key: "tooMany"; count: number }
-  | { key: "lineMax" };
-
-/** What stops sending, first what matters most. Saving a concept asks only for a place. */
-export function checkAsk(form: AskForm, chosen: Place[], names: Map<string, string>, now: Date = new Date()): AskError[] {
-  const errors: AskError[] = [];
-  const keys = chosen.map((p) => p.key).filter((k) => (form.places[k] ?? 0) > 0);
-  if (keys.length === 0) errors.push({ key: "noPlaces" });
-  const total = keys.reduce((n, k) => n + (form.places[k] ?? 0), 0);
-  if (total > ASK_MAX) errors.push({ key: "tooMany", count: total });
-  const workers = Object.keys(form.workers);
-  const suppliers = Object.keys(form.suppliers);
-  if (workers.length + suppliers.length === 0) errors.push({ key: "nobody" });
-  const shifts = new Set(keys.map((k) => k.split("|")[0]));
-  for (const id of workers) {
-    const off = new Set(form.workers[id]?.off ?? []);
-    if (![...shifts].some((s) => !off.has(s as string))) errors.push({ key: "empty", name: names.get(id) ?? "" });
-  }
-  for (const id of suppliers) {
-    const lines = Object.entries(form.suppliers[id]?.lines ?? {}).filter(([k, l]) => keys.includes(k) && l.count > 0);
-    if (lines.length === 0) errors.push({ key: "empty", name: names.get(id) ?? "" });
-    if (lines.some(([k, l]) => l.count > Math.min(LINE_MAX, form.places[k] ?? 0))) errors.push({ key: "lineMax" });
-  }
-  if (form.message.length > 2000) errors.push({ key: "message" });
-  const firstDay = chosen.filter((p) => keys.includes(p.key)).map((p) => p.day).sort()[0];
-  if (!form.feedbackBy || form.feedbackBy < today(now)) errors.push({ key: "feedbackBy" });
-  else if (firstDay && form.feedbackBy > firstDay) errors.push({ key: "feedbackByLate", date: firstDay });
-  return errors;
-}
-
-/** The arguments of save_project_inquiry: the lines, who is asked for which, and the suppliers per line. */
-export function askPayload(form: AskForm, chosen: Place[]) {
-  const lines = chosen.filter((p) => (form.places[p.key] ?? 0) > 0);
-  const items = lines.map((p) => ({ shiftId: p.shiftId, roleId: p.roleId, slotCount: form.places[p.key] }));
-  const people = Object.entries(form.workers).map(([connectionId, w]) => ({
-    connectionId,
-    skip: lines.flatMap((p, index) => (w.off.includes(p.shiftId) ? [index] : [])),
-  }));
-  const suppliers = Object.entries(form.suppliers).map(([supplierConnectionId, s]) => ({
-    supplierConnectionId,
-    lines: lines.flatMap((p, index) => {
-      const l = s.lines[p.key];
-      return l && l.count > 0 ? [{ index, count: l.count, preferred: l.preferred.slice(0, l.count) }] : [];
-    }),
-  })).filter((s) => s.lines.length > 0);
-  return { items, people, suppliers };
-}
-
-export type SaveAsk = { ok: true; inquiryId: string } | { ok: false; code: string; field?: string };
-
-export async function saveAsk(projectId: string, inquiryId: string | null, form: AskForm, chosen: Place[]): Promise<SaveAsk> {
-  const { items, people, suppliers } = askPayload(form, chosen);
-  const result = await rpc<{ code: string; inquiryId?: string; field?: string }>("save_project_inquiry", {
-    p_project: projectId,
-    p_inquiry: inquiryId,
-    p_message: form.message.trim() || null,
-    p_feedback_by: form.feedbackBy,
-    p_items: items,
-    p_people: people,
-    p_suppliers: suppliers,
-  });
-  return result.code === "ok" && result.inquiryId
-    ? { ok: true, inquiryId: result.inquiryId }
-    : { ok: false, code: result.code, field: result.field };
-}
 
 export function sendAsk(inquiryId: string): Promise<FunctionResult<{ inquiryId: string; merged: boolean; sent: number; changed: number; crewRequests: number; mailed: number }>> {
   return callWithSession("send-ask", { inquiryId });

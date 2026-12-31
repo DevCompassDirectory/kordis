@@ -11617,6 +11617,37 @@ select test.keep('n856', jsonb_build_object('person', remove_ask_recipient_as(te
 select test.ok('N856 staat hij nergens meer, dan gaat hij er wel uit (0120)',
   test.got('n856') -> 'person' ->> 'code' = 'ok' and test.got('n856') -> 'crew' ->> 'code' = 'ok');
 
+-- O.49b (0121): what a row in Wie vraag je needs: the agreement with its price, whether he is booked, the size of a crew.
+insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_unit)
+values (test.put('tsV', gen_random_uuid()), test.id('UA'), test.id('UP'), 4825, 'hour');
+insert into work_roles (org_id, name) values (test.id('UA'), 'Rolwagen') returning test.put('wrV', id);
+insert into standing_agreements (id, connection_id, name, terms_set_id, state, effective_from, signed_at, created_by, work_role_ids)
+values (test.put('saV', gen_random_uuid()), test.id('cU2'), 'Vragen', test.id('tsV'), 'signed', current_date - 1, now(), test.id('UP'), array[test.id('wrU')]);
+select test.put('rV', add_project_role(test.id('prU'), test.id('UA'), test.id('wrV')));
+set role authenticated;
+select test.as('UP');
+select test.keep('n857', ask_network(test.id('prU'), array[test.id('shU1')]));
+select test.as('UL');
+select test.keep('n857l', ask_network(test.id('prU'), array[test.id('shU1')]));
+reset role;
+create function test.vw(p_key text, p_con text) returns jsonb language sql stable as $$
+  select x from jsonb_array_elements(test.got(p_key) -> 'workers') x where x ->> 'connectionId' = test.id(p_con)::text $$;
+select test.ok('N857 de prijs uit de vaste afspraak staat per rol waarvoor hij geldt, voor eigenaar en planner (0121)',
+  (select x ->> 'rateCents' = '4825' and x ->> 'rateUnit' = 'hour' from jsonb_array_elements(test.vw('n857', 'cU2') -> 'agreements') x
+    where x ->> 'roleId' = test.id('rU')::text)
+  and not exists (select 1 from jsonb_array_elements(test.vw('n857', 'cU2') -> 'agreements') x where x ->> 'roleId' = test.id('rV')::text));
+select test.ok('N858 een projectleider leest geen prijs bij wie hij kan vragen (0121)',
+  jsonb_array_length(test.got('n857l') -> 'workers') > 0
+  and test.got('n857l')::text !~ '"rateCents": [0-9]'
+  and ask_worker_agreements(test.id('cU2'), test.id('prU'), current_date, false) @> jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'rateCents', null)));
+select test.ok('N859 wie al op dit project staat, staat zo in de lijst, en een crew zegt hoeveel mensen hij heeft (0121)',
+  (select bool_and((x ->> 'booked')::boolean = exists (select 1 from bookings b join connections c on c.id = (x ->> 'connectionId')::uuid
+                     where b.project_id = test.id('prU') and b.worker_profile_id = c.worker_profile_id and b.state in ('sent', 'accepted')))
+          and bool_or((x ->> 'booked')::boolean) and bool_or(not (x ->> 'booked')::boolean)
+     from jsonb_array_elements(test.got('n857') -> 'workers') x)
+  and (select (x ->> 'people')::int = (select count(*) from crew_members where org_id = test.id('US') and removed_at is null) and (x ->> 'people')::int > 0
+         from jsonb_array_elements(test.got('n857') -> 'suppliers') x where x ->> 'supplierConnectionId' = test.id('scU')::text));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

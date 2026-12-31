@@ -508,14 +508,14 @@ describe("P.13a crew in Inhuur, the tab", () => {
     expect(list.textContent).not.toMatch(/€|Medewerker|zzp|4200/i);
   });
 
-  it("an inquiry everyone was removed from is not shown: the open places stand there again", async () => {
+  it("an inquiry everyone was removed from is not shown: the asking stands there again", async () => {
     open(
       twoDays,
       { crew_request_names: twoDaysNames, project_asks: { inquiries: [askWithSupplier("names", { suppliers: [], empty: true })] } },
       "planner",
       "uitvragen",
     );
-    expect(await screen.findByRole("region", { name: "Open plekken" })).toBeTruthy();
+    expect(await screen.findByRole("region", { name: /Wie vraag je/ })).toBeTruthy();
     expect(document.querySelector("[data-ask-running]")).toBeNull();
   });
 
@@ -539,45 +539,23 @@ describe("P.13a crew in Inhuur, the tab", () => {
     ).toBe(false);
   });
 
-  it("a supplier stands in the panel among the network, with how many of his crew can, and no price (U.4)", async () => {
-    const { user } = open(
+  it("a supplier stands among the network with how many people he has, and no price (O.49b)", async () => {
+    open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
-      {
-        project_asks: { inquiries: [] },
-        ask_network: {
-          workers: [],
-          suppliers: [{ supplierConnectionId: "sc1", orgId: "b", name: "A Licht", visible: false, roleIds: ["r1"] }],
-        },
-        crew_for_client: { visible: false, lines: [{ shiftId: "s1", roleId: "r1", available: 3 }], people: [] },
-      },
+      { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [{ supplierConnectionId: "sc1", orgId: "b", name: "A Licht", visible: false, people: 6, roleIds: ["r1"] }] } },
       "planner",
       "uitvragen",
     );
-    await user.click(await screen.findByRole("checkbox", { name: /Stagehand/ }));
-    await user.click(screen.getByRole("button", { name: "Uitvragen" }));
-    const panel = await screen.findByRole("dialog", { name: "Uitvragen" });
-    await user.click(await within(panel).findByRole("checkbox", { name: /A Licht/ }));
-    const line = within(panel).getByText("A Licht").closest("li") as HTMLElement;
-    await user.click(within(line).getByRole("button", { expanded: false }));
-    expect(await within(line).findByText(/3/)).toBeTruthy();
-    expect(within(line).getByText("Je ziet alleen de aantallen. Wie er komt, regelt A Licht.")).toBeTruthy();
-    expect(panel.textContent).not.toMatch(/€|per uur/);
+    const list = await screen.findByRole("region", { name: /Wie vraag je/ });
+    expect(await within(list).findByText("A Licht")).toBeTruthy();
+    expect(within(list).getByText(/6 mensen in de crew/)).toBeTruthy();
+    expect(list.textContent).not.toMatch(/€|per uur/);
   });
 
-  it("with an empty network the panel links to Netwerk (U.4)", async () => {
-    const { user } = open(
-      plan([shift("s1", "2099-06-10", "Opbouw")]),
-      { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } },
-      "planner",
-      "uitvragen",
-    );
-    await user.click(await screen.findByRole("checkbox", { name: /Stagehand/ }));
-    await user.click(screen.getByRole("button", { name: "Uitvragen" }));
-    const panel = await screen.findByRole("dialog", { name: "Uitvragen" });
-    expect(
-      await within(panel).findByText("Je netwerk is nog leeg. Nodig eerst mensen uit, of voeg een crew-leverancier toe."),
-    ).toBeTruthy();
-    expect(within(panel).getByRole("link", { name: "Naar Netwerk" }).getAttribute("href")).toBe("/netwerk");
+  it("with an empty network the asking links to Netwerk (U.4)", async () => {
+    open(plan([shift("s1", "2099-06-10", "Opbouw")]), { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } }, "planner", "uitvragen");
+    expect(await screen.findByText(/Je netwerk is nog leeg/)).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Naar Netwerk" }).getAttribute("href")).toBe("/netwerk");
   });
 
   it("Plek intrekken on a place of crew, after a confirmation, through withdraw-crew-slot", async () => {

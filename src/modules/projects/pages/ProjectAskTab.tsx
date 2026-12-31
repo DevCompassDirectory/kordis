@@ -1,7 +1,7 @@
 // Uitvragen, step 2 of the project (J16, O.49a, ARCHITECTUUR 3.181): who can come? Once an inquiry was sent the page
-// shows Lopend (AskRunning): four tiles and a row per party with what was said. Before that the open places to choose
-// (AskPlacesCard). Asking opens the panel (AskPanel) for zzp'ers and parties with people together; it always goes into
-// the one inquiry of the project. ?uitvraag=nieuw opens the panel, ?persoon=<id> the row of that party;
+// shows Lopend (AskRunning): four tiles and a row per party with what was said. Before that, and with Mensen of plekken
+// vragen, it shows the asking (AskCompose, O.49b), for zzp'ers and parties with people together; it always goes into
+// the one inquiry of the project. ?uitvraag=nieuw opens the asking, ?persoon=<id> the row of that party;
 // ?uitvraag=<id>, from an old address or a notification, just lands here. Choosing who comes is the next step,
 // Inplannen. Kordis fills nothing by itself and ranks nobody.
 import "~/core/i18n/ask";
@@ -16,8 +16,7 @@ import { useText } from "~/core/i18n/useText";
 import { useShiftText } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Button, ConfirmDialog, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
-import { AskPanel, AskRunning, asksKey, discardAsk, fetchProjectAsks, type Place, placeKey, type ProjectAsk, runFigures } from "~/modules/asks";
-import { AskPlacesCard } from "~/modules/projects/components/AskPlacesCard";
+import { AskCompose, AskRunning, asksKey, discardAsk, fetchProjectAsks, OpenPlacesCard, type Place, placeKey, type ProjectAsk, runFigures } from "~/modules/asks";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { openPlaces } from "~/modules/projects/team";
 import { projectKey } from "~/modules/projects/useProject";
@@ -36,12 +35,14 @@ export default function ProjectAskTab() {
   const roles = useProjectRoles(project.id, orgId);
   const asks = useQuery({ queryKey: asksKey(project.id), queryFn: () => fetchProjectAsks(project.id) });
   const [params, setParams] = useSearchParams();
-  const [panel, setPanel] = useState<{ keys: string[] } | { ask: ProjectAsk } | null>(null);
+  const [asking, setAsking] = useState<{ focus: string[]; draft: ProjectAsk | null } | null>(null);
+  // A new round empties the form after sending or saving, also when the asking stays.
+  const [round, setRound] = useState(0);
   const [discarding, setDiscarding] = useState<ProjectAsk | null>(null);
 
-  const shownPanel = panel ?? (params.get("uitvraag") === "nieuw" ? { keys: [] } : null);
-  const closePanel = () => {
-    setPanel(null);
+  const wanted = asking ?? (params.get("uitvraag") === "nieuw" ? { focus: [], draft: null } : null);
+  const stopAsking = () => {
+    setAsking(null);
     if (!params.has("uitvraag")) return;
     setParams(
       (current) => {
@@ -93,7 +94,7 @@ export default function ProjectAskTab() {
 
   // The next step stands in the bar at the bottom, as in the proef.
   // The effect holds on to the words, not to text(): that is a new function on every render.
-  const running = figures !== null;
+  const running = figures !== null && !wanted;
   const summary = figures && figures.people > 0 ? text("ask.run.people", { count: figures.people }) : null;
   const next = text("ask.run.next");
   useEffect(() => {
@@ -149,7 +150,9 @@ export default function ProjectAskTab() {
   }
 
   const open = places.filter((p) => p.open > 0);
-  const ask = canEdit && canHire ? (chosen: Place[]) => setPanel({ keys: chosen.map((p) => p.key) }) : undefined;
+  const ask = canEdit && canHire ? (chosen: Place[]) => setAsking({ focus: chosen.map((p) => p.key), draft: null }) : undefined;
+  // Without an inquiry the page starts in the asking.
+  const compose = ask ? (wanted ?? (figures ? null : { focus: [], draft: null })) : null;
 
   return (
     <div data-tab="ask" className="flex flex-col gap-4">
@@ -168,10 +171,10 @@ export default function ProjectAskTab() {
           }
         />
       ) : (
-        !figures && <p className="m-0 max-w-[720px] text-[14px] leading-[22px] text-text-secondary">{text("ask.lead")}</p>
+        !figures && !compose && <p className="m-0 max-w-[720px] text-[14px] leading-[22px] text-text-secondary">{text("ask.lead")}</p>
       )}
 
-      {drafts.map((draft) => (
+      {drafts.filter((draft) => draft.id !== compose?.draft?.id).map((draft) => (
         <InlineNotice
           key={draft.id}
           variant="neutral"
@@ -179,7 +182,7 @@ export default function ProjectAskTab() {
           action={
             canEdit && canHire && draft.canAct ? (
               <span data-ask-draft={draft.id} className="flex flex-wrap gap-2">
-                <Button size="sm" onClick={() => setPanel({ ask: draft })}>
+                <Button size="sm" onClick={() => setAsking({ focus: [], draft })}>
                   {text("ask.sent.draft.continue")}
                 </Button>
                 <Button size="sm" variant="ghost" onClick={() => setDiscarding(draft)}>
@@ -191,7 +194,33 @@ export default function ProjectAskTab() {
         />
       ))}
 
-      {figures ? (
+      {compose ? (
+        <AskCompose
+          key={`${compose.draft?.id ?? "new"}-${round}`}
+          projectId={project.id}
+          places={places}
+          roles={roles.data.map((r) => ({ id: r.id, name: r.name }))}
+          running={sent[0] ?? null}
+          draft={compose.draft}
+          focus={compose.focus}
+          setBar={setBar}
+          onCancel={
+            figures || compose.draft
+              ? () => {
+                  stopAsking();
+                  // A concept saved by a sending that failed.
+                  void refresh();
+                }
+              : undefined
+          }
+          onDone={async () => {
+            await refresh();
+            stopAsking();
+            setRound((n) => n + 1);
+          }}
+          onStale={refresh}
+        />
+      ) : figures ? (
         <AskRunning
           asks={shown}
           figures={figures}
@@ -204,25 +233,9 @@ export default function ProjectAskTab() {
           onChanged={refresh}
         />
       ) : (
-        <AskPlacesCard places={open} canEdit={canEdit} onAsk={ask} />
+        <OpenPlacesCard roles={roles.data.map((r) => ({ id: r.id, name: r.name }))} unasked={open.filter((p) => p.asked + p.yes === 0)} />
       )}
 
-      {shownPanel && canEdit && (
-        <AskPanel
-          open
-          projectId={project.id}
-          places={open}
-          start={shownPanel}
-          roles={roles.data.map((r) => ({ id: r.id, name: r.name }))}
-          lead={lead}
-          openAsk={sent[0] ? { sentAt: sent[0].sentAt } : null}
-          onClose={closePanel}
-          onDone={() => {
-            closePanel();
-            void refresh();
-          }}
-        />
-      )}
       {discarding && (
         <ConfirmDialog
           open

@@ -601,27 +601,6 @@ De stap heet `project.steps.ask`, met de vraag `project.steps.ask.question`. Bij
 
 Bij `ask.noRoles` staat de link `team.noDays.link.setup` (Naar Opzet). Bij `ask.closed` en `ask.freeUsed` staat voor de eigenaar `common.error.cannotHire.link`. Laden en mislukt volgen de leeswijzer (`common.state.failed.*`).
 
-### Open plekken
-
-| Sleutel | Tekst |
-|---|---|
-| `ask.places.title` | Open plekken |
-| `ask.places.day` | Alle open plekken op {date} |
-| `ask.places.wholeDay` | Hele dag |
-| `ask.places.open_one` | {count} open |
-| `ask.places.open_other` | {count} open |
-| `ask.places.choose` | Kies {role} op {shift} |
-| `ask.places.chosen_one` | {count} plek gekozen |
-| `ask.places.chosen_other` | {count} plekken gekozen |
-| `ask.places.clear` | Keuze wissen |
-| `ask.places.all` | Alles selecteren |
-| `ask.places.dayCount_one` | {count} plek, {open} open |
-| `ask.places.dayCount_other` | {count} plekken, {open} open |
-| `ask.places.ask` | Uitvragen |
-| `ask.places.none` | Er is geen open plek. |
-
-Dit staat er alleen zolang het project nog geen verstuurde uitvraag heeft; daarna toont de pagina Lopend. `ask.places.day` is het vakje in de kop van een dag, `ask.places.choose` de naam van het vakje van een regel voor een schermlezer. Een rol die op een dag nodig is maar nog geen shift heeft, staat met `ask.places.wholeDay` in plaats van de tijden.
-
 ### Lopend (O.49a)
 
 Zodra er een uitvraag is, toont de pagina Lopend: vier tegels, Wie je vroeg met een rij per partij, en onderaan de volgende stap. Er is een uitvraag per project. `{name}` is een voornaam of de naam van een bedrijf; nergens staat hij of zij.
@@ -803,129 +782,131 @@ Een verstuurde uitvraag blijft werkbaar. Per rij staan Vraag aanpassen en Uit de
 
 De velden zijn `ask.send.message` en `ask.send.feedbackBy`, met hun fouten.
 
-### Het paneel: de gekozen plekken
+### Vragen (O.49b)
+
+De pagina staat er meteen zolang het project nog geen verstuurde uitvraag heeft, en anders met de knop Mensen of plekken vragen en met Vragen bij een open plek.
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.panel.title` | Uitvragen |
-| `ask.panel.places` | De gekozen plekken |
-| `ask.panel.place.count` | Hoeveel plekken |
-| `ask.panel.place.max` | Ten hoogste {count}, zoveel zijn er open. |
-| `ask.panel.place.remove` | Plek weghalen |
-| `ask.panel.place.wholeDay` | Hele dag, {date} |
-| `ask.panel.place.wholeDay.note` | Een dag zonder tijden. Een leverancier vraag je alleen op een shift. |
-| `ask.panel.places.none` | Je hebt alle plekken weggehaald. Kies er weer een bij Open plekken. |
-| `ask.panel.mergeInto` | Dit komt bij de uitvraag van {date}. Wie daar al in staat, krijgt alleen de shifts die nieuw voor hem zijn. Het bericht en de terugkoppeldag van die uitvraag blijven; je wijzigt ze daar. |
+| `ask.compose.title` | Mensen of plekken vragen |
+| `ask.compose.lead` | Kies wie je vraagt en wat. Bij iemand die alleen zelf werkt kies je de shifts. Bij iemand met mensen kies je hoeveel mensen per shift. Wie je al vroeg, krijgt alleen wat nieuw is. |
+| `ask.compose.focus` | Voor {shift} · {role}. Je ziet wie die rol doet. |
+| `ask.compose.focusMany` | Voor de open plekken zonder vraag. Je ziet wie die rollen doet. |
+| `ask.compose.showAll` | Iedereen tonen |
+| `ask.compose.full` | Er staat geen plek meer open om voor te vragen. |
+| `ask.open.title` | Nog open |
+| `ask.open.unasked_one` | {count} plek zonder vraag |
+| `ask.open.unasked_other` | {count} plekken zonder vraag |
+| `ask.open.enough` | genoeg gevraagd |
+| `ask.open.note` | Je mag meer mensen vragen dan je nodig hebt. Je kiest in Inplannen wie erop komt. |
 
-### Het paneel: wie vraag je
+`ask.compose.focus` staat er bij een open plek, `ask.compose.focusMany` als het er meer zijn.
+
+**Wie vraag je.**
 
 | Sleutel | Tekst |
 |---|---|
 | `ask.who.title` | Wie vraag je |
-| `ask.who.search` | Zoek op naam |
-| `ask.who.role` | Rol |
-| `ask.who.role.all` | Alle rollen |
-| `ask.who.allShifts` | Alleen wie op alle gekozen shifts kan |
-| `ask.who.chooseAll` | Kies iedereen in deze lijst |
 | `ask.who.chosen_one` | {count} gekozen |
 | `ask.who.chosen_other` | {count} gekozen |
+| `ask.who.filter` | Wie je ziet |
+| `ask.who.filter.all` | Iedereen |
+| `ask.who.filter.crew` | Met mensen |
+| `ask.who.search` | Zoek in je netwerk |
+| `ask.who.chooseAll` | Kies iedereen in deze lijst |
 | `ask.who.choose` | Kies {name} |
-| `ask.who.details` | Meer over {name} |
-| `ask.who.kind.worker` | Zzp'er |
-| `ask.who.kind.supplier` | Crew |
-| `ask.who.kind.both` | Zzp'er en crew |
-| `ask.who.can.all` | Kan op alles |
-| `ask.who.can.some` | Kan op {count} van {total} |
-| `ask.who.can.none` | Kan niet |
+| `ask.who.asked` | al gevraagd |
+| `ask.who.onlyNew` | krijgt alleen wat je nu kiest |
+| `ask.who.noAgreement` | geen afspraak, geeft voorwaarden bij het antwoord |
+| `ask.who.rate.hour` | {amount} per uur |
+| `ask.who.rate.day` | {amount} per dag |
+| `ask.who.free` | Vrij op {count} van {total} |
+| `ask.who.busy` | Bezet op {count} van {total} |
+| `ask.who.noCalendar` | Geen agenda |
+| `ask.who.none` | Niet gekozen |
+| `ask.who.booked` | Staat op dit project |
 | `ask.who.empty` | Je netwerk is nog leeg. Nodig eerst mensen uit, of voeg een crew-leverancier toe. |
 | `ask.who.empty.link` | Naar Netwerk |
 
-`ask.who.details` is de naam van de knop die een regel openklapt, voor een schermlezer. Het filter op rol toont wie die rol doet, of crew in die rol heeft. `ask.who.chooseAll` kiest wat er na zoeken en filteren staat. Een filter zonder uitkomst is `common.state.filtered.title` met `common.state.filtered.reset`. De projectleider ziet geen leveranciers; bij hem staat er geen `ask.who.kind.*`.
+De rol is wat iemand eerder voor je deed. Weet Kordis geen rol, dan staan alle shifts erbij. `ask.who.chooseAll` kiest wie er na zoeken en filteren staat. Een filter zonder uitkomst is `common.state.filtered.title`. De prijs uit de vaste afspraak ziet alleen de eigenaar en de planner; de projectleider ziet geen prijs en geen leveranciers.
 
 **Een zzp'er, open.**
 
 | Sleutel | Tekst |
 |---|---|
 | `ask.worker.self` | Zelf |
-| `ask.worker.withCrew` | Met crew |
+| `ask.worker.withCrew` | Met mensen |
+| `ask.worker.ask` | {name} vragen voor {shift} |
+| `ask.worker.free` | Vrij |
+| `ask.worker.busy` | Bezet |
 | `ask.worker.shift.held` | Vastgehouden voor een ander |
-| `ask.worker.shift.ask` | Vragen |
-| `ask.worker.agreement` | Vaste afspraak |
-| `ask.worker.noAgreement` | Geen vaste afspraak. Bij een ja stuurt hij zijn eigen voorwaarden mee. |
-| `ask.worker.onProject` | Staat al op dit project. Die shifts staan uit. |
+| `ask.worker.unknown` | Geen agenda |
+| `ask.worker.calendar` | Vrij en Bezet komen uit de gekoppelde agenda. Je kunt iemand toch vragen bij Bezet; de ander ziet dat het botst. |
+| `ask.worker.asked` | Al gevraagd |
+| `ask.worker.allAsked` | Alle shifts heb je {name} al gevraagd. |
+| `ask.worker.booked` | {name} staat al op dit project. Meer shifts geef je in Inplannen. |
 | `ask.worker.onShift` | Staat al op deze shift |
-| `ask.worker.none` | Je vraagt {name} voor geen enkele shift. Zet er een aan, of haal {name} uit je keuze. |
 
-Of hij kan, is per shift `shift.availability.free` (Kan), `shift.availability.busy` (Bezet), `ask.worker.shift.held` of `shift.availability.unknown`. Een botsing zegt nooit waarom en nooit bij wie. `ask.worker.shift.ask` is het vakje per shift; standaard staan de shifts aan waarop hij kan. `ask.worker.self` en `ask.worker.withCrew` zijn de twee delen bij een zzp'er die ook crew levert.
+Een botsing zegt nooit waarom en nooit bij wie. Na `ask.worker.asked` staat het antwoord met `ask.party.answer.*`.
 
-**Iemand met crew, open.**
+**Iemand met mensen, open.**
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.crew.available` | Beschikbaar in de crew |
-| `ask.crew.available.row` | {role} op {date}: {count} beschikbaar |
-| `ask.crew.available.none` | Niemand in de crew staat op deze dagen als beschikbaar. |
-| `ask.crew.count` | Hoeveel van {supplier} |
-| `ask.crew.count.hint` | 0 tot en met {max} |
-| `ask.crew.bulk.which` | Voor welke plekken |
-| `ask.crew.bulk.all` | Alle plekken ({count}) |
-| `ask.crew.bulk.selfOff` | Waar {name} zelf niet kan ({count}) |
-| `ask.crew.bulk.group` | {role}, {shift} ({count}) |
-| `ask.crew.bulk.count` | Hoeveel per plek |
+| `ask.crew.size_one` | {count} mens in de crew |
+| `ask.crew.size_other` | {count} mensen in de crew |
+| `ask.crew.sum_one` | {count} mens |
+| `ask.crew.sum_other` | {count} mensen |
+| `ask.crew.bulk.which` | In een keer |
+| `ask.crew.bulk.all` | Alle shifts |
+| `ask.crew.bulk.count` | Hoeveel per shift |
 | `ask.crew.bulk.fill` | Invullen |
-| `ask.crew.bulk.note` | Waar minder plekken open zijn, komt het aantal dat kan. Per plek pas je het daarna nog aan. |
-| `ask.crew.count.error` | Vraag ten hoogste {max} op deze regel. |
-| `ask.crew.names` | Namen in de crew |
-| `ask.crew.names.lead` | {supplier} heeft de crew voor jou zichtbaar gezet. Wijs iemand aan als voorkeur. {supplier} bevestigt het, of zet er een ander op. |
-| `ask.crew.prefer` | Voorkeur |
-| `ask.crew.prefer.label` | {name} als voorkeur |
-| `ask.crew.prefer.counts` | Een voorkeur telt mee in het aantal. |
-| `ask.crew.prefer.full` | Je wijst al zoveel namen aan als je vraagt. Zet het aantal hoger voor nog een voorkeur. |
+| `ask.crew.bulk.tip` | Vult hetzelfde aantal mensen in voor alle shifts, of alleen voor een soort shift. Staan er minder plekken open, dan komt dat aantal erin. Per shift pas je het daarna nog aan. |
+| `ask.crew.count` | Aantal mensen voor {shift} |
+| `ask.crew.max` | van {count} |
+| `ask.crew.names` | Namen die je graag ziet |
+| `ask.crew.names.tip` | Optioneel. Je zoekt alleen in de mensen die {name} voor jou zichtbaar heeft gemaakt. {name} ziet je voorkeur en kiest zelf wie er komt. |
+| `ask.crew.names.search` | Zoek een naam |
+| `ask.crew.names.none` | Niemand met die naam in de crew van {name}. |
+| `ask.crew.names.all` | Je hebt iedereen al gekozen. |
+| `ask.crew.names.over` | Je kiest meer namen dan je mensen vraagt. Niet meegestuurd: {names}. Zet het aantal hoger of haal een naam weg. |
 | `ask.crew.hidden` | Je ziet alleen de aantallen. Wie er komt, regelt {supplier}. |
-| `ask.crew.agreement` | Vaste afspraak |
-| `ask.crew.noAgreement` | Geen vaste afspraak met deze leverancier. Er staat dan geen prijs bij de aanvraag. |
 
-`{max}` in `ask.crew.count.hint` en `ask.crew.count.error` is het aantal plekken van die regel, ten hoogste 100. Bij een naam staat per shift `shift.availability.free`, `shift.availability.busy` of `shift.availability.unknown`; nooit contactgegevens. Een zzp'er in de crew staat er alleen als hij zelf instemde met delen.
+Bij een naam in de lijst staat `ask.who.free`, `ask.who.busy` of `ask.who.noCalendar`; nooit contactgegevens. Een zzp'er in de crew staat er alleen als hij zelf instemde met delen.
 
-### Het paneel: versturen
+**Je bericht en versturen.**
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.send.message` | Bericht |
+| `ask.send.title` | Je bericht |
+| `ask.send.message` | Bericht bij deze vraag |
 | `ask.send.message.hint` | Voor iedereen die je vraagt. Niet verplicht, ten hoogste 2000 tekens. |
-| `ask.send.feedbackBy` | Ik koppel terug voor |
+| `ask.send.feedbackBy` | Graag antwoord voor |
 | `ask.send.feedbackBy.hint` | Een ja geldt zo lang als de zzp'er zelf shifts vasthoudt, niet tot deze dag. |
-| `ask.send.people_one` | {count} persoon |
-| `ask.send.people_other` | {count} mensen |
-| `ask.send.suppliers_one` | {count} leverancier |
-| `ask.send.suppliers_other` | {count} leveranciers |
-| `ask.send.places_one` | {count} plek |
-| `ask.send.places_other` | {count} plekken |
-| `ask.send.summary` | Je vraagt {people} en {suppliers}, voor {places} |
-| `ask.send.summary.people` | Je vraagt {people}, voor {places} |
-| `ask.send.summary.suppliers` | Je vraagt {suppliers}, voor {places} |
-| `ask.send.draft` | Opslaan als concept |
+| `ask.send.running` | Dit geldt voor de hele uitvraag. Verander je het, dan krijgt wie nog niet antwoordde een melding. |
+| `ask.send.nobody` | Niemand gekozen |
+| `ask.send.names` | {names} en {last} |
+| `ask.send.more` | {names} en {count} anderen |
+| `ask.send.shifts_one` | {count} shift |
+| `ask.send.shifts_other` | {count} shifts |
+| `ask.send.to` | Versturen naar {count} |
 | `ask.send.submit` | Versturen |
+| `ask.send.draft` | Opslaan als concept |
 | `ask.send.saved` | Het concept is bewaard. Je vindt het bij Wat op je wacht. |
 | `ask.send.done` | De uitvraag is verstuurd. Wie je vroeg, krijgt een mail en een melding. |
 | `ask.send.merged` | De uitvraag is aangevuld. Wie nieuw is of een nieuwe shift krijgt, krijgt een mail en een melding. |
 
-`ask.send.summary` staat in de balk onderaan, met `ask.send.people_*`, `ask.send.suppliers_*` en `ask.send.places_*` ingevuld. Vraag je alleen zzp'ers, of alleen leveranciers, dan staat `ask.send.summary.people` of `ask.send.summary.suppliers`.
+In de balk staan de namen, dan `ask.send.shifts_*` voor wie zelf werkt en `ask.crew.sum_*` voor wie mensen stuurt.
 
 **Fouten.**
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.send.error.noPlaces` | Kies minstens een plek. |
-| `ask.send.error.nobody` | Kies minstens een persoon of een leverancier. |
-| `ask.send.error.empty` | Je vraagt {name} nog voor niets. Zet een shift aan of vul een aantal in. |
 | `ask.send.error.message` | Het bericht is te lang. Ten hoogste 2000 tekens. |
 | `ask.send.error.feedbackBy` | Kies een dag vanaf vandaag. |
 | `ask.send.error.feedbackByLate` | Kies een dag op of voor {date}, de eerste gekozen dag. |
 | `ask.send.error.tooMany` | Een uitvraag heeft ten hoogste 500 plekken. Je vraagt er nu {count}. |
-| `ask.send.error.lineMax` | Bij een leverancier vraag je ten hoogste 100 plekken per regel. |
 | `ask.send.error.placeTaken` | Een van de plekken is intussen gevraagd of bezet. De lijst is bijgewerkt. |
-| `ask.send.error.connection` | {name} staat niet meer in je netwerk. |
 
 Een andere fout is `common.error.generic`.
 

@@ -46,8 +46,8 @@ export interface AccordionItemProps {
    * row open or shut.
    */
   lead?: ReactNode;
-  /** How wide the lead is: a tick (18) or an avatar (32). */
-  leadSize?: "check" | "avatar";
+  /** How wide the lead is: a tick (18), an avatar (32), or a tick and an avatar (56, O.49b). */
+  leadSize?: "check" | "avatar" | "both";
   /** For a list: the cells after the title, one per column. */
   cells?: ReactNode[];
   defaultOpen?: boolean;
@@ -65,7 +65,7 @@ export interface AccordionItemProps {
 type Variant = "card" | "list" | "rows";
 const AccordionKind = createContext<Variant>("card");
 
-const leadWidth = { check: "w-[18px]", avatar: "w-8" } as const;
+const leadWidth = { check: "w-[18px]", avatar: "w-8", both: "w-14" } as const;
 
 /**
  * A list where each item folds open (ARCHITECTUUR 3.102): closed it is one tidy row, open it shows the
@@ -224,6 +224,7 @@ export function AccordionItem({
                       "col-start-2 mt-1 justify-self-start sm:col-start-3 sm:row-start-1 sm:mt-0 sm:justify-self-end",
                       // On a phone under the title, not under the avatar.
                       Boolean(lead) && leadSize === "avatar" && "max-sm:pl-11",
+                      Boolean(lead) && leadSize === "both" && "max-sm:pl-[68px]",
                     )
               }
             >
@@ -240,7 +241,7 @@ export function AccordionItem({
             rows ? "bg-surface" : "border-t border-border-faint bg-surface",
             !flush && (rows ? "px-4 pt-0.5 pb-4" : "px-4 pt-3 pb-4"),
             // Under the title: after the chevron (48), and after a lead when there is one.
-            !flush && (!lead ? "sm:pl-12" : leadSize === "avatar" ? "sm:pl-[86px]" : "sm:pl-[72px]"),
+            !flush && (!lead ? "sm:pl-12" : leadSize === "avatar" ? "sm:pl-[86px]" : leadSize === "both" ? "sm:pl-[110px]" : "sm:pl-[72px]"),
           )}
         >
           {children}
@@ -253,8 +254,8 @@ export function AccordionItem({
             // After the padding (16), the chevron (14) and the gap (12 or 14): over the empty room in the summary.
             "absolute left-[42px] flex items-center",
             list && "sm:left-[44px]",
-            leadSize === "avatar" ? (meta ? "top-[19px]" : "top-[9px]") : "top-3.5 h-[22px]",
-            list && leadSize !== "avatar" && "sm:top-3",
+            leadSize !== "check" ? (meta ? "top-[19px]" : "top-[9px]") : "top-3.5 h-[22px]",
+            list && leadSize === "check" && "sm:top-3",
           )}
         >
           {lead}

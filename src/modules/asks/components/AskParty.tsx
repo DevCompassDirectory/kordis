@@ -8,7 +8,7 @@ import { errorText } from "~/core/data/functionError";
 import { formatMomentDate, formatShortDay, formatTime } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { TermsSummary } from "~/core/patterns/terms/TermsSummary";
-import { AccordionItem, Avatar, Button, Pill, useToast } from "~/core/ui";
+import { AccordionItem, Avatar, Button, cx, Pill, useToast } from "~/core/ui";
 import {
   type AskAnswer,
   type AskRecipient,
@@ -27,6 +27,8 @@ export interface AskShiftRow {
   key: string;
   place: Place;
   answer: ReactNode;
+  /** The open place this is about: in the light purple of a choice (O.49b). */
+  hit?: boolean;
 }
 
 /** The shifts of one party with what was said. The role stands behind the shift only when there is more than one. */
@@ -34,11 +36,15 @@ export function AskShiftList({ rows }: { rows: AskShiftRow[] }) {
   const text = useText();
   const roles = new Set(rows.map((r) => r.place.roleId)).size;
   return (
-    <ul data-ask-shifts="" className="m-0 max-w-[600px] list-none rounded-lg border border-border-subtle p-0 text-[13.5px] leading-5">
-      {rows.map(({ key, place, answer }) => (
+    <ul data-ask-shifts="" className="m-0 max-w-[600px] list-none rounded-lg border border-border-subtle p-0 text-[13.5px] leading-5 sm:grid sm:grid-cols-[minmax(0,1fr)_auto_minmax(150px,auto)] sm:gap-x-4">
+      {rows.map(({ key, place, answer, hit }) => (
         <li
           key={key}
-          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border-faint px-3 py-[9px] last:border-b-0 sm:grid-cols-[minmax(0,1fr)_112px_minmax(150px,auto)]"
+          data-hit={hit || undefined}
+          className={cx(
+            "grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border-faint px-3 py-[9px] first:rounded-t-lg last:rounded-b-lg last:border-b-0 sm:col-span-full sm:grid-cols-subgrid",
+            hit && "bg-surface-tint-strong",
+          )}
         >
           <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
             {[formatShortDay(place.day), place.shiftName, roles > 1 ? place.roleName : null].filter(Boolean).join(" · ")}
@@ -46,7 +52,7 @@ export function AskShiftList({ rows }: { rows: AskShiftRow[] }) {
           <span className="text-text-secondary tabular-nums max-sm:row-start-2">
             {text("ask.party.times", { start: formatTime(place.startsAt), end: formatTime(place.endsAt) })}
           </span>
-          <span className="flex items-center justify-end gap-1.5 text-right max-sm:row-span-2 max-sm:row-start-1 max-sm:col-start-2">{answer}</span>
+          <span className="flex items-center justify-end gap-1.5 text-right max-sm:max-w-[130px] max-sm:row-span-2 max-sm:row-start-1 max-sm:col-start-2">{answer}</span>
         </li>
       ))}
     </ul>
@@ -162,7 +168,7 @@ export function AskParty({ ask, recipient: r, placeOf, open, manager, actions, o
   );
 }
 
-function Answer({ name, answer: a, place }: { name: string; answer: AskAnswer | undefined; place: Place }) {
+export function Answer({ name, answer: a, place }: { name: string; answer: AskAnswer | undefined; place: Place }) {
   const text = useText();
   if (!a) return <span className="text-text-muted">{text("ask.party.answer.none")}</span>;
   if (a.state === "notThisTime") return <span className="text-text-secondary">{text("ask.party.answer.notThisTime")}</span>;

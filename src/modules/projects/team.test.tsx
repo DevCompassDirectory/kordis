@@ -1021,53 +1021,22 @@ describe("J16 Uitvragen in the project (U.4)", () => {
     expect(await screen.findByRole("dialog", { name: "Deze uitvraag sluiten" })).toBeTruthy();
     await user.keyboard("{Escape}");
     await user.click(screen.getByRole("button", { name: /Mensen of plekken vragen/ }));
-    expect(await screen.findByRole("dialog", { name: "Uitvragen" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Mensen of plekken vragen" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Annuleren" }));
+    expect(screen.queryByRole("heading", { name: "Mensen of plekken vragen" })).toBeNull();
   });
 
-  it("Uitvragen: the open places per day, Uitvragen opens the panel with the chosen places (U.4)", async () => {
-    const { user } = open(
-      plan([shift("s1", "2099-06-10", "Opbouw")]),
-      undefined,
-      undefined,
-      { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } },
-      "/projecten/p1/uitvragen",
-    );
-    const place = await screen.findByRole("checkbox", { name: /Stagehand/ });
-    expect(document.querySelectorAll("[data-ask-place]")).toHaveLength(1);
-    await user.click(place);
-    expect(document.querySelector("[data-ask-chosen='1']")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Uitvragen" }));
-    const panel = await screen.findByRole("dialog", { name: "Uitvragen" });
-    expect(panel.querySelectorAll("[data-ask-chosen-place]")).toHaveLength(1);
-    expect(within(panel).getByRole("textbox", { name: "Hoeveel plekken" })).toHaveProperty("value", "2");
+  it("Uitvragen without an inquiry starts in the asking, with what is open per role and the bar (O.49b)", async () => {
+    open(plan([shift("s1", "2099-06-10", "Opbouw")]), undefined, undefined, { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } }, "/projecten/p1/uitvragen");
+    expect(await screen.findByRole("heading", { name: "Mensen of plekken vragen" })).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "Nog open" })).getByText(/2 plekken zonder vraag/)).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Versturen" })).toBeDisabled();
+    expect(screen.queryByRole("button", { name: "Annuleren" })).toBeNull();
   });
 
-  it("Uitvragen: Alles selecteren picks every open place, and from six days a day folds shut with its count (3.138)", async () => {
-    const six = ["10", "11", "12", "13", "14", "15"].map((d, i) => shift(`s${i}`, `2099-06-${d}`, "Opbouw"));
-    const { user } = open(plan(six), undefined, undefined, { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } }, "/projecten/p1/uitvragen");
-    const all = await screen.findByRole("checkbox", { name: "Alles selecteren" });
-    expect(document.querySelectorAll("[data-ask-day]")).toHaveLength(6);
-    expect(document.querySelectorAll("[data-ask-place]")).toHaveLength(0);
-    await user.click(all);
-    expect(document.querySelector("[data-ask-chosen='6']")).toBeTruthy();
-    const first = document.querySelector("[data-ask-day='2099-06-10']") as HTMLElement;
-    expect(within(first).getByText("1 plek, 2 open")).toBeTruthy();
-    await user.click(within(first).getByRole("button", { name: "10-06-2099" }));
-    expect(first.querySelectorAll("[data-ask-place]")).toHaveLength(1);
-  });
-
-  it("?uitvraag=nieuw, also on the old address /team, opens the panel in Uitvragen without places", async () => {
-    open(
-      plan([shift("s1", "2099-06-10", "Opbouw")]),
-      undefined,
-      undefined,
-      { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } },
-      "/projecten/p1/team?uitvraag=nieuw",
-    );
-    const panel = await screen.findByRole("dialog", { name: "Uitvragen" });
-    expect(
-      within(panel).getByText("Je hebt alle plekken weggehaald. Kies er weer een bij Open plekken."),
-    ).toBeTruthy();
+  it("?uitvraag=nieuw, also on the old address /team, opens the asking in Uitvragen", async () => {
+    open(plan([shift("s1", "2099-06-10", "Opbouw")]), undefined, undefined, { project_asks: { inquiries: [] }, ask_network: { workers: [], suppliers: [] } }, "/projecten/p1/team?uitvraag=nieuw");
+    expect(await screen.findByRole("heading", { name: "Mensen of plekken vragen" })).toBeTruthy();
   });
 });
 

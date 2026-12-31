@@ -1513,7 +1513,7 @@ trackCta(placement: string): void;
 | Wat op je wacht en de dossiers per rol | E4.1 | `WaitingList`, `ListGroup`, `StatusChip` |
 | Het antwoord per shift: ja, nee of andere tijden, met de voorwaarden die meegaan en tot wanneer hij vasthoudt (sinds 27-12) | D4, F8 | `ChoiceGroup`, `TermsForm`, `TermsSummary`, `StatusChip`, `DeadlineRow` |
 | Wat er binnenkwam: per uitvraag een accordeon met per ontvanger de stand, Herinneren en Plekken bijvragen (sinds 27-12, was E15) | J16 | `Accordion`, `PartyLine`, `StatusChip`, `DeadlineRow` |
-| Het paneel Uitvragen: de gekozen plekken, het netwerk in een lijst met zoeken en filter, per zzp'er de shifts (`PersonLine`), per leverancier de aantallen en namen (`CrewLine`), een zzp'er met crew als Zelf en Met crew, en versturen (sinds 27-12, was E14 en het paneel Crew aanvragen) | J16 | `Modal` met `wide`, `Accordion`, `ShiftAvailability`, `NumberInput`, `FilterBar` |
+| Mensen of plekken vragen (`AskCompose`): het netwerk in een lijst met zoeken en filter (`ComposeParty`), per leverancier de aantallen en namen (`ComposeCrew`), Nog open (`OpenPlacesCard`) en Je bericht (sinds O.49b, was een venster) | J16 | `Accordion` rows met `leadSize="both"`, `NumberInput` stepper, `MultiPicker`, `Select` |
 | Akkoord in Inplannen: per plek wie voorlopig staat met zijn voorwaarden en de dagen die over zijn, wie nog meer ja zei, en de balk voor akkoord voor een keuze (`ApproveBar`, sinds 27-12) | J2 | `StatusChip`, `DeadlineRow`, `TermsSummary`, `PartyLine` |
 | De uitvraag bij de zzp'er: per dag een accordeon, per regel ja, nee of andere tijden, Ja op alles, en de botsing per shift (sinds 27-12 zonder meer projecten en zonder kan deels) | D4, F8 | `Accordion`, `ShiftLine`, `ChoiceGroup`, `TermsSummary`, `StatusChip` |
 | De kalender waarin de zzp'er blokkeert | F5 | `DateInput`, `NumberInput` |
@@ -1543,7 +1543,7 @@ De bouwstenen van Planning die op pagina's van meer modules staan (4.15 tot en m
 
 Sinds 27-12 (ARCHITECTUUR 3.135) staan het paneel Uitvragen, Wat er binnenkwam, het antwoord van de zzp'er en `ApproveBar` in een nieuwe module `modules/asks`. Het project haalt ze via `index.ts` van die module. `modules/inquiries` en het paneel Crew aanvragen gaan weg in U.8. De namen kunnen bij de bouw nog veranderen; ze staan hier naar wat ze doen.
 
-Sinds 31-12 (O.49a, ARCHITECTUUR 3.181) staat Lopend in `AskRunning`, met `AskTiles` (de vier tegels), `AskParty` (een zzp'er), `AskPartyCrew` (een leverancier), `AdjustAskDialog` en `RemoveRecipientDialog`. `AskPlacesCard` in `modules/projects` is de kaart Open plekken. `ProjectPage` geeft een tab `setBar` via de outlet: daarmee zet hij de vaste balk onderaan.
+Sinds 31-12 (O.49a, ARCHITECTUUR 3.181) staat Lopend in `AskRunning`, met `AskTiles` (de vier tegels), `AskParty` (een zzp'er), `AskPartyCrew` (een leverancier), `AdjustAskDialog` en `RemoveRecipientDialog`. Het vragen (O.49b, 3.182) staat in `AskCompose`; wat naar wie gaat, wordt geteld in `compose.ts`. `ProjectPage` geeft een tab `setBar` via de outlet: daarmee zet hij de vaste balk onderaan. `MultiPicker` in `core/ui` is een `Field` waarin je zoekt en er meer kiest: chips in het veld, de lijst zweeft eronder, Enter kiest en Backspace haalt de laatste weg.
 
 De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de linkpagina en de pagina in de app. Ze worden een keer gebouwd in hun module en door beide pagina's gebruikt. Ze staan niet in `core/patterns`, omdat ze bij een module horen.
 

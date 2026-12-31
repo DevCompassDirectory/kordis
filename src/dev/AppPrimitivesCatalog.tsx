@@ -24,6 +24,7 @@ import {
   List,
   ListGroup,
   ListRow,
+  MultiPicker,
   Select,
   SidePanel,
   SplitButton,
@@ -426,6 +427,7 @@ export function AppPrimitivesCatalog() {
           />
           <span className="text-[14px] text-text-secondary">Gekozen: {period}</span>
         </div>
+        <NamesPicker />
         <FormLayout columns={2}>
           <Field label="Rol">
             <Select
@@ -646,5 +648,26 @@ export function AppPrimitivesCatalog() {
         </SystemFrame>
       </Section>
     </ToastProvider>
+  );
+}
+
+function NamesPicker() {
+  const [value, setValue] = useState(["a"]);
+  return (
+    <Field label="Namen die je graag ziet">
+      <MultiPicker
+        name="names"
+        value={value}
+        onChange={setValue}
+        options={[
+          { value: "a", label: "Anna Bakker", note: "Vrij op 2 van 2" },
+          { value: "t", label: "Tom Smit", note: "Bezet op 2 van 2" },
+          { value: "r", label: "Ruben Kok" },
+        ]}
+        placeholder="Zoek een naam"
+        noneText="Niemand met die naam."
+        allText="Je hebt iedereen al gekozen."
+      />
+    </Field>
   );
 }

@@ -797,3 +797,20 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+
+-- O.49b (0121): de prijs ook voor de projectleider, en een afspraak die niet voor de rol geldt.
+do $$
+declare
+  fixes text[][] := array[
+    ['ask_worker_agreements(uuid, uuid, date, boolean)', 'case when p_manager then t.rate_cents end', 't.rate_cents'],
+    ['ask_worker_agreements(uuid, uuid, date, boolean)', 'and agreement_covers(s.id, array[pr.id])', ''],
+    ['ask_network(uuid, uuid[])', 'and b.state in (''sent'', ''accepted'')', 'and false']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

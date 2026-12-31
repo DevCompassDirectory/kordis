@@ -7252,6 +7252,15 @@ export type Database = {
         Args: { p_org: string; p_profile: string; p_shift: string }
         Returns: string
       }
+      ask_worker_agreements: {
+        Args: {
+          p_connection: string
+          p_day: string
+          p_manager: boolean
+          p_project: string
+        }
+        Returns: Json
+      }
       assign_crew_member: {
         Args: {
           p_actor: string

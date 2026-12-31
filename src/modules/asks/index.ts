@@ -1,6 +1,7 @@
 // The step Uitvragen of a project (J16): what another module may use.
-export { AskPanel } from "./components/AskPanel";
-export type { AskPanelProps } from "./components/AskPanel";
+export { AskCompose } from "./components/AskCompose";
+export type { AskComposeProps } from "./components/AskCompose";
+export { OpenPlacesCard } from "./components/OpenPlacesCard";
 export { AskRunning } from "./components/AskRunning";
 export type { AskRunningProps } from "./components/AskRunning";
 export {

@@ -57,6 +57,8 @@ export type { EmptyStateProps } from "./EmptyState";
 export { ErrorState } from "./ErrorState";
 export type { ErrorStateProps } from "./ErrorState";
 export { Modal, useInModal } from "./Modal";
+export { MultiPicker } from "./MultiPicker";
+export type { MultiPickerProps } from "./MultiPicker";
 export { ModalList } from "./ModalList";
 export type { ModalListProps } from "./ModalList";
 export { SidePanel } from "./SidePanel";

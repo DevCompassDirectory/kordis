@@ -28,7 +28,7 @@ Kordis vult niets zelf in, zet niemand bovenaan en kiest niemand voor de planner
 
 ## 3. Wat erop staat
 
-Sinds 31-12 (O.49a, ARCHITECTUUR 3.181) toont de pagina **Lopend** zodra er een verstuurde uitvraag is, zoals `docs/ontwerp/proef/bedrijf/project-uitvragen.html`. Zonder uitvraag staat er de kaart Open plekken (3.2). Een uitvraag in concept staat in beide gevallen als regel bovenaan, met Verder en Weggooien.
+Sinds 31-12 (O.49a, ARCHITECTUUR 3.181) toont de pagina **Lopend** zodra er een verstuurde uitvraag is, zoals `docs/ontwerp/proef/bedrijf/project-uitvragen.html`. Zonder uitvraag staat er meteen Mensen of plekken vragen (3.2 en 4). Een uitvraag in concept staat in beide gevallen als regel bovenaan, met Verder en Weggooien.
 
 ### 3.1 Lopend
 
@@ -41,55 +41,47 @@ Sinds 31-12 (O.49a, ARCHITECTUUR 3.181) toont de pagina **Lopend** zodra er een 
 
 **Uitvraag sluiten** staat in Meer van het project: wie nog niet antwoordde, kan dan niet meer antwoorden; wat er al is, blijft.
 
-### 3.2 Open plekken, zonder uitvraag
+### 3.2 Zonder uitvraag
 
-Een kaart. Bovenaan Alles selecteren. Per dag een kop om de dag in en uit te klappen, met een vakje voor de hele dag. Tot vijf dagen staan ze eerst open, daarboven dicht (ARCHITECTUUR 3.138). Eronder per shift en rol een regel met een vakje en hoeveel er open zijn. Een rol die op een dag nodig is maar nog geen shift heeft, staat als Hele dag. Onderaan hoeveel plekken je koos, Keuze wissen en Uitvragen. Geen open plek meer: Er is geen open plek. Dit wordt in O.49b de weergave Vragen.
+Dan begint de pagina in het vragen (4). Wie niet mag vragen, ziet alleen de kaart Nog open.
 
-## 4. Het paneel Uitvragen
+## 4. Mensen of plekken vragen
 
-Uitvragen opent een breed venster (Modal, `wide`). Op een telefoon is het een vel over het hele scherm. Het venster heeft drie delen onder elkaar en een vaste balk onderaan.
+Sinds 31-12 (O.49b, ARCHITECTUUR 3.182) een weergave van de pagina, geen venster. Je komt er zonder uitvraag meteen, met de knop + Mensen of plekken vragen, met Vragen bij een open plek, en met Verder bij een concept. `?uitvraag=nieuw` opent hem ook.
 
-### 4.1 De gekozen plekken
+### 4.1 Vanaf een open plek
 
-Per dag en shift de rol en hoeveel plekken je zoekt. Het aantal is aan te passen, ten hoogste wat er open is. Een plek weghalen kan hier. Een Hele dag-regel heeft geen tijden: het is een dag met een rol, zoals in een dagregel van nu (DATABASE 16.3). Een leverancier vraag je alleen op een shift.
+Bovenaan staat voor welke plek je vraagt. Je ziet alleen wie die rol doet, open, met die plek gemarkeerd. **Iedereen tonen** haalt dat weg.
 
 ### 4.2 Wie vraag je
 
-Je hele netwerk in een lijst, op naam, met bovenaan:
+Je hele netwerk in een lijst, op naam. Bovenaan een filter (Iedereen, per rol, Met mensen) en zoeken. Onderaan Kies iedereen in deze lijst. Wat je kiest, blijft gekozen als je zoekt of filtert. Per persoon een rij met een vakje, die je openklapt.
 
-- **zoeken** op naam;
-- **een filter op rol**: wie die rol doet, of crew in die rol heeft;
-- **Alleen wie op alle gekozen shifts kan**;
-- **Kies iedereen in deze lijst**, op wat er na zoeken en filteren staat.
+**Een zzp'er.**
+- Dicht: zijn rollen, of er een vaste afspraak is met de prijs (alleen eigenaar en planner) of dat hij voorwaarden geeft bij zijn antwoord, en Vrij op of Bezet op {n} van {m}.
+- Open: alleen de shifts van zijn rol, met Vrij, Bezet, Vastgehouden voor een ander of Geen agenda, en een vakje. Is zijn rol niet bekend, dan alle shifts.
+- Kies je hem, dan staan de shifts aan waarop hij kan. Kan hij op geen enkele, dan alle.
+- Een botsing zegt nooit waarom en nooit bij wie. Vragen kan toch.
 
-Per partij een regel die je openklapt. Dicht staat er de naam, of het een zzp'er is, iemand met crew of allebei, en in een woord hoe het met zijn beschikbaarheid staat: Kan op alles, Kan op {n} van {m}, of Kan niet. Met een vakje om hem te kiezen.
+**Iemand met mensen.**
+- Per shift een min en plus: hoeveel mensen, tot wat er open is, ten hoogste 100. Kies je hem, dan staat er overal 1.
+- Bij twee of meer shifts In een keer: Alle shifts of een soort shift, een aantal en Invullen.
+- Heeft hij zijn crew voor jou zichtbaar gezet (J10), dan zoek je bij Namen die je graag ziet. Een naam telt mee in het aantal; hij kiest zelf wie er komt. Zonder zichtbaarheid zie je alleen de aantallen.
 
-**Een zzp'er, open.**
-- Per gekozen shift of hij kan: vrij, bezet, of vastgehouden voor een ander. Een botsing zegt nooit waarom en nooit bij wie.
-- Per shift een vakje. Standaard staan de shifts aan waarop hij kan; je zet er een aan of uit.
-- Of hij een vaste afspraak met je heeft, en of hij al op dit project staat. Staat hij er al op, dan staan die shifts uit en zegt de regel dat.
+**Een zzp'er met mensen** staat er een keer, met twee delen: Zelf en Met mensen. Het vakje kiest hem zelf.
 
-**Iemand met crew, open.**
-- Per rol en per dag hoeveel van zijn crew beschikbaar is.
-- Per gekozen regel een getal: hoeveel je van hem wilt, 0 tot het aantal plekken van die regel, ten hoogste 100.
-- Heeft hij zijn crew voor jou zichtbaar gezet (J10), dan staan daaronder de namen met per shift hun beschikbaarheid. Een zzp'er in zijn crew staat er alleen als hij zelf instemde met delen (J13). Je kunt een naam aanwijzen als voorkeur; die telt mee in het getal. De leverancier bevestigt een voorkeur of zet er een ander op.
-- Zonder zichtbaarheid zie je alleen de aantallen. Wie er komt, regelt de leverancier.
+**Al gevraagd.** Wie al gevraagd is, krijgt dat label. Bij zijn shifts staat zijn antwoord, en je kunt alleen kiezen wat nieuw is. Wie al op dit project staat, kun je hier niet vragen: meer shifts geef je in Inplannen.
 
-**Een zzp'er die ook crew levert** staat er een keer. Open heeft hij twee delen: Zelf, als zzp'er, en Met crew, als leverancier. Je kunt beide kiezen.
+### 4.3 Nog open, Je bericht en versturen
 
-Een lijst van 100 mensen moet zonder haperen werken. Open staat steeds een regel tegelijk niet vast: je kunt er meer openklappen. Wat je kiest, blijft gekozen als je zoekt of filtert.
+- **Nog open:** per rol hoeveel plekken nog zonder vraag zijn, of genoeg gevraagd.
+- **Je bericht:** Bericht bij deze vraag, niet verplicht, tot 2000 tekens, en Graag antwoord voor. Standaard over drie dagen, niet later dan de eerste gekozen dag. Loopt er al een uitvraag, dan staan het bericht en de dag van die uitvraag er. Verander je ze, dan geldt dat voor de hele uitvraag en krijgt wie nog niet antwoordde een melding.
+- **Opslaan als concept** staat onder het bericht.
+- **De balk onderaan:** de namen, hoeveel shifts en mensen, Annuleren en Versturen naar {n}.
 
-### 4.3 Versturen
+Versturen maakt een uitvraag. Elke zzp'er krijgt een mail met zijn link (D4) en een melding; iemand met mensen krijgt zijn aanvraag (J12) met een mail en een melding. Daarna staat de pagina in Lopend.
 
-- **Een bericht** aan iedereen, niet verplicht, tot 2000 tekens.
-- **Ik koppel terug voor**: de dag waarvoor je antwoord wilt. Standaard over drie dagen, niet later dan de eerste gekozen dag. Een ja geldt zo lang als de zzp'er zelf vasthoudt (5), niet tot deze dag.
-- **De balk onderaan:** hoeveel mensen en hoeveel leveranciers je vraagt, voor hoeveel plekken, met Opslaan als concept en Versturen.
-
-Versturen maakt een uitvraag. Elke zzp'er krijgt een mail met zijn link (D4) en een melding; een leverancier krijgt zijn aanvraag (J12) met een mail en een melding. Het venster sluit en Wat er binnenkwam toont de nieuwe uitvraag.
-
-**Met crew, in een keer (28-12).** Boven de plekken van iemand met crew staat Voor welke plekken (Alle plekken, bij een zzp'er met crew Waar {naam} zelf niet kan, of een rol op een soort shift zoals Opbouw), Hoeveel per plek en Invullen. Waar minder plekken open zijn, komt het aantal dat kan; per plek pas je het daarna nog aan.
-
-**Eén uitvraag per project (28-12, ARCHITECTUUR 3.142).** Staat er al een open uitvraag, dan komt Versturen daarbij en is er geen tweede. Boven de knoppen staat dan Dit komt bij de uitvraag van {datum}, en het bericht en de terugkoppeldag vallen weg: die van de open uitvraag blijven. Nieuwe plekken komen erbij, een regel die er al is krijgt het hogere aantal. Wie al gevraagd is, krijgt alleen de shifts die nieuw voor hem zijn (mail.ask.changed, zonder nieuwe link); wie nieuw is krijgt zijn link; een leverancier met een aanvraag erin krijgt de plekken in die aanvraag. Na Sluiten begint Versturen een nieuwe uitvraag. Een uitvraag waaruit iedereen is gehaald, zonder een crewaanvraag die nog loopt, staat niet in Lopend en telt niet mee; Versturen begint dan een nieuwe (28-12, ARCHITECTUUR 3.144).
+**Eén uitvraag per project (ARCHITECTUUR 3.142).** Loopt er al een uitvraag, dan komt Versturen daarbij. Nieuwe plekken komen erbij, een regel die er al is krijgt het hogere aantal. Wie al gevraagd is, krijgt alleen de shifts die nieuw voor hem zijn (mail.ask.changed, zonder nieuwe link); een leverancier met een aanvraag erin krijgt de plekken in die aanvraag. Na Sluiten begint Versturen een nieuwe uitvraag. Een uitvraag waaruit iedereen is gehaald, zonder een crewaanvraag die nog loopt, telt niet mee (ARCHITECTUUR 3.144).
 
 ## 5. Hoe lang een ja geldt
 
