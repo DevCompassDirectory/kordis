@@ -21,7 +21,6 @@ const labels = (p: ActiveParty) => buildNavigation(p).map((item) => [item.group,
 const everyone = [
   ["everyone", "Berichten"],
   ["everyone", "Te ondertekenen"],
-  ["footer", "Instellingen"],
 ] as const;
 
 describe("the navigation per kind of company (O.38, COMPONENTS 5.4)", () => {
@@ -63,7 +62,7 @@ describe("the navigation per kind of company (O.38, COMPONENTS 5.4)", () => {
   it("follows the role (E00 1)", () => {
     const work = (role: ActiveParty["role"]) =>
       labels(party({ role }))
-        .filter(([g]) => g !== "everyone" && g !== "footer")
+        .filter(([g]) => g !== "everyone")
         .map(([, l]) => l);
     expect(work("planner")).toEqual(["Startpunt", "Projecten", "Planbord", "Agenda", "Netwerk", "Dossiers"]);
     expect(work("project_lead")).toEqual(["Startpunt", "Projecten", "Agenda", "Netwerk", "Dossiers"]);
@@ -99,7 +98,6 @@ describe("the navigation per kind of company (O.38, COMPONENTS 5.4)", () => {
       "everyone",
       "everyone",
       "everyone",
-      "footer",
     ]);
     expect(visibleNavigation(party({ crewSupplySince: since })).map((i) => i.route)).toContain("crewRequests");
   });
@@ -128,11 +126,9 @@ describe("the navigation per kind of company (O.38, COMPONENTS 5.4)", () => {
       "passport",
       "messages",
       "signing",
-      "settings",
     ]);
     for (const p of [party({}), party({ kind: "sole_trader", canHostProjects: true })]) {
-      expect(buildNavigation(p).some((i) => i.route === "inquiries" || i.route === "notifications")).toBe(false);
-      expect(buildNavigation(p).at(-1)?.route).toBe("settings");
+      expect(buildNavigation(p).some((i) => i.route === "inquiries" || i.route === "notifications" || i.route === "settings")).toBe(false);
     }
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("clients");
     expect(visibleNavigation(party({ kind: "sole_trader" })).map((i) => i.route)).toContain("myInquiries");

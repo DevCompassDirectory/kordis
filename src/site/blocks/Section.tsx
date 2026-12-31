@@ -99,23 +99,6 @@ function Example({ media, tint, board, caption }: { media: ReactNode; tint: "lil
   );
 }
 
-/** A column of roles: E puts three or four next to each other with lines between them (a-roles). */
-export function SectionColumn({ children }: { children: ReactNode }) {
-  return (
-    <article
-      data-section-column=""
-      className={cx(
-        "border-t border-border-subtle pt-7 pb-2 first:border-t-0",
-        "sm:[&:nth-child(2)]:border-t-0 sm:[&:nth-child(odd)]:mr-[26px] sm:[&:nth-child(odd)]:border-r sm:[&:nth-child(odd)]:pr-[26px]",
-        "lg:border-t-0 lg:mr-[26px] lg:border-r lg:pr-[26px] lg:last:mr-0 lg:last:border-r-0 lg:last:pr-0",
-        "[&_p]:m-0 [&_p]:text-[15.5px] [&_p]:leading-[1.6] [&_p]:text-text-secondary [&_svg]:mb-[18px] [&_svg]:size-6 [&_svg]:text-interactive",
-      )}
-    >
-      {children}
-    </article>
-  );
-}
-
 /** The build of a section of E, or null for an old build. */
 function eInner(props: SectionProps): ReactNode {
   const { layout, title, lead, media, actions, children, below, note, titleLines } = props;

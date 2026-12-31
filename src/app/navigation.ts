@@ -20,8 +20,7 @@ export type NavIcon =
   | "messages"
   | "signing"
   | "notifications"
-  | "terms"
-  | "settings";
+  | "terms";
 
 export interface NavItem {
   route: RouteKey;
@@ -29,9 +28,10 @@ export interface NavItem {
   icon: NavIcon;
   /**
    * Where it stands in the rail (O.38, COMPONENTS 5.4): home without a heading, then Plannen and Mensen for a
-   * company, Werk and Inhuren for a sole trader, Mijn mensen, Voor jou, and Instellingen at the bottom.
+   * company, Werk and Inhuren for a sole trader, Mijn mensen, and Voor jou. Instellingen is in the menu
+   * under your name (Pascal, 31-12).
    */
-  group: "home" | "plan" | "people" | "work" | "hire" | "mine" | "everyone" | "footer";
+  group: "home" | "plan" | "people" | "work" | "hire" | "mine" | "everyone";
   counter?: "messages" | "signatures" | "notifications" | "dossiers_open" | "inquiries_open";
   permission?: PermissionKey;
 }
@@ -57,7 +57,6 @@ const passport = item("passport", "passport", "everyone");
 // Berichten for everyone, before Te ondertekenen (J8 2); the number counts conversations with something unread.
 // Meldingen is behind the bell in the top bar (O.38), not in the menu.
 const inbox = [item("messages", "messages", "everyone", { counter: "messages" }), item("signing", "signing", "everyone", { counter: "signatures" })];
-const footer = [item("settings", "settings", "footer")];
 // Mijn mensen (O.38, before Crew leveren; COMPONENTS 5.4, H4 10): its own group, for owner and planner of whoever
 // turned crew on. It stays once it was on (crewSupplySince); the pages say when it is off. Aanvragen goes into
 // Uitvragen with the pages of crew in Deel E; until then it stands here.
@@ -88,7 +87,7 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
   const crew = party.crewSupplySince ? crewGroup : [];
   // Mijn mensen stands before Voor jou.
   const at = parts.findIndex((nav) => nav.group === "everyone");
-  return [...parts.slice(0, at), ...crew, ...parts.slice(at), ...footer].filter(
+  return [...parts.slice(0, at), ...crew, ...parts.slice(at)].filter(
     (nav) => !nav.permission || hasPermission(party.role, nav.permission, { isProjectLead: true }),
   );
 }
@@ -99,7 +98,6 @@ export function buildNavigation(party: ActiveParty): NavItem[] {
  */
 export const builtPages: ReadonlySet<RouteKey> = new Set<RouteKey>([
   "start",
-  "settings",
   "passport",
   "projects",
   "network",

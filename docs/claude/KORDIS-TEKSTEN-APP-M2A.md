@@ -290,7 +290,6 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `roles.row.open` | Openen |
 | `roles.empty.title` | Welke rollen heb je nodig? |
 | `roles.empty.body` | Een rol is de naam die jullie aan het werk geven, met de certificaten die je ervoor vraagt. Je beantwoordt per rol een keer hoe het werk loopt, en niet per persoon opnieuw. |
-| `roles.empty.short` | Huur je maar een iemand in? Kies dan Persoon inhuren. De rol maak je in dezelfde stap. |
 | `roles.delete` | Rol verwijderen |
 | `roles.delete.title` | Rol {name} verwijderen |
 | `roles.delete.body` | De rol verdwijnt van dit project, met de documenten die alleen voor deze rol zijn. |
@@ -306,7 +305,6 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `role.summary.headcount_one` | {count} persoon |
 | `role.summary.headcount_other` | {count} mensen |
 | `role.edit.title` | De rol wijzigen |
-| `role.part1` | De rol |
 | `role.name` | Naam |
 | `role.name.hint` | Zoals jullie hem noemen. |
 | `role.headcount` | Aantal mensen |
@@ -404,7 +402,6 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `network.row.unavailable` | Niet beschikbaar |
 | `network.available.note` | Beschikbaar betekent dat je iemand kunt vragen. Het betekent niet dat hij ja zegt. Wie niets heeft ingevuld, telt als beschikbaar. |
 | `network.certificate.note` | Je ziet alleen wie zijn paspoort met jullie deelt. {count} mensen delen niet en staan er daarom niet bij. |
-| `network.select.inquiry` | Uitvraag sturen aan {count} mensen |
 | `network.group.add` | Groep maken |
 | `network.group.name` | Naam van de groep |
 | `network.group.note` | Een groep is voor jullie zelf. De persoon ziet niet in welke groep hij staat. |
@@ -424,7 +421,6 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `network.filter.all` | Iedereen |
 | `network.filter.anyCertificate` | Alle certificaten |
 | `network.row.expiring` | Een certificaat verloopt binnenkort |
-| `network.row.invited` | Uitgenodigd op {date} |
 | `network.row.ended` | Beeindigd op {date} |
 | `network.pending.accept` | Accepteren |
 | `network.pending.decline` | Dit is niet voor ons |
@@ -433,7 +429,6 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `network.group.saved` | De groep {name} is gemaakt. |
 | `network.group.exists` | Er is al een groep met deze naam. |
 | `network.lead.note` | Je ziet de mensen op je eigen projecten. |
-| `network.filtered.empty` | Niemand in je netwerk past bij dit filter. |
 | `network.col.name` | Naam |
 | `network.col.passport` | Paspoort |
 | `network.col.agreement` | Afspraak |
@@ -447,7 +442,6 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 |---|---|
 | `person.since` | In je netwerk sinds {date} |
 | `person.hire` | Inhuren |
-| `person.inquire` | Uitvragen |
 | `person.agreements.title` | Vaste afspraken |
 | `person.agreements.add` | Afspraak invullen |
 | `person.agreements.addAnother` | Nog een afspraak |
@@ -458,8 +452,6 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `person.availability.title` | Beschikbaarheid |
 | `person.jobs.title` | Klussen bij jullie |
 | `person.jobs.empty` | Nog geen klussen. |
-| `person.inquiries.title` | Uitvragen |
-| `person.inquiries.empty` | Nog geen uitvragen. |
 | `person.groups.title` | Groepen |
 | `person.pending.body` | {name} heeft de uitnodiging nog niet geaccepteerd. |
 | `person.pending.remind` | Herinner |
@@ -469,15 +461,12 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `person.end.body` | Je kunt {name} niet meer inhuren of uitvragen, en je ziet zijn paspoort niet meer. Klussen en dossiers blijven te lezen. |
 | `person.end.done` | De relatie met {name} is beeindigd. |
 | `person.ended.notice` | Deze relatie is beeindigd door {name} op {date}. |
-| `person.email` | E-mailadres |
-| `person.phone` | Telefoonnummer |
 | `person.passport.certificates` | Certificaten |
 | `person.passport.certificates.none` | Nog geen certificaten. |
 | `person.passport.insurances` | Verzekeringen |
 | `person.passport.insurances.none` | Nog geen verzekeringen. |
 | `person.passport.intake.valid` | De intake is geldig. |
 | `person.passport.intake.missing` | Er is geen geldige intake. |
-| `person.groups.none` | In geen groep. |
 | `person.groups.edit` | Groepen kiezen |
 | `person.groups.saved` | De groepen zijn bijgewerkt. |
 | `person.groups.member` | Staat in |
@@ -500,7 +489,6 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `clients.earlier` | Eerder |
 | `clients.empty.title` | Nog geen opdrachtgevers |
 | `clients.empty.body` | Stuur je voorwaarden naar een opdrachtgever, of wacht tot een opdrachtgever jou uitnodigt. Daarna staan jullie in elkaars netwerk. |
-| `clients.empty.noTerms` | Leg eerst je voorwaarden vast. Dan heb je iets om aan te bieden. |
 | `clients.agreements.empty` | Stel een afspraak voor: kies een set uit Mijn voorwaarden, of vul zelf in wat jullie hebben besproken. |
 | `clients.invite.title` | Opdrachtgever uitnodigen |
 | `clients.invite.email` | E-mailadres van het bedrijf |
@@ -513,7 +501,6 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `client.propose` | Een nieuwe afspraak voorstellen |
 | `client.sharing.title` | Mijn paspoort delen met {orgName} |
 | `client.jobs.title` | Klussen bij {orgName} |
-| `client.jobs.all` | Alle klussen |
 | `client.end` | De relatie beeindigen |
 | `client.end.title` | De relatie met {orgName} beeindigen |
 | `client.end.body` | {orgName} kan je niet meer uitvragen of uitnodigen en ziet je paspoort niet meer. Wat is vastgelegd, blijft voor jullie allebei te lezen. |
@@ -555,7 +542,6 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `intro.decline.worker` | Niet nu |
 | `intro.decline.company` | Dit is niet voor ons |
 | `intro.declined` | De uitnodiging is vervallen. De afzender krijgt een bericht. |
-| `intro.pilot` | Kordis werkt nu met uitgenodigde bedrijven. Wil je meedoen, meld je dan aan als pilot. |
 | `intro.company.titlePlain` | {name} wil met jullie kennismaken in Kordis |
 | `intro.company.meansPlain` | Na het accepteren staan jullie in elkaars netwerk. Jullie kunnen {name} dan uitvragen en klussen sturen. |
 | `intro.company.by` | {name} van {orgName} stuurde deze uitnodiging. |
@@ -608,8 +594,6 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `agreement.end.title` | Afspraak {name} beeindigen |
 | `agreement.end.body` | De afspraak geldt niet meer voor nieuwe klussen. Lopende klussen houden hun afspraak. |
 | `agreement.end.done` | De afspraak is beeindigd. |
-| `agreement.open` | Bekijk de hele afspraak |
-| `agreement.document` | Het getekende document |
 | `agreement.replaces` | Vervangt {name} |
 | `agreement.roles` | Voor welke rollen |
 | `agreement.roles.hint` | Kies je niets, dan geldt de afspraak voor alle rollen. Voor een andere rol geeft de zzp'er zijn voorwaarden zoals zonder afspraak. |
@@ -627,7 +611,6 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `agreement.turn` | Het voorstel is intussen veranderd. Bekijk het opnieuw. |
 | `agreement.declined.on` | Afgewezen op {date} |
 | `agreement.ended.on` | Beeindigd op {date} |
-| `agreement.earlier` | Eerdere afspraken |
 | `agreement.decline.title` | Het voorstel van {name} afwijzen? |
 | `agreement.decline.body` | Het voorstel stopt hier. Willen jullie later toch iets afspreken, dan begin je een nieuwe afspraak. |
 
@@ -649,12 +632,10 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.who.intake.missing` | Nog geen geldige intake |
 | `hire.role.title` | De rol |
 | `hire.role.choose` | Kies een of meer rollen |
-| `hire.role.new` | Een nieuwe rol |
 | `hire.role.new.hint` | Een naam is genoeg. De eisen en de vragen kunnen daarna. |
 | `hire.role.days` | Andere dagen dan de rol |
 | `hire.role.certificates` | Wat jullie voor deze rollen vragen |
 | `hire.role.certificates.unknown` | Wat {name} heeft, zie je nadat hij accepteert. |
-| `hire.role.legal` | Voor dit werk zegt de wet iets over inhuren. |
 | `hire.terms.title` | De afspraken |
 | `hire.terms.standing` | Jullie vaste afspraak {name} |
 | `hire.terms.choose` | Welke afspraak geldt voor deze klus? |
@@ -675,8 +656,6 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.send.done` | De uitnodiging is verstuurd naar {name}. |
 | `hire.send.failed` | Het versturen is niet gelukt. De klus staat als concept, alles is bewaard. |
 | `hire.draft.saved` | De klus is bewaard als concept. |
-| `hire.fast.title` | De snelle route kan |
-| `hire.fast.body` | Je rondt nu af en legt vast. {name} accepteert en tekent daarna in een bezoek. |
 | `hire.fast.submit` | Afronden en versturen |
 | `hire.fast.why` | Waarom kan de snelle route niet? |
 | `hire.fast.blocker.noAgreement` | Er is geen getekende vaste afspraak. |
@@ -684,8 +663,6 @@ Deze teksten staan aan beide kanten: op E12 en op F9.
 | `hire.fast.blocker.intake` | De intake van {name} is verlopen of ontbreekt. |
 | `hire.fast.blocker.certificate` | Een vereist certificaat ontbreekt of is verlopen. |
 | `hire.fast.blocker.gap` | De laatste klus bij jullie is meer dan {months} maanden geleden. |
-| `hire.proposal.title` | {name} stelt andere afspraken voor |
-| `hire.proposal.note` | Toelichting van {name} |
 
 ### Bij het bouwen erbij (2.6)
 

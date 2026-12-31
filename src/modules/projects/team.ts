@@ -251,42 +251,6 @@ export function gridRows(planning: Planning, crew?: CrewRequests): GridRow[] {
   return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name, "nl"));
 }
 
-/** Overzicht (J3): per day and role what is needed against who stands, with the clashes. */
-export interface OverviewRow {
-  day: string;
-  roleId: string;
-  needed: number;
-  planned: number;
-  clashes: number;
-}
-
-export function overviewRows(planning: Planning): OverviewRow[] {
-  const rows = new Map<string, OverviewRow>();
-  for (const shift of planning.shifts) {
-    for (const need of shift.needs) {
-      const key = `${shift.day}|${need.roleId}`;
-      const row = rows.get(key) ?? {
-        day: shift.day,
-        roleId: need.roleId,
-        needed: 0,
-        planned: 0,
-        clashes: 0,
-      };
-      const people = teamPeople(shift).filter((p) => p.roleId === need.roleId);
-      const counted = shiftCount({ ...shift, needs: [need] });
-      row.needed += need.count;
-      row.planned += counted.filled + counted.over;
-      row.clashes += people.filter(
-        (p) => p.clash !== null && p.kind !== "crew",
-      ).length;
-      rows.set(key, row);
-    }
-  }
-  return [...rows.values()].sort((a, b) =>
-    a.day === b.day ? 0 : a.day < b.day ? -1 : 1,
-  );
-}
-
 // ---------------------------------------------------------------- who can go on the places (the panel Wie)
 
 export type Availability = "can" | "busy" | "unknown";
@@ -606,26 +570,6 @@ export function crewGroups(crew: CrewRequests | undefined): CrewGroup[] {
     .sort((a, b) => a.supplierName.localeCompare(b.supplierName, "nl"));
 }
 
-/** Bekijk namen (J2 4): per name of a request only whether a required certificate is missing. */
-export function crewNames(
-  crew: CrewRequests | undefined,
-  requestId: string,
-): Array<{ name: string; missing: boolean }> {
-  const names = new Map<string, boolean>();
-  for (const slot of crew?.slots ?? []) {
-    if (
-      slot.requestId !== requestId ||
-      slot.name === null ||
-      slot.state === "requested"
-    )
-      continue;
-    names.set(slot.name, (names.get(slot.name) ?? false) || slot.missing);
-  }
-  return [...names.entries()]
-    .map(([name, missing]) => ({ name, missing }))
-    .sort((a, b) => a.name.localeCompare(b.name, "nl"));
-}
-
 /** What a person on a place waits on before he is confirmed (3.139); waitingDossier alone is a dossier. */
 export function waitOf(person: Pick<TeamPerson, "waiting" | "waitingDossier">): "dossier" | "signature" | null {
   if (person.waiting === "dossier" || person.waiting === "signature") return person.waiting;
@@ -738,11 +682,6 @@ export function placeBreakdown(planning: Planning): PlaceBreakdown {
     }
   }
   return { total, filled, accepted: filled - crew, crew, asked, open };
-}
-
-/** How someone comes on a place, the line under his name (J2 3). The company never learns whether crew is employed. */
-export function personHow(person: TeamPerson): "employee" | "booking" | "crew" {
-  return person.kind;
 }
 
 /** A day and a role with open places: one place per shift of that role on that day. Wie kan er nog picks from these. */

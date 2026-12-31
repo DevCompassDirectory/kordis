@@ -1,6 +1,6 @@
 // Who is signed in (ARCHITECTUUR 3.36). One store for the whole app, fed by Supabase, so a session that
 // ends in another tab or expires counts everywhere at once. The site never imports this file (eslint).
-import { useCallback, useSyncExternalStore } from "react";
+import { useSyncExternalStore } from "react";
 import { callFunction, type FunctionResult } from "~/core/data/callFunction";
 import { getSupabase, type KordisClient } from "~/core/data/supabase";
 
@@ -101,11 +101,6 @@ async function confirmSession(): Promise<void> {
   } catch {
     // Offline or no answer: the session stays, the page shows its own error.
   }
-}
-
-/** callWithSession as a hook. */
-export function useCallFunction() {
-  return useCallback(<T = unknown>(name: string, body: unknown): Promise<FunctionResult<T>> => callWithSession<T>(name, body), []);
 }
 
 /** For a test: forget the store, so the next subscriber starts again with the client of that test. */

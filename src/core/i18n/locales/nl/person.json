@@ -1,7 +1,6 @@
 {
   "since": "In je netwerk sinds {date}",
   "hire": "Inhuren",
-  "inquire": "Uitvragen",
   "agreements.title": "Vaste afspraken",
   "agreements.add": "Afspraak invullen",
   "agreements.addAnother": "Nog een afspraak",
@@ -12,8 +11,6 @@
   "availability.title": "Beschikbaarheid",
   "jobs.title": "Klussen bij jullie",
   "jobs.empty": "Nog geen klussen.",
-  "inquiries.title": "Uitvragen",
-  "inquiries.empty": "Nog geen uitvragen.",
   "groups.title": "Groepen",
   "pending.body": "{name} heeft de uitnodiging nog niet geaccepteerd.",
   "pending.remind": "Herinner",
@@ -23,15 +20,12 @@
   "end.body": "Je kunt {name} niet meer inhuren of uitvragen, en je ziet zijn paspoort niet meer. Klussen en dossiers blijven te lezen.",
   "end.done": "De relatie met {name} is beeindigd.",
   "ended.notice": "Deze relatie is beeindigd door {name} op {date}.",
-  "email": "E-mailadres",
-  "phone": "Telefoonnummer",
   "passport.certificates": "Certificaten",
   "passport.certificates.none": "Nog geen certificaten.",
   "passport.insurances": "Verzekeringen",
   "passport.insurances.none": "Nog geen verzekeringen.",
   "passport.intake.valid": "De intake is geldig.",
   "passport.intake.missing": "Er is geen geldige intake.",
-  "groups.none": "In geen groep.",
   "groups.edit": "Groepen kiezen",
   "groups.saved": "De groepen zijn bijgewerkt.",
   "pending.reminded": "De uitnodiging is opnieuw verstuurd naar {email}.",
@@ -63,8 +57,5 @@
   "reviews.all": "Naar Terugblik",
   "passport.reviews.title": "Terugblik van andere opdrachtgevers",
   "passport.reviews.note": "{name} toont dit op zijn paspoort. Je ziet niet van welke opdrachtgever het is, en niet het project of de datum.",
-  "passport.reviews.empty": "Nog niets van andere opdrachtgevers.",
-  "plan.done_one": "{name} is uitgenodigd voor {count} shift op {project}. De plek staat in Inplannen op Uitgenodigd.",
-  "plan.done_other": "{name} is uitgenodigd voor {count} shifts op {project}. De plekken staan in Inplannen op Uitgenodigd.",
-  "plan.done.link": "Naar Inplannen van {project}"
+  "passport.reviews.empty": "Nog niets van andere opdrachtgevers."
 }

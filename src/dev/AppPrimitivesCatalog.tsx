@@ -625,9 +625,6 @@ export function AppPrimitivesCatalog() {
         <SystemFrame>
           <Forbidden startHref="/start" reason={{ kind: "hiring", modulesHref: "/start" }} />
         </SystemFrame>
-        <SystemFrame>
-          <Forbidden startHref="/start" reason={{ kind: "module", moduleName: "Planning", modulesHref: "/start" }} />
-        </SystemFrame>
       </Section>
 
       <Section title="LineChart en FillTrack (T4, het bezoek)">

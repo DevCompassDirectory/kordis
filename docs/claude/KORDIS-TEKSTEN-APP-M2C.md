@@ -47,7 +47,6 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `projectDocs.form.later` | Wie er later bij komt, krijgt hem ook. |
 | `projectDocs.form.submit` | Document toevoegen |
 | `projectDocs.added` | Het document is toegevoegd. {count} mensen hebben een verzoek om te tekenen gekregen. |
-| `projectDocs.locked` | Op dit document loopt een verzoek om te tekenen. Het is niet meer te wijzigen. |
 | `projectDocs.newVersion` | Een nieuwe versie is een nieuw document. Trek dit document in en voeg de nieuwe toe. Wie de oude tekende, tekent de nieuwe opnieuw. |
 | `projectDocs.withdraw` | Intrekken |
 | `projectDocs.withdraw.title` | Document {name} intrekken |
@@ -76,7 +75,6 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `abroad.rules.title` | Wat er voor {country} geldt |
 | `abroad.rule.who.worker` | Regelt de zzp'er |
 | `abroad.rule.who.company` | Regelen jullie |
-| `abroad.rule.who.client` | Regelt de klant ter plaatse |
 | `abroad.rule.before` | Uiterlijk {days} dagen voor de klus begint |
 | `abroad.rule.selfCheck` | Dit hangt te veel van de situatie af om het hier zeker te zeggen. Ga het zelf na bij {authority}. |
 | `abroad.questions.title` | Nog een paar vragen |
@@ -92,7 +90,6 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `abroad.unknown.title` | Voor {country} heeft Kordis geen regels |
 | `abroad.unknown.body` | Wat bijna altijd geldt: een A1-verklaring voor wie over de grens werkt. Ga verder zelf na wat het land vraagt. |
 | `abroad.changed` | De regels voor {country} zijn gewijzigd nadat deze klus is gemaakt: {what} |
-| `abroad.overdue` | De termijn was {date}. |
 
 De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstuk 9.
 
@@ -119,7 +116,6 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `abroad.people.reminded` | De herinnering is verstuurd. |
 | `abroad.people.remindRecent` | Je hebt vandaag al een herinnering gestuurd. Morgen kan het weer. |
 | `abroad.people.reference` | Kenmerk: {reference} |
-| `abroad.own.none` | Jullie hoeven hier zelf niets te regelen. |
 | `abroad.own.saved` | Opgeslagen als geregeld. |
 | `abroad.people.worker.title` | Wat {name} regelt |
 | `abroad.people.toDo_one` | {count} nog te regelen |
@@ -209,7 +205,6 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 
 | Sleutel | Tekst |
 |---|---|
-| `start.greeting` | {orgName} |
 | `start.create` | Project aanmaken |
 | `start.group.you` | Wacht op jou |
 | `start.group.sign` | Te tekenen |
@@ -522,15 +517,12 @@ Bij een regel voor een hele dag staat `askAnswer.line.wholeDay` in plaats van de
 | `askAnswer.all.yes.done` | Alle shifts staan op Ja. Pas aan wat niet klopt. |
 | `askAnswer.all.no.done` | Alle shifts staan op Nee. Pas aan wat niet klopt. |
 | `askAnswer.count` | {answered} van {total} shifts beantwoord |
-| `askAnswer.partly` | Wat je leeg laat, telt als nog geen antwoord. |
 | `askAnswer.partly.short` | je kunt ook een deel sturen |
 | `askAnswer.submit` | Antwoord versturen |
 | `askAnswer.submit.means` | Met je ja geef je je akkoord. Na het akkoord van {orgName} staat de klus. |
 | `askAnswer.dossier` | Wat je hier antwoordt, komt in het dossier van de klus die eruit volgt. |
 | `askAnswer.signIn` | Log in om te antwoorden |
-| `askAnswer.signUp` | Maak je account om te antwoorden |
 | `askAnswer.signInWhy` | Antwoorden kan met je account. Je ziet de uitvraag ook zonder in te loggen. Wat je koos, blijft staan. |
-| `askAnswer.notFound` | Deze uitvraag bestaat niet, of hij is niet voor jou. |
 
 ### De aanwijzing uit je agenda (F8)
 
@@ -543,7 +535,6 @@ Bij een regel voor een hele dag staat `askAnswer.line.wholeDay` in plaats van de
 | `askAnswer.agenda.own` | Botst met een afspraak in {calendar} |
 | `askAnswer.agenda.note` | Alleen jij ziet dit. Het gaat niet mee met je antwoord. |
 | `askAnswer.agenda.calendar` | Je agenda in deze dagen |
-| `askAnswer.sameTime` | Je zegt ja op twee shifts die tegelijk zijn. Dat mag. {orgName} ziet het en kiest. |
 
 ### Je voorwaarden
 
@@ -580,7 +571,6 @@ De kaart verschijnt bij de eerste ja. Het formulier is TermsForm met `askAnswer.
 
 | Sleutel | Tekst |
 |---|---|
-| `askAnswer.state.open` | Nog geen antwoord |
 | `askAnswer.state.yes` | Wacht op {orgName} |
 | `askAnswer.state.hold` | Je houdt deze shift vast tot en met {date}. |
 | `askAnswer.state.times` | Jouw tijden: {start} tot {end} |
@@ -592,7 +582,6 @@ De kaart verschijnt bij de eerste ja. Het formulier is TermsForm met `askAnswer.
 | `askAnswer.state.notThisTime` | Dit keer niet. Deze shift is weer vrij. |
 | `askAnswer.state.lapsed` | Vervallen op {date}. Deze shift is weer vrij. |
 | `askAnswer.state.changed` | {orgName} heeft deze shift gewijzigd. Je antwoord is vervallen. Antwoord opnieuw. |
-| `askAnswer.state.changed.was` | Was: {start} tot {end} |
 
 ### Versturen en aanpassen
 
@@ -602,11 +591,7 @@ De kaart verschijnt bij de eerste ja. Het formulier is TermsForm met `askAnswer.
 |---|---|
 | `askAnswer.sent` | Je antwoord is verstuurd naar {orgName}. |
 | `askAnswer.sent.hold` | Je houdt deze shifts vast tot en met {date}. |
-| `askAnswer.changed` | Je antwoord is aangepast. |
-| `askAnswer.withdrawn` | Je ja is ingetrokken. Deze shift is weer vrij. |
 | `askAnswer.edit` | Antwoord aanpassen |
-| `askAnswer.edit.cancel` | Annuleren |
-| `askAnswer.edit.note` | Aanpassen kan zolang {orgName} op die shift geen akkoord gaf en je ja niet is vervallen. |
 
 ### De hele uitvraag
 

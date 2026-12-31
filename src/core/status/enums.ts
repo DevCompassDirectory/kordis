@@ -23,13 +23,10 @@ export type DossierState = (typeof dossierStates)[number];
 export type BookingState = (typeof bookingStates)[number];
 export type AgreementState = (typeof agreementStates)[number];
 export type DocumentState = (typeof documentStates)[number];
-export type CrewRequestState = (typeof crewRequestStates)[number];
 export type ConnectionState = (typeof connectionStates)[number];
 export type StandingAgreementState = (typeof standingAgreementStates)[number];
 export type InquiryState = (typeof inquiryStates)[number];
 export type ForeignItemState = (typeof foreignItemStates)[number];
-export type ChainKind = (typeof chainKinds)[number];
-
 // Not in the database: derived in the interface (KORDIS-COMPONENTS 3.3, 3.5 and 7.2).
 export const inquiryAnswerStates = ["waiting", "assigned", "not_this_time", "lapsed"] as const;
 export const personSteps = [

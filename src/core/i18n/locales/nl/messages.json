@@ -36,7 +36,6 @@
   "readers.orgs": "Aan beide kanten lezen de eigenaar en de planners mee.",
   "readers.colleagues": "Dit gesprek is van jullie twee. De eigenaar leest het niet.",
   "unread": "Nieuwe berichten",
-  "older": "Eerdere berichten",
   "latest": "Naar het nieuwste bericht",
   "arrived": "Nieuw bericht van {name}",
   "rule.worker": "Berichten zijn voor afstemming. Werkinstructies horen in de opdracht, niet in een bericht. Niets hiervan komt in een dossier.",

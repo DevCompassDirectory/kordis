@@ -3157,3 +3157,12 @@ Besloten door Pascal op 31-12, aan de hand van `proef/bedrijf/project-opzet.html
 - **De zzp'er ziet ze op zijn klus** (`job_documents`), zodra hij accepteert. Hiervoor kon alleen het bedrijf een document ter informatie openen.
 - **Een lek gedicht.** Wie een document van het project tekende, kon via de database de verzoeken van de anderen lezen: naam, mailadres en de reden van een weigering. Nu ziet een ondertekenaar alleen zijn eigen verzoek (`can_read_signature_requests`).
 - **Volgorde bij het live zetten:** migratie 0125, dan `request-signature`, dan pas de app. De oude functie negeert de rol en geeft het document aan iedereen.
+
+### 3.187 Opruimen, en een lijst van alle pagina's (31-12)
+
+Besloten door Pascal op 31-12: eerst alle publieke pagina's, dan bedrijf, dan zzp'er, dan zzp'er met crew. Een pagina gaat helemaal af voor de volgende begint, en wat hij vervangt, gaat in dezelfde stap weg.
+
+- **Wat de app niet gebruikte, is weg.** Onderdelen (`FeatureCard`, `FeatureParts`, `PriceLine`, `SectionColumn`, `OnceDiagram`, `CoreSketch`, `RequireModule`, `Can`), losse functies en lege ingangen van modules, en 267 teksten, ook uit de TEKSTEN-documenten.
+- **Teksten die alleen de server leest, blijven.** De pdf van een dossier, Je gegevens en de agenda-feed lezen `dossier.*`, `privacy.copy.pdf.*` en `calendar.feed.*`. Een zoekopdracht in `src` alleen ziet dat niet.
+- **De lijst staat op `/_dev/paginas`**, alleen in `npm run dev`: per groep elke pagina met zijn stand en links naar de laptop, de site en de proef. De beheerder van Kordis ziet hem op de laptop in de zijbalk, boven Beheer.
+- **Instellingen staat niet meer in de zijbalk**, alleen in het menu onder je naam. Dit gaat voor op O.38.

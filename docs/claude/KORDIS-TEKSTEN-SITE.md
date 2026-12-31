@@ -92,14 +92,11 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 
 | Sleutel | Tekst |
 |---|---|
-| `site.example.sketch` | schets, nog niet in de app |
 | `site.stage.available` | Beschikbaar in de pilot |
 | `site.stage.building` | Hier werken we aan |
 | `site.stage.next` | Volgende stap |
 | `site.stage.later` | Komt later |
-| `site.stage.notify` | Houd me op de hoogte |
 | `site.example.complete` | {complete} van de {total} dossiers compleet |
-| `site.example.needed` | {count} nodig |
 | `site.example.nav.start` | Startpunt |
 | `site.example.nav.projects` | Projecten |
 | `site.example.nav.board` | Planbord |
@@ -147,8 +144,6 @@ Onderaan elke pagina van de site met de primaire actie. Na de pilot valt de teks
 
 | Sleutel | Tekst |
 |---|---|
-| `site.price.perMonth` | per maand |
-| `site.price.perYear` | per jaar |
 
 ### De nieuwsbrief
 
@@ -303,8 +298,6 @@ De teksten van homepage F (`proef/bezoeker/home-F.html`, O.17b), in de volgorde 
 | `site.home.dossier.outcome.attention` | Aandachtspunten |
 | `site.home.dossier.outcome.doubt` | Twijfel |
 | `site.home.dossier.independent` | De antwoorden wijzen op werken als zelfstandige. Je ziet welke gezichtspunten dat zijn. |
-| `site.home.dossier.attention` | Een of meer antwoorden vragen aandacht. Je ziet welke, en waarom. |
-| `site.home.dossier.doubt` | De antwoorden wijzen een andere kant op. Kordis laat zien welke wegen er zijn, en jij kiest. |
 | `site.home.dossier.signed` | Getekend door {name} |
 | `site.home.dossier.proof` | Bewijsblad |
 | `site.home.pilot.body` | Tot oktober 2027 werken we met een klein aantal uitgenodigde bedrijven. Meld je aan, dan nemen we contact op en kijken we samen of het past. Tijdens de pilot betaal je niets. |

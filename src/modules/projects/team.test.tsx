@@ -15,7 +15,6 @@ import {
   filterCandidates,
   gridRows,
   openDayRoles,
-  overviewRows,
   placeBreakdown,
   slotsOfRoleOnDay,
   slotsOnAllDays,
@@ -289,13 +288,6 @@ describe("J2 Inhuur, the sums", () => {
       waitingSignedOff(off, new Date("2099-01-01")).map((w) => w.person.name),
     ).toEqual(["Kees"]);
     expect(waitingSignedOff(off, new Date("2099-12-01"))).toEqual([]);
-  });
-
-  it("the overview counts needed against planned per day and role", () => {
-    expect(overviewRows(p)).toEqual([
-      { day: "2099-06-10", roleId: "r1", needed: 4, planned: 1, clashes: 0 },
-      { day: "2099-06-11", roleId: "r1", needed: 2, planned: 1, clashes: 0 },
-    ]);
   });
 
   it("filters, and keeps the order of the name: Kordis ranks nobody", () => {

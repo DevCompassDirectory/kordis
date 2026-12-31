@@ -1,11 +1,9 @@
 {
-  "title": "Uitvragen",
   "lead": "Vraag je netwerk wie er kan. Je mag een plek aan zoveel mensen vragen als je wilt. Wie kan, zie je in Inplannen; daar kies je wie erop komt.",
   "noRoles": "Eerst de rollen: welke mensen heb je nodig? Dat zet je in Opzet.",
   "noShifts": "Dit project heeft nog geen shifts. De plekken staan per dag als Hele dag.",
   "archived": "Dit project staat in het archief. Je kunt de uitvragen lezen, niet aanpassen.",
   "closed": "Je kunt de uitvragen lezen. Uitvragen kan weer als je abonnement loopt.",
-  "freeUsed": "Je tien gratis dossiers zijn gebruikt. Uitvragen kan nog, akkoord geven in Inplannen niet.",
   "sent.closedOn": "Gesloten op {date}",
   "sent.draft": "Concept van {date}",
   "sent.draft.continue": "Verder",

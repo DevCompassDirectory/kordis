@@ -9,7 +9,6 @@ import { storageKey } from "~/core/auth/activeParty";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 import AppLayout from "./AppLayout";
-import { RequireModule } from "./guards/RequireModule";
 import { RequireParty } from "./guards/RequireParty";
 import { RequireRole } from "./guards/RequireRole";
 
@@ -26,14 +25,6 @@ function open(path: string, page: React.ReactNode = <p>inhoud</p>) {
           { path: "/paspoort", element: <div data-page="passport" /> },
           { path: "/instellingen/team", element: <RequireRole permission="team.manage">{page}</RequireRole> },
           { path: "/projecten", element: <RequireParty kinds={["company"]}>{page}</RequireParty> },
-          {
-            path: "/planning",
-            element: (
-              <RequireModule module="planning" moduleName="Planning">
-                {page}
-              </RequireModule>
-            ),
-          },
         ],
       },
       { path: "*", element: <Outlet /> },
@@ -80,9 +71,9 @@ describe("the rail", () => {
     expect(within(nav).getByRole("link", { name: "Projecten" }).getAttribute("href")).toBe("/projecten");
     expect(within(nav).getByRole("link", { name: "Dossiers" }).getAttribute("href")).toBe("/dossiers");
     expect(within(nav).getByRole("link", { name: "Agenda" }).getAttribute("href")).toBe("/agenda");
-    // Meldingen is behind the bell since O.38, Instellingen at the bottom of the menu.
+    // Meldingen is behind the bell since O.38, Instellingen in the menu under your name (31-12).
     expect(within(nav).queryByRole("link", { name: /^Meldingen/ })).toBeNull();
-    expect(within(nav).getAllByRole("link").at(-1)).toHaveTextContent("Instellingen");
+    expect(within(nav).queryByRole("link", { name: "Instellingen" })).toBeNull();
     const switcher = document.querySelector('[data-switcher="single"]')!;
     expect(switcher.textContent).toContain("Stagelight BV");
     expect(switcher.textContent).toContain("Eigenaar");
@@ -94,6 +85,7 @@ describe("the rail", () => {
     open("/start");
     const nav = await screen.findByRole("navigation", { name: "Menu" });
     expect((await within(nav).findByRole("link", { name: "Beheer" })).getAttribute("href")).toBe("/beheer");
+    expect(within(nav).getByRole("link", { name: "Alle pagina's" }).getAttribute("href")).toBe("/_dev/paginas");
     document.body.innerHTML = "";
     resetSessionForTest();
     fakeSupabase({ user, tables: { org_members: [membership("a1", "Stagelight BV", "company")] }, rpc: { admin_step: "none" } });
@@ -102,6 +94,7 @@ describe("the rail", () => {
     await within(other).findByRole("link", { name: "Startpunt" });
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(within(other).queryByRole("link", { name: "Beheer" })).toBeNull();
+    expect(within(other).queryByRole("link", { name: "Alle pagina's" })).toBeNull();
   });
 
   it("switches to another company: forgets what was read and goes to its start", async () => {
@@ -153,12 +146,5 @@ describe("the guards", () => {
     fakeSupabase({ user, tables: { org_members: [membership("a1", "Stagelight BV", "company")] } });
     open("/instellingen/team");
     expect(await screen.findByText("inhoud")).toBeTruthy();
-  });
-
-  it("shows I2 with the module when it is not on", async () => {
-    fakeSupabase({ user, tables: { org_members: [membership("a1", "Stagelight BV", "company")] } });
-    open("/planning");
-    expect(await screen.findByText(/Planning/)).toBeTruthy();
-    expect(screen.queryByText("inhoud")).toBeNull();
   });
 });

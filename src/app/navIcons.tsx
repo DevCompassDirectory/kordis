@@ -13,7 +13,6 @@ import {
   MessageCircle,
   PenLine,
   ScrollText,
-  Settings,
   UsersRound,
   Users,
 } from "lucide-react";
@@ -41,5 +40,4 @@ export const navIcons: Record<NavIcon, ReactNode> = {
   signing: <PenLine />,
   notifications: <Bell />,
   terms: <ScrollText />,
-  settings: <Settings />,
 };

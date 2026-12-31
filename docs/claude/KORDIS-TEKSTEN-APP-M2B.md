@@ -45,7 +45,6 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.abroad.submitted` | Ingediend op {date} |
 | `job.abroad.afterAccept` | Na het accepteren voeg je hier het bewijs toe. |
 | `job.abroad.done` | Het bewijs is toegevoegd. |
-| `job.abroad.markDone` | Is geregeld |
 | `job.accept` | Accepteren |
 | `job.accept.note` | Met accepteren bevestig je de klus en de afspraken hierboven. |
 | `job.accepted` | Je hebt de klus geaccepteerd. Je staat nu in het netwerk van {orgName}. |
@@ -86,9 +85,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.cancelled.byOrg` | {orgName} heeft deze klus geannuleerd op {date}. |
 | `job.cancelled.byOrg.reason` | Reden: {reason} |
 | `job.cancelled.byYou` | Je hebt je op {date} teruggetrokken uit deze klus. |
-| `job.replaced` | Er is een nieuwe uitnodiging voor deze klus. |
 | `job.past` | Deze klus is geweest. |
-| `job.fromInquiry` | Je bent toegewezen na een uitvraag. Je ja op de uitvraag was je akkoord. |
 | `job.withdraw` | Ik kan toch niet |
 | `job.withdraw.title` | Je terugtrekken uit deze klus |
 | `job.withdraw.body` | De klus wordt geannuleerd. Open verzoeken om te tekenen vervallen. {orgName} krijgt je bericht. |
@@ -102,10 +99,6 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 
 | Sleutel | Tekst |
 |---|---|
-| `job.fast.title` | Accepteren en tekenen in een keer |
-| `job.fast.body` | {orgName} heeft het dossier al vastgelegd. Je leest de opdrachtbevestiging en tekent nu. |
-| `job.fast.unchanged` | Mijn situatie als ondernemer is niet veranderd sinds mijn intake van {date}. |
-| `job.fast.changed` | Is er iets veranderd? Vul dan een nieuwe intake in. De klus gaat daarna verder via de gewone route. |
 | `job.fast.submit` | Accepteren en tekenen |
 
 ### Mensen meenemen
@@ -185,15 +178,11 @@ Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoo
 
 | Sleutel | Tekst |
 |---|---|
-| `people.role.open` | Nog {count} open |
-| `people.role.hire` | Persoon inhuren voor {role} |
 | `people.also` | Ook: {roles} |
 | `people.menu.job` | Klus bekijken |
 | `people.menu.message` | Bericht sturen |
 | `people.menu.cancel` | Annuleren |
-| `people.closed` | Afgewezen en geannuleerd |
 | `people.withdrew` | {name} heeft zich teruggetrokken: {message} |
-| `people.empty.noRoles` | Begin bij de rollen. Daarna huur je mensen in. |
 | `people.updated` | Er is iets veranderd. De lijst is bijgewerkt. |
 | `people.cancel.title` | De klus van {name} annuleren |
 | `people.cancel.body` | Open verzoeken om te tekenen vervallen. Een vastgelegd dossier wordt ingetrokken. {name} krijgt een bericht met je reden. |
@@ -226,8 +215,6 @@ Onder de stand Jij: afronden, als stap 1 al bevestigd is (E4.1 3, ARCHITECTUUR 3
 | `question.note.hint` | Mag altijd. Komt in het dossier. |
 | `question.note.required` | Leg uit waarom het voor deze persoon anders is. Dit komt in het dossier. |
 | `question.examples` | Voorbeelden uit jullie sector |
-| `question.source` | Bron: {note}, versie {version}, nagekeken op {date} |
-| `question.dutch` | De Nederlandse tekst geldt. |
 | `question.next` | Volgende vraag |
 | `question.previous` | Vorige vraag |
 
@@ -260,7 +247,6 @@ Onder de stand Jij: afronden, als stap 1 al bevestigd is (E4.1 3, ARCHITECTUUR 3
 | `complete.outcome` | Bekijk de uitkomst |
 | `complete.outcome.note` | Daarmee staat jouw naam onder deze antwoorden. Vastleggen doe je daarna. |
 | `complete.blocked.role` | De rol {role} heeft nog {count} open vragen. Beantwoord die eerst. |
-| `complete.blocked.role.link` | Naar de rol |
 | `complete.blocked.intake` | {name} heeft geen geldige intake. Stap 1 kan. Stap 2 kan pas als de intake er is. |
 | `complete.blocked.notAccepted` | {name} heeft de klus nog niet geaccepteerd. Zijn intake is daarom nog niet te zien. |
 | `complete.remind` | Herinner {name} |
@@ -273,7 +259,6 @@ Onder de stand Jij: afronden, als stap 1 al bevestigd is (E4.1 3, ARCHITECTUUR 3
 
 | Sleutel | Tekst |
 |---|---|
-| `complete.choose` | Kies wat voor {name} geldt |
 | `complete.confirmed` | Bevestigd |
 | `complete.change` | Wijzigen |
 | `complete.facts.price` | De prijs is {price}. |
@@ -573,10 +558,8 @@ De terug-link noemt het project, want Dossiers bovenaan gaat naar het overzicht 
 | `sign.title` | {orgName} vraagt je om te tekenen |
 | `sign.kind.agreement` | Opdrachtbevestiging |
 | `sign.kind.standing` | Vaste afspraak |
-| `sign.kind.project` | Document bij {projectName} |
 | `sign.belongs.job` | Hoort bij je klus op {projectName} |
 | `sign.belongs.standing` | Hoort bij jullie vaste afspraak {name} |
-| `sign.summary.title` | In het kort |
 | `sign.others.title` | Wie er tekent |
 | `sign.name` | Je naam |
 | `sign.name.hint` | Verbeter hem als hij verkeerd is gespeld. |
@@ -590,7 +573,6 @@ De terug-link noemt het project, want Dossiers bovenaan gaat naar het overzicht 
 | `sign.done.title` | Je hebt getekend |
 | `sign.done.body` | Op {date}. Bewaar het document met het bewijsblad. |
 | `sign.done.save` | Document bewaren |
-| `sign.done.next` | Het volgende document |
 | `sign.decline` | Ik teken niet |
 | `sign.decline.title` | Niet tekenen |
 | `sign.decline.body` | {orgName} krijgt een bericht. Wil je andere afspraken, stel die dan voor bij de klus. |
@@ -651,20 +633,9 @@ De terug-link noemt het project, want Dossiers bovenaan gaat naar het overzicht 
 
 | Sleutel | Tekst |
 |---|---|
-| `inquiries.title` | Uitvragen |
-| `inquiries.tab.draft` | Concept |
-| `inquiries.tab.running` | Loopt |
-| `inquiries.tab.closed` | Gesloten |
 | `inquiries.tab.toMe` | Aan mij |
 | `inquiries.tab.fromMe` | Van mij |
 | `inquiries.row.sent` | Verstuurd op {date}, terugkoppelen voor {until} |
-| `inquiries.row.answers` | {answered} van {total} hebben geantwoord |
-| `inquiries.row.places` | {assigned} van {total} plekken toegewezen |
-| `inquiries.row.due` | De termijn loopt {when} af |
-| `inquiries.row.toAssign` | {count} antwoorden om toe te wijzen |
-| `inquiries.row.lapsed` | De termijn is voorbij. De toezeggingen gelden niet meer. |
-| `inquiries.empty.title` | Nog geen uitvragen |
-| `inquiries.empty.noNetwork` | Je netwerk is nog leeg. Nodig eerst mensen uit. |
 
 ### Bij het bedrijf: toewijzen (E15)
 
@@ -678,17 +649,6 @@ Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUU
 
 | Sleutel | Tekst |
 |---|---|
-| `inquiries.row.untitled` | {count} projecten, {from} tot en met {to} |
-| `inquiries.row.created` | Concept van {date} |
-| `inquiries.when.today` | vandaag |
-| `inquiries.when.tomorrow` | morgen |
-| `inquiries.when.days` | over {count} dagen |
-| `inquiries.toNetwork` | Naar je netwerk |
-| `inquiries.toProjects` | Naar je projecten |
-| `inquiries.empty.tab` | In deze tab staat nu niets. |
-| `inquiries.row.lapsed.short` | Termijn voorbij |
-| `inquiries.row.label.answers` | Antwoorden |
-| `inquiries.row.label.places` | Plekken |
 
 ---
 

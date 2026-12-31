@@ -4,8 +4,6 @@ import { roadmapStages } from "~/core/status/enums";
 import { stubIntersection, stubReducedMotion } from "~/test/browser";
 import { renderUi } from "~/test/render";
 import { AppExample } from "~/site/examples/AppExample";
-import { FeatureCard } from "./FeatureCard";
-import { PriceLine } from "./PriceLine";
 import { Reveal } from "./Reveal";
 import { RoadmapStageBadge } from "./RoadmapStageBadge";
 import { Section, sectionOrderErrors } from "./Section";
@@ -110,13 +108,6 @@ describe("stages, prices and cards", () => {
     for (const badge of badges) expect(badge.className).not.toMatch(/outcome|alert|danger/);
   });
 
-  it("shows a price only for what is for sale", () => {
-    const { container } = renderUi(<PriceLine labelKey="site.nav.pricing" amountCents={null} />);
-    expect(container.querySelector("[data-price]")).toBeNull();
-    renderUi(<PriceLine labelKey="site.nav.pricing" amountCents={3950} per="month" />);
-    expect(screen.getByText(/39,50/)).toHaveTextContent("per maand");
-  });
-
   it("gives a later module no picture", () => {
     renderUi(
       <Timeline
@@ -129,11 +120,6 @@ describe("stages, prices and cards", () => {
     expect(screen.getByRole("link", { name: "Lees meer" })).toHaveAttribute("href", "/functies");
   });
 
-  it("makes a card with a link one link, reached with Tab", async () => {
-    const { user } = renderUi(<FeatureCard title="Werk-paspoort" body="Certificaten" href="/functies" />);
-    await user.tab();
-    expect(screen.getByRole("link", { name: /Werk-paspoort/ })).toHaveFocus();
-  });
 });
 
 describe("AppExample", () => {

@@ -3,12 +3,30 @@ import { files, routePath } from "./core/routing/paths";
 import { legalPages } from "./site/legalPages";
 
 // The paths come from the register in core/routing/paths.ts. A page is added here when it is built.
-// /_dev/ui and /_dev/site exist only in `npm run dev` and is not in the register: it never reaches the build (ARCHITECTUUR 3.15).
+// /_dev/ui, /_dev/site and /_dev/paginas exist only in `npm run dev` and are not in the register: they never reach the build (ARCHITECTUUR 3.15).
 const devOnly =
-  process.env.NODE_ENV === "production" ? [] : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx")];
+  process.env.NODE_ENV === "production"
+    ? []
+    : [route("_dev/ui", "dev/UiCatalogPage.tsx"), route("_dev/site", "dev/SiteCatalogPage.tsx"), route("_dev/paginas", "dev/PagesPage.tsx")];
 
 // A tab of the project is a route under it, so its path is the part after the project (E4 8).
-const tabPath = (key: "projectDossiers" | "projectPeople" | "projectDocuments" | "projectHistory" | "projectAbroad" | "projectChain" | "projectRoles" | "projectDays" | "projectAsk" | "projectTeam" | "projectRoleNew" | "projectRole" | "projectHire" | "projectChat") => routePath(key).slice(routePath("project").length + 1);
+const tabPath = (
+  key:
+    | "projectDossiers"
+    | "projectPeople"
+    | "projectDocuments"
+    | "projectHistory"
+    | "projectAbroad"
+    | "projectChain"
+    | "projectRoles"
+    | "projectDays"
+    | "projectAsk"
+    | "projectTeam"
+    | "projectRoleNew"
+    | "projectRole"
+    | "projectHire"
+    | "projectChat",
+) => routePath(key).slice(routePath("project").length + 1);
 
 export default [
   index("site/pages/HomePage.tsx"),

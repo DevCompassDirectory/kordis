@@ -11,7 +11,7 @@ export type FunctionResult<T> = { ok: true; data: T } | { ok: false; error: Func
 const unavailable: FunctionResult<never> = { ok: false, error: { code: "unavailable" } };
 
 export interface CallOptions {
-  /** The session of whoever is signed in. The site calls without; the app adds it (useCallFunction). */
+  /** The session of whoever is signed in. The site calls without; the app adds it. */
   accessToken?: string | null;
   access?: SupabaseAccess;
   doFetch?: typeof fetch;

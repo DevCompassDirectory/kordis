@@ -1,16 +1,11 @@
-// HireGate and Can (step 0.6, COMPONENTS 4.12 and 6.6, E00).
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+// HireGate (step 0.6, COMPONENTS 4.12 and 6.6, E00).
 import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router";
-import { afterEach, describe, expect, it } from "vitest";
-import { setSupabaseForTest } from "~/core/data/supabase";
+import { describe, expect, it } from "vitest";
 import { Button } from "~/core/ui";
-import { fakeSupabase, membership } from "~/test/fakeSupabase";
 import type { ActiveParty } from "./activeParty";
-import { Can } from "./Can";
 import { type HireFacts, hireState } from "./hire";
 import { HireGate } from "./HireGate";
-import { resetSessionForTest } from "./session";
 
 const party = (extra: Partial<ActiveParty> = {}): ActiveParty => ({
   orgId: "a1",
@@ -82,42 +77,5 @@ describe("HireGate", () => {
   it("keeps the button disabled while the state loads", () => {
     gate(null);
     expect((screen.getByRole("button", { name: "Project toevoegen" }) as HTMLButtonElement).disabled).toBe(true);
-  });
-});
-
-describe("Can", () => {
-  afterEach(() => {
-    resetSessionForTest();
-    setSupabaseForTest(undefined);
-  });
-  const can = (role: string, leads: boolean) => {
-    fakeSupabase({
-      user: { id: "u1", email: "l@stagelight.nl" },
-      tables: { org_members: [membership("a1", "Stagelight BV", "company", role)], project_leads: leads ? [{ project_id: "p1", profile_id: "u1" }] : [] },
-    });
-    render(
-      <QueryClientProvider client={new QueryClient()}>
-        <Can do="project.manage" on={{ projectId: "p1" }} otherwise={<span>nee</span>}>
-          <span>ja</span>
-        </Can>
-        <Can do="dossier.lock" otherwise={<span>niet vastleggen</span>}>
-          <span>vastleggen</span>
-        </Can>
-      </QueryClientProvider>,
-    );
-  };
-  it("lets a project lead manage his own project, never lock a dossier", async () => {
-    can("project_lead", true);
-    expect(await screen.findByText("ja")).toBeTruthy();
-    expect(screen.getByText("niet vastleggen")).toBeTruthy();
-  });
-  it("does not let a project lead manage a project of someone else", async () => {
-    can("project_lead", false);
-    expect(await screen.findByText("nee")).toBeTruthy();
-  });
-  it("lets a planner do both", async () => {
-    can("planner", false);
-    expect(await screen.findByText("ja")).toBeTruthy();
-    expect(screen.getByText("vastleggen")).toBeTruthy();
   });
 });

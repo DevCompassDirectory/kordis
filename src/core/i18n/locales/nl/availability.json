@@ -1,6 +1,5 @@
 {
   "title": "Beschikbaarheid",
-  "lead": "Een opdrachtgever in je netwerk ziet alleen of je beschikbaar bent of niet. Nooit waarom, en nooit voor wie je dan werkt.",
   "day.free": "Vrij",
   "day.job": "Klus bij {orgName}",
   "day.blocked": "Geblokkeerd",
@@ -32,8 +31,6 @@
   "hold.unit": "dagen",
   "hold.note": "Dit geldt voor antwoorden die je hierna geeft. Wat je al toezegde, houdt zijn datum.",
   "empty": "Je klussen in Kordis staan er vanzelf in. Kan je verder altijd, dan hoef je hier niets te doen.",
-  "links.agenda": "Naar je agenda",
-  "links.connect": "Je klussen in je eigen agenda zetten",
   "strip.available": "Kan gevraagd worden",
   "strip.unavailable": "Niet beschikbaar",
   "strip.note": "Beschikbaar betekent dat je {name} kunt vragen. Niet dat hij ja zegt.",
@@ -63,18 +60,7 @@
   "own.empty": "Je kunt je eigen agenda's toevoegen, zodat wat daar bezet is hier meetelt. Het hoeft niet.",
   "own.link": "Naar Agenda koppelen",
   "day.title": "Wat er op {date} staat",
-  "day.shift": "{shift} bij {orgName}, {start} tot {end}",
-  "day.shift.nextDay": "{shift} bij {orgName}, {start} tot {end} de volgende dag",
-  "day.held.shift": "Vastgehouden voor {orgName} tot {date}: {shift}, {start} tot {end}",
   "day.busy": "Bezet in {calendar}, {start} tot {end}",
   "day.busy.allDay": "De hele dag bezet in {calendar}",
-  "legend.busy": "Bezet in je eigen agenda",
-  "clash": "{shift} botst met een afspraak in {calendar}, {start} tot {end}.",
-  "clash.link": "Bekijk de klus",
-  "count.title": "Hoe het telt",
-  "count.timed": "Een afspraak met tijden: op die tijd kan je niet voor een shift.",
-  "count.allDay": "Een afspraak van een hele dag: de hele dag is bezet.",
-  "count.free": "Een afspraak die je agenda als vrij geeft, of die is afgezegd, telt niet.",
-  "count.days": "Vraagt een opdrachtgever per dag, dan telt alleen een afspraak van een hele dag. Een afspraak van een uur maakt nog geen dag waarop je niet kan.",
-  "count.blocks": "Blokkades en vaste regels gelden per dag. Wil je tijden blokkeren, zet ze dan in je eigen agenda."
+  "legend.busy": "Bezet in je eigen agenda"
 }

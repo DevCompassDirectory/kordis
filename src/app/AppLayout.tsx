@@ -77,7 +77,11 @@ function WithParty({ children }: { children: ReactNode }) {
     visible.map((nav) => paths[nav.route].path),
     pathname,
   );
-  const section = visible.find((nav) => paths[nav.route].path === current);
+  const nav = visible.find((part) => paths[part.route].path === current);
+  // Instellingen is not in the rail, but the top bar still says where you are.
+  const section = nav
+    ? { label: text(nav.labelKey), href: paths[nav.route].path }
+    : activePath([href("settings")], pathname) && { label: text("app.nav.settings"), href: href("settings") };
   const name = profile.data ? `${profile.data.firstName} ${profile.data.lastName}`.trim() : value.party.name;
   const signOutHere = async () => {
     await signOutFrom("local");
@@ -91,7 +95,7 @@ function WithParty({ children }: { children: ReactNode }) {
         banner={<OfflineBar />}
         topBar={
           <TopBar
-            section={section ? { label: text(section.labelKey), href: paths[section.route].path } : undefined}
+            section={section || undefined}
             bell={<NotificationBell orgId={value.party.orgId} />}
             account={<AccountMenu name={name} settingsHref={href("settings")} onSignOut={() => void signOutHere()} />}
           />

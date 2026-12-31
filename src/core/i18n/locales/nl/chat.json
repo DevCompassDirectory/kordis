@@ -7,7 +7,6 @@
   "readers_other": "{count} mensen lezen mee",
   "message.byRole": "{name}, {role}",
   "unread": "Nieuwe berichten",
-  "older": "Eerdere berichten",
   "latest": "Naar het nieuwste bericht",
   "arrived": "Nieuw bericht van {name}",
   "field.label": "Bericht aan iedereen in de chat",

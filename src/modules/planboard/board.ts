@@ -159,14 +159,6 @@ export function whoOf(person: Pick<BoardPerson, "kind">): Who {
       : "crew";
 }
 
-export function whoOfKey(key: string): Who {
-  return key.startsWith("m:")
-    ? "staff"
-    : key.startsWith("b:")
-      ? "workers"
-      : "crew";
-}
-
 /* ----- Clashes ----- */
 
 export interface ClashLine {

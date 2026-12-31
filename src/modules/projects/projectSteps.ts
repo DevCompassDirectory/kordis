@@ -3,7 +3,6 @@
 // count the same. Waiting is only what is the reader's own: a reminder waits on someone else and does not count.
 import type { PersonStep } from "~/core/status/enums";
 import { type PersonStepInput, personStep } from "~/core/status/personStep";
-import type { SlotCount } from "~/core/status/slot";
 
 export type ProjectStep = "setup" | "ask" | "team" | "dossiers";
 
@@ -41,9 +40,6 @@ export function stepFigures(people: PersonStepInput[]): StepFigures {
     jobs: rows.length,
   };
 }
-
-/** The places filled, never more than needed per shift and role: 43 people on 42 places is 42 of 42. */
-export const filledPlaces = (count: SlotCount) => count.filled - count.over;
 
 /**
  * Where the project opens (E4 5): Opzet while there is nothing to hire for; Uitvragen while nobody stands on a

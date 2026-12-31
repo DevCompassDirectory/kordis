@@ -497,12 +497,8 @@ Elke wijziging van een dag of een tijd gaat eerst langs een venster met Was en W
 
 | Sleutel | Tekst |
 |---|---|
-| `team.title` | Inplannen |
-| `team.count` | {filled} van de {total} plekken bezet, {asked} gevraagd, {open} open |
 | `team.confirmed` | Planning bevestigd op {date} |
 | `team.confirmed.changed` | Sinds het bevestigen is er iets veranderd. |
-| `team.confirmed.changed.show` | Wat is er veranderd |
-| `team.view.label` | Weergave |
 | `team.view.day` | Per dag |
 | `team.view.person` | Per persoon |
 | `team.plan` | Iemand inplannen |
@@ -515,7 +511,6 @@ Elke wijziging van een dag of een tijd gaat eerst langs een venster met Was en W
 | `team.noDays` | Eerst de dagen: zet de shifts erin, dan zie je hier de open plekken. |
 | `team.noRoles` | Eerst de rollen: welke mensen heb je nodig? |
 | `team.noRoles.link` | Naar Rollen |
-| `team.allFilled` | Alle plekken zijn bezet. Bevestig de planning, dan weet iedereen dat zijn shifts vaststaan. |
 | `team.archived` | Dit project staat in het archief. Je kunt het team lezen, niet aanpassen. |
 | `team.closed` | Je kunt het team lezen. Inplannen, uitnodigen, uitvragen en crew aanvragen kan weer als je abonnement loopt. |
 | `team.closed.link` | Naar Modules en abonnement |
@@ -543,8 +538,6 @@ Elke wijziging van een dag of een tijd gaat eerst langs een venster met Was en W
 | Sleutel | Tekst |
 |---|---|
 | `team.slot.open` | Open plek, {role} |
-| `team.slot.notTaken` | {name} kon deze shift niet |
-| `team.slot.missing` | Er ontbreekt een vereist certificaat: {certificates} |
 | `team.slot.role` | Rol op deze shift |
 | `team.slot.role.hint` | {name} heeft meer rollen op dit project. Kies welke het op deze shift is. De prijs blijft die van de klus. |
 | `team.slot.menu` | Meer bij deze plek |
@@ -569,10 +562,7 @@ Elke wijziging van een dag of een tijd gaat eerst langs een venster met Was en W
 | `team.who.filter.free` | Kan op deze shifts |
 | `team.who.filter.certificates` | Certificaten in orde |
 | `team.who.order` | Op naam |
-| `team.who.roles` | Rollen |
-| `team.who.certificates` | Certificaten |
 | `team.who.certificates.ok` | In orde |
-| `team.who.certificates.missing` | Ontbreekt: {certificates} |
 | `team.who.certificates.notShared` | Niet gedeeld |
 | `team.who.availability` | Kan hij |
 | `team.who.staff.empty` | Je hebt nog geen medewerkers. De eigenaar nodigt ze uit bij Eigen personeel in Netwerk. |
@@ -638,8 +628,6 @@ Het paneel Crew aanvragen (`team.crew.*`, behalve `team.crew.cancelSlot*`, want 
 | `team.clear.last` | Dit is de laatste shift van {name} op dit project. Leegmaken is de klus annuleren. |
 | `team.clear.confirm` | Plek leegmaken |
 | `team.clear.done` | De plek is leeggemaakt. |
-| `team.replace.title` | Vervanger voor {shift} |
-| `team.replace.body` | De filters Heeft de rol, Kan op deze shifts en Certificaten in orde staan aan. De lijst staat op naam. Jij kiest. |
 | `team.over.title` | Te veel mensen op {shift} |
 | `team.over.body` | Er staan meer mensen op deze shift dan je nodig hebt: {count} te veel. Kies wie blijft. Wie eraf gaat, krijgt een melding. |
 | `team.over.keep` | Blijft |
@@ -651,13 +639,6 @@ Het paneel Crew aanvragen (`team.crew.*`, behalve `team.crew.cancelSlot*`, want 
 | Sleutel | Tekst |
 |---|---|
 | `team.overview.title` | Overzicht |
-| `team.overview.needed` | Nodig |
-| `team.overview.planned` | Gepland |
-| `team.overview.row` | {role}: nodig {needed}, gepland {planned} |
-| `team.overview.over` | {count} te veel |
-| `team.overview.short` | {count} te weinig |
-| `team.overview.clash_one` | {count} botsing |
-| `team.overview.clash_other` | {count} botsingen |
 | `team.confirm` | Planning bevestigen |
 | `team.confirm.title` | De planning bevestigen |
 | `team.confirm.body` | Wie klaar is, krijgt een melding dat zijn shifts vaststaan en ziet ze als Bevestigd in zijn agenda: je eigen mensen, crew via een leverancier, en een zzp'er van wie het dossier is afgerond. Wie nog wacht op zijn dossier, bevestig je daarna opnieuw. |
@@ -728,13 +709,11 @@ De stap heet `project.steps.ask`, met de vraag `project.steps.ask.question`. Bij
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.title` | Uitvragen |
 | `ask.lead` | Vraag je netwerk wie er kan. Je mag een plek aan zoveel mensen vragen als je wilt. Wie kan, zie je in Inplannen; daar kies je wie erop komt. |
 | `ask.noRoles` | Eerst de rollen: welke mensen heb je nodig? Dat zet je in Opzet. |
 | `ask.noShifts` | Dit project heeft nog geen shifts. De plekken staan per dag als Hele dag. |
 | `ask.archived` | Dit project staat in het archief. Je kunt de uitvragen lezen, niet aanpassen. |
 | `ask.closed` | Je kunt de uitvragen lezen. Uitvragen kan weer als je abonnement loopt. |
-| `ask.freeUsed` | Je tien gratis dossiers zijn gebruikt. Uitvragen kan nog, akkoord geven in Inplannen niet. |
 
 Bij `ask.noRoles` staat de link `team.noDays.link.setup` (Naar Opzet). Bij `ask.closed` en `ask.freeUsed` staat voor de eigenaar `common.error.cannotHire.link`. Laden en mislukt volgen de leeswijzer (`common.state.failed.*`).
 
@@ -1252,7 +1231,6 @@ Naamruimte `planBoard`. In een cel staan het project, `shift.line` en `shift.rol
 
 | Sleutel | Tekst |
 |---|---|
-| `planBoard.view.label` | Weergave |
 | `planBoard.view.person` | Per persoon |
 | `planBoard.view.project` | Per project |
 | `planBoard.grid.person` | Wie |
@@ -1261,7 +1239,6 @@ Naamruimte `planBoard`. In een cel staan het project, `shift.line` en `shift.rol
 | `planBoard.group.workers` | Zzp'ers |
 | `planBoard.group.crew` | Crew van leveranciers |
 | `planBoard.row.free` | Deze week nog nergens ingepland |
-| `planBoard.row.supplier` | via {supplier} |
 | `planBoard.cell.none` | Geen shift |
 | `planBoard.cell.filled` | {filled} van {needed} |
 | `planBoard.cell.hasOpen_one` | {count} plek open |
@@ -1309,8 +1286,6 @@ Naamruimte `staff`. De tab hoort bij Netwerk; de tabs zelf staan in hoofdstuk 9.
 | `staff.search` | Zoek op naam |
 | `staff.filter.role` | Rol |
 | `staff.filter.role.all` | Alle rollen |
-| `staff.filter.certificate` | Certificaat |
-| `staff.filter.certificate.all` | Alle certificaten |
 
 ### De lijst
 
@@ -1357,7 +1332,6 @@ Naamruimte `staff`. De tab hoort bij Netwerk; de tabs zelf staan in hoofdstuk 9.
 | `staff.panel.certificates.missing` | Voor {role} ontbreekt {certificate}. |
 | `staff.panel.shifts` | Shifts in de komende vier weken |
 | `staff.panel.shifts.none` | Geen shifts in de komende vier weken. |
-| `staff.panel.shifts.toTeam` | Naar Inplannen van {project} |
 | `staff.panel.message` | Bericht sturen |
 | `staff.panel.access` | Toegang intrekken doet de eigenaar, bij Team en rollen. Zijn komende shifts komen dan open. |
 | `staff.panel.access.link` | Naar Team en rollen |
@@ -1463,24 +1437,15 @@ Naamruimte `people`. De shifts van iemand staan kort als `shift.days`, en openge
 
 | Sleutel | Tekst |
 |---|---|
-| `people.shifts.title` | Shifts van {name} op dit project |
-| `people.shifts.partial` | Accepteerde {accepted} van de {total} shifts |
-| `people.role.open.shifts_one` | Nog {count} open plek |
-| `people.role.open.shifts_other` | Nog {count} open plekken |
-| `people.role.plan` | Naar Inplannen |
-| `people.staff_one` | {count} eigen medewerker staat op dit project. Een medewerker heeft geen klus en geen dossier: je ziet hem in Inplannen. |
-| `people.staff_other` | {count} eigen medewerkers staan op dit project. Een medewerker heeft geen klus en geen dossier: je ziet ze in Inplannen. |
 | `people.toTeam` | Naar Inplannen |
 | `people.crew.title` | Crew van {supplier} |
 | `people.crew.note` | Je ziet de namen en of er een vereist certificaat ontbreekt. De rest regelt {supplier} met zijn mensen. |
 | `people.crew.waiting` | {supplier} heeft nog geen namen gegeven. |
-| `people.cancel.oneShift` | Een enkele shift leegmaken doe je in Inplannen. |
 
 ### Wat verandert
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
-| `people.cancel.body.shifts` | {name} gaat van al zijn shifts op dit project af. Open verzoeken om te tekenen vervallen. Een vastgelegd dossier wordt ingetrokken. {name} krijgt een bericht met je reden. | `people.cancel.body` |
 
 ---
 
@@ -1494,20 +1459,9 @@ Naamruimte `hire`. Vanuit Inhuur (J2) en vanuit een persoon (E12) is dit een pan
 |---|---|
 | `hire.shifts.title` | Shifts |
 | `hire.shifts.hint` | De shifts die je koos. Je kunt shifts toevoegen of weghalen. |
-| `hire.shifts.add` | Shifts toevoegen |
-| `hire.shifts.add.title` | Shifts toevoegen |
-| `hire.shifts.add.body` | De shifts van dit project met een open plek voor {role}. |
-| `hire.shifts.add.none` | Er is geen andere shift met een open plek voor deze rol. |
-| `hire.shifts.add.confirm` | Toevoegen |
 | `hire.shifts.remove` | {shift} weghalen |
-| `hire.shifts.role` | Rol op deze shift |
-| `hire.shifts.role.hint` | {name} krijgt meer rollen op dit project. Kies per shift welke het is. De prijs blijft die van de klus. |
-| `hire.shifts.availability` | Kan {name} |
-| `hire.shifts.availability.note` | Dit komt uit zijn beschikbaarheid en zijn eigen agenda. Waarom hij bezet is, zie je niet. Staat hij op een ander project van jullie, dan staat dat erbij. |
-| `hire.shifts.availability.noAccount` | Of {email} kan, zie je nadat hij accepteert. |
 | `hire.shifts.error` | Kies minstens een shift. |
 | `hire.terms.perJob` | De afspraken gelden voor de hele klus, voor alle shifts samen. Een shift heeft geen eigen prijs. |
-| `hire.summary.shifts` | Shifts |
 
 ### Versturen vanuit Inhuur
 
@@ -1517,7 +1471,6 @@ Naamruimte `hire`. Vanuit Inhuur (J2) en vanuit een persoon (E12) is dit een pan
 |---|---|
 | `hire.send.note.shifts` | Na het versturen liggen de afspraken vast. {name} zegt per shift of hij komt. Een shift leegmaken doe je daarna in Inplannen, de tijden van een shift aanpassen in Dagen. |
 | `hire.send.done.shifts` | De uitnodiging is verstuurd naar {name}. De plekken staan in Inplannen op Uitgenodigd. |
-| `hire.backToTeam` | Terug naar Inplannen |
 
 ### Vanuit een crewaanvraag (J12)
 
@@ -1598,9 +1551,6 @@ Naamruimte `person`. Favoriet is `network.favorite` met zijn sleutels (hoofdstuk
 | `person.plan.shift.roles` | Open voor {roles} |
 | `person.plan.submit` | Verder |
 | `person.plan.error` | Kies minstens een shift. |
-| `person.plan.done_one` | {name} is uitgenodigd voor {count} shift op {project}. De plek staat in Inplannen op Uitgenodigd. |
-| `person.plan.done_other` | {name} is uitgenodigd voor {count} shifts op {project}. De plekken staan in Inplannen op Uitgenodigd. |
-| `person.plan.done.link` | Naar Inplannen van {project} |
 
 ### De eigen notitie
 
@@ -1649,7 +1599,6 @@ In dit hoofdstuk vervangt een sleutel in de kolom Vervangt bij de bouw de oude a
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
-| `inquiries.empty.body.planning` | Een uitvraag begin je in Uitvragen van een project, met de open plekken. Hier zie je al je uitvragen bij elkaar. | `inquiries.empty.body` |
 
 ### Een uitvraag over meer projecten
 
@@ -1690,8 +1639,6 @@ De blokken staan op D2 en F4: ze worden een keer gebouwd (F4 8). Een klus zonder
 | Sleutel | Tekst |
 |---|---|
 | `job.invite.ask.shifts` | Bekijk je shifts en de afspraken, en zeg per shift of je komt. |
-| `job.decline.shifts` | Je wijst de hele klus af, met al zijn shifts. |
-| `job.fromInquiry.shifts` | Je bent toegewezen na een uitvraag, op de shifts hieronder. Je ja op de uitvraag was je akkoord. |
 
 ### Je shifts
 
@@ -1703,11 +1650,9 @@ De blokken staan op D2 en F4: ze worden een keer gebouwd (F4 8). Een klus zonder
 | `job.shifts.check` | Ik doe {shift} op {date} |
 | `job.shifts.count` | {checked} van de {total} shifts aangevinkt |
 | `job.shifts.all` | Alles aanvinken |
-| `job.shifts.agreed` | Met jou afgesproken: {start} tot {end} |
 | `job.shifts.confirmed` | {orgName} heeft de planning bevestigd op {date}. |
 | `job.shifts.clash.job` | Botst met je shift bij {orgName} |
 | `job.shifts.clash.block` | Botst met een blokkade in je agenda |
-| `job.shifts.clash.own` | Botst met een afspraak in {calendar} |
 | `job.shifts.clash.note` | Alleen jij ziet dit. {orgName} ziet het niet. |
 
 ### Accepteren per shift
@@ -1718,7 +1663,6 @@ De blokken staan op D2 en F4: ze worden een keer gebouwd (F4 8). Een klus zonder
 | `job.accept.none` | Je hebt geen shift aangevinkt. Doe je deze klus niet, wijs hem dan af. |
 | `job.accept.note.shifts` | Met accepteren bevestig je de shifts die je aanvinkte en de afspraken hierboven. |
 | `job.accept.part.note` | De shifts die je niet aanvinkt, komen open voor iemand anders. {orgName} ziet dat je die niet kon. |
-| `job.accepted.part` | Je hebt {count} van de {total} shifts geaccepteerd. Je staat nu in het netwerk van {orgName}. |
 
 Alles aangevinkt is de knop `job.accept` en daarna de melding `job.accepted`, zoals nu.
 
@@ -1730,13 +1674,11 @@ Alles aangevinkt is de knop `job.accept` en daarna de melding `job.accepted`, zo
 | `job.times.title` | Andere dagen of tijden voorstellen aan {orgName} |
 | `job.times.lead` | Zeg per shift of je hem doet zoals gevraagd, op andere tijden, of niet. Mis je een dag, voeg hem dan toe. |
 | `job.times.terms` | Andere tijden veranderen de afspraken niet: de prijs blijft die van de klus. Wil je daardoor een andere prijs, stel dan andere afspraken voor. |
-| `job.times.notStarted` | Je kunt alleen tijden voorstellen voor shifts die nog niet zijn begonnen. |
 | `job.times.option.asked` | Zoals gevraagd |
 | `job.times.option.other` | Andere tijden |
 | `job.times.option.cannot` | Kan ik niet |
 | `job.times.start` | Begin |
 | `job.times.end` | Eind |
-| `job.times.end.nextDay` | Eindigt de volgende dag. |
 | `job.times.addDay` | Een dag toevoegen |
 | `job.times.addDay.date` | Dag |
 | `job.times.addDay.remove` | Dag weghalen |
@@ -1746,7 +1688,6 @@ Alles aangevinkt is de knop `job.accept` en daarna de melding `job.accepted`, zo
 | `job.times.sent` | Je voorstel ligt bij {orgName}. Gaat {orgName} akkoord, dan is de klus geaccepteerd met de shifts uit je voorstel. |
 | `job.times.sent.accepted` | Je voorstel ligt bij {orgName}. Tot {orgName} akkoord gaat, gelden je shifts zoals ze zijn. |
 | `job.times.busy` | Er loopt al een voorstel over de afspraken. Als dat is beantwoord, kun je andere dagen of tijden voorstellen. |
-| `job.propose.busyTimes` | Er loopt al een voorstel over dagen en tijden. Als dat is beantwoord, kun je andere afspraken voorstellen. |
 
 De toelichting en de knop zijn die van een voorstel over de afspraken: `job.propose.note`, `job.propose.note.hint` en `job.propose.submit`.
 
@@ -1760,14 +1701,9 @@ De toelichting en de knop zijn die van een voorstel over de afspraken: `job.prop
 | `job.times.row.other` | {start} tot {end} |
 | `job.times.row.added` | Dag erbij |
 | `job.times.back.title` | {orgName} stelt andere dagen of tijden voor |
-| `job.times.back.yours` | Jouw voorstel |
 | `job.times.back.theirs` | Voorstel van {orgName} |
 | `job.times.back.accept` | Akkoord |
-| `job.times.back.accepted` | Je bent akkoord. Je shifts staan zoals {orgName} voorstelde. |
 | `job.times.back.decline` | Afwijzen |
-| `job.times.back.declined` | Je hebt het voorstel afgewezen. De shifts staan weer zoals ze waren. |
-| `job.times.accepted` | {orgName} is akkoord met je voorstel. Je shifts zijn aangepast. |
-| `job.times.declined` | {orgName} is niet akkoord met je voorstel. De shifts staan weer zoals ze waren. |
 
 Zoals gevraagd en Kan ik niet staan in een regel met `job.times.option.asked` en `job.times.option.cannot`.
 
@@ -1789,7 +1725,6 @@ Zoals gevraagd en Kan ik niet staan in een regel met `job.times.option.asked` en
 | `job.change.cannot.done` | De shift is van je klus af. {orgName} krijgt een melding. |
 | `job.change.cannot.last.title` | Dit is je laatste shift op {projectName} |
 | `job.change.cannot.last.body` | Gaat deze shift van je klus af, dan blijft er geen klus over. Dat doe je met Ik kan toch niet: de klus wordt geannuleerd en {orgName} krijgt je bericht. |
-| `job.change.counter` | Ander voorstel |
 | `job.change.lapsed` | {shift} is begonnen zonder je antwoord. De oude tijden gelden. {orgName} beslist of je de plek houdt. |
 
 Bij de laatste shift gaat de knop `job.withdraw` naar het venster Ik kan toch niet (`job.withdraw.*`). Ander voorstel opent het formulier van Andere dagen of tijden voorstellen met deze shift.
@@ -1811,7 +1746,6 @@ Kiest de planner in Inhuur iemand die al een klus op het project heeft, dan kome
 
 | Sleutel | Tekst |
 |---|---|
-| `job.fast.shifts` | Accepteren en tekenen in een keer gaat met al je shifts. Vink je een shift uit of stel je andere tijden voor, dan gaat de klus verder via de gewone route. |
 
 ## 13. Klusdetail (F4)
 
@@ -1844,11 +1778,8 @@ Afmelden voor een shift gebruikt `shift.signOff`, `shift.signOff.title`, `shift.
 | `shift.signOff.choose.error` | Kies minstens een shift. |
 | `shift.signOff.doneCount_one` | Je bent afgemeld voor {count} shift. |
 | `shift.signOff.doneCount_other` | Je bent afgemeld voor {count} shifts. |
-| `job.signOff.crew` | {orgName} krijgt een melding en kiest wie je plek overneemt. Je hoeft niet te zeggen waarom. |
 | `job.signOff.whole` | Kan je de hele klus niet meer, kies dan Ik kan toch niet. |
-| `job.signOff.undo` | Kan je toch? Stuur {orgName} een bericht. De planner kan je weer op de shift zetten. Dat krijg je dan als voorstel. |
 | `job.signedOff.all` | Je bent afgemeld voor al je shifts. De klus en je afspraken blijven staan. {orgName} beslist of de klus doorgaat. |
-| `job.withdraw.shifts` | Al je shifts op dit project komen open. |
 
 `job.signOff.crew` staat in het venster in plaats van `shift.signOff.body` als de klus van een crew-leverancier komt.
 
@@ -1971,25 +1902,14 @@ Vervallen in U.8: een uitvraag hoort sinds U.8 bij een project (J16, ARCHITECTUU
 | Sleutel | Tekst |
 |---|---|
 | `availability.day.title` | Wat er op {date} staat |
-| `availability.day.shift` | {shift} bij {orgName}, {start} tot {end} |
-| `availability.day.shift.nextDay` | {shift} bij {orgName}, {start} tot {end} de volgende dag |
-| `availability.day.held.shift` | Vastgehouden voor {orgName} tot {date}: {shift}, {start} tot {end} |
 | `availability.day.busy` | Bezet in {calendar}, {start} tot {end} |
 | `availability.day.busy.allDay` | De hele dag bezet in {calendar} |
 | `availability.legend.busy` | Bezet in je eigen agenda |
-| `availability.clash` | {shift} botst met een afspraak in {calendar}, {start} tot {end}. |
-| `availability.clash.link` | Bekijk de klus |
 
 ### Hoe het telt
 
 | Sleutel | Tekst |
 |---|---|
-| `availability.count.title` | Hoe het telt |
-| `availability.count.timed` | Een afspraak met tijden: op die tijd kan je niet voor een shift. |
-| `availability.count.allDay` | Een afspraak van een hele dag: de hele dag is bezet. |
-| `availability.count.free` | Een afspraak die je agenda als vrij geeft, of die is afgezegd, telt niet. |
-| `availability.count.days` | Vraagt een opdrachtgever per dag, dan telt alleen een afspraak van een hele dag. Een afspraak van een uur maakt nog geen dag waarop je niet kan. |
-| `availability.count.blocks` | Blokkades en vaste regels gelden per dag. Wil je tijden blokkeren, zet ze dan in je eigen agenda. |
 
 ## 19. Mijn voorwaarden (F6)
 
@@ -2029,14 +1949,9 @@ De vierde toeslag, naast `terms.surcharge.night`, `terms.surcharge.weekend` en `
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
-| `agenda.note.shifts` | De agenda volgt je klussen en je shifts. Een klus of een shift verplaatsen kan hier niet. | `agenda.note` |
-| `agenda.empty.staff` | Hier staan je shifts zodra een planner je inplant. | `agenda.empty.member` |
-| `agenda.project.empty` | Nog niemand staat op dit project. | `agenda.project.nobody` |
 
 | Sleutel | Tekst |
 |---|---|
-| `agenda.own.note` | Wat in je eigen agenda's bezet is, staat hier niet. Bij Beschikbaarheid zie je wat meetelt. |
-| `agenda.own.note.staff` | Wat in je eigen agenda's bezet is, staat hier niet. Een planner ziet alleen dat je op die tijd bezet bent. |
 
 `agenda.own.note` is voor een zzp'er, `agenda.own.note.staff` voor een medewerker en een crewlid: zij hebben geen Beschikbaarheid.
 
@@ -2045,12 +1960,6 @@ De vierde toeslag, naast `terms.surcharge.night`, `terms.surcharge.weekend` en `
 | Sleutel | Tekst |
 |---|---|
 | `agenda.item.shift.short` | {start} {projectName} |
-| `agenda.item.shift` | {projectName}, {shift}, {start} tot {end} |
-| `agenda.item.shift.nextDay` | {projectName}, {shift}, {start} tot {end} de volgende dag |
-| `agenda.item.shift.org` | voor {orgName} |
-| `agenda.item.held.shift` | Vastgehouden voor {orgName} tot {date}: {shift}, {start} tot {end} |
-| `agenda.item.projectShift_one` | {shift}, {start} tot {end}, {count} persoon |
-| `agenda.item.projectShift_other` | {shift}, {start} tot {end}, {count} mensen |
 
 In de maand staat een shift als `agenda.item.shift.short`, in de week en de lijst als `agenda.item.shift`, met `shift.role` en bij een zzp'er `agenda.item.shift.org`. De stand bij een eigen shift is `status.shift`.
 
@@ -2058,9 +1967,6 @@ In de maand staat een shift als `agenda.item.shift.short`, in de week en de lijs
 
 | Sleutel | Tekst |
 |---|---|
-| `agenda.project.shift` | {shift}, {start} tot {end} |
-| `agenda.project.shift.nobody` | Nog niemand op deze shift. |
-| `agenda.project.team` | Naar Inplannen |
 
 ### De kaart van een medewerker en van een crewlid
 
@@ -2068,11 +1974,8 @@ In de maand staat een shift als `agenda.item.shift.short`, in de week en de lijs
 |---|---|
 | `agenda.card.title` | {shift} op {date} |
 | `agenda.card.project` | Project |
-| `agenda.card.place` | Plaats |
 | `agenda.card.role` | Rol |
 | `agenda.card.time` | Tijd |
-| `agenda.card.time.value` | {start} tot {end} |
-| `agenda.card.time.nextDay` | {start} tot {end} de volgende dag |
 | `agenda.card.status` | Stand |
 
 De link naar de chat is `chat.open` (TEKSTEN-APP-MPB 1). Hij staat alleen op de kaart van een medewerker. Een crewlid van een leverancier leest de chat niet mee.
@@ -2083,9 +1986,6 @@ De knop is `shift.signOff`, het venster `shift.signOff.title` met `shift.signOff
 
 | Sleutel | Tekst |
 |---|---|
-| `agenda.signOff.more` | Ook voor mijn volgende shifts op {projectName} |
-| `agenda.signOff.undo` | Kan je toch? De planner kan je weer inplannen. |
-| `agenda.signOff.undo.crew` | Kan je toch? Je leverancier kan je weer inplannen. |
 
 ## 22. Agenda koppelen (H6)
 
@@ -2097,7 +1997,6 @@ De pagina heeft twee delen: Je shifts in je eigen agenda (de agendalink, TEKSTEN
 |---|---|---|
 | `calendar.out.lead` | Je klussen en shifts verschijnen in je eigen agenda en blijven vanzelf bij. | `calendar.lead` |
 | `calendar.contains.shifts` | Per shift het project, de plaats, begin en eind, je rol en het bedrijf. Een klus zonder shifts staat er over hele dagen. Geen prijs, geen afspraken en geen namen van anderen. | `calendar.contains.body` |
-| `calendar.project.lead.shifts` | Iedereen die op dit project staat, per shift met zijn rol en de tijden, in je eigen agenda. Ook je eigen medewerkers en crew. Het adres is van jou: een collega maakt zijn eigen. | `calendar.project.lead` |
 
 | Sleutel | Tekst |
 |---|---|

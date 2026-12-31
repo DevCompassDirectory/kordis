@@ -11,8 +11,7 @@ export type ForbiddenReason =
       activeOrgName: string;
       onSwitch: () => void;
     }
-  | { kind: "hiring"; modulesHref: string }
-  | { kind: "module"; moduleName: string; modulesHref: string };
+  | { kind: "hiring"; modulesHref: string };
 
 export interface ForbiddenProps {
   reason: ForbiddenReason;
@@ -44,10 +43,6 @@ export function Forbidden({ reason, startHref }: ForbiddenProps) {
         });
       case "hiring":
         return text("system.forbidden.hiring");
-      case "module":
-        return text("system.forbidden.module", {
-          moduleName: reason.moduleName,
-        });
     }
   })();
   const primary =
@@ -55,7 +50,7 @@ export function Forbidden({ reason, startHref }: ForbiddenProps) {
       <Button size="xl" variant="primary" onClick={reason.onSwitch}>
         {text("system.forbidden.otherOrg.switch", { orgName: reason.orgName })}
       </Button>
-    ) : reason.kind === "hiring" || reason.kind === "module" ? (
+    ) : reason.kind === "hiring" ? (
       <Button size="xl" variant="primary" href={reason.modulesHref}>
         {text("common.error.cannotHire.link")}
       </Button>

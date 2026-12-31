@@ -37,6 +37,7 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `app.nav.settings` | Instellingen |
 | `app.nav.terms` | Voorwaarden |
 | `app.nav.admin` | Beheer |
+| `app.nav.pages` | Alle pagina's |
 | `app.nav.collapse` | Menu inklappen |
 | `app.nav.expand` | Menu uitklappen |
 | `app.switcher.label` | Je werkt nu voor |
@@ -81,7 +82,6 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `common.skipToContent` | Naar de inhoud |
 | `common.yes` | Ja |
 | `common.no` | Nee |
-| `common.exVat` | zonder btw |
 | `common.today` | vandaag |
 | `common.since` | sinds {date} |
 | `common.until` | tot {date} |
@@ -156,8 +156,6 @@ Voluit, aan het begin van een zin (DOSSIER 4.3).
 | `common.state.failed.title` | Dit kon niet worden geladen |
 | `common.state.failed.body` | Het ligt aan ons of aan de verbinding. Wat je had ingevuld is er nog. |
 | `common.state.offline` | Je bent offline. Wat je nu doet, wordt niet opgeslagen. |
-| `common.state.online` | Je bent weer verbonden. |
-| `common.state.sessionExpired` | Je bent uitgelogd omdat je een tijd niets deed. Log opnieuw in, dan kom je terug waar je was. |
 | `common.state.filtered.title` | Niets gevonden met deze filters |
 | `common.state.filtered.reset` | Alles wissen |
 | `common.autosave.saving` | Bezig met opslaan |
@@ -192,7 +190,6 @@ Voluit, aan het begin van een zin (DOSSIER 4.3).
 | `common.field.number.less` | Een minder |
 | `common.field.number.more` | Een meer |
 | `common.confirm.type` | Typ {name} om te bevestigen |
-| `common.bar.unchanged` | Nog niets veranderd |
 | `common.tip.label` | Uitleg |
 | `common.help.more` | Meer in Help |
 
@@ -219,13 +216,6 @@ Wat een rol kan, als eigen tekst voor D1 (ARCHITECTUUR 3.41):
 
 | Sleutel | Tekst |
 |---|---|
-| `common.records.title` | Dit leggen we vast |
-| `common.records.name` | je naam |
-| `common.records.email` | je e-mailadres |
-| `common.records.timestamp` | de datum en de tijd |
-| `common.records.ip` | het adres van je verbinding |
-| `common.records.hash` | een kenmerk van het document, zodat te zien is dat het niet is gewijzigd |
-| `common.records.signature` | je handtekening onder de opdrachtbevestiging |
 
 ---
 
@@ -241,7 +231,6 @@ Wat een rol kan, als eigen tekst voor D1 (ARCHITECTUUR 3.41):
 | `auth.login.forgot` | Wachtwoord vergeten |
 | `auth.login.noAccount.pilot` | Nog geen account? Kordis werkt nu met uitgenodigde bedrijven. |
 | `auth.login.noAccount.pilot.link` | Meld je aan als pilot |
-| `auth.login.noAccount.open` | Nog geen account? Maak er een. |
 | `auth.login.wrong` | Het e-mailadres of het wachtwoord klopt niet. |
 | `auth.login.tooMany` | Te veel pogingen. Probeer het over {minutes} minuten opnieuw. |
 | `auth.login.fromLink` | Log in, dan ga je terug naar de link die je opende. |
@@ -355,7 +344,6 @@ Het bericht als het e-mailadres al een account heeft, staat niet op de pagina ma
 | `auth.reset.title` | Kies een nieuw wachtwoord |
 | `auth.reset.password` | Nieuw wachtwoord |
 | `auth.reset.submit` | Wachtwoord opslaan |
-| `auth.reset.done` | Je wachtwoord is gewijzigd. Op andere apparaten ben je uitgelogd. |
 | `auth.reset.expired.title` | Deze link werkt niet meer |
 | `auth.reset.expired.body` | Hij is verlopen of al gebruikt. Vraag een nieuwe aan. |
 | `auth.reset.expired.again` | Vraag een nieuwe link |
@@ -409,7 +397,6 @@ De geldigheid van een uur is ons voorstel en moet gelijk zijn aan de instelling 
 | Sleutel | Tekst |
 |---|---|
 | `invite.member.title` | {inviter} nodigt je uit bij {orgName} |
-| `invite.member.role` | Je wordt {role}. |
 | `invite.member.accept` | Accepteren |
 | `invite.member.decline` | Dit is niet voor mij |
 | `invite.member.declined` | De uitnodiging is ingetrokken. {inviter} krijgt een bericht. |
@@ -496,7 +483,6 @@ Toegang, niet rol (ARCHITECTUUR 3.168). De rollen op het werk heten op deze pagi
 | `settings.account.logout` | Uitloggen |
 | `settings.account.logout.here` | Op dit apparaat |
 | `settings.account.logout.everywhere` | Op alle apparaten |
-| `settings.account.logoutAll` | Uitloggen op alle apparaten |
 | `settings.account.details` | Naam en telefoonnummer |
 | `settings.account.signIn` | Inloggen |
 | `settings.account.preferences` | Voorkeuren |
@@ -538,8 +524,6 @@ Toegang, niet rol (ARCHITECTUUR 3.168). De rollen op het werk heten op deze pagi
 | `settings.org.signer.title` | Functie |
 | `settings.org.insurance.worker` | Je verzekeringen staan in je paspoort. |
 | `settings.org.card` | Zo zien anderen je onderneming |
-| `settings.org.readonly` | Alleen de eigenaar kan dit wijzigen. |
-| `settings.org.missing` | Voor de opdrachtbevestiging ontbreekt nog: {fields}. |
 
 ### Team en rollen (H3)
 
@@ -658,7 +642,6 @@ De teksten voor betalen, facturen en opzeggen komen aan het einde van de pilot, 
 | `system.forbidden.otherOrg` | Deze pagina hoort bij {orgName}. Je werkt nu voor {activeOrgName}. |
 | `system.forbidden.otherOrg.switch` | Wissel naar {orgName} |
 | `system.forbidden.hiring` | Dit hoort bij Zelf mensen inhuren. Dat zet je aan in Modules en abonnement. |
-| `system.forbidden.module` | Dit hoort bij {moduleName}, en die staat niet aan. |
 | `system.error.title` | Even geen licht |
 | `system.error.docTitle` | Er ging iets mis |
 | `system.error.art` | Een spot met een doorgebrande lamp |

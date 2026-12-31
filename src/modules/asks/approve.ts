@@ -166,8 +166,6 @@ export interface RunOutcome {
   /** A lapsed yes: his shifts are free again, Vraag opnieuw bij Uitvragen. */
   lapsed: string[];
 }
-export type ApproveOutcome = RunOutcome;
-
 type AssignResult = { result: string; assigned?: number; count?: number; notThisTime?: number };
 
 function assign(recipientId: string, projectId: string, responseIds: string[], action: "assign" | "not_this_time"): Promise<FunctionResult<AssignResult>> {

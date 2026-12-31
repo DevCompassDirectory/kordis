@@ -1,6 +1,5 @@
 {
   "member.title": "{inviter} nodigt je uit bij {orgName}",
-  "member.role": "Je wordt {role}.",
   "member.accept": "Accepteren",
   "member.decline": "Dit is niet voor mij",
   "member.declined": "De uitnodiging is ingetrokken. {inviter} krijgt een bericht.",
@@ -23,6 +22,5 @@
   "member.workRoles": "Je rollen op het werk",
   "member.crew.other": "Werk je ook voor een andere leverancier? Die ziet niet wat je via {orgName} doet.",
   "member.summary": "Toegang als {access} bij {orgName}",
-  "pilot.summary": "De pilot van Kordis",
-  "member.ownBusiness.planning": "Je eigen klussen blijven van jou en {orgName} ziet ze niet. Je paspoort ziet {orgName} alleen als je het deelt."
+  "pilot.summary": "De pilot van Kordis"
 }

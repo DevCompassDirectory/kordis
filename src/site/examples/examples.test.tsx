@@ -1,8 +1,6 @@
 import { screen, within } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import app from "~/core/i18n/locales/nl/app.json";
-import askAnswer from "~/core/i18n/locales/nl/askAnswer.json";
-import planBoard from "~/core/i18n/locales/nl/planBoard.json";
 import project from "~/core/i18n/locales/nl/project.json";
 import site from "~/core/i18n/locales/nl/site.json";
 import team from "~/core/i18n/locales/nl/team.json";
@@ -84,8 +82,6 @@ describe("the windows of the app on the site (B.8, O.15)", () => {
       ["example.tab.ask", project["steps.ask"]],
       ["example.tab.team", project["steps.team"]],
       ["example.state.open", team["place.open"]],
-      ["example.noAnswer", askAnswer["state.open"]],
-      ["example.via", planBoard["row.supplier"]],
     ];
     for (const [key, word] of same) expect(site[key], key).toBe(word);
   });

@@ -17,7 +17,6 @@
   "form.later": "Wie er later bij komt, krijgt hem ook.",
   "form.submit": "Document toevoegen",
   "added": "Het document is toegevoegd. {count} mensen hebben een verzoek om te tekenen gekregen.",
-  "locked": "Op dit document loopt een verzoek om te tekenen. Het is niet meer te wijzigen.",
   "newVersion": "Een nieuwe versie is een nieuw document. Trek dit document in en voeg de nieuwe toe. Wie de oude tekende, tekent de nieuwe opnieuw.",
   "withdraw": "Intrekken",
   "withdraw.title": "Document {name} intrekken",

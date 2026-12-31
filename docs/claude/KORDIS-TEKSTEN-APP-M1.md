@@ -98,8 +98,6 @@ Deze woorden horen bij `DocumentRow`. De status van een document staat al in `st
 | `passport.missing.insurance` | een verzekering |
 | `passport.missing.terms` | je voorwaarden |
 | `passport.attention.title` | Dit vraagt aandacht |
-| `passport.attention.job` | {orgName} wacht op je antwoord voor {projectName}. |
-| `passport.attention.job.action` | Bekijk de klus |
 
 ### Leeg
 
@@ -110,7 +108,6 @@ Deze woorden horen bij `DocumentRow`. De status van een document staat al in `st
 | `passport.empty.2` | Je neemt het mee naar elke opdrachtgever. Je levert niets twee keer aan. |
 | `passport.empty.3` | Jij bepaalt per opdrachtgever of die het ziet. |
 | `passport.empty.action` | Voeg je eerste certificaat toe |
-| `passport.empty.fromJob` | {orgName} vraagt voor je klus: {items}. |
 
 ### Certificaten
 
@@ -141,7 +138,6 @@ Deze woorden horen bij `DocumentRow`. De status van een document staat al in `st
 | `passport.certificate.delete` | Verwijderen |
 | `passport.certificate.delete.title` | Certificaat verwijderen |
 | `passport.certificate.delete.body` | Het certificaat en het bestand verdwijnen uit je paspoort. |
-| `passport.certificate.delete.archived` | Dit certificaat hoort bij een vastgelegd dossier. Het gaat daarom naar je archief en verdwijnt niet. |
 | `passport.certificate.deleted` | Het certificaat is verwijderd. |
 
 De groepen van de soorten (bij stap 1.2, DOSSIER 6.2):
@@ -219,12 +215,8 @@ De groepen van de soorten (bij stap 1.2, DOSSIER 6.2):
 |---|---|
 | `passport.sharing.title` | Met wie ik mijn paspoort deel |
 | `passport.sharing.empty` | Je hebt nog geen opdrachtgevers in je netwerk. Zodra je er een hebt, kies je hier of die je paspoort ziet. |
-| `passport.sharing.on` | {orgName} ziet je certificaten, je verzekeringen en de samenvatting van je intake. Ook als er geen klus loopt. |
-| `passport.sharing.off` | {orgName} ziet je paspoort alleen tijdens een klus die je hebt geaccepteerd, en dan alleen wat die klus nodig heeft. |
 | `passport.sharing.never` | Je prijs en voorwaarden ziet een opdrachtgever alleen als jij ze aanbiedt. |
-| `passport.sharing.running` | Er loopt een klus bij {orgName}. Tot die klaar is, ziet {orgName} wat de klus nodig heeft. |
 | `passport.sharing.turnedOn` | Je deelt je paspoort met {orgName}. |
-| `passport.sharing.turnedOff` | Je deelt je paspoort niet meer met {orgName}. |
 
 ### Voor een medewerker of collega
 
@@ -429,19 +421,15 @@ Deze melding verschijnt alleen als het bedrag van de grens in de database staat.
 | `ownTerms.set.add` | Set toevoegen |
 | `ownTerms.set.save` | Opslaan |
 | `ownTerms.set.saved` | Je voorwaarden zijn opgeslagen. |
-| `ownTerms.set.offer` | Aanbieden aan een opdrachtgever |
 | `ownTerms.set.delete` | Set verwijderen |
 | `ownTerms.set.delete.title` | Set {name} verwijderen |
 | `ownTerms.set.delete.body` | Deze set verdwijnt. Je hebt hem nog aan niemand aangeboden. |
 | `ownTerms.set.delete.archived` | Je hebt deze set al aangeboden. Hij gaat daarom naar je archief en verdwijnt niet. |
 | `ownTerms.empty.title` | Leg je prijs en voorwaarden vast |
 | `ownTerms.empty.body` | Alleen de prijs is nodig om te beginnen. De rest kan later. |
-| `ownTerms.changedWhileAgreed` | Je afspraak met {orgName} blijft zoals jullie hem hebben getekend. Wil je die aanpassen, doe dan een nieuw voorstel bij Opdrachtgevers. |
 | `ownTerms.agreed.title` | Wat ik met wie heb afgesproken |
 | `ownTerms.agreed.lead` | Dit zijn je vaste afspraken. Ze kunnen afwijken van je eigen sets. |
 | `ownTerms.agreed.empty` | Je hebt nog geen vaste afspraken. Bied je voorwaarden aan een opdrachtgever aan om er een te maken. |
-| `ownTerms.agreed.row` | {orgName}: {name}, getekend op {date} |
-| `ownTerms.agreed.open` | Bekijk de afspraak |
 
 ---
 

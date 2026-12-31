@@ -26,7 +26,6 @@ De dagen boven de berichten zijn `common.today` en `notifications.yesterday`, zo
 | `chat.readers_other` | {count} mensen lezen mee |
 | `chat.message.byRole` | {name}, {role} |
 | `chat.unread` | Nieuwe berichten |
-| `chat.older` | Eerdere berichten |
 | `chat.latest` | Naar het nieuwste bericht |
 | `chat.arrived` | Nieuw bericht van {name} |
 
@@ -159,7 +158,6 @@ Een gesprek met een persoon of een bedrijf heet `{name}`, zonder eigen sleutel. 
 | `messages.readers.orgs` | Aan beide kanten lezen de eigenaar en de planners mee. |
 | `messages.readers.colleagues` | Dit gesprek is van jullie twee. De eigenaar leest het niet. |
 | `messages.unread` | Nieuwe berichten |
-| `messages.older` | Eerdere berichten |
 | `messages.latest` | Naar het nieuwste bericht |
 | `messages.arrived` | Nieuw bericht van {name} |
 
@@ -489,14 +487,8 @@ Voor wie inhuurt de tab Mijn leveranciers, voor wie Crew leveren aan heeft ook M
 
 | Sleutel | Tekst |
 |---|---|
-| `crewAgreements.col.supplier` | Leverancier |
-| `crewAgreements.col.client` | Bedrijf |
-| `crewAgreements.col.relation` | Relatie |
-| `crewAgreements.col.agreement` | Afspraak |
 | `crewAgreements.col.roles` | Rollen |
 | `crewAgreements.col.lastRequest` | Laatste aanvraag |
-| `crewAgreements.relation.invited` | Uitgenodigd |
-| `crewAgreements.relation.active` | Actief |
 | `crewAgreements.relation.ended` | Beeindigd |
 | `crewAgreements.state.none` | Geen afspraak |
 | `crewAgreements.state.proposed.you` | In gesprek, ligt bij jou |
@@ -554,7 +546,6 @@ Een tweede herinnering op dezelfde dag krijgt `status.step.remindLimit`.
 | `crewAgreements.clients.accepted` | {name} kan nu crew bij je aanvragen. |
 | `crewAgreements.clients.decline` | Dit is niet voor ons |
 | `crewAgreements.clients.declined` | De uitnodiging van {name} is vervallen. |
-| `crewAgreements.clients.sees` | {name} ziet de naam van je onderneming en de afspraak die jullie samen hebben. Van je crew alleen de namen die je bij een aanvraag geeft, en of er een vereist certificaat ontbreekt. Niet wat je je crewleden betaalt en niet je afspraken met anderen. |
 | `crewAgreements.clients.noAgreement` | Er is nog geen afspraak met {name}. {name} vult in wat jullie hebben besproken, en jij bevestigt het of doet een tegenvoorstel. Tot die tijd staat er bij een aanvraag geen prijs. |
 | `crewAgreements.clients.empty.title` | Nog geen opdrachtgevers |
 | `crewAgreements.clients.empty.body` | Hier staan de bedrijven die crew bij je aanvragen, met de afspraak die je met elk hebt. Een bedrijf voegt jou toe als leverancier, en daarna accepteer je het hier. |
@@ -587,7 +578,6 @@ Bij `crewAgreements.clients.off` staat voor de eigenaar de link `common.error.ca
 | `crewAgreements.rates.role` | Rol |
 | `crewAgreements.rates.certificates` | Vereiste certificaten |
 | `crewAgreements.rates.certificates.none` | Geen vereiste certificaten |
-| `crewAgreements.rates.price` | Prijs |
 | `crewAgreements.rates.empty` | Bij de andere rollen is geen prijs afgesproken. Een aanvraag voor zo'n rol heeft geen prijs. |
 | `crewAgreements.rates.archived` | Deze rol is gearchiveerd. Hij blijft in de afspraak staan tot die eindigt. |
 | `crewAgreements.surcharges.all` | De toeslagen gelden voor alle rollen van deze afspraak. |
@@ -718,7 +708,6 @@ De periode gebruikt `common.filter.from` en `common.filter.to`.
 
 | Sleutel | Tekst |
 |---|---|
-| `crewRequests.col.client` | Bedrijf |
 | `crewRequests.col.project` | Project |
 | `crewRequests.col.days` | Dagen |
 | `crewRequests.col.asked` | Gevraagd |
@@ -827,7 +816,6 @@ Een shift is `shift.line` of `shift.line.nextDay`.
 | `crewRequests.slot.signedOff.note` | Wacht op een vervanger |
 | `crewRequests.slot.unavailable` | Niet te leveren |
 | `crewRequests.slot.notTaken` | {name} kon deze shift niet. De plek is weer open bij jou. |
-| `crewRequests.slot.expiring` | Een vereist certificaat verloopt voor of tijdens deze shift |
 | `crewRequests.slot.started` | Deze shift is begonnen. De plek kun je niet meer wijzigen of vullen. |
 | `crewRequests.slot.menu` | Meer bij deze plek |
 
@@ -863,16 +851,10 @@ De standen van een plek zijn die van Inhuur: `status.slot.open`, `status.slot.aw
 | `crewRequests.who.filter.free` | Kan op deze shifts |
 | `crewRequests.who.filter.certificates` | Certificaten in orde |
 | `crewRequests.who.order` | Op naam |
-| `crewRequests.who.kind` | Soort |
-| `crewRequests.who.roles` | Rollen |
-| `crewRequests.who.certificates` | Certificaten |
 | `crewRequests.who.certificates.ok` | In orde |
 | `crewRequests.who.certificates.missing` | Ontbreekt: {certificates} |
 | `crewRequests.who.certificates.expiring` | Verloopt: {certificates} |
 | `crewRequests.who.certificates.notShared` | Niet gedeeld |
-| `crewRequests.who.notShared.note` | Deelt een zzp'er zijn paspoort niet met je, dan zie je zijn certificaten zodra hij de klus accepteert. {orgName} ziet zijn naam ook pas dan. |
-| `crewRequests.who.availability` | Kan hij |
-| `crewRequests.who.clash.own` | Staat op deze tijd al op {project} |
 | `crewRequests.who.availabilityLink` | Bekijk beschikbaarheid |
 | `crewRequests.who.choose.employee` | Inplannen |
 | `crewRequests.who.choose.worker` | Uitnodigen |
@@ -1005,7 +987,6 @@ Bij ingetrokken staat `common.attribution.withdrawn`. Na opzeggen zeggen de knop
 
 | Sleutel | Tekst |
 |---|---|
-| `crew.col.name` | Naam |
 | `crew.col.kind` | Soort |
 | `crew.col.roles` | Rollen |
 | `crew.col.certificates` | Certificaten |
@@ -1045,7 +1026,6 @@ Per uitnodiging de naam, het e-mailadres, `crew.kind.*` en de rollen. Een tweede
 | `crew.add.way.network.empty` | Er staat nog geen zzp'er in je netwerk. |
 | `crew.add.way.new` | Iemand nieuw |
 | `crew.add.way.new.note` | Je stuurt een uitnodiging. Na het accepteren staat hij in je crew, met de rollen die je hier kiest. |
-| `crew.add.search` | Zoek op naam |
 | `crew.add.name` | Naam |
 | `crew.add.email` | E-mailadres |
 | `crew.add.kind` | Hoe werkt hij voor je |
@@ -1065,7 +1045,6 @@ Per uitnodiging de naam, het e-mailadres, `crew.kind.*` en de rollen. Een tweede
 | `crew.add.invite` | Uitnodiging versturen |
 | `crew.add.invited` | De uitnodiging is verstuurd naar {email}. |
 | `crew.add.exists` | {name} staat al in je crew. |
-| `crew.add.email.exists` | Dit e-mailadres hoort al bij iemand in je crew. |
 | `crew.add.email.member` | Dit e-mailadres hoort al bij je onderneming. Is hij medewerker, kies hem dan bij Uit Eigen personeel. |
 | `crew.add.email.network` | Deze zzp'er staat al in je netwerk. Kies hem bij Uit je netwerk. |
 | `crew.add.self` | Dit is je eigen e-mailadres. |
@@ -1123,7 +1102,6 @@ Bij `crew.off` staat voor de eigenaar `common.error.cannotHire.link`, bij `crew.
 
 | Sleutel | Tekst |
 |---|---|
-| `crew.member.business` | Onderneming: {business} |
 | `crew.member.email` | E-mailadres |
 | `crew.member.phone` | Telefoonnummer |
 | `crew.member.since` | In je crew sinds {date} |
@@ -1157,8 +1135,6 @@ De stand van een certificaat heeft de woorden van het paspoort: `status.certific
 | `crew.member.deployments.past` | Geweest |
 | `crew.member.deployments.empty` | {name} is nog niet ingezet. |
 | `crew.member.deployment.row` | {orgName}, {project} |
-| `crew.member.deployment.open` | Bekijk de aanvraag |
-| `crew.member.deployment.dossier` | Dossier |
 
 De kalender gebruikt de woorden en de uitleg van J15: `shift.availability.*`, `crew.availability.deployed` en `crew.availability.legend.*`. Per inzet `shift.days` en `shift.role`, met de stand: bij iemand in dienst `status.slot.*`, bij een zzp'er `status.step.*`.
 
@@ -1177,8 +1153,6 @@ De kalender gebruikt de woorden en de uitleg van J15: `shift.availability.*`, `c
 |---|---|
 | `crew.member.pending` | {name} heeft de uitnodiging nog niet geaccepteerd. De rollen gelden na het accepteren. |
 | `crew.member.left` | Niet meer in je crew sinds {date}. Wat er was, blijft te lezen. |
-| `crew.member.left.connectionEnded` | De relatie met {name} is beeindigd op {date}. Hij staat niet meer in je crew. Zijn klussen blijven zoals ze zijn. |
-| `crew.member.left.noAccess` | {name} heeft sinds {date} geen toegang meer tot je onderneming. Hij staat niet meer in je crew. |
 
 Bij een uitnodiging `crew.pending.remind` en `crew.pending.revoke`, beschikbaarheid `shift.availability.unknown`. Onderaan `crew.remove`. Crew leveren uit: `crew.off`; na opzeggen: `crew.closed`. Laden en mislukt: `common.state.failed.*`, niet gevonden: `common.error.notFound`.
 
@@ -1250,7 +1224,6 @@ Met Planning ziet een onderneming de certificaten van een medewerker of crewlid 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
 | `common.role.employee.can.planning` | Zijn eigen shifts in de agenda, wat hij moet tekenen en Berichten. | `common.role.employee.can` |
-| `invite.member.ownBusiness.planning` | Je eigen klussen blijven van jou en {orgName} ziet ze niet. Je paspoort ziet {orgName} alleen als je het deelt. | `invite.member.ownBusiness` |
 
 ---
 
@@ -1264,10 +1237,6 @@ Met Planning ziet een onderneming de certificaten van een medewerker of crewlid 
 | `settings.team.invite.crew` | Een crewlid nodig je uit bij Mijn crew, met zijn rollen op het werk. |
 | `settings.team.invite.crew.link` | Naar Mijn crew |
 | `settings.team.crew.row` | Werkt via jullie bij andere bedrijven |
-| `settings.team.role.crew` | {name} blijft in je crew, met zijn rollen op het werk. |
-| `settings.team.remove.crew` | {name} is crewlid. Na het intrekken staat hij niet meer in je crew. |
-| `settings.team.remove.crewShifts_one` | {name} is crewlid en staat nog op {count} komende shift bij een aanvraag. Daar blijft hij staan tot hij in de aanvraag wordt vervangen. Na het intrekken staat hij niet meer in je crew. |
-| `settings.team.remove.crewShifts_other` | {name} is crewlid en staat nog op {count} komende shifts bij een aanvraag. Daar blijft hij staan tot hij in de aanvraag wordt vervangen. Na het intrekken staat hij niet meer in je crew. |
 | `settings.team.rights.crew` | Een crewlid ziet alleen zijn eigen shifts, zijn paspoort, wat hij moet tekenen en Berichten. Niets van de onderneming. |
 | `settings.team.rights.row.crewAgreements` | Afspraken met crew-leveranciers |
 | `settings.team.rights.row.crewSupply` | Crew leveren: aanvragen beantwoorden en crew beheren |
@@ -1295,7 +1264,6 @@ In de lijst staat bij een crewlid de rol `common.role.crew`, met `settings.team.
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
-| `settings.team.empty.worker.planning` | Een collega is iemand die meewerkt in je onderneming: in je administratie, of bij je in dienst als medewerker of crewlid. Niet iemand die je inhuurt. | `settings.team.empty.worker` |
 
 ---
 
@@ -1361,14 +1329,9 @@ De lijst houdt de sleutels van hoofdstuk 7. Erbij komen de dag voor antwoord, he
 
 | Sleutel | Tekst |
 |---|---|
-| `crewAsk.list.lead` | De aanvragen van bedrijven die jou als leverancier hebben toegevoegd: jouw deel van hun uitvraag. |
-| `crewAsk.list.col.feedback` | Antwoord voor |
 | `crewAsk.list.row.preferred_one` | {count} voorkeur |
 | `crewAsk.list.row.preferred_other` | {count} voorkeuren |
 | `crewAsk.state.closed` | Gesloten |
-| `crewAsk.state.closed.note` | {orgName} heeft de uitvraag gesloten. Wat je gaf, blijft staan. |
-| `crewAsk.waiting.more` | {orgName} vraagt plekken bij voor {project} |
-| `crewAsk.waiting.returned` | {orgName} stuurt {name} terug voor {shift} bij {project}. De plek is weer open. |
 
 Antwoord voor is een datum, alleen bij een open aanvraag. Het aantal voorkeuren staat achter Wat er gevraagd is. In Wat op je wacht krijgen `crewAsk.waiting.more` en `crewAsk.waiting.returned` de knop `crewRequests.waiting.open`.
 
@@ -1378,14 +1341,10 @@ In de kop, boven Wat er gevraagd is, en per rol op een shift. Een shift van een 
 
 | Sleutel | Tekst |
 |---|---|
-| `crewAsk.detail.lead` | Zet per plek een naam uit je crew, of zet de plek op Niet te leveren. {orgName} ziet een naam meteen op de plek. |
 | `crewAsk.detail.feedback` | {orgName} wil antwoord voor {date} |
 | `crewAsk.detail.feedback.past` | {orgName} vroeg antwoord voor {date}. Je kunt nog antwoorden zolang de uitvraag open is. |
-| `crewAsk.line.wholeDay` | Hele dag |
-| `crewAsk.line.wholeDay.note` | {orgName} vraagt deze rol voor de hele dag, zonder tijden. De tijden spreken jullie samen af. |
 | `crewAsk.line.available` | Van je crew kan {free} van {total} |
 | `crewAsk.line.available.none` | Niemand van je crew met deze rol kan op deze shift |
-| `crewAsk.companySees` | {orgName} ziet per plek de naam en of er een vereist certificaat ontbreekt. Van een zzp'er pas als hij zijn klus accepteerde. Niet of iemand in dienst is of zzp'er, geen prijs en geen contactgegevens. |
 | `crewAsk.detail.closed` | {orgName} heeft deze uitvraag gesloten op {date}. Wat je gaf, blijft staan. Open plekken en voorkeuren kun je niet meer vullen of bevestigen. |
 
 `crewAsk.line.available` telt de crewleden met de rol bij deze rol van het bedrijf (`crewRequests.detail.role.yours`). `crewAsk.line.wholeDay` staat waar anders de tijden staan. `crewAsk.companySees` vervangt `crewRequests.detail.companySees`, `crewAsk.detail.closed` vervangt `crewRequests.detail.cancelled`; daarbij staat `common.attribution.withdrawn` niet meer.
@@ -1438,7 +1397,6 @@ Een naam staat direct op de plek, zonder akkoord van het bedrijf. Het bedrijf ka
 |---|---|
 | `crewAsk.returned.title` | {orgName} stuurt {name} terug |
 | `crewAsk.returned.employee` | {name} staat niet meer op {shift} en krijgt een melding. Kies iemand anders, of zet de plek op Niet te leveren. |
-| `crewAsk.returned.worker` | De plek is weer open, maar {shift} staat nog op de klus van {name}. Jij bent zijn opdrachtgever. Haal de shift van zijn klus af, of annuleer de klus als het zijn laatste shift is. Kies daarna iemand anders. |
 | `crewAsk.returned.action` | Iemand anders kiezen |
 
 In Wat op je wacht van J12 is de regel `crewAsk.waiting.returned` met de knop `crewAsk.returned.action`; bij een zzp'er eerst `crewRequests.detail.waiting.cancelled.action`. De knoppen bij `crewAsk.returned.worker` zijn `crewRequests.cancelled.removeShift` en `crewRequests.cancelled.cancelJob`. Iemand in dienst krijgt `notification.shift.removed`.

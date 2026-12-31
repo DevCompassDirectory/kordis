@@ -1,19 +1,14 @@
 // The building blocks of the site on /_dev/site, in a frame, with the examples from the app.
 // Only in development; the texts here are placeholders.
 import { Button } from "~/core/ui";
-import { FeatureCard } from "~/site/blocks/FeatureCard";
-import { PriceLine } from "~/site/blocks/PriceLine";
 import { RoadmapStageBadge } from "~/site/blocks/RoadmapStageBadge";
-import { Section, SectionColumn } from "~/site/blocks/Section";
+import { Section } from "~/site/blocks/Section";
 import { Timeline } from "~/site/blocks/Timeline";
 import { AppExample } from "~/site/examples/AppExample";
 import { MiniBoard } from "~/site/examples/MiniBoard";
 import { TeamWindow } from "~/site/examples/TeamWindow";
 import { SiteFrame } from "~/site/frame/SiteFrame";
 import { ArticleCatalog } from "./ArticleCatalog";
-
-const tag = "rounded-sm bg-interactive-subtle px-2 py-[3px] text-[12px] font-semibold text-interactive";
-const bar = "h-2 flex-1 rounded-full bg-border-default";
 
 export default function SiteCatalogPage() {
   return (
@@ -75,14 +70,6 @@ export default function SiteCatalogPage() {
         media={<AppExample name="terms" />}
       />
       <Section layout="board" line title="Het planbord" lead="Een breed vlak voor een groot voorbeeld." media={<AppExample name="project-dossiers" />} />
-      <Section layout="roles" line title="Voor wie" lead="Drie of vier kolommen met lijnen ertussen.">
-        {["Bedrijven", "Zzp'ers", "Met een eigen ploeg", "Personeel"].map((name) => (
-          <SectionColumn key={name}>
-            <h3 className="m-0 mb-2 text-[18px] font-[620]">{name}</h3>
-            <p>Wat Kordis voor hen doet, in een korte alinea.</p>
-          </SectionColumn>
-        ))}
-      </Section>
       <Section
         layout="intro-split"
         title="Prijzen"
@@ -122,20 +109,6 @@ export default function SiteCatalogPage() {
           <RoadmapStageBadge stage="building" />
           <RoadmapStageBadge stage="next" />
           <RoadmapStageBadge stage="later" />
-        </div>
-        <div className="mt-8 grid gap-4 md:grid-cols-2">
-          <FeatureCard
-            title="Werk-paspoort"
-            body="Een alinea bij de kaart."
-            href="/functies"
-            media={
-              <>
-                <span className={tag}>VCA</span>
-                <span className={bar} />
-              </>
-            }
-          />
-          <PriceLine labelKey="site.nav.pricing" amountCents={2900} per="month" note="Een opmerking bij de prijs." />
         </div>
       </Section>
       <ArticleCatalog />

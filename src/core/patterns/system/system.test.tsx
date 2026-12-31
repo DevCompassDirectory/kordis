@@ -41,22 +41,10 @@ describe("Forbidden (I2)", () => {
     expect(onSwitch).toHaveBeenCalledOnce();
   });
 
-  it("links to Modules en abonnement for hiring and for a module that is off", () => {
-    const { unmount } = renderUi(<Forbidden startHref="/start" reason={{ kind: "hiring", modulesHref: "/instellingen/modules" }} />);
+  it("links to Modules en abonnement for hiring", () => {
+    renderUi(<Forbidden startHref="/start" reason={{ kind: "hiring", modulesHref: "/instellingen/modules" }} />);
     expect(screen.getByText(/Zelf mensen inhuren/)).toBeTruthy();
     expect(screen.getByRole("link", { name: "Naar Modules en abonnement" }).getAttribute("href")).toBe("/instellingen/modules");
-    unmount();
-    renderUi(
-      <Forbidden
-        startHref="/start"
-        reason={{
-          kind: "module",
-          moduleName: "Planning",
-          modulesHref: "/instellingen/modules",
-        }}
-      />,
-    );
-    expect(screen.getByText("Dit hoort bij Planning, en die staat niet aan.")).toBeTruthy();
   });
 });
 

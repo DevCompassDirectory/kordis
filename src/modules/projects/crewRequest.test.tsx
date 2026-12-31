@@ -15,7 +15,6 @@ import type { Planning } from "~/modules/projects/planning";
 import {
   type CrewRequests,
   crewGroups,
-  crewNames,
   fetchCrewRequests,
   gridRows,
   waitingCrewChanged,
@@ -343,10 +342,6 @@ describe("P.13a crew in Inhuur, the sums", () => {
           },
         ],
       },
-    ]);
-    expect(crewNames(crew, "q1")).toEqual([
-      { name: "Kees Licht", missing: false },
-      { name: "Mila Licht", missing: true },
     ]);
     // The grid: a row per name within the request; a place on Aangevraagd has no name and no row.
     expect(gridRows(twoDays, crew).map((r) => [r.key, r.name])).toEqual([

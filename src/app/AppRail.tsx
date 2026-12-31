@@ -1,5 +1,5 @@
 import { useQuery } from "@tanstack/react-query";
-import { ShieldCheck } from "lucide-react";
+import { ListTree, ShieldCheck } from "lucide-react";
 import { useLocation } from "react-router";
 import { fetchAdminStep } from "~/core/auth/admin";
 import "~/core/i18n/messages";
@@ -76,8 +76,10 @@ export function AppRail({ party, parties, onSwitch, counts = {}, items, collapse
   // The way into our own admin, only for the admin of Kordis (ARCHITECTUUR 3.49). For anyone else the
   // step is none, and nothing shows: /beheer stays an address that does not exist.
   const admin = useQuery({ queryKey: ["adminStep"], queryFn: () => fetchAdminStep().catch(() => "none" as const), retry: false, staleTime: 300_000 });
-  const adminItem: RailItemProps[] =
-    admin.data && admin.data !== "none" && !items ? [{ label: text("app.nav.admin"), icon: <ShieldCheck />, href: href("admin"), active: false }] : [];
+  const isAdmin = Boolean(admin.data) && admin.data !== "none" && !items;
+  const footer: RailItemProps[] = isAdmin ? [{ label: text("app.nav.admin"), icon: <ShieldCheck />, href: href("admin"), active: false }] : [];
+  // For now, while we build (Pascal, 31-12): the list of all pages, which exists only in npm run dev.
+  if (isAdmin && import.meta.env.DEV) footer.unshift({ label: text("app.nav.pages"), icon: <ListTree />, href: "/_dev/paginas", active: false });
   // The groups in the order of the rail (COMPONENTS 5.4); a group without a part does not show.
   const order = [
     { key: "home" },
@@ -97,8 +99,8 @@ export function AppRail({ party, parties, onSwitch, counts = {}, items, collapse
       collapsed={collapsed}
       switcher={<PartySwitcher parties={parties.map(toSwitcher)} active={toSwitcher(party)} onSwitch={(p) => onSwitch(p.orgId)} collapsed={collapsed} />}
       groups={groups}
-      // At the bottom Instellingen (O.38; Help joins once its page is built), and Beheer for the admin of Kordis.
-      footer={[...nav.filter((n) => n.group === "footer").map(railItem), ...adminItem]}
+      // At the bottom only Beheer, for the admin of Kordis (Help joins once its page is built).
+      footer={footer}
     />
   );
 }

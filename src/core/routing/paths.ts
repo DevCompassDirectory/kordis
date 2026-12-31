@@ -211,5 +211,3 @@ export const files = {
   feed: "/feed.xml",
   robots: "/robots.txt",
 } as const;
-
-export type FileKey = keyof typeof files;

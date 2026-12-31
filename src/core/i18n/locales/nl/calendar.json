@@ -1,6 +1,5 @@
 {
   "title": "Agenda koppelen",
-  "lead": "Je klussen verschijnen in je eigen agenda en blijven vanzelf bij. Je eigen afspraken komen niet in Kordis.",
   "create": "Maak een adres",
   "address.title": "Je adres",
   "address.once": "Je ziet dit adres een keer. Kopieer het nu. Ben je het kwijt, dan maak je een nieuw.",
@@ -20,7 +19,6 @@
   "how.apple": "Apple Agenda",
   "how.outlook": "Outlook",
   "contains.title": "Wat erin staat",
-  "contains.body": "Per klus het project, de plaats, de dagen en het bedrijf. Geen prijs, geen afspraken en geen namen van anderen.",
   "delay": "Je agenda bepaalt zelf hoe vaak hij ophaalt. Bij sommige agenda's duurt het een paar uur voor een nieuwe klus erin staat.",
   "project": "Voor een project maak je een eigen adres vanaf het project.",
   "how.google.step1": "Open Google Agenda op een computer. In de app op je telefoon kan dit niet.",
@@ -44,7 +42,6 @@
   "feed.openProject": "Bekijk het project in Kordis: {url}",
   "out.lead": "Je klussen en shifts verschijnen in je eigen agenda en blijven vanzelf bij.",
   "contains.shifts": "Per shift het project, de plaats, begin en eind, je rol en het bedrijf. Een klus zonder shifts staat er over hele dagen. Geen prijs, geen afspraken en geen namen van anderen.",
-  "project.lead.shifts": "Iedereen die op dit project staat, per shift met zijn rol en de tijden, in je eigen agenda. Ook je eigen medewerkers en crew. Het adres is van jou: een collega maakt zijn eigen.",
   "out.title": "Je shifts in je eigen agenda",
   "out.status": "Bij elke shift staat de stand: Nog niet bevestigd, Bevestigd, of Wacht op je akkoord over tijden. Een shift waarvoor je je afmeldt, of die vervalt, gaat eruit bij het volgende ophalen.",
   "feed.shift": "{shift} als {role}. Klus voor {orgName}.",

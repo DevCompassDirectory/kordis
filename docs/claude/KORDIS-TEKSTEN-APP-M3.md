@@ -17,7 +17,6 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | Sleutel | Tekst |
 |---|---|
 | `availability.title` | Beschikbaarheid |
-| `availability.lead` | Een opdrachtgever in je netwerk ziet alleen of je beschikbaar bent of niet. Nooit waarom, en nooit voor wie je dan werkt. |
 | `availability.day.free` | Vrij |
 | `availability.day.job` | Klus bij {orgName} |
 | `availability.day.blocked` | Geblokkeerd |
@@ -49,8 +48,6 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `availability.hold.unit` | dagen |
 | `availability.hold.note` | Dit geldt voor antwoorden die je hierna geeft. Wat je al toezegde, houdt zijn datum. |
 | `availability.empty` | Je klussen in Kordis staan er vanzelf in. Kan je verder altijd, dan hoef je hier niets te doen. |
-| `availability.links.agenda` | Naar je agenda |
-| `availability.links.connect` | Je klussen in je eigen agenda zetten |
 
 ### De strook bij het bedrijf (`AvailabilityStrip`)
 
@@ -106,8 +103,6 @@ Een periode bij Regel toevoegen (`availability.rules.period`) wordt een blokkade
 | `agenda.item.blocked` | Geblokkeerd |
 | `agenda.item.project_one` | {projectName}, {count} persoon |
 | `agenda.item.project_other` | {projectName}, {count} mensen |
-| `agenda.empty.worker` | Hier staan je klussen zodra je er een accepteert. |
-| `agenda.empty.company` | Hier staan je projecten zodra je er een maakt. |
 | `agenda.note` | De agenda volgt je klussen. Een klus verplaatsen kan hier niet. |
 
 ### Bij het bouwen erbij (3.2)
@@ -124,8 +119,6 @@ Een periode bij Regel toevoegen (`availability.rules.period`) wordt een blokkade
 | `agenda.project.people` | Wie erop staat |
 | `agenda.project.nobody` | Nog niemand heeft een klus op dit project geaccepteerd. |
 | `agenda.project.open` | Naar het project |
-| `agenda.empty.both` | Hier staan je klussen zodra je er een accepteert, of je projecten zodra je er een maakt. |
-| `agenda.empty.member` | Hier staan de dagen waarop je op een project staat. |
 | `agenda.empty.period` | Niets in deze periode. |
 
 ---
@@ -246,7 +239,6 @@ Soorten die de functies van M2 al schrijven en die hierboven nog geen zin hadden
 | Sleutel | Tekst |
 |---|---|
 | `calendar.title` | Agenda koppelen |
-| `calendar.lead` | Je klussen verschijnen in je eigen agenda en blijven vanzelf bij. Je eigen afspraken komen niet in Kordis. |
 | `calendar.create` | Maak een adres |
 | `calendar.address.title` | Je adres |
 | `calendar.address.once` | Je ziet dit adres een keer. Kopieer het nu. Ben je het kwijt, dan maak je een nieuw. |
@@ -266,7 +258,6 @@ Soorten die de functies van M2 al schrijven en die hierboven nog geen zin hadden
 | `calendar.how.apple` | Apple Agenda |
 | `calendar.how.outlook` | Outlook |
 | `calendar.contains.title` | Wat erin staat |
-| `calendar.contains.body` | Per klus het project, de plaats, de dagen en het bedrijf. Geen prijs, geen afspraken en geen namen van anderen. |
 | `calendar.delay` | Je agenda bepaalt zelf hoe vaak hij ophaalt. Bij sommige agenda's duurt het een paar uur voor een nieuwe klus erin staat. |
 | `calendar.project` | Voor een project maak je een eigen adres vanaf het project. |
 

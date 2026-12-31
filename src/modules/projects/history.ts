@@ -38,8 +38,6 @@ export const historyKinds = [
   "document.signed",
   "document.withdrawn",
 ] as const;
-export type HistoryKind = (typeof historyKinds)[number];
-
 /** The groups of the filter Soort gebeurtenis, in the order of history.kind.*. */
 export const historyGroups = [
   "project",
@@ -135,13 +133,6 @@ export interface HistoryFilters {
   from: string | null;
   to: string | null;
 }
-
-export const noHistoryFilters: HistoryFilters = {
-  person: null,
-  group: null,
-  from: null,
-  to: null,
-};
 
 /**
  * One page of the history. Null is not allowed (not owner or planner of the company of the project). A row

@@ -5,7 +5,6 @@
   "row.open": "Openen",
   "empty.title": "Welke rollen heb je nodig?",
   "empty.body": "Een rol is de naam die jullie aan het werk geven, met de certificaten die je ervoor vraagt. Je beantwoordt per rol een keer hoe het werk loopt, en niet per persoon opnieuw.",
-  "empty.short": "Huur je maar een iemand in? Kies dan Persoon inhuren. De rol maak je in dezelfde stap.",
   "delete": "Rol verwijderen",
   "delete.title": "Rol {name} verwijderen",
   "delete.body": "De rol verdwijnt van dit project, met de documenten die alleen voor deze rol zijn.",

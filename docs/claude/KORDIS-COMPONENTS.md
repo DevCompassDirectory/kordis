@@ -398,7 +398,6 @@ De berekende statussen zijn pure functies met dezelfde grenzen als de SQL:
 // core/status/
 certificateStatus(certificate, now?, startsOn?)   // valid | expiring | expired | no_expiry | missing
 intakeStatus(validUntil, now?)                    // filled | renew | expired | missing (ARCHITECTUUR 3.56)
-inquiryAnswerState(response, now?)                // waiting | assigned | not_this_time | lapsed
 ```
 
 ### 3.5 De stand per persoon
@@ -1209,7 +1208,7 @@ export function buildNavigation(party: ActiveParty): NavItem[];
 | Inhuren | | Projecten, Planbord, Netwerk, Dossiers | |
 | Crew leveren | | als het aan stond: Aanvragen, Mijn crew | hetzelfde |
 | Voor jou | Berichten, Te ondertekenen, Meldingen | hetzelfde | Paspoort, Berichten, Te ondertekenen, Meldingen |
-| Onderaan | Instellingen | Instellingen | Beheer (alleen Kordis zelf), Instellingen |
+| Onderaan | | | Beheer (alleen Kordis zelf), en op de laptop erboven Alle pagina's. Instellingen staat alleen in het menu onder je naam |
 
 - **Een zzp'er die Zelf mensen inhuren aanzet, krijgt er onderdelen bij in dezelfde navigatie.** Hij wisselt niet. In 1.2 kreeg hij een tweede regel in de wisselaar: dat vervalt.
 - **Wisselen is voor wie bij twee ondernemingen hoort**, bijvoorbeeld zzp'er met een eigen zaak en ook planner bij een bedrijf. Met een onderneming is de wisselaar geen knop.
@@ -1291,7 +1290,6 @@ Een vergrendeld veld blijft staan, met de reden eronder. De redenen komen uit ee
 | `RequireSession` | er is een sessie | naar inloggen, en daarna terug |
 | `RequireParty` | de onderneming waarvoor je werkt past bij de pagina | naar het eigen startpunt |
 | `RequireRole` | de rol binnen het bedrijf | de pagina Geen toegang |
-| `RequireModule` | het recht op de module | de pagina Geen toegang (I2) met de reden module en de weg naar Modules en abonnement (ARCHITECTUUR 3.40) |
 
 Het token van een linkpagina heeft geen bewaker: de functie controleert het en `LinkPage` toont de stand.
 
@@ -1328,14 +1326,12 @@ export const permissions = {
   'billing.manage':        { owner: true },
 } as const;
 
-interface CanProps { do: PermissionKey; on?: { projectId?: string }; children: ReactNode; otherwise?: ReactNode; }
-// Can en HireGate staan in core/auth: een module mag niet uit app/ importeren (ARCHITECTUUR 3.40)
+// HireGate staat in core/auth: een module mag niet uit app/ importeren (ARCHITECTUUR 3.40)
 ```
 
 - **`own`** betekent: de persoon is leider van dit project.
 - **De interface verbergt, de database bewaakt.** Elke sleutel heeft een regel in DATABASE hoofdstuk 10.
 - **Nooit mogen en nu nog niet mogen zijn twee dingen.** Mag je rol het nooit, dan is de knop er niet. Mag het wel maar nu niet, dan staat de knop er, uitgeschakeld, met de reden in tekst.
-- **`Can` is voor rollen binnen het eigen bedrijf.** Wat een andere partij ziet, bepalen de gegevens die binnenkomen.
 - **Een zzp'er is eigenaar van zijn eigen onderneming** en heeft dus alle rechten van de eerste kolom.
 
 ---
@@ -1383,7 +1379,7 @@ interface SectionProps {
   children?: ReactNode;
 }
 
-// SectionColumn: een kolom van roles. sectionOrderErrors(blocks) neemt een opbouw of { layout, line, flip, tint }
+// sectionOrderErrors(blocks) neemt een opbouw of { layout, line, flip, tint }
 // siteWrap: de breedte van E (1200); pageWrap blijft 1120 tot de kop en de voet in O.13 meegaan
 
 type RoadmapStage = 'available' | 'building' | 'next' | 'later';
@@ -1403,16 +1399,13 @@ interface TimelineProps {
 
 interface RoadmapStageBadgeProps { stage: RoadmapStage; }
 interface RevealProps { children: ReactNode; delay?: number; }         // verschijnen bij het scrollen
-interface FeatureCardProps { title: string; body: string; media?: ReactNode; href?: string; }
 interface FaqListProps { name: string; items: FaqItem[]; values?: Record<string, string>; firstOpen?: boolean; openAll?: boolean; }  // accordeon met knoppen en aria-expanded (3.156)
-interface PriceLineProps { labelKey: string; amountCents: number | null; per?: 'month' | 'year'; note?: string; }
 ```
 
 - **`Section` heeft de opbouwen van DESIGN-SITE 4.** Twee blokken na elkaar met dezelfde opbouw of dezelfde gekleurde achtergrond is een fout in de pagina, geen keuze. `sectionOrderErrors()` vindt hem.
 - **`Timeline` is een bouwsteen met twee gebruiken.** Op Home de vier stappen van een klus. Op Functies het product, met alle modules en hun functies.
 - **De vier standen verschillen in woord en in vorm**, niet alleen in kleur. Wat later komt is rustiger getekend. `RoadmapStageBadge` gebruikt geen groen, geen oranje en geen rood.
 - **Bij een stand staat nooit een datum.** `TimelineProps` heeft er geen veld voor.
-- **Een module die later komt, heeft geen prijs.** `PriceLine` toont alleen wat te koop is.
 - **Minder beweging.** Wie dat op zijn apparaat heeft ingesteld, ziet alles stilstaan en alle punten zichtbaar. `Reveal` regelt dat op een plek.
 - **De beelden zijn getekend in code.** Geen video en geen zware afbeeldingen.
 

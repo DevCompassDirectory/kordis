@@ -1,13 +1,12 @@
 import { describe, expect, it } from "vitest";
 import { i18next } from "~/core/i18n/i18n";
-import { orgRoleLabelKey, personStepActionKey, statusLabelKey } from "./labels";
+import { personStepActionKey, statusLabelKey } from "./labels";
 
 const t = (key: string) => i18next.t(key as never) as unknown as string;
 
 const allKeys = [
   ...Object.values(statusLabelKey).flatMap((group) => Object.values(group)),
   ...Object.values(personStepActionKey),
-  ...Object.values(orgRoleLabelKey),
 ].filter((key): key is NonNullable<typeof key> => key !== null);
 
 describe("the register of status words", () => {
