@@ -687,7 +687,7 @@
     },
     "ask.reminder": {
       "subject": "Herinnering: {orgName} wacht op je antwoord voor {projectName}",
-      "body": "Je hebt nog niet geantwoord op de uitvraag voor {projectName}. {orgName} koppelt terug voor {date}.",
+      "body": "Je hebt nog niet op alle shifts van de uitvraag voor {projectName} geantwoord. {orgName} koppelt terug voor {date}.",
       "button": "Uitvraag bekijken"
     },
     "ask.approved": {
@@ -725,6 +725,11 @@
       "body": "Bij een deel van de plekken staat een naam als voorkeur. Die bevestig je, of je zet er een ander op.",
       "button": ""
     },
+    "ask.supplierNew.names": {
+      "subject": "",
+      "body": "{orgName} vraagt of je de namen van je crew wilt delen. Dan kan {orgName} een voorkeur noemen. Jij kiest wie je levert.",
+      "button": ""
+    },
     "ask.supplierReminder": {
       "subject": "Herinnering: {orgName} wacht op je namen voor {projectName}",
       "body": "Je hebt nog niet alle plekken van de aanvraag ingevuld. Kies per plek wie je levert, of zet de plek op Niet te leveren.",
@@ -758,6 +763,11 @@
     "ask.changed": {
       "subject": "{orgName} vraagt je voor meer shifts op {projectName}",
       "body": "{orgName} heeft de uitvraag voor {projectName} aangepast en vraagt je nu ook voor de shifts hieronder. Zeg per shift of je kan. Wat je al antwoordde, blijft staan. {orgName} koppelt terug voor {date}.",
+      "button": "Uitvraag bekijken"
+    },
+    "ask.again": {
+      "subject": "{orgName} vraagt je opnieuw voor shifts op {projectName}",
+      "body": "{orgName} vraagt je opnieuw of je kan op de shifts hieronder. Je eerdere antwoord daarop geldt niet meer. Zeg per shift of je kan. {orgName} koppelt terug voor {date}.",
       "button": "Uitvraag bekijken"
     },
     "ask.removed": {

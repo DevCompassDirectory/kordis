@@ -759,10 +759,10 @@ Zodra er een uitvraag is, toont de pagina Lopend: vier tegels, Wie je vroeg met 
 | `ask.party.remindAll.done_one` | {count} herinnering verstuurd. |
 | `ask.party.remindAll.done_other` | {count} herinneringen verstuurd. |
 | `ask.party.agreement` | vaste afspraak |
-| `ask.party.pill.yes` | Ja op {yes} van {total} |
+| `ask.party.pill.yes` | Kan op {yes} van {total} |
 | `ask.party.pill.no` | Kan niet |
 | `ask.party.pill.none` | Nog geen antwoord |
-| `ask.party.pill.lapsed` | Ja vervallen |
+| `ask.party.pill.lapsed` | Verlopen |
 | `ask.party.pill.terms` | Andere voorwaarden |
 | `ask.party.pill.declined` | Niet akkoord |
 | `ask.party.pill.names_one` | {count} naam gestuurd |
@@ -776,12 +776,20 @@ Zodra er een uitvraag is, toont de pagina Lopend: vier tegels, Wie je vroeg met 
 | `ask.party.places_one` | {count} plek gevraagd |
 | `ask.party.places_other` | {count} plekken gevraagd |
 | `ask.party.times` | {start} tot {end} |
-| `ask.party.answer.yes` | Ja |
-| `ask.party.answer.times` | Ja, {start} tot {end} |
+| `ask.party.answer.yes` | Kan |
+| `ask.party.answer.times` | Kan, {start} tot {end} |
 | `ask.party.answer.times.tip` | {name} kan wel, maar niet de hele shift. In Inplannen zie je dat bij de naam, en kies je of het goed genoeg is. |
-| `ask.party.answer.no` | Nee |
-| `ask.party.answer.none` | Nog geen antwoord |
-| `ask.party.answer.lapsed` | Ja vervallen |
+| `ask.party.answer.no` | Kan niet |
+| `ask.party.answer.none` | Gevraagd, nog geen antwoord |
+| `ask.party.answer.lapsed` | Vervallen |
+| `ask.party.answer.expired` | Verlopen |
+| `ask.party.explain.none` | er is nog geen antwoord, of je vroeg opnieuw omdat de tijd veranderde |
+| `ask.party.explain.yes` | ja gezegd, soms op andere tijden |
+| `ask.party.explain.no` | nee gezegd |
+| `ask.party.explain.lapsed` | je liet de ja gaan met Niet akkoord |
+| `ask.party.explain.expired` | de ja is over zijn datum en niet ingepland |
+| `ask.party.explain.assigned` | staat op de shift |
+| `ask.party.explain.notThisTime` | je plande iemand anders in of sloot de uitvraag |
 | `ask.party.answer.assigned` | Ingepland |
 | `ask.party.answer.notThisTime` | Dit keer niet |
 | `ask.party.answer.notAsked` | Niet gevraagd |
@@ -795,6 +803,7 @@ Zodra er een uitvraag is, toont de pagina Lopend: vier tegels, Wie je vroeg met 
 | `ask.party.crew.wished` | Je zag graag: {names}. |
 | `ask.party.crew.wished.sent` | {name} (gestuurd) |
 | `ask.party.crew.wished.open` | {name} (nog niet) |
+| `ask.party.crew.namesAsked` | Je vroeg om de namen te delen. |
 | `ask.party.terms.agreement` | uit jullie vaste afspraak |
 | `ask.party.terms.own` | eigen voorwaarden |
 | `ask.party.asks_one` | {name} zegt ja op {count} shift, met andere voorwaarden dan jullie vaste afspraak: |
@@ -844,11 +853,13 @@ Een verstuurde uitvraag blijft werkbaar. Per rij staan Vraag aanpassen en Uit de
 | `ask.adjust.title` | Vraag aan {name} aanpassen |
 | `ask.adjust.lead` | Vink de shifts aan waarvoor je {name} vraagt. Je ziet alleen de shifts voor {roles}. |
 | `ask.adjust.lead.crew` | Zet per shift hoeveel mensen je {name} vraagt. Minder dan de namen die al gestuurd zijn kan hier niet. |
-| `ask.adjust.tip` | Alleen wat verandert gaat naar de ander. Haal je een shift weg waarop iemand ja zei, dan vervalt die ja. |
+| `ask.adjust.tip` | Alleen wat verandert gaat naar de ander. Haal je een shift weg, dan hoort de ander dat. Zei hij daar ja op, dan vervalt die ja. |
 | `ask.adjust.label` | {name} vragen voor {shift} |
 | `ask.adjust.count` | Mensen op {shift} |
 | `ask.adjust.same` | Je hebt nog niets veranderd. |
 | `ask.adjust.none` | Kies minstens een shift. Wil je {name} niet meer vragen, kies dan Uit de uitvraag halen. |
+| `ask.adjust.gone_one` | {shifts} gaat eraf. {name} hoort dat. |
+| `ask.adjust.gone_other` | {shifts} gaan eraf. {name} hoort dat. |
 | `ask.adjust.lapse_one` | {name} zei ja op {shifts}. Die ja vervalt, en de shift komt vrij in de agenda. |
 | `ask.adjust.lapse_other` | {name} zei ja op {shifts}. Die ja vervalt, en de shifts komen vrij in de agenda. |
 | `ask.adjust.add_one` | {count} shift erbij |
@@ -863,6 +874,14 @@ Een verstuurde uitvraag blijft werkbaar. Per rij staan Vraag aanpassen en Uit de
 | `ask.adjust.newsBoth` | {name} krijgt een bericht met {add} en {off}. |
 | `ask.adjust.send` | Versturen |
 | `ask.adjust.done` | De vraag aan {name} is aangepast. |
+| `ask.party.again` | Opnieuw vragen |
+| `ask.again.title` | {name} opnieuw vragen |
+| `ask.again.lead` | Vink de shifts aan waarvoor je {name} opnieuw vraagt. Wat {name} daarop zei, geldt dan niet meer. {name} krijgt een mail en antwoordt opnieuw. |
+| `ask.again.label` | {name} opnieuw vragen voor {shift} |
+| `ask.again.date.hint` | De datum voor het antwoord is voorbij. Kies een nieuwe; die geldt voor de hele uitvraag. |
+| `ask.again.none` | Kies minstens een shift. |
+| `ask.again.send` | Opnieuw vragen |
+| `ask.again.done` | We hebben {name} opnieuw gevraagd. |
 | `ask.adjust.job` | Op die shift staat {name} al ingepland. Die blijft staan. |
 
 **Uit de uitvraag halen.**
@@ -982,7 +1001,9 @@ Een botsing zegt nooit waarom en nooit bij wie. Na `ask.worker.asked` staat het 
 | `ask.crew.names.none` | Niemand met die naam in de crew van {name}. |
 | `ask.crew.names.all` | Je hebt iedereen al gekozen. |
 | `ask.crew.names.over` | Je kiest meer namen dan je mensen vraagt. Niet meegestuurd: {names}. Zet het aantal hoger of haal een naam weg. |
-| `ask.crew.hidden` | Je ziet alleen de aantallen. Wie er komt, regelt {supplier}. |
+| `ask.crew.hidden` | {supplier} deelt nog geen namen met je. |
+| `ask.crew.hidden.tip` | {name} deelt de namen van de crew niet met je. Je vraagt dan alleen aantallen, en {name} kiest wie er komt. Vraag je om de namen te delen, dan ziet {name} dat bij de aanvraag en in de mail. |
+| `ask.crew.askNames` | Vraag {supplier} om de namen te delen |
 
 Bij een naam in de lijst staat `ask.who.free`, `ask.who.busy` of `ask.who.noCalendar`; nooit contactgegevens. Een zzp'er in de crew staat er alleen als hij zelf instemde met delen.
 

@@ -323,6 +323,17 @@ function Loaded({ party, detail }: { party: ActiveParty; detail: RequestDetail }
         />
       )}
       {detail.word === "expired" && <InlineNotice title={text("crewRequests.detail.expired")} />}
+      {detail.namesAsked && (
+        <InlineNotice
+          title={text("crewAsk.namesAsked", { orgName })}
+          body={text("crewAsk.namesAsked.body", { orgName })}
+          action={
+            <Button size="sm" href={href("networkSuppliers")}>
+              {text("crewAsk.namesAsked.go")}
+            </Button>
+          }
+        />
+      )}
       {detail.closed && (
         <InlineNotice title={text("crewAsk.state.closed")} body={text("crewAsk.detail.closed", { orgName, date: detail.closedAt ? formatMomentDate(detail.closedAt) : "" })} />
       )}

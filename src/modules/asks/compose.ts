@@ -10,6 +10,8 @@ export interface CrewChoice {
   counts: Record<string, number>;
   /** The names you like to see, with the places each of them does. */
   preferred: Array<{ id: string; keys: string[] }>;
+  /** Ask a supplier who shares no names to share them, with this inquiry (0133). */
+  askNames?: boolean;
 }
 
 export interface AskForm {
@@ -60,6 +62,7 @@ export function formFromAsk(ask: ProjectAsk): AskForm {
           {
             counts: Object.fromEntries(lines.map((l) => [l.key, l.count])),
             preferred: ids.map((id) => ({ id, keys: lines.filter((l) => l.preferred.includes(id)).map((l) => l.key) })),
+            askNames: s.askNames === true,
           },
         ];
       }),
@@ -94,7 +97,7 @@ export function pick(party: Party, places: Place[], asked: Asked, focus: string[
   if (party.supplier) {
     const s = party.supplier;
     const counts = Object.fromEntries(near(placesFor(s.roleIds, places)).map((p) => [p.key, 1]));
-    return { ...form, crews: { ...form.crews, [s.supplierConnectionId]: { counts, preferred: form.crews[s.supplierConnectionId]?.preferred ?? [] } } };
+    return { ...form, crews: { ...form.crews, [s.supplierConnectionId]: { ...form.crews[s.supplierConnectionId], counts, preferred: form.crews[s.supplierConnectionId]?.preferred ?? [] } } };
   }
   return form;
 }
@@ -126,7 +129,8 @@ export function liveForm(form: AskForm, list: Party[], places: Place[], asked: A
           return count > 0 ? [[k, count]] : [];
         }),
       );
-      if (Object.keys(counts).length > 0) crews[s.supplierConnectionId] = { counts, preferred: s.visible ? choice.preferred : [] };
+      if (Object.keys(counts).length > 0)
+        crews[s.supplierConnectionId] = s.visible ? { counts, preferred: choice.preferred } : { counts, preferred: [], askNames: choice.askNames === true };
     }
   }
   return { ...form, workers, crews };
@@ -165,6 +169,7 @@ export function askPayload(live: AskForm, places: Place[]) {
       const { byPlace } = preferredFor(choice);
       return {
         supplierConnectionId,
+        askNames: choice.askNames === true,
         lines: lines.flatMap((p, index) => {
           const count = choice.counts[p.key];
           return count ? [{ index, count, preferred: byPlace[p.key] ?? [] }] : [];

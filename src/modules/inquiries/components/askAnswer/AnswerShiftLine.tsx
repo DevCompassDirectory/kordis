@@ -62,7 +62,9 @@ export function AnswerShiftLine({ item, choice, onChoice, picking, canEdit, onEd
         </div>
       )}
 
-      {state === "changed" && <InlineNotice title={text("askAnswer.state.changed", { orgName })} />}
+      {state === "changed" && (
+        <InlineNotice title={text(item.response?.askedAgain ? "askAnswer.state.again" : "askAnswer.state.changed", { orgName })} />
+      )}
 
       {picking ? (
         <div className="flex flex-col gap-2">

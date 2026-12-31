@@ -27,6 +27,7 @@ type AskKey =
   | "ask.notThisTime"
   | "ask.closed"
   | "ask.changed"
+  | "ask.again"
   | "ask.removed"
   | "ask.supplierNew"
   | "ask.supplierReminder"
@@ -116,6 +117,12 @@ export function askChangedMail(origin: string, to: string, inquiryId: string, or
   return mail("ask.changed", to, { orgName, projectName, date: mailDate(date) }, myAskUrl(origin, inquiryId), { rows: askRows(shifts) });
 }
 
+/** Opnieuw vragen (U.9): the shifts where he said Kan niet or his yes went, asked again. */
+export function askAgainMail(origin: string, to: string, inquiryId: string, orgName: string, projectName: string, date: string, shifts: ShiftLine[]): Mail | null {
+  if (shifts.length === 0) return null;
+  return mail("ask.again", to, { orgName, projectName, date: mailDate(date) }, myAskUrl(origin, inquiryId), { rows: askRows(shifts) });
+}
+
 /** Verwijderen uit de uitvraag (U.9): no button, his link no longer works. */
 export const askRemovedMail = (to: string, orgName: string, projectName: string) => mail("ask.removed", to, { orgName, projectName }, null);
 
@@ -129,12 +136,17 @@ export interface SupplierNew {
   to: string;
   date: string;
   preferred: boolean;
+  /** The company asks him to share the names of his crew (0133). */
+  askNames?: boolean;
 }
 
 export const askSupplierNewMail = (origin: string, to: string, requestId: string, v: SupplierNew) =>
   mail("ask.supplierNew", to, {
     name: v.name, orgName: v.orgName, projectName: v.projectName, from: mailDate(v.from), to: mailDate(v.to), date: mailDate(v.date),
-  }, requestUrl(origin, requestId), { extra: v.preferred ? mailText("ask.supplierNew.preferred") : undefined });
+  }, requestUrl(origin, requestId), {
+    extra: [v.preferred ? mailText("ask.supplierNew.preferred") : "", v.askNames ? mailText("ask.supplierNew.names", "body", { orgName: v.orgName }) : ""]
+      .filter(Boolean).join(" ") || undefined,
+  });
 
 export const askSupplierReminderMail = (origin: string, to: string, requestId: string | null, orgName: string, projectName: string) =>
   mail("ask.supplierReminder", to, { orgName, projectName }, requestId ? requestUrl(origin, requestId) : `${origin}${askPaths.request.replace(/\/$/, "")}`, { group: "crew" });
@@ -177,6 +189,8 @@ export interface AskMailRow {
   day: string | null;
   preferred: boolean | null;
   shifts: ShiftLine[];
+  /** Set by send-ask: the company asks him to share the names of his crew (0133). */
+  ask_names?: boolean;
 }
 
 /**
@@ -222,6 +236,7 @@ function askMail(origin: string, row: AskMailRow, group: AskMailRow[]): Mail | n
         ? askSupplierNewMail(origin, to, row.crew_request_id, {
           name: row.actor_name ?? "", orgName: row.org_name, projectName: row.project_name,
           from: row.first_day ?? "", to: row.last_day ?? "", date: row.feedback_by ?? "", preferred: row.preferred === true,
+          askNames: row.ask_names === true,
         })
         : null;
     case "ask.nameReturned":

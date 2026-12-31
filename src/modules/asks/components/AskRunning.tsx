@@ -2,14 +2,16 @@
 // with a row per party. There is one inquiry per project; are there more from before, their rows stand together. Is none
 // running, the last closed one stays here to read.
 import "~/core/i18n/ask";
+import { useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { errorText } from "~/core/data/functionError";
 import { formatMomentDate, formatShortDay, today } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { Accordion, Button, Card, useToast } from "~/core/ui";
-import { type AskRecipient, type AskSupplier, asksTerms, type Place, type ProjectAsk, remindAsk, type RunFigures, waitsForAnswer } from "~/modules/asks/asks";
+import { type AskRecipient, type AskSupplier, asksKey, asksTerms, type Place, type ProjectAsk, remindAsk, type RunFigures, waitsForAnswer } from "~/modules/asks/asks";
 import { AdjustAskDialog, type AskTarget } from "./AdjustAskDialog";
-import { AskParty, type PlaceOf } from "./AskParty";
+import { AskAgainDialog, askAgainLines } from "./AskAgainDialog";
+import { AnswerWordsTip, AskParty, type PlaceOf } from "./AskParty";
 import { AskPartyCrew } from "./AskPartyCrew";
 import { AskTiles } from "./AskTiles";
 import { EditMessageDialog } from "./EditMessageDialog";
@@ -40,8 +42,10 @@ type Party = { id: string; ask: ProjectAsk } & ({ recipient: AskRecipient } | { 
 export function AskRunning({ asks, figures, project, placeOf, person, manager, canEdit, onAsk, onChanged }: AskRunningProps) {
   const text = useText();
   const toast = useToast();
+  const queryClient = useQueryClient();
   const list = useRef<HTMLDivElement>(null);
-  const [work, setWork] = useState<{ kind: "adjust" | "remove"; who: AskTarget } | { kind: "message"; ask: ProjectAsk } | null>(null);
+  // Only which party: the window reads him from the newest data, and starts again when that changes while it is open.
+  const [work, setWork] = useState<{ kind: "adjust" | "remove" | "again"; id: string } | { kind: "message"; ask: ProjectAsk } | null>(null);
   const [reminding, setReminding] = useState(false);
   const parties: Party[] = asks.flatMap((ask) => [
     ...ask.recipients.map((recipient) => ({ id: recipient.recipientId, ask, recipient })),
@@ -62,6 +66,14 @@ export function AskRunning({ asks, figures, project, placeOf, person, manager, c
     if (person) show(person);
   }, [person]);
 
+  const targetOf = (p: Party): AskTarget => ("recipient" in p ? { ask: p.ask, recipient: p.recipient } : { supplier: p.supplier });
+  const stampOf = (p: Party) =>
+    JSON.stringify("recipient" in p ? [p.recipient.skip, p.recipient.jobs, p.recipient.answers.map((a) => [a.index, a.answer, a.state])] : p.supplier.counts);
+  const open = (kind: "adjust" | "remove" | "again", p: Party) => {
+    setWork({ kind, id: p.id });
+    void queryClient.invalidateQueries({ queryKey: asksKey(project.id) });
+  };
+  const worked = work && work.kind !== "message" ? parties.find((p) => p.id === work.id) : undefined;
   const done = async () => {
     setWork(null);
     await onChanged();
@@ -92,11 +104,11 @@ export function AskRunning({ asks, figures, project, placeOf, person, manager, c
   };
   const actionsOf = (p: Party) => {
     if (!can(p.ask)) return undefined;
-    const who: AskTarget = "recipient" in p ? { ask: p.ask, recipient: p.recipient } : { supplier: p.supplier };
     return {
-      onAdjust: () => setWork({ kind: "adjust", who }),
-      onRemove: () => setWork({ kind: "remove", who }),
+      onAdjust: () => open("adjust", p),
+      onRemove: () => open("remove", p),
       onRemind: () => void remind([p]),
+      onAgain: "recipient" in p && askAgainLines(p.ask, p.recipient, placeOf).length > 0 ? () => open("again", p) : undefined,
     };
   };
   const head = asks[0];
@@ -135,6 +147,7 @@ export function AskRunning({ asks, figures, project, placeOf, person, manager, c
       />
       <Card
         title={text("ask.party.title")}
+        tip={<AnswerWordsTip />}
         as="h2"
         region
         flush
@@ -168,8 +181,22 @@ export function AskRunning({ asks, figures, project, placeOf, person, manager, c
         </div>
       </Card>
       {!manager && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("ask.sent.noTerms")}</p>}
-      {work?.kind === "adjust" && <AdjustAskDialog who={work.who} placeOf={placeOf} onClose={() => setWork(null)} onDone={() => void done()} />}
-      {work?.kind === "remove" && <RemoveRecipientDialog who={work.who} project={project} onClose={() => setWork(null)} onDone={() => void done()} />}
+      {work?.kind === "adjust" && worked && (
+        <AdjustAskDialog key={stampOf(worked)} who={targetOf(worked)} placeOf={placeOf} onClose={() => setWork(null)} onDone={() => void done()} />
+      )}
+      {work?.kind === "remove" && worked && (
+        <RemoveRecipientDialog who={targetOf(worked)} project={project} onClose={() => setWork(null)} onDone={() => void done()} />
+      )}
+      {work?.kind === "again" && worked && "recipient" in worked && (
+        <AskAgainDialog
+          key={stampOf(worked)}
+          ask={worked.ask}
+          recipient={worked.recipient}
+          placeOf={placeOf}
+          onClose={() => setWork(null)}
+          onDone={() => void done()}
+        />
+      )}
       {work?.kind === "message" && <EditMessageDialog ask={work.ask} onClose={() => setWork(null)} onDone={() => void done()} />}
     </div>
   );

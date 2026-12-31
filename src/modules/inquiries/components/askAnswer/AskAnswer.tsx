@@ -94,7 +94,9 @@ export function AskAnswer({ inquiry, kept, ownSets, send, onSaveFirstTerms, acti
   const showTerms = Boolean(ownSets) && (hasYes(choices) || inquiry.items.some((it) => lineState(it) === "yes" || lineState(it) === "approved"));
 
   const approved = inquiry.items.filter((it) => lineState(it) === "approved").length;
-  const again = inquiry.items.filter((it) => lineState(it) === "changed").length;
+  const changedLines = inquiry.items.filter((it) => lineState(it) === "changed");
+  const askedAgain = changedLines.filter((it) => it.response?.askedAgain).length;
+  const again = changedLines.length - askedAgain;
   const allLapsed = inquiry.items.length > 0 && inquiry.items.every((it) => lineState(it) === "lapsed");
   const decided = inquiry.items.every((it) => ["approved", "notThisTime", "lapsed", "no"].includes(lineState(it)));
 
@@ -190,6 +192,7 @@ export function AskAnswer({ inquiry, kept, ownSets, send, onSaveFirstTerms, acti
         )}
         {approved > 0 && <InlineNotice title={text("askAnswer.approved", { count: approved, orgName })} />}
         {again > 0 && <InlineNotice variant="alert" title={text("askAnswer.again", { count: again, orgName })} />}
+        {askedAgain > 0 && <InlineNotice variant="alert" title={text("askAnswer.askedAgain", { count: askedAgain, orgName })} />}
 
         <section data-ask-shifts="">
           <Card

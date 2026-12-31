@@ -13,6 +13,7 @@ import { emptyTerms } from "~/core/patterns/fixtures.test-data";
 import { ToastProvider } from "~/core/ui/useToast";
 import { type AskAnswer, type AskRecipient, type AskSupplier, type Place, type ProjectAsk, runFigures, standOf } from "~/modules/asks/asks";
 import { AdjustAskDialog } from "~/modules/asks/components/AdjustAskDialog";
+import { AskAgainDialog } from "~/modules/asks/components/AskAgainDialog";
 import { AskRunning } from "~/modules/asks/components/AskRunning";
 import { EditMessageDialog } from "~/modules/asks/components/EditMessageDialog";
 import { RemoveRecipientDialog } from "~/modules/asks/components/RemoveRecipientDialog";
@@ -214,12 +215,49 @@ describe("Wie je vroeg", () => {
     });
     expect(row("rc1")).toHaveAttribute("open");
     expect(row("rc2")).not.toHaveAttribute("open");
-    expect(row("rc1")).toHaveTextContent("Ja op 2 van 2");
-    expect(row("rc1")).toHaveTextContent("Ja, 10:00 tot 16:00");
+    expect(row("rc1")).toHaveTextContent("Kan op 2 van 2");
+    expect(row("rc1")).toHaveTextContent("Kan, 10:00 tot 16:00");
     expect(row("rc2")).toHaveTextContent("Andere voorwaarden");
-    expect(row("rc3")).toHaveTextContent("Nog geen antwoord");
+    expect(row("rc3")).toHaveTextContent("Gevraagd, nog geen antwoord");
     expect(row("cr1")).toHaveTextContent("1 naam gestuurd");
     expect(row("cr1")).toHaveTextContent("Tom Smit (nog niet)");
+  });
+
+  it("a party with people you asked to share names says so, until its crew is visible (0133)", () => {
+    running({ asks: [ask({ suppliers: [{ ...crew, namesAsked: true }] })] });
+    expect(row("cr1")).toHaveTextContent("Je vroeg om de namen te delen.");
+  });
+
+  it("one word per shift: Kan, Kan niet, Vervallen when you let it go, Verlopen past its date", () => {
+    const words = (answers: AskAnswer[]) => {
+      document.body.innerHTML = "";
+      running({ asks: [ask({ recipients: [recipient("rc9", "Ilse Verhoef", { answers, state: "answered" })], suppliers: [] })] });
+      return row("rc9").textContent;
+    };
+    expect(words([answer(0), answer(1, { answer: "no" })])).toMatch(/Opbouw s1.*Kan(?! niet).*Opbouw s2.*Kan niet/);
+    expect(words([answer(0, { state: "lapsed", decision: "declined" }), answer(1, { state: "lapsed" })])).toMatch(/s1.*Vervallen.*s2.*Verlopen/);
+    expect(words([answer(1)])).toMatch(/s1.*Gevraagd, nog geen antwoord.*s2.*Kan/);
+  });
+
+  it("Vraag aanpassen reads the newest data, also when it changes while the window is open", async () => {
+    const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    const page = (asks: ProjectAsk[]) => (
+      <QueryClientProvider client={client}>
+        <ToastProvider>
+          <MemoryRouter>
+            <AskRunning asks={asks} figures={runFigures(asks, places)} project={project} placeOf={placeOf} person={null} manager canEdit onChanged={async () => {}} />
+          </MemoryRouter>
+        </ToastProvider>
+      </QueryClientProvider>
+    );
+    const before = recipient("rc9", "Ilse Verhoef", { skip: [0], answers: [answer(1)], state: "answered" });
+    const view = render(page([ask({ recipients: [before], suppliers: [] })]));
+    await userEvent.setup().click(within(row("rc9")).getByRole("button", { name: "Vraag aanpassen" }));
+    const dialog = () => screen.getByRole("dialog");
+    expect(within(dialog()).getAllByRole("checkbox")[0]).not.toBeChecked();
+    view.rerender(page([ask({ recipients: [{ ...before, skip: [] }], suppliers: [] })]));
+    expect(within(dialog()).getAllByRole("checkbox")[0]).toBeChecked();
+    expect(within(dialog()).getByText("Gevraagd, nog geen antwoord")).toBeInTheDocument();
   });
 
   it("the name in Wacht op jou opens that row, and ?persoon= does too", async () => {
@@ -255,6 +293,13 @@ describe("Wie je vroeg", () => {
     await waitFor(() => expect(calls).toEqual([{ name: "remind-inquiry", body: { inquiryId: "inq1", recipientId: "rc3" } }]));
   });
 
+  it("Opnieuw vragen only where he said Kan niet or his yes went", () => {
+    running();
+    expect(within(row("rc2")).getByRole("button", { name: "Opnieuw vragen", hidden: true })).toBeTruthy();
+    expect(within(row("rc1")).queryByRole("button", { name: "Opnieuw vragen", hidden: true })).toBeNull();
+    expect(within(row("rc3")).queryByRole("button", { name: "Opnieuw vragen", hidden: true })).toBeNull();
+  });
+
   it("a project lead sees no party with people and does not decide; a closed inquiry has no buttons", () => {
     running({ manager: false, person: "rc2" });
     expect(screen.queryByText("Dijkman Crew")).not.toBeInTheDocument();
@@ -284,7 +329,14 @@ describe("the dialogs", () => {
     await user.click(screen.getAllByRole("checkbox")[0]!);
     await user.click(send);
     await waitFor(() => expect(onDone).toHaveBeenCalled());
-    expect(calls).toEqual([{ name: "update-ask-recipient", body: { recipientId: "rc1", items: ["it1"] } }]);
+    expect(calls).toEqual([{ name: "update-ask-recipient", body: { recipientId: "rc1", items: ["it1"], again: [], feedbackBy: null } }]);
+  });
+
+  it("Vraag aanpassen also names a shift without an answer that goes off", async () => {
+    const user = show(<AdjustAskDialog who={{ ask: ask(), recipient: bram }} placeOf={placeOf} onClose={noop} onDone={noop} />);
+    await user.click(screen.getAllByRole("checkbox")[1]!);
+    expect(screen.getByText(/Opbouw s2 gaat eraf\. Bram hoort dat\./)).toBeInTheDocument();
+    expect(screen.queryByText(/Die ja vervalt/)).toBeNull();
   });
 
   it("a shift he stands on cannot go off", () => {
@@ -330,6 +382,24 @@ describe("the dialogs", () => {
     const user = show(<RemoveRecipientDialog who={{ supplier: crew }} project={project} onClose={noop} onDone={noop} />);
     await user.click(screen.getByRole("button", { name: "Uit de uitvraag halen" }));
     expect(await screen.findByText(/Een naam van Dijkman Crew staat al ingepland/)).toBeInTheDocument();
+  });
+
+  it("Opnieuw vragen sends the shifts again, and asks a new date when the old one passed", async () => {
+    const calls = functions(() => ({ ok: true, data: { changed: true, added: 0, removed: 0, again: 1, mailed: 1 } }));
+    const onDone = vi.fn();
+    const ilse = recipient("rc9", "Ilse Verhoef", { answers: [answer(0, { answer: "no" }), answer(1, { state: "lapsed", decision: "declined" })] });
+    const user = show(<AskAgainDialog ask={ask({ feedbackBy: "2020-01-01" })} recipient={ilse} placeOf={placeOf} onClose={noop} onDone={onDone} />);
+    expect(screen.getByText("Kan niet")).toBeTruthy();
+    expect(screen.getByText("Vervallen")).toBeTruthy();
+    const send = screen.getByRole("button", { name: "Opnieuw vragen" });
+    expect(send.hasAttribute("disabled")).toBe(true);
+    await user.click(screen.getByRole("checkbox", { name: /Ilse opnieuw vragen voor .*Opbouw s2/ }));
+    await user.type(screen.getByLabelText("Graag antwoord voor"), "2099-01-10");
+    await user.click(send);
+    await waitFor(() => expect(onDone).toHaveBeenCalled());
+    expect(calls).toEqual([
+      { name: "update-ask-recipient", body: { recipientId: "rc9", items: ["it1", "it2"], again: ["it1"], feedbackBy: "2099-01-10" } },
+    ]);
   });
 
   it("Bericht en datum wijzigen sends the new message and day", async () => {

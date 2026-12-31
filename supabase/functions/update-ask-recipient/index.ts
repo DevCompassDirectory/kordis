@@ -14,8 +14,10 @@ Deno.serve((request) =>
   handle(request, {
     getUser: sessionUser(url, serviceKey),
     hit: rateLimitHit(db),
-    update: async (actor, recipientId, items) =>
-      (await db.rpc<Updated | null>("update_ask_recipient_as", { p_actor: actor, p_recipient: recipientId, p_items: items }))
+    update: async (actor, recipientId, items, again, feedbackBy) =>
+      (await db.rpc<Updated | null>("update_ask_recipient_as", {
+        p_actor: actor, p_recipient: recipientId, p_items: items, p_again: again, p_feedback_by: feedbackBy,
+      }))
         ?? { code: "unavailable" },
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),

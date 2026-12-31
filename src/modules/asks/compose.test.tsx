@@ -117,7 +117,7 @@ describe("what goes to whom", () => {
     expect(items.map((i) => i.shiftId)).toEqual(["s1", "s2"]);
     expect(people).toEqual([{ connectionId: "c1", skip: [1] }, { connectionId: "c2", skip: [] }]);
     // Never more than are open, and the name for a shift you ask nobody for does not go.
-    expect(suppliers).toEqual([{ supplierConnectionId: "x", lines: [{ index: 0, count: 2, preferred: ["m1"] }] }]);
+    expect(suppliers).toEqual([{ supplierConnectionId: "x", askNames: false, lines: [{ index: 0, count: 2, preferred: ["m1"] }] }]);
     expect(preferredFor(live.crews.x!).over).toEqual(["m2"]);
   });
 
@@ -133,7 +133,7 @@ describe("what goes to whom", () => {
     });
     expect(formFromAsk(draft)).toEqual({
       workers: { c1: [p2.key] },
-      crews: { x: { counts: { [p1.key]: 2 }, preferred: [{ id: "m1", keys: [p1.key] }] } },
+      crews: { x: { counts: { [p1.key]: 2 }, preferred: [{ id: "m1", keys: [p1.key] }], askNames: false } },
       message: "Neem je helm mee",
       feedbackBy: "2099-06-01",
     });
@@ -208,7 +208,7 @@ describe("the page", () => {
     await send();
     await waitFor(() => expect(onDone).toHaveBeenCalled());
     expect(save().p_people).toEqual([{ connectionId: "c1", skip: [] }]);
-    expect(save().p_suppliers).toEqual([{ supplierConnectionId: "x", lines: [{ index: 0, count: 1, preferred: [] }] }]);
+    expect(save().p_suppliers).toEqual([{ supplierConnectionId: "x", askNames: false, lines: [{ index: 0, count: 1, preferred: [] }] }]);
     expect(posts).toEqual([{ name: "send-ask", body: { inquiryId: "inq1" } }]);
   });
 
@@ -239,17 +239,34 @@ describe("the page", () => {
     const { user, send, save } = open({ workers: [], suppliers: [supplier("x", "Crew Oost", { visible: true }), supplier("y", "Crew West")] }, [p1], { crew });
     await user.click(await screen.findByRole("checkbox", { name: "Kies Crew Oost" }));
     await user.click(screen.getByRole("checkbox", { name: "Kies Crew West" }));
-    expect(within(row("Crew West")).getByText("Je ziet alleen de aantallen. Wie er komt, regelt Crew West.")).toBeInTheDocument();
-    await user.type(await screen.findByRole("combobox", { name: "Namen die je graag ziet" }), "bos{Enter}");
+    await user.type(await within(row("Crew Oost")).findByRole("combobox", { name: "Namen die je graag ziet" }), "bos{Enter}");
+    // Crew West shares no names: the field says so, and you can ask for them with this inquiry (0133).
+    expect(within(row("Crew West")).queryByRole("checkbox", { name: "Vraag Crew West om de namen te delen" })).toBeNull();
+    await user.click(within(row("Crew West")).getByRole("combobox", { name: "Namen die je graag ziet" }));
+    expect(within(row("Crew West")).getAllByText("Crew West deelt nog geen namen met je.").length).toBeGreaterThan(0);
+    await user.click(within(row("Crew West")).getByRole("checkbox", { name: "Vraag Crew West om de namen te delen" }));
     await send();
-    expect((save().p_suppliers as Array<{ lines: unknown }>)[0]!.lines).toEqual([{ index: 0, count: 1, preferred: ["m1"] }]);
+    const sent = save().p_suppliers as Array<{ supplierConnectionId: string; askNames: boolean; lines: unknown }>;
+    expect(sent.find((s) => s.supplierConnectionId === "x")).toMatchObject({ askNames: false, lines: [{ index: 0, count: 1, preferred: ["m1"] }] });
+    expect(sent.find((s) => s.supplierConnectionId === "y")).toMatchObject({ askNames: true, lines: [{ index: 0, count: 1, preferred: [] }] });
+  });
+
+  it("asked without an answer says it once, and the ? explains the words", async () => {
+    const base = running();
+    const quiet = running({ recipients: [{ ...base.recipients[0]!, state: "asked", yes: 0, yesLines: [], answers: [] }] });
+    open({ workers: [worker("c1", "Anna de Wit")], suppliers: [] }, [p1, p2], { running: quiet });
+    const anna = within((await screen.findByText("Anna de Wit")).closest("li") as HTMLElement);
+    const shifts = within(anna.getByRole("list"));
+    expect(shifts.getByText("Gevraagd, nog geen antwoord")).toBeInTheDocument();
+    expect(shifts.queryByText(/Al gevraagd ·/)).toBeNull();
+    expect(anna.getByRole("button", { name: /Uitleg/ })).toBeInTheDocument();
   });
 
   it("with a running inquiry: al gevraagd with his answer, only the new shift goes, and a changed message goes first", async () => {
     const { user, send, save, posts } = open({ workers: [worker("c1", "Anna de Wit")], suppliers: [] }, [p1, p2], { running: running() });
     const anna = within((await screen.findByText("Anna de Wit")).closest("li") as HTMLElement);
     expect(anna.getByText("al gevraagd")).toBeInTheDocument();
-    expect(anna.getByText(/Al gevraagd ·/)).toHaveTextContent("Al gevraagd · Ja");
+    expect(anna.getByText(/Al gevraagd ·/)).toHaveTextContent("Al gevraagd · Kan");
     expect(anna.getAllByRole("checkbox", { name: /vragen voor/ })).toHaveLength(1);
     await user.click(anna.getByRole("checkbox", { name: "Kies Anna de Wit" }));
     await user.type(screen.getByRole("textbox", { name: "Bericht bij deze vraag" }), "!");

@@ -7,8 +7,8 @@ import { HelpTip } from "~/core/content/HelpTip";
 import { formatMoney, formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { AccordionItem, Avatar, Checkbox, cx, Pill } from "~/core/ui";
-import { type NetWorker, type Party, type Place, shortName } from "~/modules/asks/asks";
-import { Answer, AskShiftList } from "~/modules/asks/components/AskParty";
+import { answerWord, type NetWorker, type Party, type Place, shortName } from "~/modules/asks/asks";
+import { Answer, AnswerWordsTip, AskShiftList } from "~/modules/asks/components/AskParty";
 import { ComposeCrew } from "~/modules/asks/components/ComposeCrew";
 import { answerDot, answerKey, freeWord } from "~/modules/asks/components/shiftAnswer";
 import { type Asked, type AskForm, freshPlaces, isChosen, pick, placesFor, unpick } from "~/modules/asks/compose";
@@ -74,7 +74,12 @@ export function ComposeParty({ party, projectId, all, places, roleNames, asked, 
               <HelpTip article="crew-leverancier" text={text("ask.party.hasPeople.tip", { name: party.name })} />
             </span>
           )}
-          {wasAsked && <Pill tone="neutral">{text("ask.who.asked")}</Pill>}
+          {wasAsked && (
+            <span className="inline-flex items-center gap-1.5">
+              <Pill tone="neutral">{text("ask.who.asked")}</Pill>
+              <AnswerWordsTip />
+            </span>
+          )}
         </span>
       }
       meta={meta.length > 0 ? meta.flatMap((m, i) => (i > 0 ? [" · ", m] : [m])) : undefined}
@@ -197,7 +202,10 @@ function WorkerShifts({ worker: w, all, fresh, had, on, focus, onChange }: Worke
               key: p.key,
               place: p,
               hit: focus?.includes(p.key),
-              answer: had?.has(p.key) ? (
+              // Asked and no answer yet says it once: Gevraagd, nog geen antwoord, without Al gevraagd before it.
+              answer: had?.has(p.key) && answerWord(had.get(p.key)) === "none" ? (
+                <Answer name={name} answer={undefined} place={p} />
+              ) : had?.has(p.key) ? (
                 <span className="flex flex-wrap items-center justify-end gap-x-1.5 text-text-secondary">
                   {text("ask.worker.asked")} · <Answer name={name} answer={had.get(p.key)} place={p} />
                 </span>

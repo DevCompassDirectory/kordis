@@ -645,6 +645,7 @@ De kaart verschijnt bij de eerste ja. Het formulier is TermsForm met `askAnswer.
 | `askAnswer.state.toJob` | Bekijk de klus |
 | `askAnswer.state.notThisTime` | Dit keer niet. Deze shift is weer vrij. |
 | `askAnswer.state.lapsed` | Vervallen op {date}. Deze shift is weer vrij. |
+| `askAnswer.state.again` | {orgName} vraagt je opnieuw voor deze shift. Je eerdere antwoord geldt niet meer. Antwoord opnieuw. |
 | `askAnswer.state.changed` | {orgName} heeft deze shift gewijzigd. Je antwoord is vervallen. Antwoord opnieuw. |
 
 ### Versturen en aanpassen
@@ -663,6 +664,8 @@ De kaart verschijnt bij de eerste ja. Het formulier is TermsForm met `askAnswer.
 |---|---|
 | `askAnswer.approved_one` | {orgName} gaf akkoord op {count} shift. De klus staat in je agenda en bij je klussen. Je hoeft niets meer te doen. |
 | `askAnswer.approved_other` | {orgName} gaf akkoord op {count} shifts. De klus staat in je agenda en bij je klussen. Je hoeft niets meer te doen. |
+| `askAnswer.askedAgain_one` | {orgName} vraagt je opnieuw voor {count} shift. Antwoord opnieuw op die shift. |
+| `askAnswer.askedAgain_other` | {orgName} vraagt je opnieuw voor {count} shifts. Antwoord opnieuw op die shifts. |
 | `askAnswer.again_one` | {orgName} heeft {count} shift gewijzigd. Antwoord opnieuw op die shift. |
 | `askAnswer.again_other` | {orgName} heeft {count} shifts gewijzigd. Antwoord opnieuw op die shifts. |
 | `askAnswer.lapsedAll` | Je ja is vervallen. Je shifts zijn weer vrij. {orgName} kan je opnieuw vragen. |

@@ -66,5 +66,8 @@
   "error.closed": "{orgName} heeft deze uitvraag gesloten. Open plekken kun je niet meer vullen.",
   "error.removed": "Deze plek is er niet meer: {orgName} heeft hem ingetrokken.",
   "error.notInCrew": "{name} staat niet meer in je crew. Kies iemand anders.",
-  "error.preferredGone": "Deze voorkeur is er niet meer. Kies zelf wie je levert."
+  "error.preferredGone": "Deze voorkeur is er niet meer. Kies zelf wie je levert.",
+  "namesAsked": "{orgName} vraagt of je de namen van je crew wilt delen",
+  "namesAsked.body": "Dan kan {orgName} een voorkeur noemen. Jij kiest wie je levert. Je zet het aan bij Mijn crew zichtbaar voor deze opdrachtgever.",
+  "namesAsked.go": "Naar je afspraken"
 }

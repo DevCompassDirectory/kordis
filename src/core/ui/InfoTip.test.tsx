@@ -37,8 +37,24 @@ describe("InfoTip", () => {
     renderUi(<InfoTip text="Uitleg zonder link" />);
     const box = document.querySelector("[data-infotip-box]")!;
     expect(box).toHaveAttribute("hidden");
-    expect(box).toHaveClass("absolute");
+    expect(box).toHaveClass("fixed");
     expect(document.querySelector("a")).toBeNull();
+  });
+
+  it("in the head of an accordion a click opens the tip and leaves the row as it is", () => {
+    renderUi(
+      <details>
+        <summary>
+          Meers EventSupport <InfoTip text="Uitleg in de kop" />
+        </summary>
+        Inhoud
+      </details>,
+    );
+    const click = new MouseEvent("click", { bubbles: true, cancelable: true });
+    act(() => void screen.getByRole("button", { name: "Uitleg" }).dispatchEvent(click));
+    // A cancelled click does not open the row in a browser (jsdom opens it anyway, so the cancel is what we test).
+    expect(click.defaultPrevented).toBe(true);
+    expect(screen.getByRole("button", { name: "Uitleg" })).toHaveAttribute("aria-expanded", "true");
   });
 
   it("opens to the left when there is no room on the right", () => {

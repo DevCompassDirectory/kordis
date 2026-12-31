@@ -73,6 +73,8 @@ export interface Response {
   endsAt?: string | null;
   /** Lapsed because the company changed the shift after he answered (0105): he can answer again. */
   shiftChanged?: boolean;
+  /** The company asks this shift again after a no or a yes that went (0132): he answers again. */
+  askedAgain?: boolean;
   bookingId: string | null;
   bookingState: string | null;
 }

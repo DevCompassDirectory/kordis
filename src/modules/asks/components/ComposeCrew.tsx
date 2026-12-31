@@ -7,7 +7,7 @@ import { useState } from "react";
 import { HelpTip } from "~/core/content/HelpTip";
 import { formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Button, Field, MultiPicker, NumberInput, Select } from "~/core/ui";
+import { Button, Checkbox, Field, MultiPicker, NumberInput, Select } from "~/core/ui";
 import { crewKey, fetchCrew, LINE_MAX, type NetSupplier, type Place, placeKey } from "~/modules/asks/asks";
 import { AskShiftList } from "~/modules/asks/components/AskParty";
 import { freeWord } from "~/modules/asks/components/shiftAnswer";
@@ -28,6 +28,7 @@ export function ComposeCrew({ supplier, projectId, places, asked, focus, choice,
   const text = useText();
   const [which, setWhich] = useState("");
   const [many, setMany] = useState<number | null>(1);
+  const [touched, setTouched] = useState(false);
   const crew = useQuery({
     queryKey: crewKey(supplier.supplierConnectionId, projectId),
     queryFn: () => fetchCrew(supplier.supplierConnectionId, projectId),
@@ -88,7 +89,7 @@ export function ComposeCrew({ supplier, projectId, places, asked, focus, choice,
           answer: (
             <>
               {asked?.has(p.key) && (
-                <span className="text-[13px] whitespace-nowrap text-text-secondary max-sm:hidden">
+                <span className="text-[13px] whitespace-nowrap text-text-secondary @max-xl:hidden">
                   {text("ask.party.crew.asked", { count: asked.get(p.key) ?? 0 })}
                 </span>
               )}
@@ -111,7 +112,28 @@ export function ComposeCrew({ supplier, projectId, places, asked, focus, choice,
         }))}
       />
       {!supplier.visible ? (
-        <p className="m-0 mt-3 max-w-[600px] text-[13px] leading-5 text-text-secondary">{text("ask.crew.hidden", { supplier: supplier.name })}</p>
+        <div className="mt-3 max-w-[600px]" data-crew-hidden="" onFocus={() => setTouched(true)}>
+          <Field label={text("ask.crew.names")} tip={<HelpTip article="vragen-met-mensen" text={text("ask.crew.hidden.tip", { name: supplier.name })} />}>
+            <MultiPicker
+              name={`crew-names-${id}`}
+              value={[]}
+              onChange={() => undefined}
+              options={[]}
+              placeholder={text("ask.crew.names.search")}
+              noneText={text("ask.crew.hidden", { supplier: supplier.name })}
+              allText={text("ask.crew.hidden", { supplier: supplier.name })}
+              listless
+            />
+          </Field>
+          {(touched || choice.askNames) && (
+            <div className="mt-2 flex flex-col gap-2">
+              <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("ask.crew.hidden", { supplier: supplier.name })}</p>
+              <Checkbox name={`crew-ask-names-${id}`} checked={choice.askNames === true} onChange={(on) => onChange({ ...choice, askNames: on })}>
+                {text("ask.crew.askNames", { supplier: supplier.name })}
+              </Checkbox>
+            </div>
+          )}
+        </div>
       ) : (
         crew.data && (
           <div className="mt-3 max-w-[600px]">

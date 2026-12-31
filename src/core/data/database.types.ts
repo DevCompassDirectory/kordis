@@ -2508,6 +2508,7 @@ export type Database = {
           id: string
           inquiry_id: string | null
           message: string | null
+          names_asked_at: string | null
           names_given_at: string | null
           project_id: string
           reminded_at: string | null
@@ -2533,6 +2534,7 @@ export type Database = {
           id?: string
           inquiry_id?: string | null
           message?: string | null
+          names_asked_at?: string | null
           names_given_at?: string | null
           project_id: string
           reminded_at?: string | null
@@ -2556,6 +2558,7 @@ export type Database = {
           id?: string
           inquiry_id?: string | null
           message?: string | null
+          names_asked_at?: string | null
           names_given_at?: string | null
           project_id?: string
           reminded_at?: string | null
@@ -3493,6 +3496,7 @@ export type Database = {
       inquiry_responses: {
         Row: {
           answer: string
+          asked_again_at: string | null
           available_days: string[] | null
           changed_at: string | null
           decided_at: string | null
@@ -3512,6 +3516,8 @@ export type Database = {
           terms_decision: string | null
           terms_note: string | null
           valid_until: string
+          ask_answer_shows: boolean | null
+          ask_response_askable: boolean | null
           inquiry_also_project: string | null
           inquiry_response_job: {
             archived_at: string | null
@@ -3557,13 +3563,18 @@ export type Database = {
             worker_profile_id: string | null
           } | null
           inquiry_response_view: Json | null
+          response_asked_again: boolean | null
         }
         ComputedFields:
+          | "ask_answer_shows"
+          | "ask_response_askable"
           | "inquiry_also_project"
           | "inquiry_response_job"
           | "inquiry_response_view"
+          | "response_asked_again"
         Insert: {
           answer: string
+          asked_again_at?: string | null
           available_days?: string[] | null
           changed_at?: string | null
           decided_at?: string | null
@@ -3586,6 +3597,7 @@ export type Database = {
         }
         Update: {
           answer?: string
+          asked_again_at?: string | null
           available_days?: string[] | null
           changed_at?: string | null
           decided_at?: string | null
@@ -3667,6 +3679,7 @@ export type Database = {
       }
       inquiry_supplier_lines: {
         Row: {
+          ask_names: boolean
           count: number
           id: string
           inquiry_id: string
@@ -3676,6 +3689,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          ask_names?: boolean
           count: number
           id?: string
           inquiry_id: string
@@ -3684,6 +3698,7 @@ export type Database = {
           supplier_connection_id: string
         }
         Update: {
+          ask_names?: boolean
           count?: number
           id?: string
           inquiry_id?: string
@@ -7361,6 +7376,15 @@ export type Database = {
           project_name: string
         }[]
       }
+      ask_answer_shows: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["inquiry_responses"]["Row"],
+            Database["public"]["Tables"]["inquiry_responses"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       ask_answers: {
         Args: { p_manager: boolean; p_recipient: string }
         Returns: Json
@@ -7410,6 +7434,16 @@ export type Database = {
       ask_recipient_open_as: {
         Args: { p_actor: string; p_recipient: string }
         Returns: Record<string, unknown>
+      }
+      ask_recipient_waits: { Args: { p_recipient: string }; Returns: boolean }
+      ask_response_askable: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["inquiry_responses"]["Row"],
+            Database["public"]["Tables"]["inquiry_responses"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
       }
       ask_shift_answer: {
         Args: { p_org: string; p_profile: string; p_shift: string }
@@ -10224,6 +10258,15 @@ export type Database = {
         Args: { p_accept: boolean; p_actor: string; p_proposal: string }
         Returns: Json
       }
+      response_asked_again: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["inquiry_responses"]["Row"],
+            Database["public"]["Tables"]["inquiry_responses"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
       return_crew_name_as: {
         Args: { p_actor: string; p_reason: string; p_slot: string }
         Returns: Json
@@ -10888,7 +10931,13 @@ export type Database = {
         Returns: Json
       }
       update_ask_recipient_as: {
-        Args: { p_actor: string; p_items: string[]; p_recipient: string }
+        Args: {
+          p_actor: string
+          p_again?: string[]
+          p_feedback_by?: string
+          p_items: string[]
+          p_recipient: string
+        }
         Returns: Json
       }
       update_project: {

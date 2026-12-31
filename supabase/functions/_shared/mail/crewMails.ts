@@ -127,6 +127,8 @@ export interface CrewRequestMailRow {
   project_id: string;
   project_name: string;
   crew_request_id: string | null;
+  /** The company asks the supplier to share the names of his crew (0133): a sentence in crew.requestMore. */
+  ask_names?: boolean;
   first_day: string | null;
   last_day: string | null;
   shifts: CrewShiftLine[] | null;
@@ -255,7 +257,8 @@ export function crewRequestMail(origin: string, row: CrewRequestMailRow): Mail |
       return buildRequest("crew.requestNew", row, url, { ...values, name: row.actor_name, from: mailDate(row.first_day), to: mailDate(row.last_day) });
     case "crew_request_more":
       if (!row.actor_name || !row.first_day || !row.last_day) return null;
-      return buildRequest("crew.requestMore", row, url, { ...values, name: row.actor_name, from: mailDate(row.first_day), to: mailDate(row.last_day) });
+      return buildRequest("crew.requestMore", row, url, { ...values, name: row.actor_name, from: mailDate(row.first_day), to: mailDate(row.last_day) }, [],
+        row.ask_names ? [mailText("ask.supplierNew.names", "body", { orgName: row.org_name })] : []);
     case "crew_request_shift_changed": {
       if (!first) return null;
       const moved = Boolean(first.wasDay) && first.wasDay !== first.day;

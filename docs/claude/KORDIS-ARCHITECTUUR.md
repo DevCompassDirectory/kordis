@@ -3234,3 +3234,34 @@ Gebouwd aan de hand van `proef/bedrijf/rol.html`.
 - **Certificaten als labels.** De gekozen met een kruisje, daaronder de eerste acht soorten om toe te voegen, Nog {n} certificaten voor de rest, en Anders. Zijn er al mensen uitgenodigd, dan staan de naam en de bestaande certificaten vast; toevoegen kan.
 - **Bij openen scrolt de pagina niet naar de open vraag.** Pas als je zelf een vraag opent of beantwoordt, komt de volgende in beeld.
 
+
+### 3.193 De stand per shift in Uitvragen (31-12, migratie 0131, Pascal)
+
+De planner ziet per shift een woord, wat er ook achter zit (besloten door Pascal, 31-12).
+
+- **Gevraagd, nog geen antwoord:** nog geen antwoord. Ook als zijn ja verviel omdat de tijd van de shift veranderde: dan is hij opnieuw gevraagd (0124), en `ask_answers` laat dat antwoord weg (0131).
+- **Kan** of **Kan, {start} tot {end}:** hij zei ja. **Kan niet:** hij zei nee.
+- **Vervallen:** de planner liet de ja gaan, met Niet akkoord. **Verlopen:** de ja is over zijn datum zonder dat er iets mee gedaan is.
+- **Ingepland** en **Dit keer niet** blijven. De regel staat op een plek, `answerWord` in `asks.ts`, voor de rij en voor Vraag aanpassen.
+- **Vraag aanpassen werkt altijd met de nieuwste stand.** Bij openen haalt het de uitvragen opnieuw op, en veranderen ze terwijl het open is, dan begint het venster opnieuw. Elke shift die eraf gaat, staat erbij ("{shift} gaat eraf. {naam} hoort dat"), ook zonder antwoord.
+- **Een ? bij Wie je vroeg** legt de woorden uit, een per regel (`AnswerWordsTip`). De lijst met shifts kijkt naar zijn eigen breedte, niet naar die van het scherm: in een smalle kolom staat de tijd onder de shift, zodat een naam nooit midden in een woord breekt.
+
+### 3.194 Herinnering sturen en Opnieuw vragen (31-12, migratie 0132, Pascal)
+
+Vanuit Wie je vroeg kan de planner bij een zzp'er herinneren en opnieuw vragen (besloten door Pascal, 31-12).
+
+- **Herinneren** staat bij wie nog een shift heeft die komt, zonder antwoord dat de planner ziet. Dus ook bij wie op een deel antwoordde, en bij wie na een gewijzigde tijd of Opnieuw vragen weer moet antwoorden. Een keer per dag, zoals eerst. De datum voor het antwoord telt niet mee: bij een uitvraag per project kan hij daarna nog antwoorden.
+- **Opnieuw vragen** staat er als een gevraagde shift die nog komt Kan niet, Vervallen of Verlopen zegt. Een venster toont die shifts met een vinkje; zijn antwoord daarop vervalt, de planner ziet weer Gevraagd, nog geen antwoord, en hij krijgt `mail.ask.again` en antwoordt opnieuw (`askAnswer.state.again`). Het loopt via `update-ask-recipient`, de functie van Vraag aanpassen; er komt geen nieuwe functie bij.
+- **Is de datum voor het antwoord voorbij,** dan vraagt het venster eerst een nieuwe. Die geldt voor de hele uitvraag, en de links gelden tot die dag.
+- De marker is `inquiry_responses.asked_again_at`. Hij telt zolang `decided_at` dezelfde tijd heeft: een nieuw antwoord of een latere wijziging maakt hem vanzelf ongeldig.
+
+### 3.195 Vragen om namen te delen (31-12, migratie 0133, Pascal)
+
+Bij een partij met mensen die zijn crew niet zichtbaar maakt, ziet de planner in Mensen of plekken vragen toch het veld Namen die je graag ziet (besloten door Pascal, 31-12).
+
+- Klikt hij erin, dan staat eronder `{supplier} deelt nog geen namen met je.` en een vinkje `Vraag {supplier} om de namen te delen`. Er opent geen lijst (`MultiPicker listless`), zodat niets over het vinkje valt.
+- Het vinkje gaat mee met de uitvraag, ook in een concept en bij een partij die erbij komt in een uitvraag die al liep. Het staat op `inquiry_supplier_lines.ask_names`; bij versturen zet de database `crew_requests.names_asked_at`, alleen als de crew dan niet zichtbaar is.
+- De leverancier krijgt een zin extra in `mail.ask.supplierNew` (`mail.ask.supplierNew.names`), of in `mail.crew.requestMore` als hij plekken bijkrijgt in een aanvraag die er al was, en op de aanvraag een melding met een knop naar zijn afspraken (`/netwerk/afspraken`), waar de schakelaar Mijn crew zichtbaar voor deze opdrachtgever staat.
+- Wie je vroeg zegt `Je vroeg om de namen te delen.` Zodra de crew zichtbaar is, verdwijnen die regel en de melding vanzelf: `namesAsked` is `names_asked_at` gezet en de crew niet zichtbaar. Er is geen nieuwe functie; de vijf bestaande zijn aangepast.
+- De pagina's van de leverancier krijgen later hun vorm; dit is alleen de vraag (Pascal, 31-12).
+

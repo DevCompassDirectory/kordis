@@ -146,6 +146,14 @@ describe("the mails of a crew request", () => {
     expect(crewRequestMail(ORIGIN, { ...toSupplier, actor_name: null })).toBeNull();
   });
 
+  it("plekken erbij: with the question to share names only when the company asked it (0133)", () => {
+    const more = { ...toSupplier, kind: "crew_request_more" };
+    const ask = "A Licht vraagt of je de namen van je crew wilt delen.";
+    expect(crewRequestMail(ORIGIN, more)?.kind).toBe("crew.requestMore");
+    expect(crewRequestMail(ORIGIN, more)?.text).not.toContain(ask);
+    expect(crewRequestMail(ORIGIN, { ...more, ask_names: true })?.text).toContain(ask);
+  });
+
   it("een gewijzigde shift: Was and Wordt under the text; without old times only the shift", () => {
     const changed = { ...toSupplier, kind: "crew_request_shift_changed", shifts: [{ ...opbouw, wasStart: "08:00", wasEnd: "17:00", wasNextDay: false }] };
     const mail = crewRequestMail(ORIGIN, changed);

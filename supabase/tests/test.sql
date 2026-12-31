@@ -10746,6 +10746,65 @@ select test.ok('N789 aanpassen: een shift eruit laat alleen dat antwoord vervall
   and (select count(*) >= 1 from notifications where profile_id = test.id('UZ3') and kind = 'inquiry_changed'
         and subject_id = test.id('inqU9')));
 
+-- Opnieuw vragen: his yes on shU9a went with the shift out; asked again it stands as without an answer, he answers again (0132).
+select test.keep('n907', jsonb_build_object(
+  'waitsBefore', ask_recipient_waits(test.u9rc('UZ3')),
+  'live', update_ask_recipient_as(test.id('UP'), test.u9rc('UZ3'), array[test.u9item('shU9a'), test.u9item('shU9b')], array[test.u9item('shU9b')]),
+  'past', update_ask_recipient_as(test.id('UP'), test.u9rc('UZ3'), array[test.u9item('shU9a'), test.u9item('shU9b')], array[test.u9item('shU9a')], current_date - 1),
+  'again', update_ask_recipient_as(test.id('UP'), test.u9rc('UZ3'), array[test.u9item('shU9a'), test.u9item('shU9b')], array[test.u9item('shU9a')], current_date + 5)));
+select test.keep('n907b', jsonb_build_object(
+  'answers', ask_answers(test.u9rc('UZ3'), true),
+  'view', (select inquiry_response_view(r) from inquiry_responses r where r.id = test.u9resp('shU9a', 'UZ3')),
+  'waits', ask_recipient_waits(test.u9rc('UZ3')),
+  'twice', update_ask_recipient_as(test.id('UP'), test.u9rc('UZ3'), array[test.u9item('shU9a'), test.u9item('shU9b')], array[test.u9item('shU9a')]),
+  'until', (select feedback_by from inquiries where id = test.id('inqU9'))));
+select test.ok('N907 opnieuw vragen: alleen bij Kan niet, Vervallen of Verlopen; de planner ziet weer Gevraagd en kan herinneren, de zzp''er antwoordt opnieuw (0132)',
+  test.got('n907') -> 'live' ->> 'field' = 'again' and test.got('n907') -> 'past' ->> 'field' = 'deadline'
+  and test.got('n907') -> 'again' ->> 'code' = 'ok' and (test.got('n907') -> 'again' ->> 'again')::int = 1
+  and jsonb_array_length(test.got('n907') -> 'again' -> 'againLines') = 1
+  and not (test.got('n907') ->> 'waitsBefore')::boolean and (test.got('n907b') ->> 'waits')::boolean
+  and not exists (select 1 from jsonb_array_elements(test.got('n907b') -> 'answers') x
+                   where (x ->> 'index')::int = (select sort_order from inquiry_items where id = test.u9item('shU9a')))
+  and (test.got('n907b') -> 'view' ->> 'askedAgain')::boolean and not (test.got('n907b') -> 'view' ->> 'shiftChanged')::boolean
+  and test.got('n907b') -> 'twice' ->> 'field' = 'again'
+  and (test.got('n907b') ->> 'until')::date = current_date + 5);
+
+-- Vragen om namen te delen: kept in the concept, marked on the request while the crew is hidden, gone once visible (0133).
+select set_crew_visible(test.id('USO'), test.id('scU'), false);
+select test.put('shU33', (save_shift(test.id('UP'), test.id('prU'), null, current_date + 62, 'Afbouw', '08:00', '12:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 2))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.put('inqU33', (save_project_inquiry(test.id('prU'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shU33'), 'roleId', test.id('rU'), 'slotCount', 2)), '[]'::jsonb,
+  jsonb_build_array(jsonb_build_object('supplierConnectionId', test.id('scU'), 'askNames', true, 'lines',
+    jsonb_build_array(jsonb_build_object('index', 0, 'count', 2))))) ->> 'inquiryId')::uuid);
+select test.keep('n908a', jsonb_build_object('draft', jsonb_path_exists(project_asks(test.id('prU')), '$.**.askNames ? (@ == true)')));
+reset role;
+select test.keep('n908', jsonb_build_object('sent', send_project_inquiry_as(test.id('UP'), test.id('inqU33'), '{}'::jsonb)));
+select test.put('crU33', (select id from crew_requests where inquiry_id = test.id('inqU33')));
+set role authenticated;
+select test.as('UP');
+select test.keep('n908b', jsonb_build_object('asked', jsonb_path_exists(project_asks(test.id('prU')), '$.**.namesAsked ? (@ == true)')));
+select test.as('USO');
+select test.keep('n908c', jsonb_build_object('detail', crew_request_detail(test.id('crU33'))));
+reset role;
+select set_crew_visible(test.id('USO'), test.id('scU'), true);
+set role authenticated;
+select test.as('UP');
+select test.keep('n908d', jsonb_build_object('asked', jsonb_path_exists(project_asks(test.id('prU')), '$.**.namesAsked ? (@ == true)')));
+select test.as('USO');
+select test.keep('n908e', jsonb_build_object('detail', crew_request_detail(test.id('crU33'))));
+reset role;
+select test.ok('N908 vragen om namen te delen: in het concept bewaard, bij versturen op de aanvraag zolang de crew verborgen is, weg zodra hij zichtbaar is (0133)',
+  (test.got('n908a') ->> 'draft')::boolean
+  and (test.got('n908') -> 'sent' -> 'crewRequests' -> 0 ->> 'askNames')::boolean
+  and (select names_asked_at is not null from crew_requests where id = test.id('crU33'))
+  and (test.got('n908b') ->> 'asked')::boolean
+  and (test.got('n908c') -> 'detail' ->> 'namesAsked')::boolean
+  and not (test.got('n908d') ->> 'asked')::boolean
+  and not (test.got('n908e') -> 'detail' ->> 'namesAsked')::boolean);
+
 -- Verwijderen: his answers lapse, his link stops, he no longer reads it. Who stands on a place stays (0120).
 select test.keep('n790', jsonb_build_object(
   'three', remove_ask_recipient_as(test.id('UP'), test.u9rc('UZ3')),
@@ -10843,7 +10902,7 @@ select test.ok('N794 een zzp''er kan een uitvraag niet aanpassen of een naam kie
   test.got('n794') -> 'worker' ->> 'code' = 'not_found' and test.got('n794') -> 'workerRemove' ->> 'code' = 'not_found'
   and test.got('n794') -> 'workerChoose' ->> 'code' = 'not_allowed'
   and not has_function_privilege('authenticated', 'choose_crew_name_as(uuid,uuid)', 'execute')
-  and not has_function_privilege('authenticated', 'update_ask_recipient_as(uuid,uuid,uuid[])', 'execute')
+  and not has_function_privilege('authenticated', 'update_ask_recipient_as(uuid,uuid,uuid[],uuid[],date)', 'execute')
   and not has_function_privilege('authenticated', 'remove_ask_recipient_as(uuid,uuid)', 'execute')
   and not has_function_privilege('authenticated', 'add_ask_recipients_as(uuid,uuid,jsonb,jsonb)', 'execute')
   and not has_function_privilege('authenticated', 'add_ask_places_as(uuid,uuid,jsonb,uuid[])', 'execute')
@@ -11300,9 +11359,16 @@ select test.ok('N824 wie al gevraagd was krijgt alleen de nieuwe shift, zonder t
 set role authenticated;
 select test.as('UP');
 select test.put('inqM3', (save_project_inquiry(test.id('prM'), null, null, current_date + 3,
-  jsonb_build_array(test.mline('shM2', 2)), '[]'::jsonb, test.usup(1, '{}')) ->> 'inquiryId')::uuid);
+  jsonb_build_array(test.mline('shM2', 2)), '[]'::jsonb,
+  jsonb_set(test.usup(1, '{}'), '{0,askNames}', 'true')) ->> 'inquiryId')::uuid);
 reset role;
+-- With it he is asked to share the names of his crew, which he hides now (0133).
+select set_crew_visible(test.id('USO'), test.id('scU'), false);
 select test.keep('n825', test.msend(test.id('inqM3')));
+select test.ok('N909 vragen om namen te delen gaat ook mee als de leverancier plekken bijkrijgt in de lopende uitvraag (0133)',
+  (test.got('n825') -> 'crewRequests' -> 0 ->> 'askNames')::boolean
+  and (select names_asked_at is not null from crew_requests where inquiry_id = test.id('inqM1')));
+select set_crew_visible(test.id('USO'), test.id('scU'), true);
 select test.ok('N825 een leverancier met een aanvraag in de uitvraag krijgt de plekken in die aanvraag',
   test.got('n825') ->> 'code' = 'ok' and test.got('n825') -> 'crewRequests' -> 0 ->> 'added' = 'true'
   and (select count(*) from crew_requests where inquiry_id = test.id('inqM1')) = 1
@@ -11999,6 +12065,10 @@ select test.ok('N875 een ja vervalt en een nee wordt opnieuw gevraagd, op de nie
   and (select count(distinct profile_id) = 2 from notifications where kind = 'inquiry_shift_changed' and subject_id = test.id('inM'))
   and jsonb_array_length(ask_answers(test.id('rcM3'), true)) = 0
   and place_asked(test.id('shM1'), test.id('rM')) = 2);
+select test.ok('N906 wie na een gewijzigde tijd opnieuw gevraagd is, staat voor de planner weer als gevraagd zonder antwoord (0131)',
+  (select bool_and(not exists (select 1 from jsonb_array_elements(ask_answers(r.recipient_id, true)) x
+                                where (x ->> 'index')::int = (select sort_order from inquiry_items where id = test.id('itM'))))
+     from inquiry_responses r where r.inquiry_item_id = test.id('itM')));
 select test.ok('N876 de berichten zeggen per shift wat het was en wordt, met een adres en zonder prijs (0124)',
   jsonb_array_length(test.got('n873') -> 'people') = 7
   and (select bool_and(jsonb_array_length(x -> 'emails') = 1 and (x -> 'becomes' ->> 'day')::date = (x -> 'was' ->> 'day')::date + 1

@@ -67,7 +67,7 @@ export function AskPartyCrew({ supplier: s, placeOf, open, actions }: AskPartyCr
           ),
         }))}
       />
-      {(people.length > 0 || preferred.length > 0) && (
+      {(people.length > 0 || preferred.length > 0 || s.namesAsked) && (
         <p className="m-0 mt-3 max-w-[640px] text-[13px] leading-5 text-text-secondary">
           {people.length > 0 && `${text("ask.party.crew.sent", { names: people.join(", ") })} `}
           {people.length > 0 && names.length < asked && `${text("ask.party.crew.more", { name: s.name })} `}
@@ -75,6 +75,7 @@ export function AskPartyCrew({ supplier: s, placeOf, open, actions }: AskPartyCr
             text("ask.party.crew.wished", {
               names: preferred.map((x) => text(x.sent ? "ask.party.crew.wished.sent" : "ask.party.crew.wished.open", { name: x.name })).join(", "),
             })}
+          {s.namesAsked && <span data-names-asked="">{text("ask.party.crew.namesAsked")}</span>}
         </p>
       )}
       {actions && <PartyFoot remind={waitsForAnswer(s)} actions={actions} />}

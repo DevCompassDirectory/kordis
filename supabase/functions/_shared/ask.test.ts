@@ -68,7 +68,7 @@ describe("send-ask", () => {
         return {
           code: "ok", orgName: "Podium Noord", senderName: "Petra Jansen", feedbackBy: "2027-02-20",
           recipients: [{ recipientId: RC1, email: "sven@rigging.nl" }, { recipientId: RC2, email: "anna@licht.nl" }],
-          crewRequests: [{ requestId: REQUEST, notificationIds: ["c1"] }],
+          crewRequests: [{ requestId: REQUEST, notificationIds: ["c1"], askNames: true }],
         } satisfies Sent;
       },
       recipientLines: async () => lines,
@@ -87,6 +87,8 @@ describe("send-ask", () => {
     expect(mails[0]!.text).not.toContain("Show");
     expect(mails[0]!.text).not.toContain("anna@licht.nl");
     expect(mails[2]!.text).toContain(`${ORIGIN}/aanvragen/${REQUEST}`);
+    expect(mails[2]!.text).toContain("Podium Noord vraagt of je de namen van je crew wilt delen.");
+    expect(mails[0]!.text).not.toContain("namen van je crew");
     expect(marked).toEqual(["c1"]);
     for (const mail of mails) expect(`${mail.subject} ${mail.text}`).not.toMatch(noPrice);
   });
@@ -104,24 +106,26 @@ describe("send-ask", () => {
         projectName: "Zomerfestival",
         recipients: [{ recipientId: NEW_RC, linkKey: RC2, email: "anna@licht.nl" }],
         changed: [{ recipientId: RC1, email: "sven@rigging.nl", addedLines: [{ ...line, name: "Show", day: "2027-03-04" }] }],
-        crewRequests: [{ requestId: REQUEST, notificationIds: ["c2"], added: true }],
+        crewRequests: [{ requestId: REQUEST, notificationIds: ["c2"], added: true, askNames: true }],
       } satisfies Sent),
       recipientLines: async (id) => ((asked = id), [
         { recipient_id: NEW_RC, project_name: "Zomerfestival", first_day: "2027-03-03", last_day: "2027-03-04", shifts: [line] },
       ]),
       askRows: async () => { throw new Error("no new request"); },
       requestRows: async (ids) => ids.map((id) => ({
-        notification_id: id, mail_kind: "crew.requestMore", to_email: "lev@crew.nl", client_name: "Podium Noord",
-        actor_name: "Petra Jansen", request_id: REQUEST, project_name: "Zomerfestival", first_day: "2027-03-03",
-        last_day: "2027-03-04", slots: 2,
-      }) as never),
+        notification_id: id, kind: "crew_request_more", to_email: "lev@crew.nl", audience: "supplier", group: "crew",
+        org_name: "Podium Noord", actor_name: "Petra Jansen", person_name: null, project_id: PROJECT, project_name: "Zomerfestival",
+        crew_request_id: REQUEST, first_day: "2027-03-03", last_day: "2027-03-04", shifts: [],
+      })),
     });
     const body = await res.json();
     expect(body.data).toMatchObject({ inquiryId: OPEN, merged: true, sent: 1, changed: 1 });
     expect(asked).toBe(OPEN);
     expect(mails.map((m) => [m.kind, m.to])).toEqual(expect.arrayContaining([
-      ["ask.new", "anna@licht.nl"], ["ask.changed", "sven@rigging.nl"],
+      ["ask.new", "anna@licht.nl"], ["ask.changed", "sven@rigging.nl"], ["crew.requestMore", "lev@crew.nl"],
     ]));
+    // Asked to share names: the sentence goes with the mail for the places that came in his request (0133).
+    expect(mails.find((m) => m.kind === "crew.requestMore")!.text).toContain("Podium Noord vraagt of je de namen van je crew wilt delen.");
     expect(mails.find((m) => m.kind === "ask.new")!.text).toContain(`${ORIGIN}/uitvraag/link-token-nummer-0002-abcdef`);
     const changed = mails.find((m) => m.kind === "ask.changed")!;
     expect(changed.text).toContain("Show");

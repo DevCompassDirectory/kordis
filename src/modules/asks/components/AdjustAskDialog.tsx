@@ -11,6 +11,7 @@ import { useText } from "~/core/i18n/useText";
 import { Button, Checkbox, cx, InlineNotice, Modal, NumberInput, useToast } from "~/core/ui";
 import {
   addAskPlaces,
+  answerWord,
   type AskRecipient,
   type AskSupplier,
   LINE_MAX,
@@ -116,7 +117,11 @@ function AdjustWorker({ ask, recipient: r, placeOf, onClose, onDone }: Shared & 
   const held = (index: number) => r.jobs.includes(index) || answerOf(index)?.state === "assigned";
   const added = lines.filter((l) => on.has(l.it.index) && !was(l.it.index));
   const removed = lines.filter((l) => !on.has(l.it.index) && was(l.it.index));
-  const lapsing = removed.filter((l) => answerOf(l.it.index)?.answer === "yes" && answerOf(l.it.index)?.state === "open");
+  // Every shift that goes is named: a yes on it lapses, any other he only hears about.
+  const lapsing = removed.filter((l) => answerWord(answerOf(l.it.index)) === "yes");
+  const going = removed.filter((l) => !lapsing.includes(l));
+  const goes = (key: "ask.adjust.gone" | "ask.adjust.lapse", ls: typeof removed) =>
+    ls.length > 0 ? text(key, { name, count: ls.length, shifts: ls.map((l) => whenOf(l.place)).join(", ") }) : null;
   const save = async () => {
     setBusy(true);
     setFailure(null);
@@ -138,7 +143,7 @@ function AdjustWorker({ ask, recipient: r, placeOf, onClose, onDone }: Shared & 
       name={name}
       lead={text("ask.adjust.lead", { name, roles: [...new Set(lines.map((l) => l.place.roleName))].join(", ") })}
       news={on.size === 0 ? text("ask.adjust.none", { name }) : news("", added.length, removed.length)}
-      warning={lapsing.length > 0 ? text("ask.adjust.lapse", { name, count: lapsing.length, shifts: lapsing.map((l) => whenOf(l.place)).join(", ") }) : null}
+      warning={[goes("ask.adjust.gone", going), goes("ask.adjust.lapse", lapsing)].filter(Boolean).join(" ") || null}
       failure={failure}
       canSend={on.size > 0 && added.length + removed.length > 0}
       busy={busy}
@@ -147,19 +152,7 @@ function AdjustWorker({ ask, recipient: r, placeOf, onClose, onDone }: Shared & 
     >
       {lines.map(({ it, place }) => {
         const a = answerOf(it.index);
-        const said = held(it.index)
-          ? "ask.party.answer.assigned"
-          : !was(it.index)
-            ? "ask.party.answer.notAsked"
-            : !a
-              ? "ask.party.answer.none"
-              : a.state === "lapsed"
-                ? "ask.party.answer.lapsed"
-                : a.state === "notThisTime"
-                  ? "ask.party.answer.notThisTime"
-                  : a.answer === "yes"
-                    ? "ask.party.answer.yes"
-                    : "ask.party.answer.no";
+        const said = held(it.index) ? "ask.party.answer.assigned" : !was(it.index) ? "ask.party.answer.notAsked" : (`ask.party.answer.${answerWord(a)}` as const);
         return (
           <li key={it.id} data-adjust-line={it.id} className={row}>
             <Checkbox

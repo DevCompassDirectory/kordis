@@ -707,8 +707,8 @@ declare
      'and assignment_state(a) is not null) x)'],
     ['assign_inquiry_shifts_as(uuid, uuid, uuid, uuid[], text, text[])', '<= (select count(*) from shift_assignments a',
      '< 0 * (select count(*) from shift_assignments a'],
-    ['update_ask_recipient_as(uuid, uuid, uuid[])', 'and r.outcome = ''assigned'') then', 'and false) then'],
-    ['update_ask_recipient_as(uuid, uuid, uuid[])', 'and inquiry_item_id = any (gone) and outcome is null', 'and outcome is null'],
+    ['update_ask_recipient_as(uuid, uuid, uuid[], uuid[], date)', 'and r.outcome = ''assigned'') then', 'and false) then'],
+    ['update_ask_recipient_as(uuid, uuid, uuid[], uuid[], date)', 'and inquiry_item_id = any (gone) and outcome is null', 'and outcome is null'],
     ['inquiry_recipient_for(uuid, uuid)', 'and rc.removed_at is null', ''],
     ['remove_ask_recipient_as(uuid, uuid)', 'update access_tokens set revoked_at = now()', 'update access_tokens set revoked_at = revoked_at'],
     ['add_ask_recipients_as(uuid, uuid, jsonb, jsonb)', 'and rc.connection_id = c.id and rc.removed_at is null) then',
@@ -791,7 +791,13 @@ declare
     ['decide_ask_terms_as(uuid, uuid, boolean)', 'then outcome else ''lapsed'' end', 'then outcome else outcome end'],
     ['remove_ask_recipient_as(uuid, uuid)', 'if ask_placed_shift(rc.id) is not null then', 'if false then'],
     ['withdraw_crew_request(uuid, uuid)', 'and crew_placed_shift(r.id) is not null', 'and false'],
-    ['ask_answers(uuid, boolean)', 'when not p_manager then null', 'when false then null']];
+    ['ask_answers(uuid, boolean)', 'when not p_manager then null', 'when false then null'],
+    ['ask_answer_shows(inquiry_responses)', 'and r.decided_by is null and r.valid_until >= current_date)', 'and false)'],
+    ['ask_answer_shows(inquiry_responses)', 'and not response_asked_again(r)', ''],
+    ['ask_response_askable(inquiry_responses)', 'and r.outcome is distinct from ''not_this_time''', ''],
+    ['ask_recipient_waits(uuid)', 'and ask_answer_shows(r)))', '))'],
+    ['update_ask_recipient_as(uuid, uuid, uuid[], uuid[], date)', 'and ask_response_askable(r))) then', ')) then'],
+    ['update_ask_recipient_as(uuid, uuid, uuid[], uuid[], date)', 'or (cardinality(again) > 0 and coalesce(p_feedback_by, i.feedback_by) < current_date) then', 'then']];
   i integer;
   src text;
 begin
@@ -880,6 +886,23 @@ declare
     ['can_read_signature_requests(uuid)', 'd.project_id is null', 'true'],
     ['booking_roles_documents()', 'else perform leave_project_documents(b);', 'else null;'],
     ['project_role_choices(uuid, uuid)', 'and can_manage_bookings(p_org, p_project)', '']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+
+-- 0133: vragen om namen te delen gaat mee met de aanvraag en verdwijnt zodra de crew zichtbaar is.
+do $$
+declare
+  fixes text[][] := array[
+    ['send_project_inquiry_as(uuid,uuid,jsonb)', 'set names_asked_at = now()', 'set names_asked_at = null'],
+    ['send_or_merge_inquiry_as(uuid,uuid,jsonb)', 'set names_asked_at = now()', 'set names_asked_at = null'],
+    ['project_asks(uuid)', 'and not (select sc2.crew_visible from supplier_connections sc2 where sc2.id = q.supplier_connection_id)', '']];
   i integer;
   src text;
 begin

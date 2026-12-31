@@ -127,6 +127,21 @@ export interface AskAnswer {
   terms: { source: "agreement" | "own"; values: TermsValues; note: string | null } | null;
 }
 
+/**
+ * The one word per shift the planner reads (Uitvragen): asked and no answer yet (also when he is asked again after a
+ * changed time, 0131), Kan, Kan niet, Vervallen (you let his yes go), Verlopen (his yes is past its date), Ingepland,
+ * Dit keer niet. Kan with his own times is shown by the row.
+ */
+export type AnswerWord = "none" | "yes" | "no" | "lapsed" | "expired" | "assigned" | "notThisTime";
+export function answerWord(a: AskAnswer | undefined): AnswerWord {
+  if (!a) return "none";
+  if (a.state === "notThisTime") return "notThisTime";
+  if (a.state === "assigned") return "assigned";
+  if (a.answer === "no") return "no";
+  if (a.state === "lapsed") return a.decision === "declined" ? "lapsed" : "expired";
+  return "yes";
+}
+
 export interface AskRecipient {
   recipientId: string;
   connectionId: string;
@@ -170,6 +185,10 @@ export interface AskSupplier {
   remindable?: boolean;
   /** A concept: what you chose. */
   lines?: AskSupplierLine[];
+  /** A concept: you ask it to share the names of its crew (0133). */
+  askNames?: boolean;
+  /** A sent request: you asked it to share the names, and its crew is not visible yet (0133). */
+  namesAsked?: boolean;
   /** The names it sent, per place, and whether you chose that one in Inplannen (0120). */
   names?: Array<{ shiftId: string; roleId: string; name: string; chosen: boolean }>;
   /** Whom you like to see, and whether that name came. */
@@ -301,8 +320,13 @@ export function addAskPlaces(requestId: string, places: Array<{ shiftId: string;
 // A sent inquiry stays workable (U.9, DATABASE 16.9): each through its edge function.
 
 /** Aanpassen: the lines he is asked, by their id. */
-export function updateAskRecipient(recipientId: string, items: string[]): Promise<FunctionResult<{ changed: boolean; added: number; removed: number; mailed: number }>> {
-  return callWithSession("update-ask-recipient", { recipientId, items });
+export function updateAskRecipient(
+  recipientId: string,
+  items: string[],
+  again: string[] = [],
+  feedbackBy: string | null = null,
+): Promise<FunctionResult<{ changed: boolean; added: number; removed: number; again: number; mailed: number }>> {
+  return callWithSession("update-ask-recipient", { recipientId, items, again, feedbackBy });
 }
 
 /** Verwijderen uit de uitvraag. */
@@ -350,9 +374,9 @@ export function standOf(r: AskRecipient): RecipientStand {
   return r.answers.length > 0 ? "no" : "none";
 }
 
-/** Whether he, or a supplier, has not said anything yet and can be reminded. */
+/** Whether he still has a shift without an answer (the database, 0132), or a supplier said nothing yet, and can be reminded. */
 export const waitsForAnswer = (who: AskRecipient | AskSupplier) =>
-  Boolean(who.remindable) && ("recipientId" in who ? who.answers.length === 0 : who.state === "new" || who.state === "seen");
+  Boolean(who.remindable) && ("recipientId" in who || who.state === "new" || who.state === "seen");
 
 export interface RunFigures {
   workers: number;

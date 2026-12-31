@@ -177,6 +177,8 @@ export interface RequestDetail {
   sentAt: string;
   word: RequestWord;
   message: string | null;
+  /** The company asks to share the names of the crew, and the crew is not visible to it yet (0133). */
+  namesAsked: boolean;
   /** Crew leveren aan and the subscription runs (crew_supply_open). */
   open: boolean;
   declinedAt: string | null;
@@ -262,6 +264,7 @@ export function detailFrom(raw: unknown): RequestDetail | null {
     sentAt: str(d.sentAt),
     word: asWord(d.word),
     message: strOrNull(d.message),
+    namesAsked: d.namesAsked === true,
     open: d.open === true,
     declinedAt: strOrNull(d.declinedAt),
     declinedByName: strOrNull(d.declinedByName),

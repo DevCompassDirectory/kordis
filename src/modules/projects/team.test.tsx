@@ -1000,7 +1000,7 @@ describe("J16 Uitvragen in the project (U.4)", () => {
       "/projecten/p1/uitvragen",
     );
     const list = await screen.findByRole("region", { name: "Wie je vroeg" });
-    expect(within(list).getByText("Ja op 1 van 1")).toBeTruthy();
+    expect(within(list).getByText("Kan op 1 van 1")).toBeTruthy();
     expect(document.querySelector("[data-ask-place]")).toBeNull();
     const draft = document.querySelector("[data-ask-draft='inq9']") as HTMLElement;
     expect(within(draft).getByRole("button", { name: "Verder" })).toBeTruthy();

@@ -1408,6 +1408,9 @@ Bij Mijn opdrachtgevers, in de open regel van een opdrachtgever. Een schakelaar 
 | Sleutel | Tekst |
 |---|---|
 | `crewAsk.visible.label` | Mijn crew zichtbaar voor deze opdrachtgever |
+| `crewAsk.namesAsked` | {orgName} vraagt of je de namen van je crew wilt delen |
+| `crewAsk.namesAsked.body` | Dan kan {orgName} een voorkeur noemen. Jij kiest wie je levert. Je zet het aan bij Mijn crew zichtbaar voor deze opdrachtgever. |
+| `crewAsk.namesAsked.go` | Naar je afspraken |
 | `crewAsk.visible.off` | Uit: {name} ziet bij het uitvragen per rol en per dag hoeveel van je crew kan. Geen namen. |
 | `crewAsk.visible.on` | Aan: {name} ziet ook de namen van je crew, met per shift of ze kunnen, en kan iemand als voorkeur aanwijzen. Jij kiest wie je levert. |
 | `crewAsk.visible.workers` | Een zzp'er in je crew staat er alleen met zijn naam als hij zelf instemde met delen. Anders telt hij alleen mee in het aantal. Wie bij je in dienst is, volgt deze schakelaar. |

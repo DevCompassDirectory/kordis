@@ -1,4 +1,4 @@
-import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import { type CSSProperties, type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { useText } from "~/core/i18n/useText";
 import { cx, focusRing } from "./focus";
 
@@ -30,17 +30,37 @@ export function InfoTip({ text, more, label }: InfoTipProps) {
   const [focus, setFocus] = useState(false);
   const [pinned, setPinned] = useState(false);
   const [side, setSide] = useState<Side>("center");
+  const [place, setPlace] = useState<CSSProperties>({});
   const open = hover || focus || pinned;
 
+  // The box stands fixed under the button, so a card or a cut-off title around it never hides it (in a summary too).
   useLayoutEffect(() => {
-    if (!open || !button.current) return;
-    const rect = button.current.getBoundingClientRect();
-    const middle = rect.left + rect.width / 2;
-    const half = 135;
-    const edge = 12;
-    if (middle + half > window.innerWidth - edge) setSide("right");
-    else if (middle - half < edge) setSide("left");
-    else setSide("center");
+    if (!open) return;
+    const measure = () => {
+      if (!button.current) return;
+      const rect = button.current.getBoundingClientRect();
+      const middle = rect.left + rect.width / 2;
+      const half = 135;
+      const edge = 12;
+      const top = rect.bottom + 6;
+      if (middle + half > window.innerWidth - edge) {
+        setSide("right");
+        setPlace({ top, right: Math.max(edge, window.innerWidth - rect.right - 8) });
+      } else if (middle - half < edge) {
+        setSide("left");
+        setPlace({ top, left: Math.max(edge, rect.left - 8) });
+      } else {
+        setSide("center");
+        setPlace({ top, left: middle - half });
+      }
+    };
+    measure();
+    window.addEventListener("scroll", measure, true);
+    window.addEventListener("resize", measure);
+    return () => {
+      window.removeEventListener("scroll", measure, true);
+      window.removeEventListener("resize", measure);
+    };
   }, [open]);
 
   useEffect(() => {
@@ -108,7 +128,11 @@ export function InfoTip({ text, more, label }: InfoTipProps) {
         aria-label={label ?? t("common.tip.label")}
         aria-expanded={open}
         aria-describedby={open ? id : undefined}
-        onClick={() => setPinned((value) => !value)}
+        onClick={(event) => {
+          // In the head of an accordion the click opens the tip, not the row.
+          event.preventDefault();
+          setPinned((value) => !value);
+        }}
         className={cx(
           "grid size-[18px] place-items-center rounded-full border border-border-default bg-surface text-[11px] leading-none font-semibold text-text-secondary hover:text-text-primary",
           focusRing,
@@ -121,12 +145,8 @@ export function InfoTip({ text, more, label }: InfoTipProps) {
         role={more ? undefined : "tooltip"}
         hidden={!open}
         data-infotip-box={side}
-        className={cx(
-          "absolute top-full z-50 mt-1.5 block w-[270px] max-w-[calc(100vw-24px)] rounded-[10px] bg-text-primary px-3 py-2.5 text-left text-[12.5px] leading-[18px] font-normal text-text-inverse shadow-md",
-          side === "center" && "left-1/2 -translate-x-1/2",
-          side === "left" && "-left-2",
-          side === "right" && "-right-2",
-        )}
+        style={place}
+        className="fixed z-50 block w-[270px] max-w-[calc(100vw-24px)] rounded-[10px] bg-text-primary px-3 py-2.5 text-left text-[12.5px] leading-[18px] font-normal text-text-inverse whitespace-normal shadow-md"
       >
         <span className="block">{text}</span>
         {more && (

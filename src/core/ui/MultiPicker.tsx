@@ -18,6 +18,8 @@ export interface MultiPickerProps {
   /** The line when nothing is found, and when everything is chosen. */
   noneText: string;
   allText: string;
+  /** No list opens: what to say stands under the field, such as at a crew that shares no names (0133). */
+  listless?: boolean;
 }
 
 const starts = (label: string, query: string) => {
@@ -26,7 +28,7 @@ const starts = (label: string, query: string) => {
   return q === "" || l.startsWith(q) || l.split(/\s+/).some((word) => word.startsWith(q));
 };
 
-export function MultiPicker({ name, value, onChange, options, placeholder, noneText, allText }: MultiPickerProps) {
+export function MultiPicker({ name, value, onChange, options, placeholder, noneText, allText, listless = false }: MultiPickerProps) {
   const text = useText();
   const field = useField();
   const id = useId();
@@ -111,8 +113,8 @@ export function MultiPicker({ name, value, onChange, options, placeholder, noneT
           role="combobox"
           autoComplete="off"
           aria-autocomplete="list"
-          aria-expanded={open}
-          aria-controls={open ? `${id}list` : undefined}
+          aria-expanded={open && !listless}
+          aria-controls={open && !listless ? `${id}list` : undefined}
           aria-activedescendant={open && hits.length > 0 ? `${id}${active}` : undefined}
           aria-invalid={field?.invalid || undefined}
           aria-describedby={field?.describedBy}
@@ -130,7 +132,7 @@ export function MultiPicker({ name, value, onChange, options, placeholder, noneT
           className="min-w-[120px] flex-1 border-0 bg-transparent px-0.5 py-1 text-[14px] leading-5 text-text-primary outline-none placeholder:text-text-muted"
         />
       </div>
-      {open && (
+      {open && !listless && (
         <div
           ref={list}
           // A press in the list keeps the focus in the field, so it stays open for the next one.

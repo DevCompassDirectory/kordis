@@ -54,7 +54,7 @@ describe("update-ask-recipient", () => {
     const res = await updateRecipient(post({ recipientId: RC1, items: [ITEM1, ITEM2] }), {
       ...deps, update: async (_a, rc, items) => ((got = { rc, items }), changedOk),
     });
-    expect(await res.json()).toEqual({ ok: true, data: { changed: true, added: 1, removed: 0, mailed: 1 } });
+    expect(await res.json()).toEqual({ ok: true, data: { changed: true, added: 1, removed: 0, again: 0, mailed: 1 } });
     expect(got).toEqual({ rc: RC1, items: [ITEM1, ITEM2] });
     expect(mails).toHaveLength(1);
     expect(mails[0]!.kind).toBe("ask.changed");
@@ -69,9 +69,28 @@ describe("update-ask-recipient", () => {
     const res = await updateRecipient(post({ recipientId: RC1, items: [ITEM1] }), {
       ...deps, update: async () => ({ ...changedOk, added: 0, removed: 1, addedLines: [] }),
     });
-    expect(await res.json()).toEqual({ ok: true, data: { changed: true, added: 0, removed: 1, mailed: 0 } });
+    expect(await res.json()).toEqual({ ok: true, data: { changed: true, added: 0, removed: 1, again: 0, mailed: 0 } });
     await updateRecipient(post({ recipientId: RC1, items: [ITEM1] }), { ...deps, update: async () => ({ code: "ok", changed: false }) });
     expect(mails).toHaveLength(0);
+  });
+
+  it("Opnieuw vragen: mail.ask.again with only the shifts asked again, and the new date goes to the database", async () => {
+    const { deps, mails } = base();
+    let got: unknown = null;
+    const res = await updateRecipient(post({ recipientId: RC1, items: [ITEM1, ITEM2], again: [ITEM2], feedbackBy: "2027-02-25" }), {
+      ...deps,
+      update: async (_a, _rc, _items, again, date) => (
+        (got = { again, date }), { ...changedOk, added: 0, again: 1, againLines: [show], feedbackBy: "2027-02-25" }
+      ),
+    });
+    expect(await res.json()).toEqual({ ok: true, data: { changed: true, added: 0, removed: 0, again: 1, mailed: 1 } });
+    expect(got).toEqual({ again: [ITEM2], date: "2027-02-25" });
+    expect(mails.map((m) => m.kind)).toEqual(["ask.again"]);
+    expect(mails[0]!.text).toContain("opnieuw");
+    expect(mails[0]!.text).toContain("Show");
+    expect(mails[0]!.text).not.toMatch(noPrice);
+    const bad = await updateRecipient(post({ recipientId: RC1, items: [ITEM1], feedbackBy: "morgen" }), { ...deps, update: async () => changedOk });
+    expect(await bad.json()).toEqual({ ok: false, error: { code: "invalid_input", field: "deadline" } });
   });
 
   it("a shift with a job, no shifts at all, or not his: the reason of the database", async () => {

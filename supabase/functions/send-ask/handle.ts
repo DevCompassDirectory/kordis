@@ -23,7 +23,8 @@ export interface Sent extends DbResult {
   feedbackBy?: string;
   /** The id the link was made for: the recipient in the concept, when he went into the open inquiry. */
   recipients?: Array<{ recipientId: string; linkKey?: string; email: string | null }>;
-  crewRequests?: Array<{ requestId: string; notificationIds?: string[]; added?: boolean }>;
+  /** askNames: the company asks the supplier to share the names of his crew (0133). */
+  crewRequests?: Array<{ requestId: string; notificationIds?: string[]; added?: boolean; askNames?: boolean }>;
   /** Into the open inquiry of the project (0113). */
   merged?: boolean;
   projectName?: string;
@@ -96,13 +97,17 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
     const crews = sent.crewRequests ?? [];
     const notes = crews.filter((c) => !c.added).flatMap((c) => c.notificationIds ?? []);
+    const asked = new Set(crews.filter((c) => c.askNames).map((c) => c.requestId));
+    const withAsk = <R extends { crew_request_id: string | null }>(rows: R[]) =>
+      rows.map((r) => ({ ...r, ask_names: r.crew_request_id !== null && asked.has(r.crew_request_id) }));
     if (notes.length > 0) {
-      const rows = await deps.askRows(notes).catch(() => [] as AskMailRow[]);
+      const rows = withAsk(await deps.askRows(notes).catch(() => [] as AskMailRow[]));
       mailed += await mailAsks(rows, { send: deps.send, markMailed: deps.markMailed }, site);
     }
     const more = crews.filter((c) => c.added).flatMap((c) => c.notificationIds ?? []);
     if (more.length > 0) {
-      mailed += await mailCrew(more, { send: deps.send, requestRows: deps.requestRows, markMailed: deps.markMailed }, site).catch(() => 0);
+      const requestRows = deps.requestRows && ((ids: string[]) => deps.requestRows!(ids).then(withAsk));
+      mailed += await mailCrew(more, { send: deps.send, requestRows, markMailed: deps.markMailed }, site).catch(() => 0);
     }
     return ok({
       inquiryId: into, merged: sent.merged === true, sent: people.length, changed: sent.changed?.length ?? 0,

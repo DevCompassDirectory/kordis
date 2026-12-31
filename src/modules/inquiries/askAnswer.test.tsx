@@ -292,6 +292,7 @@ describe("F8 een uitvraag van een project", () => {
         my_inquiry: ask([
           shift("l1", { response: response("l1", { outcome: "lapsed", decidedAt: "2099-03-01T10:00:00Z", shiftChanged: true }) }),
           shift("l2", { response: response("l2", { outcome: "lapsed", decidedAt: "2099-03-15T05:00:00Z", shiftChanged: false }) }),
+          shift("l3", { response: response("l3", { answer: "no", outcome: "lapsed", decidedAt: "2099-03-02T10:00:00Z", askedAgain: true }) }),
         ]),
       },
     });
@@ -301,6 +302,10 @@ describe("F8 een uitvraag van een project", () => {
     expect(within(lineOf("l2")).getByText("Vervallen op 14-03-2099. Deze shift is weer vrij.")).toBeTruthy();
     expect(within(lineOf("l2")).queryAllByRole("radio")).toHaveLength(0);
     expect(screen.getByText("Podium Noord heeft 1 shift gewijzigd. Antwoord opnieuw op die shift.")).toBeTruthy();
+    // Opnieuw gevraagd (0132): he answers again, with its own words.
+    expect(within(lineOf("l3")).getByText(/vraagt je opnieuw voor deze shift/)).toBeTruthy();
+    expect(within(lineOf("l3")).getAllByRole("radio")).toHaveLength(3);
+    expect(screen.getByText("Podium Noord vraagt je opnieuw voor 1 shift. Antwoord opnieuw op die shift.")).toBeTruthy();
   });
 });
 

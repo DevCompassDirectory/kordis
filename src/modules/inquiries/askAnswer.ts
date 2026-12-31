@@ -38,7 +38,7 @@ export function lineState(item: Pick<MyItem, "response">): LineState {
   if (!r) return "open";
   if (r.outcome === "assigned") return "approved";
   if (r.outcome === "not_this_time") return "notThisTime";
-  if ((r.outcome as string | null) === "lapsed") return r.shiftChanged ? "changed" : "lapsed";
+  if ((r.outcome as string | null) === "lapsed") return r.shiftChanged || r.askedAgain ? "changed" : "lapsed";
   return r.answer === "no" ? "no" : "yes";
 }
 
