@@ -67,6 +67,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.todo.intake` | De ondernemers-intake invullen |
 | `job.todo.abroad` | {item}, voor {date} |
 | `job.todo.sign` | De opdrachtbevestiging tekenen |
+| `job.todo.document` | {name} tekenen |
 | `job.dossier.title` | Het dossier |
 | `job.dossier.busy` | {orgName} werkt aan je dossier. Zodra het is vastgelegd, lees je hier hetzelfde als {orgName}. |
 | `job.dossier.read` | Lees het dossier |

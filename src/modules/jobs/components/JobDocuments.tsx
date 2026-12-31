@@ -1,19 +1,17 @@
 // Documenten on the job (F4 3, O.47c): what the company put ready for him on this project, to read or to sign. Without
 // documents there is no card. When reading them fails it says so: he may have something to sign.
 import "~/core/i18n/jobs";
-import { useQuery } from "@tanstack/react-query";
 import { openDocument } from "~/core/data/openDocument";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { Button, ErrorState, useToast } from "~/core/ui";
 import { jobBlock, jobBlockTitle, jobRow, jobRows } from "~/modules/jobs/components/block";
-import { fetchJobDocuments } from "~/modules/jobs/jobs";
+import { useJobDocuments } from "~/modules/jobs/useJobDocuments";
 
 export function JobDocuments({ bookingId }: { bookingId: string }) {
   const text = useText();
   const toast = useToast();
-  // Always read again: he comes back here right after signing.
-  const docs = useQuery({ queryKey: ["jobDocuments", bookingId], queryFn: () => fetchJobDocuments(bookingId), staleTime: 0 });
+  const docs = useJobDocuments(bookingId);
   if (docs.isPending || docs.data?.length === 0) return null;
   return (
     <section data-job-documents="" className={jobBlock}>

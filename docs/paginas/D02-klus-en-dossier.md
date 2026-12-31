@@ -29,7 +29,7 @@ Uit de mail van de uitnodiging. Na het accepteren blijft hij op de pagina voor w
 
 Na het accepteren maakt het blok met de handelingen plaats voor:
 
-8. **Wat er nog nodig is**, als lijst met een stand per regel: een account, ontbrekende certificaten, de ondernemers-intake, de stukken voor het buitenland, en als het zover is de opdrachtbevestiging om te tekenen.
+8. **Wat er nog nodig is**, als lijst met een stand per regel: een account, ontbrekende certificaten, de ondernemers-intake, de documenten van het project die hij tekent (in de app, F4), de stukken voor het buitenland, en als het zover is de opdrachtbevestiging om te tekenen.
 
 ## 4. Wat je er kunt doen
 

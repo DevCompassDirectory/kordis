@@ -273,6 +273,32 @@ describe("F4 Klusdetail", () => {
     expect(page.calls.find((c) => c.name === "job_documents")?.args).toEqual({ p_booking: "b1" });
   });
 
+  describe("Wat er nog nodig is, met documenten van het project", () => {
+    const signed = { id: "d1", title: "Huisreglement", filePath: "o/1.pdf", state: "signed", requestId: null };
+    const waiting = { id: "d2", title: "Hijsplan", filePath: "o/2.pdf", state: "awaiting_signature", requestId: "sr2" };
+    const accepted = job({ intakeValid: true, step: sent, messages: [], state: "accepted", required: [] });
+    const none = "Alles is compleet. Er wordt nu niets van je gevraagd.";
+
+    it("noemt een document dat op zijn handtekening wacht", async () => {
+      open("/klussen/b1", { rpc: { job_detail: accepted, job_documents: [signed, waiting] } });
+      const line = (await screen.findByText("Hijsplan tekenen")).closest("li")!;
+      expect(within(line).getByRole("link", { name: "Tekenen" }).getAttribute("href")).toBe("/ondertekenen/document/sr2");
+      expect(screen.getByText("3 van de 4")).toBeTruthy();
+      expect(screen.queryByText(none)).toBeNull();
+    });
+
+    it("alles getekend: compleet", async () => {
+      open("/klussen/b1", { rpc: { job_detail: accepted, job_documents: [signed] } });
+      expect(await screen.findByText(none)).toBeTruthy();
+    });
+
+    it("zegt niet dat alles compleet is als de documenten niet te lezen zijn", async () => {
+      open("/klussen/b1", { rpc: { job_detail: accepted, job_documents: new Error("nee") } });
+      expect(await screen.findByText("De ondernemers-intake invullen")).toBeTruthy();
+      expect(screen.queryByText(none)).toBeNull();
+    });
+  });
+
   it("Documenten op de klus: zolang hij niet accepteerde wordt er niets opgehaald", async () => {
     const page = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [] }) } });
     await waitFor(() => expect(document.querySelector("[data-page-job]")).toBeTruthy());

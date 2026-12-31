@@ -209,5 +209,6 @@
   "documents.declined": "Je tekent niet",
   "documents.expired": "De termijn om te tekenen is voorbij",
   "documents.open": "Openen",
-  "documents.toSign": "Tekenen"
+  "documents.toSign": "Tekenen",
+  "todo.document": "{name} tekenen"
 }

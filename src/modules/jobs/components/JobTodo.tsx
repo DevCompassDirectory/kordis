@@ -1,14 +1,24 @@
 // Wat er nog nodig is (D2 3.8): after the yes, a list with a stand per line. Certificates go to the
-// passport, the intake to F2. Signing and the papers for abroad come with their steps.
+// passport, the intake to F2, and a document of the project to signing (O.47c).
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { type Job, todoOf } from "~/modules/jobs/jobs";
+import { type Job, type JobTodoItem, todoOf } from "~/modules/jobs/jobs";
+import { useJobDocuments } from "~/modules/jobs/useJobDocuments";
 import { Button, Pill } from "~/core/ui";
 import { jobBlock, jobBlockHead, jobBlockTitle, jobRow, jobRows } from "~/modules/jobs/components/block";
 
+const actionKey = { certificate: "status.certificate.add", intake: "job.todo.fill", document: "job.documents.toSign" } as const;
+const linkOf = (item: JobTodoItem) =>
+  item.kind === "certificate"
+    ? href("passport")
+    : item.kind === "document" && item.requestId
+      ? href("signingDocument", { id: item.requestId })
+      : href("intake");
+
 export function JobTodo({ job }: { job: Job }) {
   const text = useText();
-  const items = todoOf(job);
+  const documents = useJobDocuments(job.id);
+  const items = todoOf(job, documents.data);
   const open = items.filter((i) => !i.done);
   // New times or a proposal back on shifts wait on him too (F4, TEKSTEN-APP-MPA 13); the answer is in Je shifts.
   const changed = job.shifts.filter((s) => s.state === "awaiting_times" && !s.started).length;
@@ -30,7 +40,8 @@ export function JobTodo({ job }: { job: Job }) {
           <Button href="#shifts">{text("job.todo.view")}</Button>
         </div>
       ))}
-      {open.length === 0 && shiftTodo.length === 0 ? (
+      {/* Only when the documents are known: else it could say that nothing is asked while one waits. */}
+      {documents.data && open.length === 0 && shiftTodo.length === 0 ? (
         <p className="m-0 text-[15px] leading-6">{text("job.todo.none")}</p>
       ) : (
         <ul className={jobRows}>
@@ -40,14 +51,10 @@ export function JobTodo({ job }: { job: Job }) {
             <span className="text-[13px] text-text-secondary">{text("job.todo.done")}</span>
           </li>
           {items.map((item, i) => {
-            const label = item.kind === "certificate" ? text("job.todo.certificate", { name: item.name }) : text("job.todo.intake");
+            const key = item.kind === "certificate" ? `c-${item.name}` : item.kind === "document" ? `d-${item.id}` : "intake";
+            const label = item.kind === "intake" ? text("job.todo.intake") : text(`job.todo.${item.kind}`, { name: item.name });
             return (
-              <li
-                key={item.kind === "certificate" ? `c-${item.name}` : "intake"}
-                data-todo={item.kind}
-                data-done={item.done ? "true" : "false"}
-                className={jobRow}
-              >
+              <li key={key} data-todo={item.kind} data-done={item.done ? "true" : "false"} className={jobRow}>
                 <Step done={item.done} n={i + 2} />
                 <span className={item.done ? "min-w-0 flex-1 text-[14px] leading-5 text-text-secondary" : "min-w-0 flex-1 text-[14px] leading-5 font-medium"}>
                   {label}
@@ -55,9 +62,7 @@ export function JobTodo({ job }: { job: Job }) {
                 {item.done ? (
                   <span className="text-[13px] text-text-secondary">{text("job.todo.done")}</span>
                 ) : (
-                  <Button href={item.kind === "certificate" ? href("passport") : href("intake")}>
-                    {item.kind === "certificate" ? text("status.certificate.add") : text("job.todo.fill")}
-                  </Button>
+                  <Button href={linkOf(item)}>{text(actionKey[item.kind])}</Button>
                 )}
               </li>
             );

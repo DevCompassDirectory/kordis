@@ -458,12 +458,20 @@ export function stageWords(stage: Stage): { label: TextKey; action: TextKey | nu
 /** The name of a country by its code: Duitsland for DE. */
 export const countryKey = (code: string) => `common.country.${code.toLowerCase()}` as TextKey;
 
-/** What is still needed after the yes (D2 8): certificates and the intake. Signing and abroad come later. */
-export function todoOf(job: Job): Array<{ kind: "certificate"; name: string; done: boolean } | { kind: "intake"; done: boolean }> {
+export type JobTodoItem =
+  | { kind: "certificate"; name: string; done: boolean }
+  | { kind: "intake"; done: boolean }
+  | { kind: "document"; id: string; name: string; requestId: string | null; done: boolean };
+
+/** What is still needed after the yes (D2 8): certificates, the intake and the documents of the project he signs. */
+export function todoOf(job: Job, documents: JobDocument[] = []): JobTodoItem[] {
   const certificates = job.required
     .filter((r) => r.status !== "manual")
     .map((r) => ({ kind: "certificate" as const, name: r.name, done: r.status === "has" }));
-  return [...certificates, { kind: "intake" as const, done: job.intakeValid === true }];
+  const toSign = documents
+    .filter((d) => d.state === "sign" || d.state === "signed")
+    .map((d) => ({ kind: "document" as const, id: d.id, name: d.title, requestId: d.requestId, done: d.state === "signed" }));
+  return [...certificates, { kind: "intake" as const, done: job.intakeValid === true }, ...toSign];
 }
 
 export interface JobDossier {
