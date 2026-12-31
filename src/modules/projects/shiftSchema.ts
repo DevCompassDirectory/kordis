@@ -1,4 +1,4 @@
-// The form of a shift (J1 4): a name, a begin and an end, and per role a number. An end before the begin means
+// The form of a shift (J1 4): a name, a begin and an end. An end before the begin means
 // the next day; an end equal to the begin is not a shift.
 import { z } from "zod";
 
@@ -11,12 +11,6 @@ export const shiftSchema = z
     name: z.string().trim().min(1, "common.field.required").max(60),
     startsAt: time,
     endsAt: time,
-    needs: z.array(
-      z.object({
-        roleId: z.string().min(1),
-        count: z.number().int().min(1).max(500),
-      }),
-    ),
   })
   .refine((v) => v.startsAt !== v.endsAt, {
     path: ["endsAt"],

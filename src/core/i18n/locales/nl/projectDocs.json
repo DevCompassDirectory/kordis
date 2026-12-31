@@ -7,7 +7,6 @@
   "person.declined": "Tekent niet: {reason}",
   "remind": "Herinner",
   "remindAll": "Herinner iedereen die nog niet tekende",
-  "empty.title": "Nog geen documenten",
   "empty.body": "Voeg documenten toe die iedereen op dit project moet lezen en tekenen, zoals een werkinstructie of een huisreglement.",
   "form.title": "Document toevoegen",
   "form.name": "Naam",
@@ -34,5 +33,9 @@
   "addedInfo": "Het document is toegevoegd.",
   "reminded": "De herinnering is verstuurd.",
   "remindRecent": "Je hebt vandaag al een herinnering gestuurd. Morgen kan het weer.",
-  "remindedAll": "{count} herinneringen verstuurd."
+  "remindedAll": "{count} herinneringen verstuurd.",
+  "card.title": "Documenten voor iedereen",
+  "card.tip": "Wie op dit project komt, krijgt deze documenten. Wie er tekende, zie je in Dossiers.",
+  "card.sign": "tekenen · {signed} van {total} getekend",
+  "card.read": "lezen"
 }

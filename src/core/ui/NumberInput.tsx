@@ -72,15 +72,26 @@ export function NumberInput({
     if (parseNumber(typed, step) !== value) setTyped(shown(value));
   }
   const current = parseNumber(typed, step);
-  const pending = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const pending = useRef<{ timer: ReturnType<typeof setTimeout>; send: () => void } | null>(null);
+  // Leaving the page within the pause still saves the last number.
   useEffect(() => () => {
-    if (pending.current) clearTimeout(pending.current);
+    if (!pending.current) return;
+    clearTimeout(pending.current.timer);
+    pending.current.send();
+    pending.current = null;
   }, []);
   function report(next: number | null) {
     onChange(next);
     if (!onCommit) return;
-    if (pending.current) clearTimeout(pending.current);
-    pending.current = setTimeout(() => onCommit(next), commitPause);
+    if (pending.current) clearTimeout(pending.current.timer);
+    const send = () => onCommit(next);
+    pending.current = {
+      send,
+      timer: setTimeout(() => {
+        pending.current = null;
+        send();
+      }, commitPause),
+    };
   }
   function move(direction: 1 | -1) {
     if (field?.locked) return;

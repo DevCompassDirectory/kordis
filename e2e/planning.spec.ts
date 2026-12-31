@@ -128,11 +128,11 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     await form.getByLabel(t("days:shift.name"), { exact: true }).fill(shiftName);
     await form.getByLabel(t("days:shift.start"), { exact: true }).fill("09:00");
     await form.getByLabel(t("days:shift.end"), { exact: true }).fill("17:00");
-    await form.getByRole("checkbox", { name: roleName }).check();
-    await form.getByLabel(t("days:shift.needs.count"), { exact: true }).fill("2");
-    await form.getByRole("button", { name: t("common:save"), exact: true }).click();
+    await form.getByLabel(t("days:shift.role.count", { role: roleName }), { exact: true }).fill("2");
+    await form.locator('input[name^="day-"]').first().check();
+    await form.getByRole("button", { name: t("days:shift.add"), exact: true }).click();
     await expect(form).toBeHidden();
-    await expect(page.getByText(t("days:shift.save.done"))).toBeVisible();
+    await expect(page.getByText(t("days:shift.add.done_one"))).toBeVisible();
   });
 
   await test.step("A: in Inplannen plant de planner de medewerker meteen in (J2, PL-5)", async () => {

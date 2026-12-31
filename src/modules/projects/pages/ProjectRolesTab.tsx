@@ -1,4 +1,4 @@
-// E4.6 Rollen, the upper half of the tab Project (ARCHITECTUUR 3.98): the roles this company needs on the project. First the roles, then the people. A role of a
+// E4.6 Rollen, the first card of Opzet (ARCHITECTUUR 3.98): the roles this company needs on the project. First the roles, then the people. A role of a
 // main contractor on the same project is his own: neither side sees the other's (E4.6 5).
 import { useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
@@ -9,11 +9,11 @@ import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import {
   Button,
+  Card,
   ConfirmDialog,
   EmptyState,
   ErrorState,
-  InlineNotice,
-  List,
+  InfoTip,
   Skeleton,
   useToast,
 } from "~/core/ui";
@@ -24,11 +24,8 @@ import {
 import { RoleRow } from "~/modules/projects/components/RoleRow";
 import { usePlanning } from "~/modules/projects/usePlanning";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
-import {
-  type ProjectRole,
-  questionsOpen,
-  removeRole,
-} from "~/modules/projects/roles";
+import { rolePlaces } from "~/modules/projects/planning";
+import { type ProjectRole, removeRole } from "~/modules/projects/roles";
 import { projectKey } from "~/modules/projects/useProject";
 import {
   useCertificateTypes,
@@ -44,10 +41,7 @@ const pickHref = (projectId: string, choice: RolePick) => {
     : `${base}?voorbeeld=${encodeURIComponent(choice.role.key)}`;
 };
 
-/** addInHead: Rol toevoegen stands in the head of Opzet, next to Rollen, and not above the list (D.7). */
-export default function ProjectRolesTab({
-  addInHead = false,
-}: { addInHead?: boolean } = {}) {
+export default function ProjectRolesTab() {
   const text = useText();
   const toast = useToast();
   const navigate = useNavigate();
@@ -63,17 +57,8 @@ export default function ProjectRolesTab({
   );
   const [removing, setRemoving] = useState<ProjectRole | null>(null);
   const canAdd = project.archivedAt === null;
-  // With shifts, the places per role come from the shifts (J1): the number on the role is then only a start.
   const planning = usePlanning(project.id);
-  const places = useMemo(() => {
-    const shifts = planning.data?.shifts ?? [];
-    if (shifts.length === 0) return null;
-    const byRole = new Map<string, number>();
-    for (const shift of shifts)
-      for (const need of shift.needs)
-        byRole.set(need.roleId, (byRole.get(need.roleId) ?? 0) + need.count);
-    return byRole;
-  }, [planning.data]);
+  const places = useMemo(() => (planning.data ? rolePlaces(planning.data) : null), [planning.data]);
 
   const refresh = async () => {
     await queryClient.invalidateQueries({
@@ -82,74 +67,58 @@ export default function ProjectRolesTab({
     await queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
   };
 
+  let body;
   if (roles.isError) {
-    return (
-      <ErrorState
-        title={text("common.state.failed.title")}
-        body={text("common.state.failed.body")}
-        onRetry={() => void roles.refetch()}
-      />
+    body = (
+      <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void roles.refetch()} />
     );
-  }
-  if (!roles.data || !orgId) {
-    return (
-      <div aria-hidden="true" className="flex flex-col gap-3">
+  } else if (!roles.data || !orgId) {
+    body = (
+      <div aria-hidden="true" className="flex flex-col gap-3 p-4 sm:px-5">
         <Skeleton shape="row" />
         <Skeleton shape="row" />
       </div>
     );
+  } else if (roles.data.length === 0) {
+    body = (
+      <div className="flex flex-col gap-4 p-4 sm:px-5">
+        <EmptyState title={text("roles.empty.title")} body={text("roles.empty.body")} />
+        {canAdd && <RolePickList orgId={orgId} names={names} onPick={(choice) => void navigate(pickHref(project.id, choice))} />}
+      </div>
+    );
+  } else {
+    body = (
+      <ul className="m-0 list-none p-0">
+        {roles.data.map((role) => (
+          <RoleRow
+            key={role.id}
+            projectId={project.id}
+            role={role}
+            names={names}
+            onRemove={canAdd ? setRemoving : undefined}
+            places={places ? (places.get(role.id) ?? { slots: 0, shifts: 0 }) : null}
+          />
+        ))}
+      </ul>
+    );
   }
 
   return (
-    <div data-tab="roles" className="flex flex-col gap-5">
-      {roles.data.length === 0 ? (
-        <div className="flex flex-col gap-4">
-          <EmptyState
-            title={text("roles.empty.title")}
-            body={text("roles.empty.body")}
-          />
-          {canAdd && (
-            <div className="w-full max-w-[640px]">
-              <RolePickList
-                orgId={orgId}
-                names={names}
-                onPick={(choice) => void navigate(pickHref(project.id, choice))}
-              />
-            </div>
-          )}
-        </div>
-      ) : (
-        <>
-          {canAdd && !addInHead && (
-            <div>
-              <Button
-                variant="primary"
-                href={href("projectRoleNew", { id: project.id })}
-              >
-                {text("roles.add")}
-              </Button>
-            </div>
-          )}
-          <List columns={["minmax(0,1fr)", "auto"]}>
-            {roles.data.map((role) => (
-              <RoleRow
-                key={role.id}
-                projectId={project.id}
-                role={role}
-                names={names}
-                onRemove={setRemoving}
-                places={places ? (places.get(role.id) ?? 0) : null}
-              />
-            ))}
-          </List>
-          {roles.data.some((role) => questionsOpen(role) > 0) && (
-            <InlineNotice
-              variant="neutral"
-              title={text("roles.questions.note")}
-            />
-          )}
-        </>
-      )}
+    <Card
+      title={text("project.section.roles")}
+      tip={<InfoTip text={text("project.setup.tip.roles")} />}
+      as="h2"
+      region
+      flush
+      action={
+        canAdd && roles.data && roles.data.length > 0 ? (
+          <Button size="sm" href={href("projectRoleNew", { id: project.id })}>
+            {text("roles.add")}
+          </Button>
+        ) : undefined
+      }
+    >
+      <div data-tab="roles">{body}</div>
       {removing && (
         <ConfirmDialog
           open
@@ -168,6 +137,6 @@ export default function ProjectRolesTab({
           }}
         />
       )}
-    </div>
+    </Card>
   );
 }

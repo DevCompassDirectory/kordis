@@ -15,10 +15,14 @@ const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const db = createDb(url, serviceKey);
 
 const handle = makeHandle((actor, v) =>
-  db.rpc<PlanningResult>("save_shift", {
-    p_actor: actor, p_project: v.projectId, p_shift: v.shiftId, p_day: v.day, p_name: v.name,
-    p_starts: v.startsAt, p_ends: v.endsAt, p_needs: v.needs,
-  }),
+  v.days
+    ? db.rpc<PlanningResult>("add_shifts", {
+        p_actor: actor, p_project: v.projectId, p_days: v.days, p_name: v.name, p_starts: v.startsAt, p_ends: v.endsAt, p_needs: v.needs,
+      })
+    : db.rpc<PlanningResult>("save_shift", {
+        p_actor: actor, p_project: v.projectId, p_shift: v.shiftId, p_day: v.day, p_name: v.name,
+        p_starts: v.startsAt, p_ends: v.endsAt, p_needs: v.needs,
+      }),
 );
 
 Deno.serve((request) =>

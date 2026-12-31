@@ -1,13 +1,11 @@
-// E4.2 Documenten (step 2.13, ARCHITECTUUR 3.74), added in Opzet and followed in Dossiers since 27-12 (3.134): documents for everyone on the project, such as a
+// E4.2 Documenten in Dossiers (step 2.13, ARCHITECTUUR 3.74, 3.134): who signed the documents for everyone on the project, such as a
 // werkinstructie or a huisreglement. Ter informatie, or everyone signs: then a request per person who
 // accepted, and whoever comes later gets one by himself. Herinner, Herinner iedereen and Intrekken.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { useActiveParty } from "~/core/auth/activeParty";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
 import {
-  Button,
   Card,
   ConfirmDialog,
   EmptyState,
@@ -15,7 +13,6 @@ import {
   Skeleton,
   useToast,
 } from "~/core/ui";
-import { AddDocumentDialog } from "~/modules/projects/components/documents/AddDocumentDialog";
 import { ProjectDocumentList } from "~/modules/projects/components/documents/ProjectDocumentList";
 import {
   type DocumentSigner,
@@ -27,25 +24,17 @@ import {
 } from "~/modules/projects/documents";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 
-export default function ProjectDocumentsTab({
-  add = true,
-}: {
-  /** Document toevoegen: in Opzet; Dossiers shows who signed (P.24). */
-  add?: boolean;
-} = {}) {
+export default function ProjectDocumentsTab() {
   const text = useText();
   const toast = useToast();
   const { project } = useProjectOutlet();
-  const party = useActiveParty();
   const docs = useQuery({
     queryKey: ["projectDocuments", project.id],
     queryFn: () => fetchProjectDocuments(project.id),
   });
-  const [adding, setAdding] = useState(false);
   const [withdrawing, setWithdrawing] = useState<ProjectDocument | null>(null);
   const [reminding, setReminding] = useState<string | null>(null);
   const refresh = () => void docs.refetch();
-  const canAdd = add && !project.archivedAt && party.status === "ready";
 
   async function remind(signer: DocumentSigner) {
     setReminding(signer.requestId);
@@ -77,13 +66,6 @@ export default function ProjectDocumentsTab({
     );
   }
 
-  // The handling of this part, on the right of its header (rule 3); never again in the empty state.
-  const addButton = canAdd ? (
-    <Button variant="secondary" size="sm" onClick={() => setAdding(true)}>
-      {text("projectDocs.add")}
-    </Button>
-  ) : undefined;
-
   let body;
   if (docs.isError) {
     body = (
@@ -104,13 +86,6 @@ export default function ProjectDocumentsTab({
     );
   } else if (!docs.data) {
     body = <EmptyState title={text("common.error.notFound")} />;
-  } else if (docs.data.length === 0) {
-    body = (
-      <EmptyState
-        title={text("projectDocs.empty.title")}
-        body={text("projectDocs.empty.body")}
-      />
-    );
   } else {
     body = (
       <ProjectDocumentList
@@ -124,8 +99,8 @@ export default function ProjectDocumentsTab({
     );
   }
 
-  // In Dossiers only who signed: without documents there is nothing to follow, so the part stays away (P.24).
-  if (!add && docs.data && docs.data.length === 0) return null;
+  // Adding one happens in Opzet: without documents there is nothing to follow, so the part stays away (P.24).
+  if (docs.data && docs.data.length === 0) return null;
 
   return (
     <div data-tab="documents">
@@ -134,7 +109,6 @@ export default function ProjectDocumentsTab({
         as="h2"
         region
         flush
-        action={addButton}
         footer={
           docs.data && docs.data.length > 0 ? (
             <p className="m-0 text-[12px] leading-[18px] text-text-muted">
@@ -145,14 +119,6 @@ export default function ProjectDocumentsTab({
       >
         {body}
       </Card>
-      {adding && party.status === "ready" && (
-        <AddDocumentDialog
-          orgId={party.party.orgId}
-          projectId={project.id}
-          onClose={() => setAdding(false)}
-          onDone={refresh}
-        />
-      )}
       {withdrawing && (
         <ConfirmDialog
           open

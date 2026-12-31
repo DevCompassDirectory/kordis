@@ -23,13 +23,12 @@ De rollen die het bedrijf op dit project nodig heeft. Hier begint het werk: eers
 | Onderdeel | Opmerking |
 |---|---|
 | De naam | zoals het bedrijf hem noemt |
-| De periode en het werkland | |
-| Hoeveel mensen | nodig. Wie er staat, zie je in Inplannen (J2) |
+| Hoeveel mensen | per shift, en hoeveel plekken in hoeveel shifts. Wie er staat, zie je in Inplannen (J2) |
 | Vereiste certificaten | de soorten, als labels |
 | De elf vragen | beantwoord, of hoeveel nog open staan |
-| De knop | Openen |
+| De knoppen | Openen, en Meer met Rol verwijderen |
 
-De rij heeft drie regels: de naam met rechts de stand van de vragen als label, dan de periode, het werkland en hoeveel er nodig zijn, en dan de eisen als labels. Heeft het project shifts, dan staat er hoeveel plekken de rol in de shifts heeft, want de shifts bepalen het (J1, ARCHITECTUUR 3.116); zonder shifts het aantal van de rol. Zonder eisen blijft de derde regel weg.
+De rij heeft de naam, daaronder 4 per shift · 12 plekken in 3 shifts, dan de eisen als labels, en rechts de stand van de vragen met de knoppen (O.47a, ARCHITECTUUR 3.184). Staat de rol nergens op, dan staat er nog op geen shift. Zonder eisen blijft de laatste regel weg.
 
 ## 4. Wat je er kunt doen
 

@@ -1740,6 +1740,8 @@ Pascal gaf akkoord op twee woorden die anders zijn dan de paginadocumenten van P
 
 ### 3.96 Een shift overnemen (24-12)
 
+Vervangen op 31-12 door Eerder gebruikt, zie 3.184.
+
 | Onderwerp | Keuze |
 |---|---|
 | Eerder op dit project | bij Shift toevoegen staan de shifts die al op het project staan als knoppen, met hun naam en tijden (`shift.line`). Een klik vult de naam, het begin, het eind en wie je nodig hebt; daarna kan alles nog anders. Dezelfde naam met dezelfde tijden en dezelfde rollen staat er een keer (`shiftKinds`). Alleen bij een nieuwe shift, niet bij wijzigen. Geen migratie: het komt uit `project_planning` |
@@ -3105,3 +3107,26 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Kies je meer namen dan mensen**, dan gaan de eerste mee en noemt het scherm wie niet.
 - **Niet in de proef en toch gebleven:** Opslaan als concept en Kies iedereen in deze lijst. Weg: Alleen wie op alle gekozen shifts kan.
 - **Boven de 200 shifts** vraagt de app het netwerk in delen op, omdat `ask_network` er 200 per keer neemt.
+
+### 3.183 Sneller lezen (31-12, migratie 0122)
+
+- **Zelfde antwoorden, geen zichtbare wijziging.** Vergeleken op de testdatabase: alle zware leesfuncties voor elke persoon, oud naast nieuw.
+- **De inzet van een persoon komt uit `person_assignments`**, via indexen. De controle op dubbele inzet liep door de inzet van alle bedrijven. Een nieuwe functie die vraagt waar iemand nog meer staat, gebruikt deze.
+- **`shift_assignments` heeft een index op `shift_id`.** Die ontbrak, terwijl elke chat, planning en shift erop zoekt.
+- **`conversation_items` levert de lijst van Berichten en het getal erbij**, uit dezelfde regels. Voor het getal kijkt hij alleen naar gesprekken met iets ongelezens dat niet gedempt is.
+- **Kleine hulpfuncties die andere functies per rij aanroepen, staan in plpgsql.** PostgreSQL maakt voor een hulpfunctie in sql met een eigen `search_path` in elke vraag opnieuw een plan, en bewaart dat van plpgsql zolang de verbinding openstaat. Een nieuwe hulpfunctie van dit soort dus ook in plpgsql.
+- **Geen grotere database.** De metingen wijzen op rekentijd, niet op te weinig geheugen.
+
+### 3.184 Opzet in E (31-12, O.47a, migratie 0123)
+
+- **Opzet is links Rollen met daaronder Dagen en shifts, rechts Project, Wie er leidt en Documenten voor iedereen.** Onderaan de vaste balk met wat staat of mist, en Volgende: uitvragen. Die knop staat uit zolang er geen rol of geen shift is.
+- **Een dag is een regel die openklapt.** Bij hooguit vijf dagen staan de dagen met shifts open.
+- **Aantallen wijzig je op de shift zelf**, met min en plus. Kordis slaat ze op na een korte pauze, zodat een paar klikken één wijziging zijn. Wijzigingen gaan een voor een, want elke stuurt de hele shift mee. Lukt het niet, dan komt het oude aantal terug met een melding.
+- **Minder plekken dan mensen vraagt eerst.** Meetellen doen wie erop staat en wie ja zei. Niemand valt af en niemand krijgt bericht: in Inplannen kiest de planner wie blijft (J1 5). Dit wijkt af van het OMBOUWPLAN, dat na bevestigen een melding en een mail noemde: er is dan nog niets besloten over wie blijft.
+- **Naar 0 met mensen erop kan niet.** Het venster wijst naar Inplannen.
+- **Shift wijzigen gaat over de naam en de tijden**, met Shift weghalen in hetzelfde venster. De aantallen staan er niet in.
+- **Dezelfde shift komt niet twee keer op een dag**: zelfde naam, begin en eind, zonder verschil in hoofdletters of spaties. Het venster zegt waar hij staat en brengt je erheen. `save_shift` en `add_shifts` weigeren hem ook, met de code `exists`. Een kopie slaat over wat er al staat. Oude dubbele shifts blijven werken.
+- **Een shift op meer dagen gaat in een keer**, alles of niets (`add_shifts`).
+- **Eerder gebruikt** toont namen van shifts van het hele bedrijf met de laatste tijden (`recent_shift_names`). Dit vervangt Eerder op dit project uit 3.96. De aantallen beginnen bij wat de rol vraagt.
+- **Een rol toevoegen bij een shift** kiest uit de rollen van het project. Een nieuwe rol maak je bij Rollen, niet meer in het venster van de shift.
+- **O.47 is gesplitst.** O.47b: meer rollen tegelijk toevoegen en documenten voor één rol. Begroting en adres horen bij O.45.

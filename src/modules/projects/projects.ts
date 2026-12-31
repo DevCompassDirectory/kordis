@@ -108,10 +108,6 @@ export function contactFrom(raw: unknown): ProjectContact | null {
   return contact.name || contact.phone || contact.email ? contact : null;
 }
 
-/** The contact in one line, as the head of the project and the job show it: name, phone and e-mail. */
-export const contactLine = (c: ProjectContact) =>
-  [c.name, c.phone, c.email].filter(Boolean).join(", ");
-
 function toProject(row: ProjectRow): Project {
   const viewer: Viewer = row.viewer === "manager" ? "manager" : "project_lead";
   const leads =

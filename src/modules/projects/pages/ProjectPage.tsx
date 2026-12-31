@@ -22,7 +22,7 @@ import "~/core/i18n/calendar";
 import { Button, ConfirmDialog, Dropdown, ErrorState, InlineNotice, Modal, Skeleton, useToast } from "~/core/ui";
 import { asksKey, closeAsk, fetchProjectAsks } from "~/modules/asks";
 import { initials } from "~/modules/projects/components/ProjectRow";
-import { ProjectHeader, useProjectFacts } from "~/modules/projects/components/ProjectHeader";
+import { useProjectFacts } from "~/modules/projects/components/projectFacts";
 import { planningTotals } from "~/modules/projects/planning";
 import { type ProjectStep, stepFigures } from "~/modules/projects/projectSteps";
 import { usePlanning } from "~/modules/projects/usePlanning";
@@ -155,19 +155,7 @@ export default function ProjectPage() {
   // chose in Inhuur, so they stay on the page itself: the selection bar and the overview (ARCHITECTUUR 3.101).
   const primaryAction =
     p && !p.archivedAt && planning.data?.open && roleCount !== null && totals
-      ? current === "setup"
-        ? roleCount === 0
-          ? {
-              label: text("project.action.addRole"),
-              href: href("projectRoleNew", { id: p.id }),
-            }
-          : totals.shifts > 0
-            ? {
-                label: text("project.steps.next.ask"),
-                href: href("projectAsk", { id: p.id }),
-              }
-            : null
-        : tab === "team" && totals.shifts === 0 && roleCount > 0 && mayHire
+      ? tab === "team" && totals.shifts === 0 && roleCount > 0 && mayHire
           ? {
               label: text("team.hireWithoutShifts"),
               href: href("projectHire", { id: p.id }),
@@ -323,13 +311,6 @@ export default function ProjectPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            {/* The facts belong to Opzet: next to it the properties show them from 1024 pixels, below that this
-                line. The other steps start with their work (27-12). */}
-            {current === "setup" && (
-              <div className="min-w-0 lg:hidden">
-                <ProjectHeader project={p} />
-              </div>
-            )}
             <Outlet context={{ project: p, setPhoneActions, setBar }} />
           </div>
         )}

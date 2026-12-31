@@ -11622,7 +11622,7 @@ insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_un
 values (test.put('tsV', gen_random_uuid()), test.id('UA'), test.id('UP'), 4825, 'hour');
 insert into work_roles (org_id, name) values (test.id('UA'), 'Rolwagen') returning test.put('wrV', id);
 insert into standing_agreements (id, connection_id, name, terms_set_id, state, effective_from, signed_at, created_by, work_role_ids)
-values (test.put('saV', gen_random_uuid()), test.id('cU2'), 'Vragen', test.id('tsV'), 'signed', current_date - 1, now(), test.id('UP'), array[test.id('wrU')]);
+values (test.put('saV', gen_random_uuid()), test.id('cU2'), 'Vragen', test.id('tsV'), 'signed', current_date, now(), test.id('UP'), array[test.id('wrU')]);
 select test.put('rV', add_project_role(test.id('prU'), test.id('UA'), test.id('wrV')));
 set role authenticated;
 select test.as('UP');
@@ -11647,6 +11647,88 @@ select test.ok('N859 wie al op dit project staat, staat zo in de lijst, en een c
      from jsonb_array_elements(test.got('n857') -> 'workers') x)
   and (select (x ->> 'people')::int = (select count(*) from crew_members where org_id = test.id('US') and removed_at is null) and (x ->> 'people')::int > 0
          from jsonb_array_elements(test.got('n857') -> 'suppliers') x where x ->> 'supplierConnectionId' = test.id('scU')::text));
+
+-- 0122: faster reads with the same answers. Compared with the slow way of asking it.
+update conversation_reads r set muted = true
+ where r.id = (select cr.id from conversation_reads cr join conversations c on c.id = cr.conversation_id
+                where not cr.muted and exists (select 1 from conversation_messages m where m.conversation_id = c.id
+                        and m.sender_profile_id <> cr.profile_id and m.created_at > coalesce(cr.read_until, '-infinity'))
+                order by cr.id limit 1);
+create table test.unread as select null::uuid as who, null::uuid as org, 0 as fast, 0 as slow, 0 as muted limit 0;
+do $$
+declare m record;
+begin
+  for m in select profile_id, org_id from org_members where is_active loop
+    perform set_config('request.jwt.claim.sub', m.profile_id::text, true),
+            set_config('request.jwt.claims', json_build_object('sub', m.profile_id, 'role', 'authenticated')::text, true);
+    insert into test.unread
+    select m.profile_id, m.org_id,
+           (select (x ->> 'count')::int from jsonb_array_elements(my_conversations_unread()) x where x ->> 'orgId' = m.org_id::text),
+           count(*) filter (where (i ->> 'unread')::int > 0 and not (i ->> 'muted')::boolean),
+           count(*) filter (where (i ->> 'unread')::int > 0 and (i ->> 'muted')::boolean)
+      from jsonb_array_elements(my_conversations(m.org_id)) i;
+  end loop;
+end $$;
+select test.ok('N860 het getal bij Berichten telt wat de lijst als ongelezen toont, zonder wat gedempt is (0122)',
+  (select bool_and(fast = slow) and sum(fast) > 0 and sum(muted) > 0 from test.unread));
+select test.ok('N861 de shifts van een persoon zijn precies de shifts die van hem zijn, ook via een crew (0122)',
+  not exists ((select assignment_profile(a), a.id from shift_assignments a where assignment_profile(a) is not null)
+              except (select p.id, x.id from profiles p cross join lateral person_assignments(p.id) x))
+  and not exists ((select p.id, x.id from profiles p cross join lateral person_assignments(p.id) x)
+                  except (select assignment_profile(a), a.id from shift_assignments a))
+  and (select count(distinct a.kind) from profiles p cross join lateral person_assignments(p.id) a) = 3);
+select test.ok('N862 niemand vraagt van buiten de shifts van een ander of de gesprekken langs de voordeur (0122)',
+  not has_function_privilege('authenticated', 'person_assignments(uuid)', 'execute')
+  and not has_function_privilege('anon', 'person_assignments(uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'conversation_items(uuid, boolean)', 'execute')
+  and not has_function_privilege('anon', 'conversation_items(uuid, boolean)', 'execute'));
+
+-- 0123: a shift stands on a day once, on several days in one go.
+select test.put('sh123', (save_shift(test.id('UP'), test.id('prU'), null, (select starts_on from projects where id = test.id('prU')), 'Proef eenmaal', '08:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', 2))) ->> 'shiftId')::uuid);
+create function test.d123(n integer) returns date language sql stable as $$ select starts_on + n from projects where id = test.id('prU') $$;
+create function test.n123() returns bigint language sql stable as $$
+  select count(*) from shifts where project_id = test.id('prU') and lower(name) like 'proef%' and removed_at is null $$;
+create function test.needs123(n integer) returns jsonb language sql stable as $$
+  select jsonb_build_array(jsonb_build_object('roleId', test.id('rU'), 'count', n)) $$;
+select test.ok('N863 dezelfde shift komt niet twee keer op een dag, ook niet met andere hoofdletters en spaties (0123)',
+  save_shift(test.id('UP'), test.id('prU'), null, test.d123(0), ' proef  EENMAAL ', '08:00', '17:00', test.needs123(1))
+    = jsonb_build_object('code', 'exists', 'shiftId', test.id('sh123'))
+  and test.n123() = 1);
+select test.keep('n864', save_shift(test.id('UP'), test.id('prU'), test.id('sh123'), test.d123(0), 'Proef eenmaal', '08:00', '17:00', test.needs123(3)));
+select test.ok('N864 een ander aantal op dezelfde shift gaat gewoon door (0123)', test.got('n864') ->> 'code' = 'ok'
+  and (select headcount from shift_needs where shift_id = test.id('sh123')) = 3);
+select test.keep('n865', add_shifts(test.id('UP'), test.id('prU'), array[test.d123(0), (select ends_on + 1 from projects where id = test.id('prU'))], 'Proef buiten', '08:00', '17:00', test.needs123(1)));
+select test.ok('N865 een dag buiten het project: geen enkele dag komt erbij (0123)', test.got('n865') ->> 'code' = 'outside_period'
+  and test.n123() = 1);
+select test.keep('n866', jsonb_build_array(add_shifts(test.id('UP'), test.id('prU'), array[test.d123(0)], 'Proef leeg', '08:00', '17:00', '[]') ->> 'code',
+  add_shifts(test.id('X'), test.id('prU'), array[test.d123(0)], 'Proef vreemd', '08:00', '17:00', test.needs123(1)) ->> 'code'));
+select test.ok('N866 een shift zonder rol, of door wie dat niet mag, wordt niet toegevoegd (0123)', test.got('n866') = '["invalid", "not_allowed"]'
+  and test.n123() = 1);
+select test.put('sh123b', gen_random_uuid());
+insert into shifts (id, project_id, org_id, day, name, starts_at, ends_at, created_by)
+select test.id('sh123b'), project_id, org_id, day, name, starts_at, ends_at, created_by from shifts where id = test.id('sh123');
+select test.ok('N867 een oude shift met een dubbele naast zich blijft te wijzigen, maar een andere shift wordt er geen dubbele van (0123)',
+  test.id('sh123b') is not null
+  and save_shift(test.id('UP'), test.id('prU'), test.id('sh123b'), test.d123(0), 'Proef eenmaal', '08:00', '17:00', test.needs123(1)) ->> 'code' = 'ok'
+  and save_shift(test.id('UP'), test.id('prU'), test.id('sh123b'), test.d123(0), 'Proef anders', '08:00', '17:00', test.needs123(1)) ->> 'code' = 'ok'
+  and save_shift(test.id('UP'), test.id('prU'), test.id('sh123b'), test.d123(0), 'Proef eenmaal', '08:00', '17:00', test.needs123(1)) ->> 'code' = 'exists');
+select test.keep('n869a', copy_shifts(test.id('UP'), array[test.id('sh123')], array[test.d123(1), test.d123(2)]));
+select test.keep('n869b', copy_shifts(test.id('UP'), array[test.id('sh123')], array[test.d123(1), test.d123(2)]));
+select test.ok('N869 kopieren slaat over wat er al staat, en telt alleen wat erbij kwam (0123)',
+  test.got('n869a') ->> 'made' = '2' and test.got('n869b') ->> 'made' = '0'
+  and add_shifts(test.id('UP'), test.id('prU'), array[test.d123(1), test.d123(2)], 'Proef eenmaal', '08:00', '17:00', test.needs123(1)) ->> 'code' = 'exists'
+  and test.n123() = 4);
+select test.as('UP');
+select test.keep('n868', recent_shift_names(test.id('UA')));
+select test.as('X');
+select test.keep('n868x', recent_shift_names(test.id('UA')));
+reset role;
+select test.ok('N868 eerdere namen van shifts: elke naam een keer, nieuwste eerst, en niets voor een ander bedrijf (0123)',
+  test.got('n868') -> 0 ->> 'name' = 'Proef eenmaal' and test.got('n868') -> 0 ->> 'startsAt' = '08:00'
+  and jsonb_array_length(test.got('n868')) between 2 and 6
+  and (select count(distinct lower(x ->> 'name')) = count(*) from jsonb_array_elements(test.got('n868')) x)
+  and test.got('n868x') = '[]'::jsonb);
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

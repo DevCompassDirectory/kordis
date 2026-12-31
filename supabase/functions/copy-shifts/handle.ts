@@ -1,5 +1,5 @@
 // copy-shifts: a day to other days, or one shift to more days (J1 4, DATABASE 15.2). What is there stays;
-// the copy comes on top, without names (copy_shifts, 0068). Nobody stands on a new shift, so no mail.
+// the copy comes on top, without names, and a shift that stands there already is passed over (copy_shifts, 0123). Nobody stands on a new shift, so no mail.
 import { z } from "zod";
 import { type PlanningResult, planningHandler } from "../_shared/planning.ts";
 

@@ -92,7 +92,8 @@ export function Field({
   // The Field fills its cell: no fixed width, so the right edges of the fields in a form line up.
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <div className="flex min-w-0 items-center gap-1.5">
+      {/* A hidden label takes no room, also not the gap under it. */}
+      <div className={cx("flex min-w-0 items-center gap-1.5", hideLabel && !tip && "absolute")}>
         <label
           id={ids.label}
           htmlFor={ids.input}

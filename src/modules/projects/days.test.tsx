@@ -1,4 +1,4 @@
-// J1 Dagen (P.7, ARCHITECTUUR 3.94), inside the shell of the app, with a pretend Supabase and pretend functions.
+// J1 Dagen en shifts (P.7, O.47a, ARCHITECTUUR 3.94, 3.184), inside the shell of the app, with a pretend Supabase and pretend functions.
 import { render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
@@ -115,6 +115,7 @@ function open(planning: unknown, roles = [roleRow("r1", "stagehand")]) {
       project_detail: [project],
       project_planning: planning,
       project_roles_overview: roles,
+      recent_shift_names: [{ name: "Opbouw", startsAt: "07:30", endsAt: "16:30" }],
     },
   });
   const router = createMemoryRouter(
@@ -163,23 +164,20 @@ describe("J1 Dagen", () => {
     expect(totals).toMatchObject({ days: 1, shifts: 2, slots: 8 });
   });
 
-  it("a new project: all days, empty, with how to begin", async () => {
+  it("a new project: every day stands there, closed, and a shift can be added", async () => {
     open(plan([]));
-    expect(
-      (await screen.findAllByText("Nog geen shifts")).length,
-    ).toBeGreaterThan(0);
+    expect(await screen.findByText("woensdag 10 juni")).toBeTruthy();
     expect(screen.getAllByText("Geen werk op deze dag")).toHaveLength(3);
-    expect(screen.getByText(/Zet de shifts van een dag erin/)).toBeTruthy();
-    // Four steps as the first tabs: Opzet, Uitvragen, Inplannen and Dossiers (3.101, 3.134, D.7).
-    const steps = screen.getByRole("navigation", {
-      name: "Stappen van dit project",
-    });
-    expect(
-      within(steps).getByRole("link", { name: /Opzet/ }).getAttribute("href"),
-    ).toBe("/projecten/p1/rollen");
-    expect(within(steps).getByRole("link", { name: /Uitvragen/ })).toBeTruthy();
-    expect(within(steps).getByRole("link", { name: /Inplannen/ })).toBeTruthy();
-    expect(within(steps).getByRole("link", { name: /Dossiers/ })).toBeTruthy();
+    expect(document.querySelectorAll("details[open]")).toHaveLength(0);
+    expect(screen.getByRole("button", { name: "Shift toevoegen" })).toBeTruthy();
+    const steps = screen.getByRole("navigation", { name: "Stappen van dit project" });
+    expect(within(steps).getByRole("link", { name: /Opzet/ }).getAttribute("href")).toBe("/projecten/p1/rollen");
+  });
+
+  it("without a role on the project there is no shift to add, and it says why", async () => {
+    open(plan([]), []);
+    expect(await screen.findByText(/Er zijn nog geen rollen/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Shift/ })).toBeNull();
   });
 
   it("the tabs are the four steps, then Chat and Historie; no tab Dagen, Rollen or Mensen", async () => {
@@ -197,27 +195,26 @@ describe("J1 Dagen", () => {
     ).toBe("/projecten/p1/chat");
   });
 
-  it("a shift shows its times, who is needed and how many stand, never a price", async () => {
-    open(plan([shift("s1", "2099-06-10", "Opbouw")]));
-    expect(await screen.findByText("Opbouw, 08:00 tot 17:00")).toBeTruthy();
-    expect(screen.getByText("4 × stagehand")).toBeTruthy();
-    expect(screen.getByText("0 van de 4")).toBeTruthy();
-    expect(screen.getByText("1 dag, 1 shift, 4 plekken")).toBeTruthy();
+  const day = (date: string) => document.querySelector(`[data-day="${date}"]`) as HTMLElement;
+  const saves = (calls: ReturnType<typeof functions>) => calls.filter((c) => c.name === "save-shift").map((c) => c.body);
+  const booked = { id: "a1", kind: "booking", roleId: "r1", state: "accepted", name: "Sven de Vries" };
+
+  it("a shift shows its times, its numbers and how many stand, never a price", async () => {
+    open(plan([shift("s1", "2099-06-10", "Opbouw", { people: [booked] })]));
+    expect(await screen.findByText("08:00 tot 17:00")).toBeTruthy();
+    expect(screen.getByText("1 shift · 1 van 4 staan")).toBeTruthy();
+    expect(screen.getByText("1/4")).toBeTruthy();
+    expect((screen.getByLabelText("Aantal stagehand") as HTMLInputElement).value).toBe("4");
+    expect(screen.getByText("van de rol: 2")).toBeTruthy();
     // Inplannen counts the places that are open (O.46).
-    expect(within(screen.getByRole("link", { name: /Inplannen/ })).getByLabelText("4 open plekken").textContent).toBe("4");
+    expect(within(screen.getByRole("link", { name: /Inplannen/ })).getByLabelText("3 open plekken").textContent).toBe("3");
     expect(document.body.textContent).not.toMatch(/€/);
   });
 
-  it("adds a shift past midnight with a role whose number starts at the role's, through save-shift", async () => {
-    const calls = functions(() => ({
-      ok: true,
-      data: { shiftId: "s9", mailed: 0 },
-    }));
+  it("adds one shift on more days at once, past midnight, with the number of the role to start from", async () => {
+    const calls = functions(() => ({ ok: true, data: { shiftIds: ["s8", "s9"], mailed: 0 } }));
     const { user } = open(plan([]));
-    const day = await screen.findByRole("region", { name: /11-06-2099/ });
-    await user.click(
-      within(day).getByRole("button", { name: "Shift toevoegen" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Shift toevoegen op donderdag 11 juni" }));
     const form = await screen.findByRole("dialog");
     await user.type(within(form).getByLabelText(/Naam van de shift/), "Afbouw");
     const start = within(form).getByLabelText("Begin");
@@ -227,197 +224,172 @@ describe("J1 Dagen", () => {
     await user.clear(end);
     await user.type(end, "02:00");
     expect(within(form).getByText(/Eindigt de volgende dag/)).toBeTruthy();
-    await user.click(within(form).getByLabelText("stagehand"));
-    // The number starts at what the role asks (2), and the planner sets it for this shift.
-    const count = form.querySelector('input[name="count-r1"]') as HTMLInputElement;
+    const count = within(form).getByLabelText("Aantal stagehand") as HTMLInputElement;
     expect(count.value).toBe("2");
     await user.clear(count);
     await user.type(count, "3");
-    await user.click(within(form).getByRole("button", { name: "Opslaan" }));
+    await user.click(within(form).getByRole("checkbox", { name: "vr 12 jun" }));
+    await user.click(within(form).getByRole("button", { name: "Shift toevoegen op 2 dagen" }));
     await waitFor(() =>
-      expect(calls.find((c) => c.name === "save-shift")).toBeTruthy(),
-    );
-    expect(calls.find((c) => c.name === "save-shift")!.body).toEqual({
-      projectId: "p1",
-      shiftId: null,
-      day: "2099-06-11",
-      name: "Afbouw",
-      startsAt: "18:00",
-      endsAt: "02:00",
-      needs: [{ roleId: "r1", count: 3 }],
-    });
-  });
-
-  it("a new shift starts from one on the project with one click: name, times and who is needed", async () => {
-    const calls = functions(() => ({
-      ok: true,
-      data: { shiftId: "s9", mailed: 0 },
-    }));
-    const { user } = open(
-      plan([
-        shift("s1", "2099-06-10", "Opbouw"),
-        shift("s2", "2099-06-11", "Opbouw"),
+      expect(saves(calls)).toEqual([
+        {
+          projectId: "p1",
+          days: ["2099-06-11", "2099-06-12"],
+          name: "Afbouw",
+          startsAt: "18:00",
+          endsAt: "02:00",
+          needs: [{ roleId: "r1", count: 3 }],
+        },
       ]),
     );
-    const day = await screen.findByRole("region", { name: /12-06-2099/ });
-    await user.click(
-      within(day).getByRole("button", { name: "Shift toevoegen" }),
-    );
+    expect(await screen.findByText("De shift staat op 2 dagen.")).toBeTruthy();
+  });
+
+  it("a name used before fills in the name and the times", async () => {
+    const { user } = open(plan([]));
+    await user.click(await screen.findByRole("button", { name: "Shift toevoegen" }));
     const form = await screen.findByRole("dialog");
-    // The same shift twice on the project is offered once.
-    const earlier = form.querySelector("[data-shift-earlier]") as HTMLElement;
-    expect(within(earlier).getAllByRole("button")).toHaveLength(1);
-    await user.click(
-      within(earlier).getByRole("button", { name: "Opbouw, 08:00 tot 17:00" }),
-    );
-    expect(
-      (within(form).getByLabelText(/Naam van de shift/) as HTMLInputElement)
-        .value,
-    ).toBe("Opbouw");
-    await user.click(within(form).getByRole("button", { name: "Opslaan" }));
-    await waitFor(() =>
-      expect(calls.find((c) => c.name === "save-shift")).toBeTruthy(),
-    );
-    expect(calls.find((c) => c.name === "save-shift")!.body).toEqual({
-      projectId: "p1",
-      shiftId: null,
-      day: "2099-06-12",
-      name: "Opbouw",
-      startsAt: "08:00",
-      endsAt: "17:00",
-      needs: [{ roleId: "r1", count: 4 }],
-    });
+    await user.click(await within(form).findByRole("button", { name: "Opbouw" }));
+    expect((within(form).getByLabelText(/Naam van de shift/) as HTMLInputElement).value).toBe("Opbouw");
+    expect((within(form).getByLabelText("Begin") as HTMLInputElement).value).toBe("07:30");
+    // No day yet: nothing to add.
+    expect(within(form).getByText("Kies minstens een dag.")).toBeTruthy();
+    expect((within(form).getByRole("button", { name: "Shift toevoegen" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("the same shift does not come twice: the form says where it stands and goes there", async () => {
+    const calls = functions(() => ({ ok: true, data: { shiftIds: ["s9"], mailed: 0 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]));
+    await user.click(await screen.findByRole("button", { name: "Shift toevoegen op woensdag 10 juni" }));
+    const form = await screen.findByRole("dialog");
+    await user.type(within(form).getByLabelText(/Naam van de shift/), "opbouw");
+    expect(within(form).getByText("Opbouw, 08:00 tot 17:00, staat al op wo 10 jun.")).toBeTruthy();
+    expect((within(form).getByRole("button", { name: "Shift toevoegen" }) as HTMLButtonElement).disabled).toBe(true);
+    await user.click(within(form).getByRole("button", { name: "Naar de shift op woensdag 10 juni" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(document.activeElement).toBe(within(day("2099-06-10")).getByLabelText("Aantal stagehand"));
+    expect(calls).toHaveLength(0);
   });
 
   it("refuses an end equal to the begin, in the form", async () => {
     const calls = functions(() => ({ ok: true, data: {} }));
     const { user } = open(plan([]));
-    const day = await screen.findByRole("region", { name: /10-06-2099/ });
-    await user.click(
-      within(day).getByRole("button", { name: "Shift toevoegen" }),
-    );
+    await user.click(await screen.findByRole("button", { name: "Shift toevoegen op woensdag 10 juni" }));
     const form = await screen.findByRole("dialog");
     await user.type(within(form).getByLabelText(/Naam van de shift/), "Show");
     const end = within(form).getByLabelText("Eind");
     await user.clear(end);
     await user.type(end, "08:00");
-    await user.click(within(form).getByRole("button", { name: "Opslaan" }));
-    expect(
-      await within(form).findByText(
-        "Het eind is gelijk aan het begin. Kies een ander eind.",
-      ),
-    ).toBeTruthy();
+    await user.click(within(form).getByRole("button", { name: "Shift toevoegen" }));
+    expect(await within(form).findByText("Het eind is gelijk aan het begin. Kies een ander eind.")).toBeTruthy();
     expect(calls).toHaveLength(0);
   });
 
-  it("copies a day to the days the planner ticks, through copy-shifts", async () => {
-    const calls = functions(() => ({ ok: true, data: { made: 2, mailed: 0 } }));
+  it("plus on the shift saves by itself, and several clicks are one change", async () => {
+    const calls = functions(() => ({ ok: true, data: { shiftId: "s1", mailed: 0 } }));
     const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]));
-    await user.click(
-      await screen.findByRole("button", { name: "Dag kopiëren" }),
-    );
-    const dialog = await screen.findByRole("dialog");
-    await user.click(
-      within(dialog).getByLabelText("Alle dagen van het project"),
-    );
-    await user.click(within(dialog).getByRole("button", { name: "Kopiëren" }));
-    await waitFor(() =>
-      expect(calls.find((c) => c.name === "copy-shifts")?.body).toEqual({
-        shiftIds: ["s1"],
-        days: ["2099-06-11", "2099-06-12"],
-      }),
-    );
-    expect(
-      await screen.findByText("De dag is gekopieerd naar 2 dagen."),
-    ).toBeTruthy();
+    await screen.findByText("08:00 tot 17:00");
+    const more = within(day("2099-06-10")).getByRole("button", { name: "Een meer" });
+    await user.click(more);
+    await user.click(more);
+    await waitFor(() => expect(saves(calls)).toHaveLength(1), { timeout: 2000 });
+    expect(saves(calls)[0]).toMatchObject({ shiftId: "s1", name: "Opbouw", startsAt: "08:00", needs: [{ roleId: "r1", count: 6 }] });
   });
 
-  it("changing the times with people on the shift says first how it goes on", async () => {
-    const calls = functions(() => ({
-      ok: true,
-      data: { shiftId: "s1", mailed: 1 },
-    }));
-    const people = [
-      {
-        id: "a1",
-        kind: "booking",
-        roleId: "r1",
-        state: "accepted",
-        name: "Sven de Vries",
-      },
-    ];
-    const { user } = open(
-      plan([shift("s1", "2099-06-10", "Opbouw", { people })]),
+  it("a number that is not saved comes back, with a message", async () => {
+    functions(() => ({ ok: false, error: { code: "internal" } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]));
+    await screen.findByText("08:00 tot 17:00");
+    await user.click(within(day("2099-06-10")).getByRole("button", { name: "Een meer" }));
+    expect(await screen.findByText(/Het aantal is niet opgeslagen/, undefined, { timeout: 2000 })).toBeTruthy();
+    expect((screen.getByLabelText("Aantal stagehand") as HTMLInputElement).value).toBe("4");
+  });
+
+  it("fewer places than people asks first; Annuleren leaves the number, and a role with people stays on", async () => {
+    const calls = functions(() => ({ ok: true, data: { shiftId: "s1", mailed: 0 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", { needs: [{ roleId: "r1", count: 2, yes: 1 }], people: [booked] })]));
+    const count = (await screen.findByLabelText("Aantal stagehand")) as HTMLInputElement;
+    const fewer = within(day("2099-06-10")).getByRole("button", { name: "Een minder" });
+    await user.click(fewer);
+    const ask = await screen.findByRole("dialog", { name: "Minder plekken voor stagehand?" });
+    expect(within(ask).getByText(/rekenen 2 mensen op een plek/)).toBeTruthy();
+    await user.click(within(ask).getByRole("button", { name: "Annuleren" }));
+    await waitFor(() => expect(count.value).toBe("2"));
+    expect(calls).toHaveLength(0);
+    // To nothing with someone on it: first Inplannen.
+    await user.clear(count);
+    await user.type(count, "0");
+    expect(await screen.findByRole("dialog", { name: "Er staan nog mensen op deze rol" })).toBeTruthy();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("another role goes on the shift, next to what stands there", async () => {
+    const calls = functions(() => ({ ok: true, data: { shiftId: "s1", mailed: 0 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]), [roleRow("r1", "stagehand"), roleRow("r2", "rigger")]);
+    await user.click(await screen.findByRole("button", { name: "Rol op deze shift" }));
+    const dialog = await screen.findByRole("dialog");
+    // The only one left is ticked already, with the number of the role.
+    expect(within(dialog).queryByRole("checkbox", { name: "stagehand" })).toBeNull();
+    expect((within(dialog).getByRole("checkbox", { name: "rigger" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(within(dialog).getByRole("button", { name: "Op de shift zetten" }));
+    await waitFor(() =>
+      expect(saves(calls)[0]).toMatchObject({
+        needs: [
+          { roleId: "r1", count: 4 },
+          { roleId: "r2", count: 2 },
+        ],
+      }),
     );
-    const day = await screen.findByRole("region", { name: /10-06-2099/ });
-    await user.click(within(day).getByRole("button", { name: "Meer" }));
-    await user.click(await screen.findByRole("menuitem", { name: "Wijzigen" }));
-    const form = await screen.findByRole("dialog");
+    expect(await screen.findByText("rigger staat op Opbouw. Vraag er mensen voor in Uitvragen.")).toBeTruthy();
+  });
+
+  it("copies the shifts of a day; a day that has them all is off", async () => {
+    const calls = functions(() => ({ ok: true, data: { made: 1, mailed: 0 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw"), shift("s2", "2099-06-11", "Opbouw")]));
+    await user.click(await screen.findByRole("button", { name: "Shifts van woensdag 10 juni kopiëren naar andere dagen" }));
+    const dialog = await screen.findByRole("dialog");
+    expect(within(dialog).getByText("4 × stagehand")).toBeTruthy();
+    expect((within(dialog).getByRole("checkbox", { name: /do 11 jun/ }) as HTMLInputElement).disabled).toBe(true);
+    await user.click(within(dialog).getByRole("checkbox", { name: "vr 12 jun" }));
+    await user.click(within(dialog).getByRole("button", { name: "Kopiëren naar 1 dag" }));
+    await waitFor(() => expect(calls.find((c) => c.name === "copy-shifts")?.body).toEqual({ shiftIds: ["s1"], days: ["2099-06-12"] }));
+    expect(await screen.findByText(/1 shift toegevoegd op vr 12 jun/)).toBeTruthy();
+  });
+
+  it("Shift wijzigen: other times with people on the shift say first how it goes on, and the numbers stay", async () => {
+    const calls = functions(() => ({ ok: true, data: { shiftId: "s1", mailed: 1 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", { people: [booked] })]));
+    await user.click(await screen.findByRole("button", { name: "Opbouw op woensdag 10 juni wijzigen" }));
+    const form = await screen.findByRole("dialog", { name: "Shift wijzigen" });
     const start = within(form).getByLabelText("Begin");
     await user.clear(start);
     await user.type(start, "09:00");
     await user.click(within(form).getByRole("button", { name: "Opslaan" }));
-    const confirm = await screen.findByRole("dialog", {
-      name: "Tijden van Opbouw aanpassen",
-    });
-    expect(
-      within(confirm).getByText(/krijgt de nieuwe tijden als voorstel/),
-    ).toBeTruthy();
+    const confirm = await screen.findByRole("dialog", { name: "Tijden van Opbouw aanpassen" });
+    expect(within(confirm).getByText(/krijgt de nieuwe tijden als voorstel/)).toBeTruthy();
     expect(calls).toHaveLength(0);
-    await user.click(
-      within(confirm).getByRole("button", { name: "Tijden aanpassen" }),
-    );
-    await waitFor(() =>
-      expect(calls.find((c) => c.name === "save-shift")?.body).toMatchObject({
-        shiftId: "s1",
-        startsAt: "09:00",
-      }),
-    );
+    await user.click(within(confirm).getByRole("button", { name: "Tijden aanpassen" }));
+    await waitFor(() => expect(saves(calls)[0]).toMatchObject({ shiftId: "s1", day: "2099-06-10", startsAt: "09:00", needs: [{ roleId: "r1", count: 4 }] }));
   });
 
-  it("removing a shift names who stands on it", async () => {
+  it("Shift weghalen, from the same window, names who stands on it", async () => {
     const calls = functions(() => ({ ok: true, data: { mailed: 1 } }));
-    const people = [
-      {
-        id: "a1",
-        kind: "employee",
-        roleId: "r1",
-        state: "employee",
-        name: "Mila Jansen",
-      },
-    ];
-    const { user } = open(
-      plan([shift("s1", "2099-06-10", "Opbouw", { people })]),
-    );
-    const day = await screen.findByRole("region", { name: /10-06-2099/ });
-    await user.click(within(day).getByRole("button", { name: "Meer" }));
-    await user.click(
-      await screen.findByRole("menuitem", { name: "Shift weghalen" }),
-    );
-    const dialog = await screen.findByRole("dialog");
-    expect(
-      within(dialog).getByText(
-        "Op deze shift staan Mila Jansen. Ze krijgen een melding dat de shift vervalt.",
-      ),
-    ).toBeTruthy();
+    const people = [{ id: "a1", kind: "employee", roleId: "r1", state: "employee", name: "Mila Jansen" }];
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", { people })]));
+    await user.click(await screen.findByRole("button", { name: "Opbouw op woensdag 10 juni wijzigen" }));
+    await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Shift weghalen" }));
+    const dialog = await screen.findByRole("dialog", { name: "Opbouw weghalen" });
+    expect(within(dialog).getByText("Op deze shift staan Mila Jansen. Ze krijgen een melding dat de shift vervalt.")).toBeTruthy();
     await user.click(within(dialog).getByRole("button", { name: "Weghalen" }));
-    await waitFor(() =>
-      expect(calls.find((c) => c.name === "remove-shift")?.body).toEqual({
-        shiftId: "s1",
-      }),
-    );
+    await waitFor(() => expect(calls.find((c) => c.name === "remove-shift")?.body).toEqual({ shiftId: "s1" }));
   });
 
   it("without a subscription: readable, nothing to change", async () => {
     open(plan([shift("s1", "2099-06-10", "Opbouw")], { open: false }));
-    expect(await screen.findByText("Opbouw, 08:00 tot 17:00")).toBeTruthy();
-    expect(
-      screen.getByText(
-        "Je kunt de dagen lezen. Aanpassen kan weer als je abonnement loopt.",
-      ),
-    ).toBeTruthy();
-    expect(
-      screen.queryByRole("button", { name: "Shift toevoegen" }),
-    ).toBeNull();
+    expect(await screen.findByText("08:00 tot 17:00")).toBeTruthy();
+    expect(screen.getByText("4 × stagehand")).toBeTruthy();
+    expect(screen.getByText("Je kunt de dagen lezen. Aanpassen kan weer als je abonnement loopt.")).toBeTruthy();
+    expect(within(day("2099-06-10")).queryAllByRole("button")).toHaveLength(0);
+    expect(screen.queryByRole("button", { name: "Shift toevoegen" })).toBeNull();
   });
 });

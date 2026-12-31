@@ -1545,6 +1545,8 @@ Sinds 27-12 (ARCHITECTUUR 3.135) staan het paneel Uitvragen, Wat er binnenkwam, 
 
 Sinds 31-12 (O.49a, ARCHITECTUUR 3.181) staat Lopend in `AskRunning`, met `AskTiles` (de vier tegels), `AskParty` (een zzp'er), `AskPartyCrew` (een leverancier), `AdjustAskDialog` en `RemoveRecipientDialog`. Het vragen (O.49b, 3.182) staat in `AskCompose`; wat naar wie gaat, wordt geteld in `compose.ts`. `ProjectPage` geeft een tab `setBar` via de outlet: daarmee zet hij de vaste balk onderaan. `MultiPicker` in `core/ui` is een `Field` waarin je zoekt en er meer kiest: chips in het veld, de lijst zweeft eronder, Enter kiest en Backspace haalt de laatste weg.
 
+Sinds 31-12 (O.47a, ARCHITECTUUR 3.184) bestaat Opzet uit `ProjectRolesTab` en `ProjectDaysTab` links, en `ProjectFactsCard`, `ProjectLeadCard` en `ProjectDocumentsCard` rechts. Een dag is `DayRow`, een shift `ShiftRow`. De vensters zijn `ShiftForm` (toevoegen en wijzigen), `ShiftRoleDialog`, `CopyShiftsDialog`, `ChangeTimesDialog` en `RemoveShiftDialog`; `DayPicker` kiest dagen. `ProjectHeader`, `ProjectProperties`, `DayCard` en `PickDaysDialog` bestaan niet meer. Een `Field` met `hideLabel` neemt geen ruimte in voor zijn label.
+
 De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de linkpagina en de pagina in de app. Ze worden een keer gebouwd in hun module en door beide pagina's gebruikt. Ze staan niet in `core/patterns`, omdat ze bij een module horen.
 
 ### 8.2 Bestaat met opzet niet

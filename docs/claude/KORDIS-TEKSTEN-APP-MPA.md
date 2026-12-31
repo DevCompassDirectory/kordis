@@ -55,7 +55,6 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`, `{start}`, `{end}`
 | `project.tab.chat` | Chat |
 | `project.action.plan` | Iemand inplannen |
 | `project.count.slots` | {filled} van de {total} plekken bezet, {asked} gevraagd, {open} open |
-| `project.count.slots.none` | Nog geen plekken |
 | `project.menu.duplicate` | Dupliceren |
 
 `project.count` blijft voor de dossiers. Bij een project met shifts staan de twee tellingen naast elkaar, zonder kleur.
@@ -145,7 +144,6 @@ Het project heeft sinds 25-12 drie stappen: Opzet, Inhuur en Dossiers (E4, ARCHI
 | `project.section.documents` | Documenten | `project.tab.documents` |
 | `project.section.abroad` | Buitenland | `project.tab.abroad` |
 | `project.section.chain` | Keten | `project.tab.chain` |
-| `project.action.addRole` | Rol toevoegen | `project.action.roles` |
 
 `project.steps.team`, `project.steps.confirmed`, `project.steps.project.done` en `project.steps.project.noShifts` blijven en staan nu in de tegels. `project.action.days` vervalt: Opzet heeft als primaire actie Rol toevoegen of Volgende: inhuur (E4 4).
 
@@ -187,7 +185,6 @@ De groep crew gebruikt `people.crew.title` (Crew van {supplier}). De stand van e
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
-| `roles.row.needed` | {count} nodig | `roles.row.count` |
 | `projects.row.slots` | {filled} van de {total} plekken bezet | `projects.row.people` |
 | `projects.row.hired_one` | {count} persoon ingehuurd | `projects.row.people` |
 | `projects.row.hired_other` | {count} mensen ingehuurd | `projects.row.people` |
@@ -266,69 +263,124 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 
 ## 2. Dagen (J1, `days`)
 
+Sinds O.47a (31-12) staan de dagen in de kaart Dagen en shifts van Opzet, als regels die openklappen. Een aantal wijzig je in de shift zelf.
+
 ### De pagina
 
 | Sleutel | Tekst |
 |---|---|
-| `days.title` | Dagen |
-| `days.lead` | Per dag de shifts, en per shift hoeveel mensen je per rol nodig hebt. Begin met een dag en kopieer hem naar de andere. |
-| `days.count` | {days}, {shifts}, {slots} |
-| `days.count.days_one` | {count} dag |
-| `days.count.days_other` | {count} dagen |
+| `days.tip` | Elke dag van de periode staat er. Een shift zet je op een of meer dagen tegelijk. Het aantal per rol pas je in de shift zelf aan. |
 | `days.count.slots_one` | {count} plek |
 | `days.count.slots_other` | {count} plekken |
-| `days.count.none` | Nog geen shifts |
 | `days.day.title` | {weekday} {date} |
 | `days.day.noWork` | Geen werk op deze dag |
-| `days.day.filled` | {filled} van de {total} |
-| `days.next` | Volgende: team |
-| `days.empty` | Alle dagen van het project staan er al. Zet de shifts van een dag erin en kopieer de dag daarna naar de andere. |
-| `days.noRoles` | Er zijn nog geen rollen. Voeg ze hierboven toe, of maak er een in de shift met alleen een naam. |
+| `days.day.standing` | {shifts} · {filled} van {total} staan |
+| `days.noRoles` | Er zijn nog geen rollen. Voeg eerst een rol toe. Daarna zet je hem op een shift. |
 | `days.archived` | Dit project staat in het archief. Je kunt de dagen lezen, niet aanpassen. |
 | `days.closed` | Je kunt de dagen lezen. Aanpassen kan weer als je abonnement loopt. |
 | `days.closed.link` | Naar Modules en abonnement |
 
-`days.count` en `project.steps.project.done` zijn opgebouwd uit `days.count.days_*`, `shift.count_*` en `days.count.slots_*`, zodat er nooit 1 dagen staat.
+`project.setup.counts` is opgebouwd uit `project.steps.roles.done_*`, `shift.count_*` en `days.count.slots_*`, zodat er nooit 1 shifts staat.
 
 ### Een shift
 
 | Sleutel | Tekst |
 |---|---|
 | `days.shift.add` | Shift toevoegen |
+| `days.shift.addDay` | Shift op deze dag |
+| `days.shift.addDay.label` | Shift toevoegen op {day} |
+| `days.shift.add.many` | Shift toevoegen op {count} dagen |
+| `days.shift.add.done_one` | De shift staat op die dag. |
+| `days.shift.add.done_other` | De shift staat op {count} dagen. |
+| `days.shift.edit` | Shift wijzigen |
+| `days.shift.edit.label` | {shift} op {day} wijzigen |
+| `days.shift.edit.counts` | De aantallen per rol pas je in de shift zelf aan. |
+| `days.shift.times` | {start} tot {end} |
+| `days.shift.times.nextDay` | {start} tot {end} de volgende dag |
+| `days.shift.filled` | {filled} van de {total} plekken bezet |
 | `days.shift.name` | Naam van de shift |
 | `days.shift.name.hint` | Bijvoorbeeld opbouw, show of afbouw. |
-| `days.shift.earlier` | Eerder op dit project |
-| `days.shift.earlier.hint` | Kies er een om de naam, de tijden en wie je nodig hebt over te nemen. Daarna kun je nog alles aanpassen. |
+| `days.shift.earlier` | Eerder gebruikt |
 | `days.shift.start` | Begin |
 | `days.shift.end` | Eind |
 | `days.shift.end.nextDay` | Eindigt de volgende dag. De shift hoort bij de dag waarop hij begint. |
 | `days.shift.end.error` | Het eind is gelijk aan het begin. Kies een ander eind. |
-| `days.shift.needs` | Wie je nodig hebt |
-| `days.shift.needs.role` | Rol |
-| `days.shift.needs.count` | Aantal |
-| `days.shift.needs.add` | Rol toevoegen |
-| `days.shift.needs.newRole` | Nieuwe rol |
-| `days.shift.needs.newRole.hint` | Een naam is genoeg. De rest vul je later in bij Rollen. |
+| `days.shift.needs` | Wie er nodig is |
+| `days.shift.needs.zero` | Zet bij minstens een rol een aantal. |
 | `days.shift.needs.none` | Nog geen rollen bij deze shift. Zonder rollen heeft hij geen open plekken. |
+| `days.shift.days` | Op welke dagen |
+| `days.shift.days.all` | Alle dagen |
+| `days.shift.days.none` | Kies minstens een dag. |
 | `days.shift.save.done` | De shift is opgeslagen. |
-| `days.shift.everyDay` | Deze shift op meer dagen |
-| `days.shift.everyDay.title` | Deze shift op meer dagen zetten |
-| `days.shift.everyDay.body` | Dezelfde shift met dezelfde rollen komt op de dagen die je kiest. Wat daar al staat, blijft staan. |
-| `days.shift.everyDay.all` | Alle dagen van het project |
-| `days.shift.everyDay.confirm` | Op deze dagen zetten |
-| `days.shift.everyDay.done_one` | De shift is op {count} dag gezet. |
-| `days.shift.everyDay.done_other` | De shift is op {count} dagen gezet. |
+| `days.shift.duplicate.title` | {shift}, {times}, staat al op {days}. |
+| `days.shift.duplicate.body` | Wijzig die shift als je meer mensen of een andere rol nodig hebt. Zo komt hij er niet twee keer op. |
+| `days.shift.duplicate.go` | Naar de shift op {day} |
 
-### Een dag kopiëren
+### Een rol en zijn aantal op een shift
 
 | Sleutel | Tekst |
 |---|---|
-| `days.copy` | Dag kopiëren |
-| `days.copy.title` | {date} kopiëren |
-| `days.copy.body` | De shifts en wie je nodig hebt, gaan naar de dagen die je aanvinkt. Wat daar al staat, blijft staan; de kopie komt erbij. Namen gaan niet mee. |
-| `days.copy.confirm` | Kopiëren |
-| `days.copy.done_one` | De dag is gekopieerd naar {count} dag. |
-| `days.copy.done_other` | De dag is gekopieerd naar {count} dagen. |
+| `days.shift.role.add` | Rol |
+| `days.shift.role.count` | Aantal {role} |
+| `days.shift.role.from` | van de rol: {count} |
+| `days.shift.role.title` | Rol op deze shift |
+| `days.shift.role.body` | {day} · {shift}, {times}. Kies welke rol erbij komt en met hoeveel mensen. |
+| `days.shift.role.none` | Alle rollen van het project staan al op deze shift. Heb je een andere rol nodig, zet hem dan eerst bij Rollen. |
+| `days.shift.role.toProject` | Rol toevoegen aan het project |
+| `days.shift.role.confirm_one` | Op de shift zetten |
+| `days.shift.role.confirm_other` | {count} rollen op de shift zetten |
+| `days.shift.role.done_one` | {roles} staat op {shift}. Vraag er mensen voor in Uitvragen. |
+| `days.shift.role.done_other` | {roles} staan op {shift}. Vraag er mensen voor in Uitvragen. |
+| `days.shift.low.title` | Minder plekken voor {role}? |
+| `days.shift.low.body_one` | Op {shift} rekent {count} persoon op een plek als {role}: die staat erop of zei ja. |
+| `days.shift.low.body_other` | Op {shift} rekenen {count} mensen op een plek als {role}: ze staan erop of zeiden ja. |
+| `days.shift.low.next` | Er blijven {slots} over. Niemand valt nu af en niemand krijgt nu bericht. In Inplannen kies je wie blijft. |
+| `days.shift.low.next.none` | De rol gaat van de shift af. Niemand krijgt nu bericht. |
+| `days.shift.low.confirm` | Aantal wijzigen |
+| `days.shift.held.title` | Er staan nog mensen op deze rol |
+| `days.shift.held.body` | Haal eerst in Inplannen iedereen van {role} op {shift} af. Daarna kun je de rol van de shift halen. |
+| `days.shift.held.go` | Naar Inplannen |
+| `days.shift.count.error` | Het aantal is niet opgeslagen. Het oude aantal staat er weer. |
+
+### Shifts van een dag kopiëren
+
+| Sleutel | Tekst |
+|---|---|
+| `days.copy` | Kopiëren naar andere dagen |
+| `days.copy.label` | Shifts van {day} kopiëren naar andere dagen |
+| `days.copy.title` | Shifts van {day} kopiëren |
+| `days.copy.what` | Dit komt mee, met dezelfde tijden en aantallen: |
+| `days.copy.days` | Naar welke dagen |
+| `days.copy.there` | staat er al |
+| `days.copy.note` | Op de nieuwe shifts staat nog niemand. Je vraagt er mensen voor in Uitvragen. Een shift die er met dezelfde naam en tijden al staat, komt er niet dubbel op. |
+| `days.copy.none` | Kopiëren |
+| `days.copy.confirm_one` | Kopiëren naar {count} dag |
+| `days.copy.confirm_other` | Kopiëren naar {count} dagen |
+| `days.copy.done_one` | {count} shift toegevoegd op {days}. Vraag er mensen voor in Uitvragen. |
+| `days.copy.done_other` | {count} shifts toegevoegd op {days}. Vraag er mensen voor in Uitvragen. |
+
+### De balk en de kaarten van Opzet
+
+| Sleutel | Tekst |
+|---|---|
+| `project.setup.ready` | Opzet staat |
+| `project.setup.counts` | {roles}, {shifts}, {slots} |
+| `project.setup.questions_one` | {count} vraag van {role} nog na te lopen |
+| `project.setup.questions_other` | {count} vragen van {role} nog na te lopen |
+| `project.setup.questions.roles` | {count} vragen nog na te lopen |
+| `project.setup.noRoles` | Nog geen rollen |
+| `project.setup.noRoles.next` | begin met een rol |
+| `project.setup.noShifts` | Nog geen shifts |
+| `project.setup.noShifts.next` | zet je rollen op een dag |
+| `project.setup.tip.roles` | Een rol is een taak op dit project, met zijn certificaten, zijn aantal per shift en de antwoorden op de elf vragen. Die antwoorden komen in het dossier van iedereen in die rol. |
+| `project.facts.title` | Project |
+| `project.facts.where` | Waar |
+| `project.facts.leads` | Wie er leidt |
+| `project.facts.leads.tip` | De projectleider stuurt dit project aan in Kordis. Het contact op locatie is wie de mensen op de dag bellen. |
+| `project.facts.leads.none` | Nog niemand gekozen. |
+| `project.facts.both` | Projectleider en contact op locatie |
+| `project.facts.lead` | Projectleider |
+| `project.facts.contact` | Contact op locatie |
 
 ### Aanpassen als er al mensen op staan
 
@@ -342,7 +394,6 @@ Voor de zzp'er (D2, F4), de medewerker en het crewlid (G1). De woorden volgen F4
 | `days.change.confirm` | Tijden aanpassen |
 | `days.change.done` | De tijden zijn aangepast. Wie op deze shift staat, hoort het van ons. |
 | `days.over` | Er staan meer mensen op deze shift dan je nodig hebt. In Inplannen kies je wie blijft. |
-| `days.over.link` | Naar Inplannen |
 | `days.remove` | Shift weghalen |
 | `days.remove.title` | {shift} weghalen |
 | `days.remove.body` | De shift verdwijnt van deze dag. |

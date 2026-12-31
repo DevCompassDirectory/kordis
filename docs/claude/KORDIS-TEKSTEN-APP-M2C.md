@@ -18,6 +18,10 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | Sleutel | Tekst |
 |---|---|
 | `projectDocs.add` | Document toevoegen |
+| `projectDocs.card.title` | Documenten voor iedereen |
+| `projectDocs.card.tip` | Wie op dit project komt, krijgt deze documenten. Wie er tekende, zie je in Dossiers. |
+| `projectDocs.card.sign` | tekenen · {signed} van {total} getekend |
+| `projectDocs.card.read` | lezen |
 | `projectDocs.row.count` | {signed} van {total} getekend |
 | `projectDocs.row.info` | Ter informatie |
 | `projectDocs.person.waiting` | Wacht |
@@ -25,7 +29,6 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `projectDocs.person.declined` | Tekent niet: {reason} |
 | `projectDocs.remind` | Herinner |
 | `projectDocs.remindAll` | Herinner iedereen die nog niet tekende |
-| `projectDocs.empty.title` | Nog geen documenten |
 | `projectDocs.empty.body` | Voeg documenten toe die iedereen op dit project moet lezen en tekenen, zoals een werkinstructie of een huisreglement. |
 | `projectDocs.form.title` | Document toevoegen |
 | `projectDocs.form.name` | Naam |

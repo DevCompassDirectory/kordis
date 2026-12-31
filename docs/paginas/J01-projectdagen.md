@@ -23,43 +23,43 @@ Van de stap Opzet van het project (E4), onder de rollen. Ook vanuit Inplannen, a
 
 ## 3. Wat erop staat
 
+Sinds 31-12 in de vorm van de proef (O.47a, ARCHITECTUUR 3.184).
+
 1. **De stappen van het project** (E4). Opzet is de gekozen stap.
-2. **De telling.** Hoeveel dagen, hoeveel shifts, en hoeveel plekken er in totaal nodig zijn, in woorden.
-3. **De dagen, onder elkaar.** Elke datum van de periode van het project staat er al. Per dag:
+2. **De kaart Dagen en shifts**, onder Rollen, met de knop Shift toevoegen.
+3. **De dagen, als regels die openklappen.** Elke datum van de periode staat er al. Bij hooguit vijf dagen staan de dagen met shifts open. Per dag:
 
 | Onderdeel | Opmerking |
 |---|---|
-| De datum en de dag van de week | |
-| De shifts van die dag | elk met een naam, een begin en een eind. De naam is vrij. Bij de eerste shift staan voorbeelden: opbouw, show, afbouw |
-| Per shift wat nodig is | per rol van het project een aantal. Een shift zonder rollen mag, en heeft dan geen open plekken |
-| Hoeveel er al staan | per shift, uit Inplannen: 3 van de 4 |
-| Geen werk op deze dag | een dag zonder shifts. Hij blijft in de lijst, ingeklapt |
+| De dag en de datum | daaronder 1 shift · 3 van 4 staan, of Geen werk op deze dag |
+| Per shift de naam en de tijden | met een balk en 3/4, en een potlood voor Shift wijzigen |
+| Per rol een aantal | met min en plus, en wat de rol vraagt. Eronder + Rol |
+| Onder de shifts | Shift op deze dag, en Kopiëren naar andere dagen |
 
-4. **Volgende: uitvragen**, als er rollen en shifts zijn (tot 27-12 Volgende: inhuur). Het is de primaire actie van Opzet (E4 4).
-
-Op een telefoon staat elke dag als een kaart, ingeklapt tot je hem opent.
+4. **De vaste balk onderaan**: wat er staat of mist, en Volgende: uitvragen. Zonder rollen of shifts staat die knop uit.
 
 ## 4. Wat je er kunt doen
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Shift toevoegen | op deze dag. Begin en eind, ook over middernacht: een shift van 18:00 tot 02:00 hoort bij de dag waarop hij begint. Staan er al shifts op het project, dan staat bovenaan Eerder op dit project: een klik neemt de naam, de tijden en wie je nodig hebt over, elke soort shift een keer |
-| Rollen bij een shift | per rol een aantal. Vink je een rol aan, dan begint het aantal bij wat de rol vraagt (Aantal mensen bij E4.6); je zet het per shift hoger of lager. Een rol die er nog niet is, maak je hier met alleen een naam. De rest vul je later in bij Rollen (E4.6) |
-| Een dag kopiëren | de shifts en wat nodig is gaan naar de dagen die de planner aanvinkt. Wat daar al stond, blijft staan; de kopie komt erbij |
-| Een shift voor elke dag | dezelfde shift met dezelfde rollen op alle dagen van de periode, of op de dagen die hij kiest |
-| Tijden of aantallen aanpassen | zie de standen hieronder als er al mensen op staan |
-| Shift weghalen | na een bevestiging. Staan er mensen op, dan zegt het venster wie, en krijgen zij een melding |
+| Shift toevoegen | een naam, begin en eind, per rol een aantal, en op welke dagen. Een shift van 18:00 tot 02:00 hoort bij de dag waarop hij begint. Eerder gebruikt vult een naam en de laatste tijden in. De aantallen beginnen bij wat de rol vraagt; 0 is niet op deze shift |
+| Staat hij er al | het venster zegt op welke dag, en Naar de shift opent die dag. Dezelfde shift komt niet dubbel |
+| Een aantal wijzigen | met min en plus op de shift. Kordis slaat het zelf op |
+| Rol op deze shift | een of meer rollen van het project die er nog niet op staan, met een aantal |
+| Shift wijzigen | met het potlood: de naam en de tijden. Zie de standen als er al mensen op staan |
+| Shift weghalen | in het venster van Shift wijzigen, na een bevestiging. Staan er mensen op, dan zegt het venster wie, en krijgen zij een melding |
+| Een dag kopiëren | de shifts met hun aantallen gaan naar de dagen die de planner aanvinkt, zonder mensen. Wat daar al staat, komt er niet dubbel op |
 | Een dag buiten de periode | vraagt eerst of de periode van het project groter wordt (E5) |
 
 ## 5. Standen
 
-- **Nieuw project, nog geen shifts.** Alle dagen staan er, leeg, met een regel die uitlegt dat je met een dag begint en hem daarna kopieert.
-- **Nog geen rollen.** De dagen kunnen al. Bij Rollen bij een shift staat de weg naar de rollen, bovenaan Opzet, of maak je hier een rol met een naam.
+- **Nieuw project, nog geen shifts.** Alle dagen staan er, dichtgeklapt, met Geen werk op deze dag.
+- **Nog geen rollen.** De dagen staan er, zonder Shift toevoegen, met de regel dat je eerst een rol toevoegt.
 - **Er staan al mensen op een shift en de tijden veranderen.**
   - Een medewerker krijgt een melding en ziet de nieuwe tijden in zijn agenda.
   - Een zzp'er die al accepteerde, krijgt de wijziging als voorstel. Tot hij akkoord geeft, staat zijn plek in Inplannen als Wacht op akkoord over tijden. Zegt hij nee, dan komt de plek open.
   - Crew van een leverancier: de leverancier krijgt de wijziging en kijkt of zijn mensen kunnen (J12). Tot hij antwoordt, staat de plek in Inplannen als Wijziging bij de leverancier (J2 3).
-- **Minder nodig dan er staan.** De shift heeft dan te veel mensen. Inplannen toont dat als overboeking; de planner kiest wie blijft (J2). Kordis haalt niemand vanzelf weg.
+- **Minder nodig dan er staan.** Eerst een vraag met hoeveel mensen op een plek rekenen. Naar 0 kan pas als niemand meer op die rol staat. Na bevestigen heeft de shift te veel mensen. Inplannen toont dat als overboeking; de planner kiest wie blijft (J2). Kordis haalt niemand vanzelf weg.
 - **Een dag wordt weggehaald door een kortere periode** (E5). Staan er mensen op, dan kan het niet, en zegt de pagina wie.
 - **Na de bevestiging van de planning** (J2) kan alles nog. Wat dan verandert, laat Inplannen zien als gewijzigd na het bevestigen.
 - **Gearchiveerd of na opzeggen.** Alles leesbaar, niets aan te passen.
@@ -67,7 +67,7 @@ Op een telefoon staat elke dag als een kaart, ingeklapt tot je hem opent.
 
 ## 6. Gegevens
 
-Nieuw in stap P.4, de namen zijn een voorstel: `project_days`, `shifts` met begin en eind als moment met tijdzone, en `shift_needs` met een rol van het project en een aantal. Een wijziging aan een shift met mensen erop loopt via een functie die de meldingen en de voorstellen maakt, nooit via een losse update.
+Nieuw in stap P.4, de namen zijn een voorstel: `project_days`, `shifts` met begin en eind als moment met tijdzone, en `shift_needs` met een rol van het project en een aantal. Sinds 0123 ook `add_shifts` en `recent_shift_names`. Een wijziging aan een shift met mensen erop loopt via een functie die de meldingen en de voorstellen maakt, nooit via een losse update.
 
 ## 7. Wie wat mag
 

@@ -1132,6 +1132,10 @@ Een tegenvoorstel op de prijs of de voorwaarden hoort wel bij de kern en staat i
 
 **Uitvragen, Vragen (O.49b, migratie 0121, ARCHITECTUUR 3.182).** `ask_network` geeft per zzp'er ook `agreements` (per rol van het project de getekende vaste afspraak die geldt op de eerste gevraagde shift, met `rateCents` en `rateUnit` alleen voor eigenaar en planner) en `booked` (hij heeft een lopende boeking op dit project), en per leverancier `people` (hoeveel mensen in zijn crew, nooit wie). `ask_worker_agreements` is alleen intern. Controles N857 tot en met N859.
 
+**Sneller lezen (migratie 0122, ARCHITECTUUR 3.183).** `person_assignments(profiel)` geeft de inzet van een persoon en `conversation_items(bedrijf, alleen ongelezen)` de gesprekken voor `my_conversations` en `my_conversations_unread`. Beide zijn niet van buiten aan te roepen. Nieuwe indexen op `shift_assignments (shift_id)`, `bookings (worker_profile_id)` en `org_members (profile_id)`. De hulpfuncties achter de zware leesfuncties staan in plpgsql, met dezelfde inhoud.
+
+**Opzet (O.47a, migratie 0123, ARCHITECTUUR 3.184).** `save_shift` weigert een shift met dezelfde naam en tijden op dezelfde dag met de code `exists` en `shiftId`. `add_shifts` zet een shift op meer dagen, alles of niets. `copy_shifts` slaat over wat er al staat. `recent_shift_names(bedrijf)` geeft de namen van eerdere shifts met hun laatste tijden. `shift_like` is alleen intern. Controles N863 tot en met N869.
+
 **De projectleider op locatie (migratie 0074, ARCHITECTUUR 3.98).** `projects` heeft `contact_name`, `contact_phone` en `contact_email`, vrije tekst met een controle op het nummer en het adres. `create_project` neemt ze mee als `contact` (jsonb met name, phone en email), `update_project` als `p_contact`: leeg laat het contact zoals het is, een object zet alle drie. `project_detail` geeft ze als `contact`. `job_view` geeft ze als `contact` aan de persoon op een klus, alleen als de klus `accepted` is; de tekst van 0044 staat nu in `job_view_base`. Databasetests N521 tot en met N525.
 
 Wat "eigen projecten" in de rechtenmatrix van PAGES hoofdstuk 9 betekent, staat in een koppeltabel tussen project en persoon. Daarmee is het afdwingbaar in RLS (10.1) en niet alleen in de interface.
@@ -4661,7 +4665,7 @@ create table shift_needs (
 | Functie | Wat |
 |---|---|
 | `save_shift` | een shift maken of wijzigen, met wat hij nodig heeft. Nieuwe tijden gaan naar wie erop staat: een medewerker krijgt een melding, een zzp'er die accepteerde een voorstel (zijn oude tijden gelden tot hij antwoordt), een plek van crew gaat naar de leverancier |
-| `copy_shifts` | shifts met wat ze nodig hebben naar andere dagen van de periode. Wat er al stond, blijft staan. Geen mensen |
+| `copy_shifts` | shifts met wat ze nodig hebben naar andere dagen van de periode. Wat er al stond, blijft staan, en komt sinds 0123 niet dubbel. Geen mensen |
 | `remove_shift` | een shift weghalen. Hij blijft bewaard met `removed_at`: de klus van een zzp'er toont hem als Vervallen, en de melding noemt de dag en de tijden. Wie erop staat, krijgt een melding. Is het de laatste shift van een klus, dan is dat de klus annuleren (E4.1), en zegt de functie `last_shift` |
 
 ### 15.1a Een project hergebruiken (PL-12, migratie 0094)

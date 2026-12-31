@@ -213,22 +213,15 @@ afterEach(() => {
 });
 
 describe("E4.6 Rollen", () => {
-  it("lists each role with period and country, how many are hired, the requirements and the open questions; no price", async () => {
+  it("lists each role with how many per shift, the requirements and the open questions; no price", async () => {
     open("/projecten/p1/rollen");
     const link = await screen.findByRole("link", { name: "Rigger" });
     expect(link.getAttribute("href")).toBe("/projecten/p1/rollen/r1");
-    expect(
-      screen.getByText(
-        "11-06-2099 tot en met 13-06-2099 · Duitsland · 4 nodig",
-      ),
-    ).toBeTruthy();
+    expect(screen.getByText(/^4 per shift/)).toBeTruthy();
     const labels = document.querySelector("[data-certificates]") as HTMLElement;
     expect(await within(labels).findByText("VCA Basis")).toBeTruthy();
     expect(within(labels).getByText("Eigen pas")).toBeTruthy();
-    expect(screen.getByText("Nog 3 vragen open")).toBeTruthy();
-    expect(
-      screen.getByText(/Open vragen houden het uitnodigen niet tegen/),
-    ).toBeTruthy();
+    expect(screen.getByText("3 vragen na te lopen")).toBeTruthy();
     expect(document.body.textContent).not.toMatch(/€/);
   });
 

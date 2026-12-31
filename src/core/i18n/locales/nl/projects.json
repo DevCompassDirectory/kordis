@@ -22,6 +22,5 @@
   "row.label.waiting": "Wacht op jou",
   "row.label.lead": "Projectleider",
   "row.places.none": "Nog niemand ingehuurd",
-  "row.dossiers.none": "Nog geen dossiers",
-  "row.lead": "Projectleider: {name}"
+  "row.dossiers.none": "Nog geen dossiers"
 }

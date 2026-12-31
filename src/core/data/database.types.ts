@@ -6942,6 +6942,18 @@ export type Database = {
           outcome: string
         }[]
       }
+      add_shifts: {
+        Args: {
+          p_actor: string
+          p_days: string[]
+          p_ends: string
+          p_name: string
+          p_needs: Json
+          p_project: string
+          p_starts: string
+        }
+        Returns: Json
+      }
       admin_add_admin: { Args: { p_email: string }; Returns: string }
       admin_add_certificate_type: {
         Args: {
@@ -7834,6 +7846,10 @@ export type Database = {
           p_profile: string
         }
         Returns: Json
+      }
+      conversation_items: {
+        Args: { p_only_unread: boolean; p_org: string }
+        Returns: Json[]
       }
       conversation_mail_rows: {
         Args: { p_ids: string[] }
@@ -9327,6 +9343,33 @@ export type Database = {
         Returns: string[]
       }
       pending_signature_requests: { Args: { p_booking: string }; Returns: Json }
+      person_assignments: {
+        Args: { p_profile: string }
+        Returns: {
+          booking_id: string | null
+          chosen_at: string | null
+          confirmed_at: string | null
+          created_at: string
+          created_by: string | null
+          crew_request_slot_id: string | null
+          ends_at: string | null
+          id: string
+          kind: string
+          org_member_id: string | null
+          project_role_id: string
+          shift_id: string
+          signed_off_at: string | null
+          starts_at: string | null
+          state: string
+          updated_at: string
+        }[]
+        SetofOptions: {
+          from: "*"
+          to: "shift_assignments"
+          isOneToOne: false
+          isSetofReturn: true
+        }
+      }
       person_name: { Args: { p_profile: string }; Returns: string }
       person_reviews: { Args: { p_connection: string }; Returns: Json }
       pilot_invite_check: {
@@ -9741,6 +9784,7 @@ export type Database = {
         }
         Returns: boolean
       }
+      recent_shift_names: { Args: { p_org: string }; Returns: Json }
       record_calendar_error: {
         Args: { p_error: string; p_source: string }
         Returns: Json
@@ -10275,6 +10319,16 @@ export type Database = {
           answer: string
           profile_id: string
         }[]
+      }
+      shift_like: {
+        Args: {
+          p_day: string
+          p_ends: string
+          p_name: string
+          p_project: string
+          p_starts: string
+        }
+        Returns: string
       }
       shift_mail_line: {
         Args: {

@@ -133,7 +133,6 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `projects.search` | Zoek op naam of referentie |
 | `projects.period` | Maand |
 | `projects.period.all` | Alle maanden |
-| `projects.row.lead` | Projectleider: {name} |
 | `projects.row.open` | Project openen |
 | `projects.row.label.places` | Plekken |
 | `projects.row.label.dossiers` | Dossiers |
@@ -190,7 +189,6 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.contact.email` | E-mail |
 | `project.contact.phone.error` | Vul een telefoonnummer in, bijvoorbeeld 06 1234 5678. |
 | `project.contact.email.error` | Vul een e-mailadres in, zoals naam@bedrijf.nl. |
-| `project.head.contact` | Op locatie: {contact} |
 | `project.new.submit` | Project aanmaken |
 | `project.new.done` | Het project is aangemaakt. Voeg nu de rollen toe die je nodig hebt. |
 | `project.edit.done` | Het project is gewijzigd. |
@@ -268,8 +266,12 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | Sleutel | Tekst |
 |---|---|
 | `roles.add` | Rol toevoegen |
-| `roles.row.questions.done` | De elf vragen zijn beantwoord |
-| `roles.row.questions.open` | Nog {count} vragen open |
+| `roles.row.questions.done` | {count} van {count} beantwoord |
+| `roles.row.questions.open_one` | {count} vraag na te lopen |
+| `roles.row.questions.open_other` | {count} vragen na te lopen |
+| `roles.row.perShift` | {count} per shift |
+| `roles.row.placed` | {slots} in {shifts} |
+| `roles.row.unplaced` | nog op geen shift |
 | `roles.row.certificates.none` | Geen vereiste certificaten |
 | `roles.row.open` | Openen |
 | `roles.add.title` | Rol toevoegen |
@@ -286,7 +288,6 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `roles.delete.body` | De rol verdwijnt van dit project. |
 | `roles.delete.blocked` | Deze rol is niet te verwijderen: er zijn mensen op uitgenodigd. |
 | `roles.delete.done` | De rol is verwijderd. |
-| `roles.questions.note` | Open vragen houden het uitnodigen niet tegen. Afronden per persoon kan pas als de elf vragen zijn beantwoord. |
 | `roles.pick.own` | Onze rollen |
 | `roles.pick.own.body` | De naam en de eisen gaan mee. Je vult alleen in wat bij dit project hoort. |
 | `roles.pick.examples` | Voorbeelden |

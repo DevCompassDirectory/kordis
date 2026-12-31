@@ -85,9 +85,9 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
     await form.getByLabel(t("days:shift.name"), { exact: true }).fill(shiftName);
     await form.getByLabel(t("days:shift.start"), { exact: true }).fill("09:00");
     await form.getByLabel(t("days:shift.end"), { exact: true }).fill("17:00");
-    await form.getByRole("checkbox", { name: roleName }).check();
-    await form.getByLabel(t("days:shift.needs.count"), { exact: true }).fill("2");
-    await form.getByRole("button", { name: t("common:save"), exact: true }).click();
+    await form.getByLabel(t("days:shift.role.count", { role: roleName }), { exact: true }).fill("2");
+    await form.locator('input[name^="day-"]').first().check();
+    await form.getByRole("button", { name: t("days:shift.add"), exact: true }).click();
     await expect(form).toBeHidden();
   });
 

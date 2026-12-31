@@ -72,6 +72,7 @@ export function planningError(code: string, result?: PlanningResult): FunctionEr
     case "conflict":
     case "not_on_shift":
     case "option":
+    case "exists":
       return { code: "conflict", reason: code };
     default:
       return { code: "unavailable" as ErrorCode };

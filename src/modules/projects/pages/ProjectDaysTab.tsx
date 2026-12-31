@@ -1,53 +1,55 @@
-// J1 Dagen, the lower half of the tab Project (ARCHITECTUUR 3.98): per day of the project the shifts, and per shift how many people per role. Start with a day and copy
-// it to the others. Every day of the period stands there already. Changes go through save-shift, copy-shifts and
-// remove-shift, which notify whoever stands on a shift (ARCHITECTUUR 3.94). Archived or without a subscription:
-// everything readable, nothing changeable. A shift has no price (J1 8).
-import { useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+// J1 Dagen en shifts, a card of Opzet (ARCHITECTUUR 3.98, 3.184): every day of the period as a row that folds open, with
+// its shifts and per shift how many people per role. Numbers change on the shift itself; a new shift goes on one or more
+// days at once. Changes go through save-shift, copy-shifts and remove-shift, which notify whoever stands on a shift
+// (3.94). Archived or without a subscription: everything readable, nothing changeable. A shift has no price (J1 8).
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
 import type { FunctionError } from "~/core/data/callFunction";
-import { dayOfWeek, formatDay, weekdayName } from "~/core/i18n/format";
+import { formatDay, formatList } from "~/core/i18n/format";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import {
-  Button,
-  ConfirmDialog,
-  ErrorState,
-  InlineNotice,
-  Skeleton,
-  useToast,
-} from "~/core/ui";
-import { DayCard } from "~/modules/projects/components/days/DayCard";
-import { PickDaysDialog } from "~/modules/projects/components/days/PickDaysDialog";
+import { Accordion, Button, Card, ConfirmDialog, ErrorState, InfoTip, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { ChangeTimesDialog } from "~/modules/projects/components/days/ChangeTimesDialog";
+import { CopyShiftsDialog } from "~/modules/projects/components/days/CopyShiftsDialog";
+import { DayRow } from "~/modules/projects/components/days/DayRow";
 import { RemoveShiftDialog } from "~/modules/projects/components/days/RemoveShiftDialog";
-import {
-  ShiftForm,
-  shiftKinds,
-} from "~/modules/projects/components/days/ShiftForm";
+import { ShiftForm } from "~/modules/projects/components/days/ShiftForm";
+import { ShiftRoleDialog } from "~/modules/projects/components/days/ShiftRoleDialog";
+import { shortDay } from "~/modules/projects/components/days/shiftText";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import {
+  addShifts,
   copyShifts,
+  fetchShiftNames,
   periodDays,
-  planningTotals,
+  type Planning,
   type PlanningShift,
   removeShift,
+  saveNeeds,
   saveShift,
+  type ShiftNeed,
 } from "~/modules/projects/planning";
-import { createRole } from "~/modules/projects/roles";
 import type { ShiftValues } from "~/modules/projects/shiftSchema";
 import { projectKey } from "~/modules/projects/useProject";
 import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
 import { useProjectRoles } from "~/modules/projects/useRoles";
 
-type Editing = { day: string; shift: PlanningShift | null };
+/** Up to this many days a project shows its days with shifts open. */
+const openDaysMax = 5;
 
 function problemOf(error: FunctionError): TextKey {
   if (error.code === "rate_limited") return "common.error.tooMany";
   if (error.code === "locked") return "days.closed";
   return "common.error.generic";
+}
+
+/** The needs of a shift with other numbers for some roles; 0 takes a role off, a new one comes last. */
+function withCounts(needs: ShiftNeed[], changes: ShiftNeed[]): ShiftNeed[] {
+  const next = new Map([...needs, ...changes].map((n) => [n.roleId, n.count]));
+  return [...next].map(([roleId, count]) => ({ roleId, count })).filter((n) => n.count > 0);
 }
 
 export default function ProjectDaysTab() {
@@ -60,240 +62,272 @@ export default function ProjectDaysTab() {
   const orgId = party.status === "ready" ? party.party.orgId : null;
   const planning = usePlanning(project.id);
   const roles = useProjectRoles(project.id, orgId);
-  const [editing, setEditing] = useState<Editing | null>(null);
-  const [pending, setPending] = useState<{
-    values: ShiftValues;
-    editing: Editing;
-  } | null>(null);
-  const [copying, setCopying] = useState<{
-    from: string;
-    shifts: PlanningShift[];
-  } | null>(null);
-  const [everyDay, setEveryDay] = useState<PlanningShift | null>(null);
+  // Only a shortcut in the form: without an answer there are no names to pick from.
+  const names = useQuery({ queryKey: ["shiftNames", orgId], queryFn: () => fetchShiftNames(orgId!), enabled: orgId !== null });
+  const [open, setOpen] = useState<Record<string, boolean>>({});
+  const [lit, setLit] = useState<{ id: string; focus: boolean } | null>(null);
+  const [form, setForm] = useState<{ shift: PlanningShift | null; day?: string } | null>(null);
+  const [pending, setPending] = useState<{ shift: PlanningShift; values: ShiftValues } | null>(null);
+  const [addingRole, setAddingRole] = useState<PlanningShift | null>(null);
+  const [copying, setCopying] = useState<string | null>(null);
   const [removing, setRemoving] = useState<PlanningShift | null>(null);
   const [outside, setOutside] = useState(false);
 
-  const roleList = useMemo(
-    () =>
-      (roles.data ?? []).map((r) => ({
-        id: r.id,
-        name: r.name,
-        headcount: r.headcount,
-      })),
-    [roles.data],
-  );
-  const roleNames = useMemo(
-    () => new Map(roleList.map((r) => [r.id, r.name])),
-    [roleList],
-  );
+  // Someone was sent to a shift, or it was just added: bring it on the screen.
+  useEffect(() => {
+    if (!lit) return;
+    const row = document.querySelector(`[data-shift="${lit.id}"]`);
+    row?.scrollIntoView?.({ block: "nearest" });
+    if (lit.focus) row?.querySelector("input")?.focus({ preventScroll: true });
+    const timer = setTimeout(() => setLit(null), 2000);
+    return () => clearTimeout(timer);
+  }, [lit]);
+
+  // One change of the numbers at a time: each sends the whole shift, so it has to start from what the last one left.
+  const queue = useRef<Promise<unknown>>(Promise.resolve());
 
   const refresh = async () => {
-    await queryClient.invalidateQueries({ queryKey: planningKey(project.id) });
-    await queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
+    await Promise.all([
+      queryClient.invalidateQueries({ queryKey: planningKey(project.id) }),
+      queryClient.invalidateQueries({ queryKey: projectKey(project.id) }),
+      queryClient.invalidateQueries({ queryKey: ["shiftNames", orgId] }),
+    ]);
   };
 
   if (planning.isError || roles.isError) {
     return (
-      <ErrorState
-        title={text("common.state.failed.title")}
-        body={text("common.state.failed.body")}
-        onRetry={() => void Promise.all([planning.refetch(), roles.refetch()])}
-      />
+      <Card title={text("project.section.days")} as="h2" region>
+        <ErrorState
+          title={text("common.state.failed.title")}
+          body={text("common.state.failed.body")}
+          onRetry={() => void Promise.all([planning.refetch(), roles.refetch()])}
+        />
+      </Card>
     );
   }
   if (!planning.data || !roles.data || !orgId) {
     return (
-      <div aria-hidden="true" className="flex flex-col gap-3">
-        <Skeleton shape="text" />
-        <Skeleton shape="card" />
-        <Skeleton shape="card" />
-      </div>
+      <Card title={text("project.section.days")} as="h2" region>
+        <div aria-hidden="true" className="flex flex-col gap-3">
+          <Skeleton shape="row" />
+          <Skeleton shape="row" />
+        </div>
+      </Card>
     );
   }
 
   const plan = planning.data;
+  const roleList = roles.data;
+  const roleName = (id: string) => roleList.find((r) => r.id === id)?.name ?? "";
   const canEdit = plan.open;
+  const canAdd = canEdit && roleList.length > 0;
   const days = periodDays(plan.startsOn, plan.endsOn);
-  const totals = planningTotals(plan);
   const shiftsOn = (day: string) => plan.shifts.filter((s) => s.day === day);
-  const dayTitle = (day: string) =>
-    text("days.day.title", {
-      weekday: weekdayName(dayOfWeek(day)),
-      date: formatDay(day),
-    });
+  const openDays = (list: string[]) => setOpen((now) => ({ ...now, ...Object.fromEntries(list.map((d) => [d, true])) }));
 
-  const createNamedRole = async (name: string) => {
-    const id = await createRole(project.id, orgId, "new", null, {
-      name,
-      headcount: 1,
-      startsOn: project.startsOn,
-      endsOn: project.endsOn,
-      countryCode: project.countryCode,
-      certificates: [],
-    });
-    await queryClient.invalidateQueries({
-      queryKey: ["projectRoles", project.id],
-    });
-    return { id };
+  /** Saves other numbers on a shift, after whatever change is still on its way. */
+  const changeNeeds = (shiftId: string, changes: ShiftNeed[]): Promise<boolean> => {
+    const run = async () => {
+      const shift = queryClient.getQueryData<Planning | null>(planningKey(project.id))?.shifts.find((s) => s.id === shiftId);
+      if (!shift) return false;
+      const needs = withCounts(shift.needs, changes);
+      const result = await saveNeeds(project.id, shift, needs);
+      if (!result.ok) return false;
+      // Known at once, so the next change starts from it also when reading again fails.
+      queryClient.setQueryData<Planning | null>(planningKey(project.id), (now) =>
+        now
+          ? {
+              ...now,
+              shifts: now.shifts.map((s) =>
+                s.id === shiftId ? { ...s, needs: needs.map((n) => ({ ...s.needs.find((old) => old.roleId === n.roleId), ...n })) } : s,
+              ),
+            }
+          : now,
+      );
+      await refresh();
+      return true;
+    };
+    const saved = queue.current.then(run).catch(() => false);
+    queue.current = saved;
+    return saved;
   };
 
-  const save = async (
-    values: ShiftValues,
-    at: Editing,
-  ): Promise<TextKey | null> => {
+  const failed = (error: FunctionError): TextKey | null => {
+    if (error.reason !== "outside_period") return problemOf(error);
+    setForm(null);
+    setOutside(true);
+    return null;
+  };
+
+  const add = async (values: ShiftValues, needs: ShiftNeed[], on: string[]): Promise<TextKey | null> => {
+    const result = await addShifts({ projectId: project.id, days: on, ...values, needs });
+    if (!result.ok) {
+      // Someone else was just before us: read again, then the form says where it stands.
+      if (result.error.reason === "exists") await refresh();
+      return failed(result.error);
+    }
+    await refresh();
+    setForm(null);
+    openDays(on);
+    const first = result.data.shiftIds[0];
+    if (first) setLit({ id: first, focus: false });
+    toast.confirm(text("days.shift.add.done", { count: on.length }));
+    return null;
+  };
+
+  const change = async (shift: PlanningShift, values: ShiftValues): Promise<TextKey | null> => {
     const result = await saveShift({
       projectId: project.id,
-      shiftId: at.shift?.id ?? null,
-      day: at.day,
+      shiftId: shift.id,
+      day: shift.day,
       ...values,
+      needs: shift.needs.map((n) => ({ roleId: n.roleId, count: n.count })),
     });
     if (!result.ok) {
-      if (result.error.reason === "outside_period") {
-        setEditing(null);
-        setOutside(true);
-        return null;
-      }
+      if (result.error.reason === "exists") await refresh();
       return problemOf(result.error);
     }
-    if (!at.shift || at.shift.people.length === 0)
-      toast.confirm(text("days.shift.save.done"));
-    setEditing(null);
     await refresh();
     return null;
   };
 
   return (
-    <div data-tab="days" className="flex flex-col gap-5">
-      <div className="flex flex-col gap-1">
-        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
-          {text("days.lead")}
-        </p>
-        <p className="m-0 text-[14px] leading-5 font-medium" data-days-count="">
-          {totals.shifts === 0
-            ? text("days.count.none")
-            : text("days.count", {
-                days: text("days.count.days", { count: totals.days }),
-                shifts: text("shift.count", { count: totals.shifts }),
-                slots: text("days.count.slots", { count: totals.slots }),
-              })}
-        </p>
+    <Card
+      title={text("project.section.days")}
+      tip={<InfoTip text={text("days.tip")} />}
+      as="h2"
+      region
+      flush
+      action={
+        canAdd ? (
+          <Button size="sm" onClick={() => setForm({ shift: null })}>
+            {text("days.shift.add")}
+          </Button>
+        ) : undefined
+      }
+    >
+      <div data-tab="days">
+        {(project.archivedAt || !plan.open || plan.confirmedAt || (canEdit && !canAdd)) && (
+          <div className="flex flex-col gap-3 border-b border-border-faint p-4 sm:px-5">
+            {project.archivedAt ? (
+              <InlineNotice variant="neutral" title={text("days.archived")} />
+            ) : !plan.open ? (
+              <InlineNotice
+                variant="neutral"
+                title={text("days.closed")}
+                action={
+                  <Button size="sm" href={href("settingsModules")}>
+                    {text("days.closed.link")}
+                  </Button>
+                }
+              />
+            ) : null}
+            {plan.confirmedAt && <InlineNotice variant="neutral" title={text("days.confirmedChange")} />}
+            {canEdit && !canAdd && <InlineNotice variant="neutral" title={text("days.noRoles")} />}
+          </div>
+        )}
+        <Accordion bare>
+          {days.map((day) => {
+            const shifts = shiftsOn(day);
+            return (
+              <DayRow
+                key={day}
+                projectId={project.id}
+                day={day}
+                shifts={shifts}
+                roles={roleList}
+                canEdit={canEdit}
+                open={open[day] ?? (days.length <= openDaysMax && shifts.length > 0)}
+                onToggle={(is) => setOpen((now) => ({ ...now, [day]: is }))}
+                lit={lit?.id ?? null}
+                onAdd={canAdd ? () => setForm({ shift: null, day }) : undefined}
+                onCopy={days.length > 1 ? () => setCopying(day) : undefined}
+                onAddRole={setAddingRole}
+                onEdit={(shift) => setForm({ shift })}
+                onCount={async (shift, roleId, count) => {
+                  if (!(await changeNeeds(shift.id, [{ roleId, count }]))) toast.problem(text("days.shift.count.error"));
+                }}
+              />
+            );
+          })}
+        </Accordion>
       </div>
 
-      {project.archivedAt ? (
-        <InlineNotice variant="neutral" title={text("days.archived")} />
-      ) : !plan.open ? (
-        <InlineNotice
-          variant="neutral"
-          title={text("days.closed")}
-          action={
-            <Button size="sm" href={href("settingsModules")}>
-              {text("days.closed.link")}
-            </Button>
-          }
-        />
-      ) : null}
-      {plan.confirmedAt && (
-        <InlineNotice variant="neutral" title={text("days.confirmedChange")} />
-      )}
-      {canEdit && totals.shifts === 0 && (
-        <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
-          {text("days.empty")}
-        </p>
-      )}
-      {canEdit && roleList.length === 0 && (
-        <InlineNotice variant="neutral" title={text("days.noRoles")} />
-      )}
-
-      <div className="flex flex-col gap-3">
-        {days.map((day) => (
-          <DayCard
-            key={day}
-            day={day}
-            shifts={shiftsOn(day)}
-            roleNames={roleNames}
-            canEdit={canEdit}
-            onAdd={() => setEditing({ day, shift: null })}
-            onCopy={() => setCopying({ from: day, shifts: shiftsOn(day) })}
-            onEdit={(shift) => setEditing({ day, shift })}
-            onEveryDay={setEveryDay}
-            onRemove={setRemoving}
-          />
-        ))}
-      </div>
-
-      {editing && (
+      {form && (
         <ShiftForm
-          key={`${editing.day}-${editing.shift?.id ?? "new"}`}
-          open
-          onClose={() => setEditing(null)}
-          title={editing.shift ? text("common.edit") : text("days.shift.add")}
-          shift={editing.shift}
+          key={form.shift?.id ?? form.day ?? "new"}
+          shift={form.shift}
+          day={form.day}
+          days={days}
           roles={roleList}
-          onCreateRole={createNamedRole}
-          earlier={shiftKinds(planning.data?.shifts ?? [])}
-          onSave={async (values, timesChanged) => {
-            if (
-              timesChanged &&
-              editing.shift &&
-              editing.shift.people.length > 0
-            ) {
-              setPending({ values, editing });
-              setEditing(null);
+          shifts={plan.shifts}
+          names={names.data ?? []}
+          onClose={() => setForm(null)}
+          onAdd={add}
+          onChange={async (shift, values, timesChanged) => {
+            if (timesChanged && shift.people.length > 0) {
+              setPending({ shift, values });
+              setForm(null);
               return null;
             }
-            return save(values, editing);
+            const problem = await change(shift, values);
+            if (problem) return problem;
+            toast.confirm(text("days.shift.save.done"));
+            setForm(null);
+            return null;
+          }}
+          onRemove={(shift) => {
+            setForm(null);
+            setRemoving(shift);
+          }}
+          onGoTo={(shift) => {
+            setForm(null);
+            openDays([shift.day]);
+            setLit({ id: shift.id, focus: true });
           }}
         />
       )}
-      {pending?.editing.shift && (
+      {pending && (
         <ChangeTimesDialog
-          shift={pending.editing.shift}
+          shift={pending.shift}
           onClose={() => setPending(null)}
           onConfirm={async () => {
-            const problem = await save(pending.values, pending.editing);
+            const problem = await change(pending.shift, pending.values);
             if (problem) throw new Error(problem);
             toast.confirm(text("days.change.done"));
-            setPending(null);
           }}
         />
       )}
-      {copying && (
-        <PickDaysDialog
-          title={text("days.copy.title", { date: dayTitle(copying.from) })}
-          body={text("days.copy.body")}
-          confirmVerb={text("days.copy.confirm")}
-          days={days.filter((d) => d !== copying.from)}
-          allLabel={text("days.shift.everyDay.all")}
-          onClose={() => setCopying(null)}
-          onConfirm={async (chosen) => {
-            const result = await copyShifts(
-              copying.shifts.map((s) => s.id),
-              chosen,
+      {addingRole && (
+        <ShiftRoleDialog
+          projectId={project.id}
+          shift={addingRole}
+          roles={roleList}
+          onClose={() => setAddingRole(null)}
+          onConfirm={async (needs) => {
+            if (!(await changeNeeds(addingRole.id, needs))) return false;
+            setAddingRole(null);
+            toast.confirm(
+              text("days.shift.role.done", { count: needs.length, roles: formatList(needs.map((n) => roleName(n.roleId))), shift: addingRole.name }),
             );
-            if (!result.ok) return false;
-            toast.confirm(text("days.copy.done", { count: chosen.length }));
-            setCopying(null);
-            await refresh();
             return true;
           }}
         />
       )}
-      {everyDay && (
-        <PickDaysDialog
-          title={text("days.shift.everyDay.title")}
-          body={text("days.shift.everyDay.body")}
-          confirmVerb={text("days.shift.everyDay.confirm")}
-          days={days.filter((d) => d !== everyDay.day)}
-          allLabel={text("days.shift.everyDay.all")}
-          onClose={() => setEveryDay(null)}
-          onConfirm={async (chosen) => {
-            const result = await copyShifts([everyDay.id], chosen);
+      {copying && (
+        <CopyShiftsDialog
+          day={copying}
+          shifts={plan.shifts}
+          days={days}
+          roleName={roleName}
+          onClose={() => setCopying(null)}
+          onConfirm={async (ids, to) => {
+            const result = await copyShifts(ids, to);
             if (!result.ok) return false;
-            toast.confirm(
-              text("days.shift.everyDay.done", { count: chosen.length }),
-            );
-            setEveryDay(null);
             await refresh();
+            setCopying(null);
+            openDays(to);
+            toast.confirm(text("days.copy.done", { count: result.data.made, days: formatList(to.map(shortDay)) }));
             return true;
           }}
         />
@@ -304,8 +338,7 @@ export default function ProjectDaysTab() {
           onClose={() => setRemoving(null)}
           onConfirm={async () => {
             const result = await removeShift(removing.id);
-            if (!result.ok)
-              throw new Error(result.error.reason ?? result.error.code);
+            if (!result.ok) throw new Error(result.error.reason ?? result.error.code);
             toast.confirm(text("days.remove.done"));
             await refresh();
           }}
@@ -315,19 +348,12 @@ export default function ProjectDaysTab() {
         open={outside}
         onClose={() => setOutside(false)}
         title={text("days.outside.title")}
-        body={
-          <p className="m-0">
-            {text("days.outside.body", {
-              from: formatDay(plan.startsOn),
-              to: formatDay(plan.endsOn),
-            })}
-          </p>
-        }
+        body={<p className="m-0">{text("days.outside.body", { from: formatDay(plan.startsOn), to: formatDay(plan.endsOn) })}</p>}
         confirmVerb={text("days.outside.confirm")}
         onConfirm={async () => {
           void navigate(href("projectEdit", { id: project.id }));
         }}
       />
-    </div>
+    </Card>
   );
 }

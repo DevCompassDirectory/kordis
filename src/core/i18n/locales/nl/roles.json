@@ -1,7 +1,6 @@
 {
   "add": "Rol toevoegen",
-  "row.questions.done": "De elf vragen zijn beantwoord",
-  "row.questions.open": "Nog {count} vragen open",
+  "row.questions.done": "{count} van {count} beantwoord",
   "row.certificates.none": "Geen vereiste certificaten",
   "row.open": "Openen",
   "add.title": "Rol toevoegen",
@@ -18,11 +17,14 @@
   "delete.body": "De rol verdwijnt van dit project.",
   "delete.blocked": "Deze rol is niet te verwijderen: er zijn mensen op uitgenodigd.",
   "delete.done": "De rol is verwijderd.",
-  "questions.note": "Open vragen houden het uitnodigen niet tegen. Afronden per persoon kan pas als de elf vragen zijn beantwoord.",
   "pick.own": "Onze rollen",
   "pick.own.body": "De naam en de eisen gaan mee. Je vult alleen in wat bij dit project hoort.",
   "pick.examples": "Voorbeelden",
   "pick.answers": "Antwoorden gaan mee als voorstel",
   "pick.newButton": "Nieuwe rol maken",
-  "row.needed": "{count} nodig"
+  "row.questions.open_one": "{count} vraag na te lopen",
+  "row.questions.open_other": "{count} vragen na te lopen",
+  "row.perShift": "{count} per shift",
+  "row.placed": "{slots} in {shifts}",
+  "row.unplaced": "nog op geen shift"
 }

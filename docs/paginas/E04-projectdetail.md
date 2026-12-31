@@ -40,7 +40,7 @@ Van Projecten (E2), het Startpunt (E1), een melding of een mail. Na Project aanm
 
 | Stap | Primaire actie |
 |---|---|
-| Opzet | Rol toevoegen, zolang er geen rollen zijn. Zijn er rollen en shifts: Volgende: uitvragen. Daartussen geen: elke dag heeft zijn eigen Shift toevoegen (J1) |
+| Opzet | geen knop in de kop. In de vaste balk onderaan staat Volgende: uitvragen, uit zolang er geen rollen of shifts zijn (O.47a) |
 | Uitvragen | geen. Uitvragen staat bij de open plekken die je kiest, Naar Inplannen onderaan (J16) |
 | Inplannen | zonder shifts: Persoon inhuren zonder shifts. Met shifts geen: Iemand inplannen staat bij de plekken die je kiest, Naar Dossiers in het overzicht (J2) |
 | Dossiers | geen. Elke persoon heeft zijn eigen knop, Planning bevestigen staat in het overzicht (E4.1, J3) |

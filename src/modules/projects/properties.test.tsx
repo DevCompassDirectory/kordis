@@ -1,9 +1,10 @@
-// The properties next to Opzet (D.7, ARCHITECTUUR 3.116): the facts of the project in blocks, with Wijzigen.
+// The cards next to Opzet (O.47a, ARCHITECTUUR 3.184): the project and who leads it, with Wijzigen.
 import { screen } from "@testing-library/react";
 import { describe, expect, it } from "vitest";
 import "~/core/i18n/projects";
 import { renderUi } from "~/test/render";
-import { ProjectProperties } from "~/modules/projects/components/ProjectProperties";
+import { ProjectFactsCard } from "~/modules/projects/components/ProjectFactsCard";
+import { ProjectLeadCard } from "~/modules/projects/components/ProjectLeadCard";
 import type { Project } from "~/modules/projects/projects";
 import { RoleRow } from "~/modules/projects/components/RoleRow";
 
@@ -22,26 +23,37 @@ const base = {
   contact: { name: "Henk", phone: "06 12345678", email: null },
 } as unknown as Project;
 
-describe("ProjectProperties", () => {
-  it("shows where and when, the lead and the contact on location, each with Wijzigen", () => {
-    renderUi(<ProjectProperties project={base} />);
-    expect(screen.getByText("Periode")).toBeTruthy();
-    expect(screen.getByText("11-01-2027")).toBeTruthy();
-    expect(screen.getByText("Maastricht")).toBeTruthy();
+describe("the cards next to Opzet", () => {
+  it("Project shows when and where, and leaves out what is not filled in", () => {
+    renderUi(<ProjectFactsCard project={base} />);
+    expect(screen.getByText("ma 11 tot ma 18 jan 2027")).toBeTruthy();
+    expect(screen.getByText("MECC, Maastricht")).toBeTruthy();
     expect(screen.getByText("AR-27")).toBeTruthy();
-    expect(screen.getByText("06 12345678")).toBeTruthy();
     // No end client: the row is not there, not empty.
     expect(screen.queryByText("Eindklant")).toBeNull();
-    expect(screen.getAllByRole("button", { name: /Wijzigen/ })).toHaveLength(3);
+    expect(screen.getByRole("link", { name: "Wijzigen" }).getAttribute("href")).toBe("/projecten/p1/bewerken");
+  });
+
+  it("Wie er leidt shows the lead and the contact on location, and one person once", () => {
+    const { unmount } = renderUi(<ProjectLeadCard project={base} />);
+    expect(screen.getByText("Henk Projectleider")).toBeTruthy();
+    expect(screen.getByText("Contact op locatie")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "06 12345678" }).getAttribute("href")).toBe("tel:0612345678");
+    unmount();
+    renderUi(<ProjectLeadCard project={{ ...base, contact: { name: "henk projectleider", phone: "06 12345678", email: null } }} />);
+    expect(screen.getAllByRole("listitem")).toHaveLength(1);
+    expect(screen.getByText("Projectleider en contact op locatie")).toBeTruthy();
   });
 
   it("has no Wijzigen on an archived project", () => {
+    const archived = { ...base, archivedAt: "2027-02-01T10:00:00Z" };
     renderUi(
-      <ProjectProperties
-        project={{ ...base, archivedAt: "2027-02-01T10:00:00Z" }}
-      />,
+      <>
+        <ProjectFactsCard project={archived} />
+        <ProjectLeadCard project={archived} />
+      </>,
     );
-    expect(screen.queryByRole("button", { name: /Wijzigen/ })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Wijzigen" })).toBeNull();
   });
 });
 
@@ -56,27 +68,11 @@ describe("RoleRow, how many", () => {
     certificates: [],
   } as unknown as Parameters<typeof RoleRow>[0]["role"];
 
-  it("shows the places in the shifts when the project has shifts, and the number of the role without", () => {
-    const { unmount } = renderUi(
-      <RoleRow
-        projectId="p1"
-        role={role}
-        names={new Map()}
-        onRemove={() => undefined}
-        places={8}
-      />,
-    );
-    expect(screen.getByText(/8 plekken/)).toBeTruthy();
-    expect(screen.queryByText(/4 nodig/)).toBeNull();
+  it("shows how many per shift and its places in the shifts, or that it stands on none", () => {
+    const { unmount } = renderUi(<RoleRow projectId="p1" role={role} names={new Map()} places={{ slots: 8, shifts: 2 }} />);
+    expect(screen.getByText("4 per shift · 8 plekken in 2 shifts")).toBeTruthy();
     unmount();
-    renderUi(
-      <RoleRow
-        projectId="p1"
-        role={role}
-        names={new Map()}
-        onRemove={() => undefined}
-      />,
-    );
-    expect(screen.getByText(/4 nodig/)).toBeTruthy();
+    renderUi(<RoleRow projectId="p1" role={role} names={new Map()} places={{ slots: 0, shifts: 0 }} />);
+    expect(screen.getByText("4 per shift · nog op geen shift")).toBeTruthy();
   });
 });

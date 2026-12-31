@@ -186,7 +186,7 @@ export default function ProjectDossiersTab() {
       <div ref={sections} className="flex flex-col gap-8">
         {/* Documenten is one card with its title in the header; the part keeps its anchor. */}
         <Section id={documentsAnchor}>
-          <ProjectDocumentsTab add={false} />
+          <ProjectDocumentsTab />
         </Section>
         {abroad.data?.active && (
           <Section id={abroadAnchor} title={text("project.section.abroad")}>

@@ -549,11 +549,14 @@
 [data-seq="waiting"] > [data-sheet] { opacity: 0; translate: 0 -34px; rotate: calc(var(--r, 0deg) - 5deg); }
 /* A place that changes in the example of Iemand ziek. */
 [data-flash] { animation: slot-flash 0.9s ease; }
+/* A shift that was just added, or that someone was sent to, lights up once (O.47a). */
+[data-shift][data-lit] { animation: shift-lit 1.8s ease; }
+@keyframes shift-lit { 0%, 45% { background: var(--color-interactive-subtle); } }
 @keyframes slot-flash { 0% { scale: 0.96; } 60% { scale: 1.02; } 100% { scale: 1; } }
 @media (prefers-reduced-motion: reduce) {
   [data-seq] > *, [data-seq] [data-clash-job], [data-seq] [data-clash-label], [data-seq] [data-call], [data-call="missed"] > span,
   [data-seq] [data-fill], [data-seq] [data-late] { transition: none; }
-  [data-phone="play"] *, [data-flash] { animation: none !important; }
+  [data-phone="play"] *, [data-flash], [data-shift][data-lit] { animation: none !important; }
 }
 
 /*

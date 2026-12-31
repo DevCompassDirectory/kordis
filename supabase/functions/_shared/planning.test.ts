@@ -70,6 +70,17 @@ describe("save-shift", () => {
     expect((await handle(post({ ...shift, needs: [{ roleId: ROLE, count: 0 }] }), deps)).status).toBe(400);
   });
 
+  it("puts a new shift on several days, a change on one, and says when it stands there already", async () => {
+    const handle = makeSave(async (_, input) => (input.days ? { code: "ok", shiftIds: [SHIFT], notificationIds: [] } : { code: "exists", shiftId: SHIFT }));
+    const { deps, mails } = setup();
+    const { day, ...rest } = shift;
+    expect((await (await handle(post({ ...rest, days: [day] }), deps)).json()).data).toEqual({ shiftIds: [SHIFT], mailed: 0 });
+    expect(mails).toEqual([]);
+    expect((await (await handle(post(shift), deps)).json()).error).toEqual({ code: "conflict", reason: "exists" });
+    expect((await handle(post({ ...rest, shiftId: SHIFT, days: [day] }), deps)).status).toBe(400);
+    expect((await handle(post(rest), deps)).status).toBe(400);
+  });
+
   it("allows a shift past midnight", async () => {
     const handle = makeSave(async () => ({ code: "ok", shiftId: SHIFT, notificationIds: [] }));
     const { deps } = setup();

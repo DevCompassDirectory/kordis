@@ -814,3 +814,37 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+
+-- 0122: gedempt telt mee, de shifts via een crew vallen weg, en person_assignments staat open.
+do $$
+declare
+  fixes text[][] := array[
+    ['conversation_items(uuid, boolean)', 'and cr.muted', 'and false'],
+    ['person_assignments(uuid)', 'and assignment_profile(a) = p_profile', 'and false']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+grant execute on function person_assignments(uuid) to authenticated;
+
+-- 0123: een dubbele shift mag, kopieren zet er dubbele bij, en eerdere namen staan open voor een ander bedrijf.
+do $$
+declare
+  fixes text[][] := array[
+    ['save_shift(uuid, uuid, uuid, date, text, time, time, jsonb)', 'where o.id = p_shift', 'where true or o.id = p_shift'],
+    ['copy_shifts(uuid, uuid[], date[])', 'is not null then continue', 'is null and false then continue'],
+    ['recent_shift_names(uuid)', 'and can_manage_project(s.project_id)', '']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

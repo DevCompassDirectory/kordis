@@ -11,6 +11,7 @@ import {
   slotCount,
   slotState,
 } from "~/core/status/slot";
+import { shiftTimeOf } from "~/core/patterns";
 
 export interface PlanningNeed {
   roleId: string;
@@ -115,20 +116,91 @@ export function planningTotals(planning: Planning): PlanningTotals {
   };
 }
 
+/** A shift with the same name and times on a day, as shift_like of the database sees it (0123). */
+export function shiftLike(
+  shifts: PlanningShift[],
+  day: string,
+  want: { name: string; startsAt: string; endsAt: string },
+  exceptId?: string,
+): PlanningShift | undefined {
+  const key = (name: string) => name.trim().replace(/\s+/g, " ").toLocaleLowerCase("nl");
+  return shifts.find(
+    (s) =>
+      s.day === day &&
+      s.id !== exceptId &&
+      key(s.name) === key(want.name) &&
+      shiftTimeOf(s.startsAt) === want.startsAt &&
+      shiftTimeOf(s.endsAt) === want.endsAt,
+  );
+}
+
+/** Per role: its places in the shifts and in how many shifts it stands. */
+export function rolePlaces(planning: Planning): Map<string, { slots: number; shifts: number }> {
+  const places = new Map<string, { slots: number; shifts: number }>();
+  for (const need of planning.shifts.flatMap((s) => s.needs)) {
+    const at = places.get(need.roleId) ?? { slots: 0, shifts: 0 };
+    places.set(need.roleId, { slots: at.slots + need.count, shifts: at.shifts + 1 });
+  }
+  return places;
+}
+
+/** Who stands on a role of a shift, or is invited on it. */
+export const roleHeld = (shift: PlanningShift, roleId: string): number =>
+  shift.people.filter((p) => {
+    const state = p.roleId === roleId ? slotState(p) : null;
+    return state !== null && state !== "signed_off";
+  }).length;
+
+export type ShiftNeed = { roleId: string; count: number };
+
 export interface ShiftInput {
   projectId: string;
-  shiftId: string | null;
+  shiftId: string;
   day: string;
   name: string;
   startsAt: string;
   endsAt: string;
-  needs: Array<{ roleId: string; count: number }>;
+  needs: ShiftNeed[];
 }
 
-export function saveShift(
-  input: ShiftInput,
-): Promise<FunctionResult<{ shiftId: string; mailed: number }>> {
+/** Changes a shift: its name, its times or who is needed. */
+export function saveShift(input: ShiftInput): Promise<FunctionResult<{ shiftId: string; mailed: number }>> {
   return callWithSession("save-shift", { ...input, name: input.name.trim() });
+}
+
+/** The same shift with other numbers. */
+export function saveNeeds(projectId: string, shift: PlanningShift, needs: ShiftNeed[]) {
+  return saveShift({
+    projectId,
+    shiftId: shift.id,
+    day: shift.day,
+    name: shift.name,
+    startsAt: shiftTimeOf(shift.startsAt),
+    endsAt: shiftTimeOf(shift.endsAt),
+    needs,
+  });
+}
+
+/** One new shift on one or more days: on all of them, or on none. */
+export function addShifts(
+  input: Omit<ShiftInput, "shiftId" | "day"> & { days: string[] },
+): Promise<FunctionResult<{ shiftIds: string[]; mailed: number }>> {
+  return callWithSession("save-shift", { ...input, name: input.name.trim() });
+}
+
+export interface ShiftName {
+  name: string;
+  startsAt: string;
+  endsAt: string;
+}
+
+/** What the company called its shifts before, the newest first, with their last times. */
+export async function fetchShiftNames(orgId: string): Promise<ShiftName[]> {
+  const client = getSupabase();
+  if (!client) throw new Error("Supabase is not configured");
+  const { data, error } = await client.rpc("recent_shift_names", { p_org: orgId });
+  if (error) throw error;
+  return (data as unknown as ShiftName[] | null) ?? [];
 }
 
 export function copyShifts(

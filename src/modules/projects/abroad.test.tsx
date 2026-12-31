@@ -12,8 +12,9 @@ import { setSupabaseForTest } from "~/core/data/supabase";
 import { documentsFrom } from "~/modules/projects/documents";
 import ProjectAbroadTab from "~/modules/projects/pages/ProjectAbroadTab";
 import ProjectDossiersTab from "~/modules/projects/pages/ProjectDossiersTab";
+import { ProjectDocumentsCard } from "~/modules/projects/components/documents/ProjectDocumentsCard";
 import ProjectDocumentsTab from "~/modules/projects/pages/ProjectDocumentsTab";
-import ProjectPage from "~/modules/projects/pages/ProjectPage";
+import ProjectPage, { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
 const project = {
@@ -189,6 +190,7 @@ function open(path: string, rpc: Record<string, unknown> = {}) {
             Component: ProjectPage,
             children: [
               { path: "documenten", Component: ProjectDocumentsTab },
+              { path: "opzet", Component: () => <ProjectDocumentsCard project={useProjectOutlet().project} /> },
               { path: "buitenland", Component: ProjectAbroadTab },
               { path: "dossiers", Component: ProjectDossiersTab },
             ],
@@ -395,11 +397,11 @@ describe("E4.2 Documenten", () => {
     ).toHaveLength(1);
   });
 
-  it("zonder documenten: de lege staat met Document toevoegen, en de keuze staat op iedereen tekent", async () => {
-    const { user } = open("/projecten/p1/documenten", {
+  it("in Opzet zonder documenten: waarvoor ze zijn, en de keuze staat op iedereen tekent", async () => {
+    const { user } = open("/projecten/p1/opzet", {
       project_documents: [],
     });
-    expect(await screen.findByText("Nog geen documenten")).toBeTruthy();
+    expect(await screen.findByText(/Voeg documenten toe die iedereen/)).toBeTruthy();
     await user.click(
       screen.getByRole("button", { name: "Document toevoegen" }),
     );
