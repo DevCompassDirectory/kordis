@@ -7,6 +7,7 @@ import { useActiveParty } from "~/core/auth/activeParty";
 import { formatList } from "~/core/i18n/format";
 import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
+import { Plus } from "lucide-react";
 import { Button, Card, ConfirmDialog, EmptyState, ErrorState, InfoTip, Skeleton, useToast } from "~/core/ui";
 import { AddRolesDialog } from "~/modules/projects/components/AddRolesDialog";
 import { RoleRow } from "~/modules/projects/components/RoleRow";
@@ -92,7 +93,7 @@ export default function ProjectRolesTab() {
       flush
       action={
         canAdd && roles.data && roles.data.length > 0 ? (
-          <Button size="sm" onClick={() => setAdding(true)}>
+          <Button size="sm" icon={<Plus aria-hidden="true" className="size-3.5" />} onClick={() => setAdding(true)}>
             {text("roles.add")}
           </Button>
         ) : undefined

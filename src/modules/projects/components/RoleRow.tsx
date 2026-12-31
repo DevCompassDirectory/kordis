@@ -1,12 +1,12 @@
 // A role on the project (E4.6 3): its name, how many per shift and in how many shifts, what it asks for, and how far the
-// eleven questions are. No price: that belongs with the agreement with a person. Deleting stays here until O.48 puts it
-// on the page of the role.
+// eleven questions are. No price: that belongs with the agreement with a person. Verwijderen stands next to Openen as its
+// own button (Pascal, 31-12).
 import { Link, useNavigate } from "react-router";
 import "~/core/i18n/projects";
 import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { Button, cx, Dropdown, focusRing, Pill } from "~/core/ui";
+import { Button, cx, focusRing, Pill } from "~/core/ui";
 import { RoleCertificates } from "~/modules/projects/components/RoleCertificates";
 import { type ProjectRole, questionsOpen } from "~/modules/projects/roles";
 
@@ -49,19 +49,18 @@ export function RoleRow({ projectId, role, names, onRemove, places }: Props) {
       </div>
       <div className="flex flex-wrap items-center gap-3 max-sm:w-full">
         <span data-questions={open === 0 ? "done" : "open"} className="max-sm:mr-auto">
-          <Pill tone="brand">{open === 0 ? text("roles.row.questions.done", { count: role.questions }) : text("roles.row.questions.open", { count: open })}</Pill>
+          <Pill tone="brand">
+            {open === 0 ? text("roles.row.questions.done", { count: role.questions }) : text("roles.row.questions.open", { count: open })}
+          </Pill>
         </span>
         <span className="flex items-center gap-2">
           <Button size="sm" onClick={() => void navigate(to)}>
             {text("roles.row.open")}
           </Button>
           {onRemove && (
-            <Dropdown
-              align="end"
-              size="sm"
-              trigger={text("common.more")}
-              items={[{ label: text("roles.delete"), danger: true, onSelect: () => onRemove(role) }]}
-            />
+            <Button size="sm" onClick={() => onRemove(role)}>
+              {text("roles.row.delete")}
+            </Button>
           )}
         </span>
       </div>

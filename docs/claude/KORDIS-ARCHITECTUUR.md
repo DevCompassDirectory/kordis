@@ -3184,4 +3184,27 @@ Besloten door Pascal op 31-12, aan de hand van `proef/bedrijf/startpunt.html`.
 - **`start_places` en `start_names`** zijn hulpfuncties zonder rechten voor de browser: de plekken, en de namen die klaarstaan.
 - **Een `StatCard` met een ? en een link** heeft de link op de naam, uitgerekt over de kaart: een knop staat nooit in een link.
 - **Wie opnieuw is gevraagd, wacht weer (0127).** Verschuift of vervalt een shift, dan vervalt het antwoord (0124). Wacht op antwoord telt iemand zolang een komende shift geen geldend antwoord van hem heeft, zoals de melding van 0124.
-- **Nieuwe namen, de oude blijven staan:** `start_tasks` en `start_overview` naast `start_items` (0058) en `start_figures` (0087). De app op de laptop gebruikt het project zelf; zo kan 0126 erin zonder dat de live site verandert, en ziet Pascal het nieuwe Startpunt met echte gegevens voordat het live gaat. De oude twee gaan weg in een migratie na het live zetten van de app.
+- **Nieuwe namen, de oude bleven eerst staan:** `start_tasks` en `start_overview` naast `start_items` (0058) en `start_figures` (0087); die twee zijn weg in 0128 (3.189). De app op de laptop gebruikt het project zelf; zo kan 0126 erin zonder dat de live site verandert, en ziet Pascal het nieuwe Startpunt met echte gegevens voordat het live gaat. De oude twee gaan weg in een migratie na het live zetten van de app.
+
+### 3.189 Projecten in E (31-12, O.44, migratie 0128)
+
+Gebouwd aan de hand van `proef/bedrijf/projecten.html`.
+
+- **De lijst is de Accordion list,** met de kolommen Project, Periode en plaats, Stand, Plekken en Wat op je wacht, en de breedtes van de proef. Op een telefoon staan de kolommen onder de naam. Tekst loopt door op een tweede regel, hij wordt niet afgekapt.
+- **Wat op je wacht is een ding, als link naar die stap:** namen om uit te kiezen en Planning bevestigen gaan naar Inplannen, dossiers die bij jou liggen naar Dossiers, open plekken naar Uitvragen, in die volgorde. Geweest en Archief hebben niets dat wacht. Open staat dezelfde stap als knop naast Project openen.
+- **Kiezen en Planning bevestigen tellen zoals op het Startpunt:** `project_places` gebruikt `start_names`, en de regel van Planning bevestigen staat in een functie, `planning_confirmable`, die `start_tasks` en `project_places` allebei aanroepen.
+- **Open plekken tellen vanaf vandaag** (`open_ahead`), zoals het Startpunt (0127): een lege plek op een voorbije dag vraagt niets meer. De balk en het open deel tonen het hele project.
+- **Eén balk zoals .toolbar in de proef**, op aanwijzing van Pascal (31-12): de tabs als subtabs (de gekozen lichtpaars), dan het zoekveld Zoek project met een vergrootglas (`TextInput` met `search`, 220 breed, 32 hoog; de naam voor een schermlezer is Zoek op naam, plaats of referentie), en twee keuzes Alle periodes en Alle standen (`Select` klein). De periode is Deze maand of Komende 3 maanden, gerekend vanaf de eerste van deze maand, zodat Geweest ook iets toont. Op 768 en 375 loopt de balk door zoals in de proef. De waarden staan in het adres via useListParams. Hier geen FilterBar: met twee keuzes is een knop Filter met een paneel een stap te veel. Een lijst met meer filters houdt de FilterBar (3.115).
+- **De tabs tonen hun aantal.**
+- **Een bestaande functie aangepast, geen nieuwe:** `project_places` geeft ook shifts, dagen, `to_choose`, `can_confirm` en het contact op locatie. `start_items` en `start_figures` zijn weg, want het Startpunt leest sinds 0126 `start_tasks` en `start_overview`.
+- **Het open deel heeft vier kolommen,** zoals de proef: Plekken, Dossiers, Kosten en Projectleider. Is er niets, dan zegt de kolom dat: Nog geen dossiers, Nog geen raming, Nog geen projectleider. Kosten ziet alleen Eigenaar en Planner; tot O.54 de raming bouwt, staat er Nog geen raming (besloten door Pascal op 31-12).
+- **Niet in deze stap:** de raming zelf (O.54), en de knop Een eerder project hergebruiken in een lege lijst, die een keuze uit projecten vraagt en bij Dupliceren hoort (O.45).
+
+
+### 3.190 Opzet nagelopen naast de proef (31-12, Pascal)
+
+- Een rol heeft een knop Verwijderen in plaats van Meer: het menu had maar één keuze. Het venster en de weigering bij mensen die al gevraagd zijn blijven zoals in 3.186.
+- Rol toevoegen, Dag toevoegen, Shift toevoegen en Document toevoegen hebben een plusteken, zoals in de proef.
+- Een document in de kaart Documenten begint met een tegel PDF.
+- Lege dagen die op elkaar volgen staan samen als één regel, `di 16 tot vr 19 feb · Geen werk op 4 dagen` (`dayRuns` in ProjectDaysTab). Open staat elke dag met Shift op deze dag en Dag laten vervallen; een losse lege dag tussen werk blijft een eigen regel. Zo leest een project met opbouw op 15 februari en afbouw op 22 februari als twee werkdagen met een rustige week ertussen. Uitvragen en Inplannen gaan per shift, de periode blijft 15 tot 22.
+- De functies van Planning (planningHandler in `_shared/planning.ts`: save-shift, copy-shifts, change-schedule, plan-member, clear-assignment, set-assignment-role, add-booking-shifts, confirm-planning, answer-shifts, decide-replacement) antwoorden zodra de wijziging staat, en mailen daarna met `EdgeRuntime.waitUntil`, zoals submit-signature. Gemeten op 31-12: de wijziging zelf duurde 0,3 seconde, en de planner wachtte tot 16 seconden op het opzoeken van de mails. Dat kwam doordat elke open tab op hetzelfde moment alles opnieuw las, op de kleinste server. Het antwoord heeft daardoor geen `mailed` meer; geen scherm gebruikte het.

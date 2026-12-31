@@ -185,12 +185,6 @@ De groep crew gebruikt `people.crew.title` (Crew van {supplier}). De stand van e
 
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
-| `projects.row.slots` | {filled} van de {total} plekken bezet | `projects.row.people` |
-| `projects.row.hired_one` | {count} persoon ingehuurd | `projects.row.people` |
-| `projects.row.hired_other` | {count} mensen ingehuurd | `projects.row.people` |
-| `projects.row.dossiers` | {complete} van de {total} dossiers compleet | `projects.row.people` |
-| `projects.row.waiting_one` | {count} wacht op jou | `projects.row.waiting` |
-| `projects.row.waiting_other` | {count} wachten op jou | `projects.row.waiting` |
 | `dossier.lock.unmailed.dossiers` | Het dossier is vastgelegd. De mail aan {name} is niet aangekomen. Probeer het later opnieuw met Herinner in Dossiers. | `dossier.lock.unmailed` |
 | `hire.role.abroad.dossiers` | Werkland: {country}. Na het versturen zie je bij Dossiers, onder Buitenland, wat er geregeld moet worden. | `hire.role.abroad` |
 | `chain.open.team` | Bekijk in Inplannen | `chain.open` |
@@ -274,6 +268,7 @@ Sinds O.47a (31-12) staan de dagen in de kaart Dagen en shifts van Opzet, als re
 | `days.count.slots_other` | {count} plekken |
 | `days.day.title` | {weekday} {date} |
 | `days.day.noWork` | Geen werk op deze dag |
+| `days.empty.meta` | Geen werk op {count} dagen |
 | `days.day.standing` | {shifts} · {filled} van {total} staan |
 | `days.noRoles` | Er zijn nog geen rollen. Voeg eerst een rol toe. Daarna zet je hem op een shift. |
 | `days.archived` | Dit project staat in het archief. Je kunt de dagen lezen, niet aanpassen. |

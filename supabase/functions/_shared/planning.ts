@@ -1,6 +1,6 @@
 // The edge functions of Planning (DATABASE 15, ARCHITECTUUR 3.91 and 3.94). Each calls one write function with
 // a p_actor, with the service role. That function decides who may, writes the notifications and gives their ids
-// back. Then the mails, from planning_mail_rows (0073), following the preferences (loggedSender). What a crew
+// back. Then the answer, and after it the mails, from planning_mail_rows (0073), following the preferences (loggedSender). What a crew
 // request gets from it (the supplier, the company about the request, and a crewlid in service with the supplier as
 // the business) comes from crew_request_mail_rows (0084), which planning_mail_rows leaves out: nothing goes twice. A
 // mail that fails never stops the answer.
@@ -31,6 +31,12 @@ export interface PlanningDeps {
   /** The mails of the inquiry of a project among the notifications (ask_mail_rows, 0103): a changed shift. */
   askRows?: (ids: string[]) => Promise<AskMailRow[]>;
   markMailed?: (notificationId: string) => Promise<void>;
+  /**
+   * Keeps the function alive for the mails after the answer: EdgeRuntime.waitUntil in Deno. With it the planner
+   * gets the answer as soon as the change stands, and the answer has no mailed; without it (the tests) the mails
+   * go first and mailed counts them.
+   */
+  waitUntil?: (promise: Promise<unknown>) => void;
   origins: string[];
   now: () => Date;
 }
@@ -152,13 +158,21 @@ export function planningHandler<S extends z.ZodType>(options: {
     if (result.code !== "ok") return fail(planningError(result.code, result), headers);
 
     const site = siteOrigin(origin, deps.origins);
-    let mailed = await mailPlanning(result.notificationIds ?? [], deps, site).catch(() => 0);
     const own = options.mails?.(site, result, parsed.data) ?? [];
-    // Twenty at a time: a festival has hundreds of people, and the planner waits for the answer.
-    for (let i = 0; i < own.length; i += 20) {
-      const sent = await Promise.all(own.slice(i, i + 20).map((mail) => deps.send(mail).catch(() => ({ sent: false }))));
-      mailed += sent.filter((s) => s.sent).length;
+    const mails = async () => {
+      let mailed = await mailPlanning(result.notificationIds ?? [], deps, site).catch(() => 0);
+      // Twenty at a time: a festival has hundreds of people.
+      for (let i = 0; i < own.length; i += 20) {
+        const sent = await Promise.all(own.slice(i, i + 20).map((mail) => deps.send(mail).catch(() => ({ sent: false }))));
+        mailed += sent.filter((s) => s.sent).length;
+      }
+      return mailed;
+    };
+    const answer = options.answer(result) as object;
+    if (deps.waitUntil) {
+      deps.waitUntil(mails().catch(() => 0));
+      return ok(answer, headers);
     }
-    return ok({ ...(options.answer(result) as object), mailed }, headers);
+    return ok({ ...answer, mailed: await mails() }, headers);
   };
 }

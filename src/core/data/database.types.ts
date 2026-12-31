@@ -9447,6 +9447,10 @@ export type Database = {
         Args: { p_from: string; p_org: string; p_to: string }
         Returns: Json
       }
+      planning_confirmable: {
+        Args: { p_needed: number; p_placed: number; p_project: string }
+        Returns: boolean
+      }
       planning_mail_rows: {
         Args: { p_ids: string[] }
         Returns: {
@@ -9709,9 +9713,15 @@ export type Database = {
       project_places: {
         Args: { p_org: string }
         Returns: {
+          can_confirm: boolean
+          contact: Json
+          days: number
           filled: number
           firm: number
+          open_ahead: number
           project_id: string
+          shifts: number
+          to_choose: number
           total: number
         }[]
       }
@@ -10536,8 +10546,6 @@ export type Database = {
         Returns: Json
       }
       start_dossier: { Args: { target_booking: string }; Returns: string }
-      start_figures: { Args: { p_org: string }; Returns: Json }
-      start_items: { Args: { p_group: string; p_org: string }; Returns: Json }
       start_names: {
         Args: { p_actor: string; p_org: string }
         Returns: {

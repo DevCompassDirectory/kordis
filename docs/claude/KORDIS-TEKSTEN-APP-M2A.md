@@ -130,16 +130,54 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `projects.tab.current` | Lopend en komend |
 | `projects.tab.past` | Geweest |
 | `projects.tab.archive` | Archief |
-| `projects.search` | Zoek op naam of referentie |
-| `projects.period` | Maand |
-| `projects.period.all` | Alle maanden |
+| `projects.search` | Zoek op naam, plaats of referentie |
+| `projects.search.placeholder` | Zoek project |
+| `projects.col.project` | Project |
+| `projects.col.period` | Periode en plaats |
+| `projects.col.stand.tip` | Optie: je opdrachtgever heeft nog niet bevestigd. Voorlopig: de planning is nog niet bevestigd. Vast: de planning is bevestigd. |
+| `projects.col.places` | Plekken |
+| `projects.col.wait` | Wat op je wacht |
+| `projects.col.wait.tip` | Het belangrijkste dat bij jou ligt voor dat project. Klik erop en je gaat meteen naar die stap. |
+| `projects.filter.period` | Periode |
+| `projects.filter.period.all` | Alle periodes |
+| `projects.filter.period.month` | Deze maand |
+| `projects.filter.period.quarter` | Komende 3 maanden |
+| `projects.filter.stand` | Stand |
+| `projects.filter.stand.all` | Alle standen |
+| `projects.row.client` | eindklant {name} |
+| `projects.wait.choose_one` | {count} persoon om uit te kiezen |
+| `projects.wait.choose_other` | {count} mensen om uit te kiezen |
+| `projects.wait.confirm` | Planning bevestigen |
+| `projects.wait.dossiers_one` | {count} dossier ligt bij jou |
+| `projects.wait.dossiers_other` | {count} dossiers liggen bij jou |
+| `projects.wait.open_one` | {count} plek open |
+| `projects.wait.open_other` | {count} plekken open |
 | `projects.row.open` | Project openen |
+| `projects.row.go.team` | Naar Inplannen |
+| `projects.row.go.ask` | Naar Uitvragen |
+| `projects.row.go.dossiers` | Naar Dossiers |
 | `projects.row.label.places` | Plekken |
 | `projects.row.label.dossiers` | Dossiers |
-| `projects.row.label.waiting` | Wacht op jou |
+| `projects.row.label.cost` | Kosten |
 | `projects.row.label.lead` | Projectleider |
-| `projects.row.places.none` | Nog niemand ingehuurd |
+| `projects.row.cost.none` | Nog geen raming |
+| `projects.row.lead.none` | Nog geen projectleider |
+| `projects.row.places.firm` | {count} vast |
+| `projects.row.places.tentative` | {count} voorlopig |
+| `projects.row.places.open` | {count} open |
+| `projects.row.places.none` | Nog geen shifts |
+| `projects.row.places.label` | {filled} van de {total} plekken gevuld |
+| `projects.row.shifts_one` | {count} shift op {days} |
+| `projects.row.shifts_other` | {count} shifts op {days} |
+| `projects.row.days_one` | {count} dag |
+| `projects.row.days_other` | {count} dagen |
+| `projects.row.dossiers` | {complete} van {total} rond |
 | `projects.row.dossiers.none` | Nog geen dossiers |
+| `projects.row.dossiers.atYou_one` | {count} ligt bij jou |
+| `projects.row.dossiers.atYou_other` | {count} liggen bij jou |
+| `projects.row.dossiers.before` | rond voor {day} |
+| `projects.row.contact.same` | ook contact op locatie |
+| `projects.row.contact.other` | op locatie: {name} |
 | `projects.empty.title` | Nog geen projecten |
 | `projects.empty.body` | Een project is de plek waar je de mensen voor een klus bij elkaar zet: de rollen die je nodig hebt, wie je inhuurt en wat jullie afspreken. |
 | `projects.empty.lead` | Je ziet hier de projecten waar jij leider van bent. Dat zijn er nog geen. |
@@ -288,6 +326,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `roles.row.unplaced` | nog op geen shift |
 | `roles.row.certificates.none` | Geen vereiste certificaten |
 | `roles.row.open` | Openen |
+| `roles.row.delete` | Verwijderen |
 | `roles.empty.title` | Welke rollen heb je nodig? |
 | `roles.empty.body` | Een rol is de naam die jullie aan het werk geven, met de certificaten die je ervoor vraagt. Je beantwoordt per rol een keer hoe het werk loopt, en niet per persoon opnieuw. |
 | `roles.delete` | Rol verwijderen |

@@ -93,6 +93,6 @@ export function changeSchedule(
   change: ScheduleChange,
   cancel: string[] = [],
   note = "",
-): Promise<FunctionResult<{ mailed: number }>> {
+): Promise<FunctionResult<Record<string, never>>> {
   return callWithSession("change-schedule", { projectId, ...change, cancel, note });
 }

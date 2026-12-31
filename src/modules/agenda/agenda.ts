@@ -88,7 +88,7 @@ export const holdsShift = (s: AgendaShift) => ["accepted", "awaiting_times", "em
 
 /** Afmelden from the agenda (G1), through answer-shifts: without a reason; a zzp'er may propose someone (0109). */
 export function signOffShift(assignmentId: string, proposal?: { name: string; email: string }) {
-  return callWithSession<{ mailed: number }>("answer-shifts", {
+  return callWithSession<Record<string, never>>("answer-shifts", {
     action: "signOff",
     assignmentIds: [assignmentId],
     ...(proposal ? { proposal } : {}),

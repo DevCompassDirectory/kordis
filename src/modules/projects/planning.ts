@@ -164,7 +164,7 @@ export interface ShiftInput {
 }
 
 /** Changes a shift: its name, its times or who is needed. */
-export function saveShift(input: ShiftInput): Promise<FunctionResult<{ shiftId: string; mailed: number }>> {
+export function saveShift(input: ShiftInput): Promise<FunctionResult<{ shiftId: string }>> {
   return callWithSession("save-shift", { ...input, name: input.name.trim() });
 }
 
@@ -184,7 +184,7 @@ export function saveNeeds(projectId: string, shift: PlanningShift, needs: ShiftN
 /** One new shift on one or more days: on all of them, or on none. */
 export function addShifts(
   input: Omit<ShiftInput, "shiftId" | "day"> & { days: string[] },
-): Promise<FunctionResult<{ shiftIds: string[]; mailed: number }>> {
+): Promise<FunctionResult<{ shiftIds: string[] }>> {
   return callWithSession("save-shift", { ...input, name: input.name.trim() });
 }
 
@@ -206,6 +206,6 @@ export async function fetchShiftNames(orgId: string): Promise<ShiftName[]> {
 export function copyShifts(
   shiftIds: string[],
   days: string[],
-): Promise<FunctionResult<{ made: number; mailed: number }>> {
+): Promise<FunctionResult<{ made: number }>> {
   return callWithSession("copy-shifts", { shiftIds, days });
 }

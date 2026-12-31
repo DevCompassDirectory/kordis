@@ -218,12 +218,12 @@ export function jobFrom(raw: unknown): Job | null {
 
 /** What he ticked and unticked: before Accepteren, or for shifts added later (Shifts erbij). */
 export function answerShifts(bookingId: string, accept: string[], decline: string[]) {
-  return callWithSession<{ mailed: number }>("answer-shifts", { action: "answer", bookingId, accept, decline });
+  return callWithSession<Record<string, never>>("answer-shifts", { action: "answer", bookingId, accept, decline });
 }
 
 /** Akkoord or Kan ik niet on one changed shift. */
 export function answerShiftChange(assignmentId: string, accept: boolean) {
-  return callWithSession<{ mailed: number }>("answer-shifts", { action: "change", assignmentId, accept });
+  return callWithSession<Record<string, never>>("answer-shifts", { action: "change", assignmentId, accept });
 }
 
 export type TimesLine =
@@ -233,17 +233,17 @@ export type TimesLine =
 
 /** Andere dagen of tijden voorstellen. */
 export function proposeShiftTimes(bookingId: string, lines: TimesLine[]) {
-  return callWithSession<{ proposalId: string; mailed: number }>("answer-shifts", { action: "propose", bookingId, lines });
+  return callWithSession<{ proposalId: string }>("answer-shifts", { action: "propose", bookingId, lines });
 }
 
 /** Akkoord or Afwijzen on a proposal of the other side. */
 export function respondShiftProposal(proposalId: string, accept: boolean) {
-  return callWithSession<{ mailed: number }>("answer-shifts", { action: "respond", proposalId, accept });
+  return callWithSession<Record<string, never>>("answer-shifts", { action: "respond", proposalId, accept });
 }
 
 /** Afmelden for one or more shifts, without a reason. */
 export function signOffShifts(assignmentIds: string[], proposal?: { name: string; email: string }) {
-  return callWithSession<{ mailed: number; proposalId?: string }>("answer-shifts", {
+  return callWithSession<{ proposalId?: string }>("answer-shifts", {
     action: "signOff",
     assignmentIds,
     ...(proposal ? { proposal } : {}),

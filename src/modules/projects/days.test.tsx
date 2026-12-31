@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import AppLayout from "~/app/AppLayout";
 import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
-import ProjectDaysTab from "~/modules/projects/pages/ProjectDaysTab";
+import ProjectDaysTab, { dayRuns } from "~/modules/projects/pages/ProjectDaysTab";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import {
   periodDays,
@@ -152,6 +152,13 @@ afterEach(() => {
 });
 
 describe("J1 Dagen", () => {
+  it("empty days that follow each other are one run; one empty day between work stays its own", () => {
+    const work = new Set(["2099-06-01", "2099-06-03", "2099-06-07"]);
+    const days = ["2099-06-01", "2099-06-02", "2099-06-03", "2099-06-04", "2099-06-05", "2099-06-06", "2099-06-07"];
+    expect(dayRuns(days, (d) => !work.has(d))).toEqual([["2099-06-01"], ["2099-06-02"], ["2099-06-03"], ["2099-06-04", "2099-06-05", "2099-06-06"], ["2099-06-07"]]);
+    expect(dayRuns([], () => true)).toEqual([]);
+  });
+
   it("counts days, shifts and places, and every day of the period stands there", () => {
     expect(periodDays("2099-06-10", "2099-06-12")).toEqual([
       "2099-06-10",
@@ -168,10 +175,14 @@ describe("J1 Dagen", () => {
   });
 
   it("a new project: every day stands there, closed, and a shift can be added", async () => {
-    open(plan([]));
-    expect(await screen.findByText("woensdag 10 juni")).toBeTruthy();
-    expect(screen.getAllByText("Geen werk op deze dag")).toHaveLength(3);
+    const { user } = open(plan([]));
+    // Three empty days in a row are one row; open, each day stands with Shift op deze dag.
+    expect(await screen.findByText("wo 10 tot vr 12 jun")).toBeTruthy();
+    expect(screen.getByText("Geen werk op 3 dagen")).toBeTruthy();
     expect(document.querySelectorAll("details[open]")).toHaveLength(0);
+    await user.click(screen.getByText("wo 10 tot vr 12 jun"));
+    expect(screen.getByText("donderdag 11 juni")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Shift toevoegen op donderdag 11 juni" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Shift toevoegen" })).toBeTruthy();
     const steps = screen.getByRole("navigation", { name: "Stappen van dit project" });
     expect(within(steps).getByRole("link", { name: /Opzet/ }).getAttribute("href")).toBe("/projecten/p1/rollen");
@@ -456,10 +467,9 @@ describe("J1 Dagen", () => {
   it("the last day drops and the project gets shorter; an empty day in the middle stays; a day comes on", async () => {
     const calls = functions(() => ({ ok: true, data: { mailed: 0 } }));
     const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]));
-    await user.click(await screen.findByText("donderdag 11 juni"));
+    await user.click(await screen.findByText("do 11 tot vr 12 jun"));
     await user.click(screen.getByRole("button", { name: "donderdag 11 juni laten vervallen" }));
     expect(await screen.findByText(/Deze dag is al leeg/)).toBeTruthy();
-    await user.click(screen.getByText("vrijdag 12 juni"));
     await user.click(screen.getByRole("button", { name: "vrijdag 12 juni laten vervallen" }));
     const look = await screen.findByRole("dialog", { name: "Dag laten vervallen" });
     expect(within(look).getByText("De dag is weg")).toBeTruthy();

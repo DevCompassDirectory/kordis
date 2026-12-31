@@ -10,6 +10,8 @@ import type { PlanningResult } from "../_shared/planning.ts";
 import { sessionUser } from "../_shared/session.ts";
 import { makeHandle } from "./handle.ts";
 
+declare const EdgeRuntime: { waitUntil: (promise: Promise<unknown>) => void };
+
 const url = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
 const db = createDb(url, serviceKey);
@@ -29,6 +31,7 @@ Deno.serve((request) =>
     crewRows: (ids) => db.rpc<CrewRequestMailRow[]>("crew_request_mail_rows", { p_ids: ids }),
     askRows: (ids) => db.rpc<AskMailRow[]>("ask_mail_rows", { p_ids: ids }),
     markMailed: (id) => db.rpc<null>("reminder_emailed", { p_id: id }).then(() => undefined),
+    waitUntil: (promise) => EdgeRuntime.waitUntil(promise),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     now: () => new Date(),
   }),

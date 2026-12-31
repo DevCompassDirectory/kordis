@@ -157,5 +157,6 @@
   "impact.error.started": "Een van deze shifts is al begonnen, en er staan mensen op of ze zijn gevraagd. Die shift blijft staan.",
   "impact.error.exists": "Een van deze shifts staat al op die dag, met dezelfde naam en tijden.",
   "impact.error.outside": "Er staat nog werk of een klus buiten de nieuwe periode.",
-  "impact.error.changed": "Er is net iets veranderd. Hierboven staat wie het nu raakt. Kijk het na en probeer het opnieuw."
+  "impact.error.changed": "Er is net iets veranderd. Hierboven staat wie het nu raakt. Kijk het na en probeer het opnieuw.",
+  "empty.meta": "Geen werk op {count} dagen"
 }

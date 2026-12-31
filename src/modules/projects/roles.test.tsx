@@ -291,13 +291,7 @@ describe("E4.6 Rollen", () => {
       rpc: { remove_project_role: "invited" },
     });
     await screen.findByRole("link", { name: "Rigger" });
-    // The last Meer is that of the role; the first is that of the project.
-    await page.user.click(
-      screen.getAllByRole("button", { name: "Meer" }).at(-1)!,
-    );
-    await page.user.click(
-      screen.getByRole("menuitem", { name: "Rol verwijderen" }),
-    );
+    await page.user.click(screen.getByRole("button", { name: "Verwijderen" }));
     await page.user.click(
       within(screen.getByRole("dialog")).getByRole("button", {
         name: "Rol verwijderen",

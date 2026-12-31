@@ -75,7 +75,7 @@ const groups: PageGroup[] = [
     lead: "Log in als bedrijf. Een pagina van een project of dossier opent met je nieuwste.",
     pages: [
       { name: "Startpunt", route: "start", state: "done", step: "O.43", proef: "bedrijf/startpunt" },
-      { name: "Projecten", route: "projects", state: "todo", step: "O.44", proef: "bedrijf/projecten" },
+      { name: "Projecten", route: "projects", state: "done", step: "O.44", proef: "bedrijf/projecten" },
       { name: "Project aanmaken", route: "projectNew", state: "todo", step: "O.45", proef: "bedrijf/project-aanmaken" },
       { name: "Project bewerken", route: "projectEdit", state: "todo", step: "O.45", proef: "bedrijf/project-bewerken" },
       { name: "Project, Opzet", route: "projectRoles", state: "done", step: "O.47", proef: "bedrijf/project-opzet" },

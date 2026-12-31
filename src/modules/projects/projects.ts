@@ -4,11 +4,8 @@
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
-import {
-  type PersonStepInput,
-  type StepFacts,
-  stepInput,
-} from "~/core/status/personStep";
+import { projectStand, type Stand } from "~/core/patterns";
+import { type PersonStepInput, type StepFacts, stepInput } from "~/core/status/personStep";
 
 function client() {
   const c = getSupabase();
@@ -17,28 +14,17 @@ function client() {
 }
 
 /** Nederland and the six countries with rules (DOSSIER 9), in this order. */
-export const workCountries = [
-  "NL",
-  "BE",
-  "DE",
-  "FR",
-  "AT",
-  "CH",
-  "GB",
-] as const;
+export const workCountries = ["NL", "BE", "DE", "FR", "AT", "CH", "GB"] as const;
 export type WorkCountry = (typeof workCountries)[number];
-export const countryKey = (code: string) =>
-  `common.country.${code.toLowerCase()}` as `common.country.${Lowercase<WorkCountry>}`;
-export const isWorkCountry = (code: string): code is WorkCountry =>
-  (workCountries as readonly string[]).includes(code);
+export const countryKey = (code: string) => `common.country.${code.toLowerCase()}` as `common.country.${Lowercase<WorkCountry>}`;
+export const isWorkCountry = (code: string): code is WorkCountry => (workCountries as readonly string[]).includes(code);
 
 export interface Lead {
   profileId: string;
   firstName: string;
   lastName: string;
 }
-export const leadName = (lead: Pick<Lead, "firstName" | "lastName">) =>
-  `${lead.firstName} ${lead.lastName}`.trim();
+export const leadName = (lead: Pick<Lead, "firstName" | "lastName">) => `${lead.firstName} ${lead.lastName}`.trim();
 
 export type Viewer = "manager" | "project_lead";
 
@@ -55,16 +41,32 @@ export interface Project {
   isAutoCreated: boolean;
   archivedAt: string | null;
   leads: Lead[];
-  /** De projectleider op locatie (ARCHITECTUUR 3.98). Only project_detail gives it; the list has none. */
+  /** De projectleider op locatie (ARCHITECTUUR 3.98). project_detail gives it, and the list since 0128. */
   contact: ProjectContact | null;
   /** One per job that was not declined or cancelled, as personStep wants it. */
   people: PersonStepInput[];
   viewer: Viewer;
-  /** The places of the shifts, filled never more than needed (0078), firm once confirmed (0119). Only the list. */
-  places: { total: number; filled: number; firm: number } | null;
+  /** What a row of the list shows (project_places, 0128). Only the list. */
+  places: ProjectPlaces | null;
   /** Optie, Voorlopig or Vast follows from these two (projectStand, O.42). */
   clientConfirmedAt: string | null;
   planningConfirmedAt: string | null;
+}
+
+/**
+ * The places of the shifts, filled never more than needed (0078), firm once confirmed (0119); the shifts and the days;
+ * the names that wait for a choice and whether the planning can be confirmed, counted as on the Startpunt (0128).
+ */
+export interface ProjectPlaces {
+  total: number;
+  filled: number;
+  firm: number;
+  shifts: number;
+  days: number;
+  toChoose: number;
+  canConfirm: boolean;
+  /** The open places from today: a place of a day gone by asks for nothing any more (0127). */
+  openAhead: number;
 }
 
 export interface ProjectContact {
@@ -98,8 +100,7 @@ interface ProjectRow {
 export function contactFrom(raw: unknown): ProjectContact | null {
   if (!raw || typeof raw !== "object") return null;
   const c = raw as Record<string, unknown>;
-  const field = (v: unknown) =>
-    typeof v === "string" && v.trim() !== "" ? v : null;
+  const field = (v: unknown) => (typeof v === "string" && v.trim() !== "" ? v : null);
   const contact = {
     name: field(c.name),
     phone: field(c.phone),
@@ -144,22 +145,29 @@ function toProject(row: ProjectRow): Project {
 }
 
 export async function fetchProjects(orgId: string): Promise<Project[]> {
-  const [overview, places] = await Promise.all([
-    client().rpc("project_overview", { p_org: orgId }),
-    client().rpc("project_places", { p_org: orgId }),
-  ]);
+  const [overview, places] = await Promise.all([client().rpc("project_overview", { p_org: orgId }), client().rpc("project_places", { p_org: orgId })]);
   if (overview.error) throw overview.error;
   if (places.error) throw places.error;
-  const byProject = new Map(
-    (places.data ?? []).map((p) => [
-      p.project_id,
-      { total: p.total, filled: p.filled, firm: p.firm },
-    ]),
-  );
-  return ((overview.data ?? []) as ProjectRow[]).map((row) => ({
-    ...toProject(row),
-    places: byProject.get(row.id) ?? null,
-  }));
+  const byProject = new Map((places.data ?? []).map((p) => [p.project_id, p]));
+  return ((overview.data ?? []) as ProjectRow[]).map((row) => {
+    const p = byProject.get(row.id);
+    return {
+      ...toProject(row),
+      contact: contactFrom(p?.contact),
+      places: p
+        ? {
+            total: p.total,
+            filled: p.filled,
+            firm: p.firm,
+            shifts: p.shifts,
+            days: p.days,
+            toChoose: p.to_choose,
+            canConfirm: p.can_confirm,
+            openAhead: p.open_ahead,
+          }
+        : null,
+    };
+  });
 }
 
 /** Null when it does not exist or may not be seen: one answer (I1). */
@@ -224,11 +232,7 @@ const contactOf = (values: ProjectValues) => ({
 });
 
 /** `leads` only for owner and planner, who may assign them. */
-export async function createProject(
-  orgId: string,
-  values: ProjectValues,
-  assignLeads: boolean,
-): Promise<string> {
+export async function createProject(orgId: string, values: ProjectValues, assignLeads: boolean): Promise<string> {
   const { data, error } = await client().rpc("create_project", {
     target_org: orgId,
     project_name: values.name,
@@ -255,9 +259,7 @@ export interface DuplicateSource {
   shiftDays: string[];
 }
 
-export async function fetchDuplicateSource(
-  id: string,
-): Promise<DuplicateSource | null> {
+export async function fetchDuplicateSource(id: string): Promise<DuplicateSource | null> {
   const { data, error } = await client().rpc("project_duplicate_source", {
     p_project: id,
   });
@@ -276,14 +278,9 @@ export async function fetchDuplicateSource(
 }
 
 /** The days with shifts that fall outside the new period once everything shifts to the new first day (E3 10). */
-export function daysOutside(
-  source: DuplicateSource,
-  startsOn: string,
-  endsOn: string,
-): number {
+export function daysOutside(source: DuplicateSource, startsOn: string, endsOn: string): number {
   if (!startsOn || !endsOn || endsOn < startsOn) return 0;
-  const day = (iso: string) =>
-    Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
+  const day = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
   const shift = day(startsOn) - day(source.startsOn);
   const from = day(startsOn);
   const to = day(endsOn);
@@ -321,15 +318,9 @@ export async function duplicateProject(
 }
 
 export type UpdateOutcome =
-  | { outcome: "ok" }
-  | { outcome: "outside_period"; names: string[] }
-  | { outcome: "not_allowed" | "not_found" | "archived" | "invalid" };
+  { outcome: "ok" } | { outcome: "outside_period"; names: string[] } | { outcome: "not_allowed" | "not_found" | "archived" | "invalid" };
 
-export async function updateProject(
-  id: string,
-  values: ProjectValues,
-  assignLeads: boolean,
-): Promise<UpdateOutcome> {
+export async function updateProject(id: string, values: ProjectValues, assignLeads: boolean): Promise<UpdateOutcome> {
   const { data, error } = await client().rpc("update_project", {
     p_project: id,
     p_name: values.name,
@@ -345,20 +336,15 @@ export async function updateProject(
   });
   if (error) throw error;
   const row = (data ?? [])[0];
-  if (row?.outcome === "outside_period")
-    return { outcome: "outside_period", names: row.names ?? [] };
+  if (row?.outcome === "outside_period") return { outcome: "outside_period", names: row.names ?? [] };
   if (row?.outcome === "ok") return { outcome: "ok" };
   return {
-    outcome: (row?.outcome ?? "invalid") as
-      "not_allowed" | "not_found" | "archived" | "invalid",
+    outcome: (row?.outcome ?? "invalid") as "not_allowed" | "not_found" | "archived" | "invalid",
   };
 }
 
 /** Owner and planner only. Back to an option is refused once the planning is confirmed (planned). */
-export async function setClientConfirmed(
-  id: string,
-  confirmed: boolean,
-): Promise<boolean> {
+export async function setClientConfirmed(id: string, confirmed: boolean): Promise<boolean> {
   const { data, error } = await client().rpc("set_project_client_confirmed", {
     p_project: id,
     p_confirmed: confirmed,
@@ -369,10 +355,7 @@ export async function setClientConfirmed(
 
 export type ArchiveOutcome = "ok" | "busy" | "not_allowed" | "not_found";
 
-export async function setArchived(
-  id: string,
-  archived: boolean,
-): Promise<ArchiveOutcome> {
+export async function setArchived(id: string, archived: boolean): Promise<ArchiveOutcome> {
   const { data, error } = await client().rpc("set_project_archived", {
     p_project: id,
     p_archived: archived,
@@ -384,78 +367,68 @@ export async function setArchived(
 export type ProjectTab = "current" | "past" | "archive";
 
 /** Which list a project is in: the archive, or by its last day against today. */
-export function projectTab(
-  project: Pick<Project, "archivedAt" | "endsOn">,
-  today: string,
-): ProjectTab {
+export function projectTab(project: Pick<Project, "archivedAt" | "endsOn">, today: string): ProjectTab {
   if (project.archivedAt) return "archive";
   return project.endsOn < today ? "past" : "current";
 }
 
-/** A month as 2027-06: the project runs in it on at least one day. */
-export const inMonth = (
-  project: Pick<Project, "startsOn" | "endsOn">,
-  month: string,
-) =>
-  project.startsOn.slice(0, 7) <= month && project.endsOn.slice(0, 7) >= month;
+export type PeriodFilter = "month" | "quarter";
 
-/** The months the projects of a list run in, in order. */
-export function projectMonths(
-  projects: Array<Pick<Project, "startsOn" | "endsOn">>,
-): string[] {
-  const months = new Set<string>();
-  for (const p of projects) {
-    let [y, m] = p.startsOn.slice(0, 7).split("-").map(Number) as [
-      number,
-      number,
-    ];
-    const end = p.endsOn.slice(0, 7);
-    for (let guard = 0; guard < 60; guard++) {
-      const month = `${y}-${String(m).padStart(2, "0")}`;
-      if (month > end) break;
-      months.add(month);
-      m += 1;
-      if (m > 12) {
-        m = 1;
-        y += 1;
-      }
-    }
-  }
-  return [...months].sort();
+/** The last day of a period: the end of this month, or of the third month counting this one. */
+function periodEnd(period: PeriodFilter, today: string): string {
+  const [y, m] = today.split("-").map(Number) as [number, number];
+  const months = period === "month" ? 1 : 3;
+  const end = new Date(Date.UTC(y, m - 1 + months, 0));
+  return end.toISOString().slice(0, 10);
 }
 
 export interface ProjectFilter {
   tab: ProjectTab;
   search: string;
-  month: string | null;
+  /** Deze maand, or Komende 3 maanden: the project has a day between the first of this month and the end of that. */
+  period: PeriodFilter | null;
+  stand: Stand | null;
 }
 
 /** The list of a tab. Lopend en komend: the next first. Geweest and Archief: the latest first (ARCHITECTUUR 3.62). */
-export function filterProjects(
-  projects: Project[],
-  filter: ProjectFilter,
-  today: string,
-): Project[] {
+export function filterProjects(projects: Project[], filter: ProjectFilter, today: string): Project[] {
   const query = filter.search.trim().toLowerCase();
+  const end = filter.period ? periodEnd(filter.period, today) : null;
   const list = projects.filter(
     (p) =>
       projectTab(p, today) === filter.tab &&
-      (filter.month === null || inMonth(p, filter.month)) &&
-      (query === "" ||
-        p.name.toLowerCase().includes(query) ||
-        (p.reference ?? "").toLowerCase().includes(query)),
+      (end === null || (p.startsOn <= end && p.endsOn >= `${today.slice(0, 7)}-01`)) &&
+      (filter.stand === null || projectStand(p.clientConfirmedAt, p.planningConfirmedAt) === filter.stand) &&
+      (query === "" || [p.name, p.reference, p.locationName, p.city].some((v) => (v ?? "").toLowerCase().includes(query))),
   );
-  return list.sort((a, b) =>
-    filter.tab === "current"
-      ? a.startsOn.localeCompare(b.startsOn)
-      : b.startsOn.localeCompare(a.startsOn),
-  );
+  return list.sort((a, b) => (filter.tab === "current" ? a.startsOn.localeCompare(b.startsOn) : b.startsOn.localeCompare(a.startsOn)));
+}
+
+/** How many projects each tab has, for the counts after the names. */
+export function tabCounts(projects: Project[], today: string): Record<ProjectTab, number> {
+  const counts = { current: 0, past: 0, archive: 0 };
+  for (const p of projects) counts[projectTab(p, today)] += 1;
+  return counts;
+}
+
+export type ProjectWait = { kind: "choose" | "dossiers" | "open"; count: number } | { kind: "confirm" };
+
+/**
+ * The one thing that waits on you for a project (E2 3): names to choose and the planning to confirm in Inplannen,
+ * dossiers in Dossiers, open places in Uitvragen, in that order. Only for what still runs: Geweest and Archief have none.
+ */
+export function projectWait(project: Project, dossiersWaiting: number, today: string): ProjectWait | null {
+  if (projectTab(project, today) !== "current") return null;
+  const places = project.places;
+  if (places && places.toChoose > 0) return { kind: "choose", count: places.toChoose };
+  if (places?.canConfirm) return { kind: "confirm" };
+  if (dossiersWaiting > 0) return { kind: "dossiers", count: dossiersWaiting };
+  const open = places?.openAhead ?? 0;
+  return open > 0 ? { kind: "open", count: open } : null;
 }
 
 /** Exporteer alle dossiers (E4 3, step 2.16): one pdf with a bundle per locked dossier, as a link of five minutes. */
-export function exportProject(
-  projectId: string,
-): Promise<FunctionResult<{ url: string; fileName: string }>> {
+export function exportProject(projectId: string): Promise<FunctionResult<{ url: string; fileName: string }>> {
   return callWithSession("export-dossier", { projectId });
 }
 

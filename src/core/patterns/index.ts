@@ -49,7 +49,7 @@ export {
   personStepColumns,
 } from "./status/PersonStepRow";
 export type { PersonStepRowProps } from "./status/PersonStepRow";
-export { ProjectStand, projectStand } from "./status/ProjectStand";
+export { ProjectStand, projectStand, type Stand } from "./status/ProjectStand";
 export { StatusChip, statusChipKey } from "./status/StatusChip";
 export type { ProcessState, StatusChipProps } from "./status/StatusChip";
 export { TermsSummary } from "./terms/TermsSummary";

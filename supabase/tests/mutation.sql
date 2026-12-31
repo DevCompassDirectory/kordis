@@ -766,7 +766,11 @@ declare
     ['set_project_client_confirmed(uuid, boolean)', 'if not is_project_admin(p_project) then', 'if false then'],
     ['set_project_client_confirmed(uuid, boolean)', 'and p.planning_confirmed_at is not null', 'and false'],
     ['confirm_planning(uuid, uuid)', 'if p.client_confirmed_at is null then', 'if false then'],
-    ['project_places(uuid)', 'and a.confirmed_at is not null', 'and a.confirmed_at is null']];
+    ['project_places(uuid)', 'count(*) filter (where x.confirmed_at is not null) as firm', 'count(*) filter (where x.confirmed_at is null) as firm'],
+    ['project_places(uuid)', 'where has_org_role(p_org, array[''owner'', ''planner'']::org_role[])', 'where false'],
+    ['project_places(uuid)', 'planning_confirmable(p.id, t.needed_ahead, t.placed_ahead)', 'planning_confirmable(p.id, t.total, t.filled)'],
+    ['project_places(uuid)', 'coalesce(t.needed_ahead - t.placed_ahead, 0)', 'coalesce(t.total - t.filled, 0)'],
+    ['planning_confirmable(uuid, bigint, bigint)', 'p.client_confirmed_at is not null', 'true']];
   i integer;
   src text;
 begin

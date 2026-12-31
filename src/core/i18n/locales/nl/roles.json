@@ -28,5 +28,6 @@
   "pick.submit.count_one": "{count} rol toevoegen",
   "pick.submit.count_other": "{count} rollen toevoegen",
   "pick.done_one": "{roles} staat bij Rollen. Zet hem met + Rol op een shift.",
-  "pick.done_other": "{roles} staan bij Rollen. Zet ze met + Rol op een shift."
+  "pick.done_other": "{roles} staan bij Rollen. Zet ze met + Rol op een shift.",
+  "row.delete": "Verwijderen"
 }

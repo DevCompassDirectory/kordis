@@ -3,6 +3,7 @@
 // days at once. Changes go through save-shift and copy-shifts; another day or time, and a shift or a day that
 // drops, go first through the window with whom it touches (O.47b, 3.185). Archived or without a subscription: everything readable, nothing changeable. A shift has no price (J1 8).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Plus } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
@@ -16,7 +17,7 @@ import { AddDayDialog } from "~/modules/projects/components/change/AddDayDialog"
 import { ChangeWindow, type ChangeWindowProps } from "~/modules/projects/components/change/ChangeWindow";
 import { MoveDayDialog } from "~/modules/projects/components/change/MoveDialogs";
 import { CopyShiftsDialog } from "~/modules/projects/components/days/CopyShiftsDialog";
-import { DayRow } from "~/modules/projects/components/days/DayRow";
+import { DayRow, EmptyDaysRow } from "~/modules/projects/components/days/DayRow";
 import { ShiftForm, type ShiftFormProps } from "~/modules/projects/components/days/ShiftForm";
 import { ShiftRoleDialog } from "~/modules/projects/components/days/ShiftRoleDialog";
 import { longDay, shortDay, useShiftTimes, useTimes } from "~/modules/projects/components/days/shiftText";
@@ -40,6 +41,17 @@ import { useProjectRoles } from "~/modules/projects/useRoles";
 
 /** Up to this many days a project shows its days with shifts open. */
 const openDaysMax = 5;
+
+/** The days in order, with days without shifts that follow each other taken together as one run. */
+export function dayRuns(days: string[], empty: (day: string) => boolean): string[][] {
+  const runs: string[][] = [];
+  for (const day of days) {
+    const last = runs.at(-1);
+    if (last && empty(day) && empty(last[0]!)) last.push(day);
+    else runs.push([day]);
+  }
+  return runs;
+}
 
 function problemOf(error: FunctionError): TextKey {
   if (error.code === "rate_limited") return "common.error.tooMany";
@@ -223,11 +235,11 @@ export default function ProjectDaysTab() {
       action={
         canEdit ? (
           <div className="flex flex-wrap justify-end gap-2">
-            <Button size="sm" onClick={() => setAddingDay(true)}>
+            <Button size="sm" icon={<Plus aria-hidden="true" className="size-3.5" />} onClick={() => setAddingDay(true)}>
               {text("days.day.add")}
             </Button>
             {canAdd && (
-              <Button size="sm" onClick={() => setForm({ shift: null })}>
+              <Button size="sm" icon={<Plus aria-hidden="true" className="size-3.5" />} onClick={() => setForm({ shift: null })}>
                 {text("days.shift.add")}
               </Button>
             )}
@@ -256,7 +268,12 @@ export default function ProjectDaysTab() {
           </div>
         )}
         <Accordion bare>
-          {days.map((day) => {
+          {dayRuns(days, (day) => shiftsOn(day).length === 0).map((run) => {
+            if (run.length > 1)
+              return (
+                <EmptyDaysRow key={run[0]} days={run} canEdit={canEdit} onAdd={canAdd ? (day) => setForm({ shift: null, day }) : undefined} onDrop={dropDay} />
+              );
+            const day = run[0]!;
             const shifts = shiftsOn(day);
             return (
               <DayRow

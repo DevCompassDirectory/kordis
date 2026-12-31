@@ -22,6 +22,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `projectDocs.card.tip` | Een zzp'er krijgt deze documenten als hij de klus accepteert: allemaal, of alleen die van zijn rol. Je eigen medewerkers en de mensen van een leverancier krijgen ze nog niet via Kordis. Wie er tekende, zie je in Dossiers. |
 | `projectDocs.card.sign` | tekenen · {signed} van {total} getekend |
 | `projectDocs.card.read` | lezen |
+| `projectDocs.card.pdf` | PDF |
 | `projectDocs.row.count` | {signed} van {total} getekend |
 | `projectDocs.row.info` | Ter informatie |
 | `projectDocs.person.waiting` | Wacht |

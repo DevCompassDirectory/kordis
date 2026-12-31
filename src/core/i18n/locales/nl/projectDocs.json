@@ -44,5 +44,6 @@
   "form.who": "Voor wie",
   "form.who.all": "Iedereen op het project",
   "form.who.role": "Alleen {role}",
-  "row.role": "alleen {role}"
+  "row.role": "alleen {role}",
+  "card.pdf": "PDF"
 }

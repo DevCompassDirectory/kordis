@@ -11672,6 +11672,7 @@ select test.as('UP');
 select test.s126('n895b');
 select set_project_client_confirmed(test.id('pr126'), true);
 select test.s126('n895c');
+select test.keep('n901', (select to_jsonb(r) from project_places(test.id('UA')) r where r.project_id = test.id('pr126')));
 reset role;
 select test.ok('N895 een ja die bijna afloopt staat er met zijn dagen; staat hij erop, dan is de regel weg (0126)',
   test.k126('n895a') = array['choose', 'holdExpiring']
@@ -11715,14 +11716,27 @@ create function test.w127() returns jsonb language sql stable as $$
 set role authenticated;
 select test.as('UP');
 select test.keep('n898a', coalesce(test.w127(), 'null'::jsonb));
+select test.keep('n899a', (select to_jsonb(r) from project_places(test.id('UA')) r where r.project_id = test.id('pr127')));
 reset role;
 update shifts set starts_at = starts_at + interval '1 hour', ends_at = ends_at + interval '1 hour' where id = test.id('sh127');
 set role authenticated;
 select test.as('UP');
 select test.keep('n898b', coalesce(test.w127(), 'null'::jsonb));
+select test.keep('n899b', (select to_jsonb(r) from project_places(test.id('UA')) r where r.project_id = test.id('pr127')));
 reset role;
 select test.ok('N898 wie opnieuw is gevraagd na een verschoven shift, wacht weer op antwoord (0127)',
   test.got('n898a') = 'null'::jsonb and (test.got('n898b') ->> 'waiting')::int = 1 and (test.got('n898b') ->> 'people')::int = 1);
+
+select test.ok('N899 een rij van Projecten: plekken, shifts en dagen, wie je kunt kiezen, en na het verschuiven niemand meer (0128)',
+  (test.got('n899a') ->> 'total')::int = 2 and (test.got('n899a') ->> 'filled')::int = 0
+  and (test.got('n899a') ->> 'shifts')::int = 1 and (test.got('n899a') ->> 'days')::int = 1
+  and (test.got('n899a') ->> 'to_choose')::int = 1 and not (test.got('n899a') ->> 'can_confirm')::boolean
+  and (test.got('n899b') ->> 'to_choose')::int = 0);
+select test.ok('N901 Projecten kan de planning laten bevestigen, en een lege plek van gisteren telt niet als open (0128)',
+  (test.got('n901') ->> 'can_confirm')::boolean and (test.got('n901') ->> 'open_ahead')::int = 0
+  and (test.got('n901') ->> 'total')::int > (test.got('n901') ->> 'filled')::int);
+select test.ok('N900 de oude functies van het Startpunt zijn weg (0128)',
+  to_regprocedure('start_items(uuid, text)') is null and to_regprocedure('start_figures(uuid)') is null);
 
 -- O.49b (0121): what a row in Wie vraag je needs: the agreement with its price, whether he is booked, the size of a crew.
 insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_unit)

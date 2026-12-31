@@ -185,7 +185,7 @@ export async function fetchWorkerProposals(
 export function respondToTimes(
   proposalId: string,
   accept: boolean,
-): Promise<FunctionResult<{ mailed: number }>> {
+): Promise<FunctionResult<Record<string, never>>> {
   return callWithSession("answer-shifts", {
     action: "respond",
     proposalId,
@@ -202,7 +202,7 @@ export function counterTimes(
     starts: string;
     ends: string;
   }>,
-): Promise<FunctionResult<{ mailed: number }>> {
+): Promise<FunctionResult<Record<string, never>>> {
   return callWithSession("answer-shifts", {
     action: "counter",
     proposalId,
@@ -212,7 +212,7 @@ export function counterTimes(
 
 export function keepAssignment(
   assignmentId: string,
-): Promise<FunctionResult<{ mailed: number }>> {
+): Promise<FunctionResult<Record<string, never>>> {
   return callWithSession("answer-shifts", { action: "keep", assignmentId });
 }
 
@@ -327,33 +327,33 @@ export function filterCandidates<
 export function planMember(
   memberId: string,
   slots: Slot[],
-): Promise<FunctionResult<{ planned: number; mailed: number }>> {
+): Promise<FunctionResult<{ planned: number }>> {
   return callWithSession("plan-member", { memberId, slots });
 }
 
 export function addBookingShifts(
   bookingId: string,
   slots: Slot[],
-): Promise<FunctionResult<{ added: number; mailed: number }>> {
+): Promise<FunctionResult<{ added: number }>> {
   return callWithSession("add-booking-shifts", { bookingId, slots });
 }
 
 export function clearAssignment(
   assignmentId: string,
-): Promise<FunctionResult<{ mailed: number }>> {
+): Promise<FunctionResult<Record<string, never>>> {
   return callWithSession("clear-assignment", { assignmentId });
 }
 
 export function setAssignmentRole(
   assignmentId: string,
   roleId: string,
-): Promise<FunctionResult<{ mailed: number }>> {
+): Promise<FunctionResult<Record<string, never>>> {
   return callWithSession("set-assignment-role", { assignmentId, roleId });
 }
 
 export function confirmPlanning(
   projectId: string,
-): Promise<FunctionResult<{ mailed: number; waitingDossier?: number }>> {
+): Promise<FunctionResult<{ waitingDossier?: number }>> {
   return callWithSession("confirm-planning", { projectId });
 }
 

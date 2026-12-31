@@ -63,6 +63,22 @@ describe("save-shift", () => {
     expect(marked).toEqual([row.notification_id]);
   });
 
+  it("answers as soon as the change stands, and the mails go after it", async () => {
+    const handle = makeSave(async () => ({ code: "ok", shiftId: SHIFT, notificationIds: [row.notification_id] }) satisfies PlanningResult);
+    const { deps, mails } = setup();
+    const later: Promise<unknown>[] = [];
+    deps.waitUntil = (promise) => void later.push(promise);
+    let release = () => {};
+    const held = new Promise<void>((resolve) => (release = resolve));
+    deps.mailRows = async (ids) => (await held, ids.length ? [row] : []);
+    const res = await (await handle(post(shift), deps)).json();
+    expect(res).toEqual({ ok: true, data: { shiftId: SHIFT } });
+    expect(mails).toHaveLength(0);
+    release();
+    await Promise.all(later);
+    expect(mails.map((m) => m.kind)).toEqual(["shift.changedStaff"]);
+  });
+
   it("refuses a shift whose end is its start, and a count of nothing", async () => {
     const handle = makeSave(async () => ({ code: "ok" }));
     const { deps } = setup();

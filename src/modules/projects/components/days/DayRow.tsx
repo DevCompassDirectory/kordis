@@ -1,6 +1,9 @@
 // One day of the project (J1 3) as a row that folds open: how many shifts and who stands, and open the shifts with their
-// numbers. A day without shifts stays in the list, closed. A shift has no price (J1 8).
+// numbers. A day without shifts stays in the list, closed; days without shifts that follow each other are one row,
+// EmptyDaysRow, so opbouw on the 15th and afbouw on the 22nd do not have six empty rows between them (Pascal, 31-12).
+// A shift has no price (J1 8).
 import { Plus } from "lucide-react";
+import { formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { addCounts } from "~/core/status/slot";
 import { AccordionItem, cx, focusRing } from "~/core/ui";
@@ -93,6 +96,72 @@ export function DayRow({ day, shifts, open, onToggle, lit, onAdd, onCopy, onMove
         )}
         {!row.canEdit && shifts.length === 0 && <p className="m-0 text-[13px] leading-5 text-text-muted">{text("days.day.noWork")}</p>}
       </div>
+    </AccordionItem>
+  );
+}
+
+/**
+ * Two or more days in a row without shifts. Open, every day stands as a line with Shift op deze dag and Dag laten
+ * vervallen; a shift on one of them makes that day its own DayRow again.
+ */
+export function EmptyDaysRow({
+  days,
+  canEdit,
+  onAdd,
+  onDrop,
+}: {
+  days: string[];
+  canEdit: boolean;
+  onAdd?: (day: string) => void;
+  onDrop: (day: string) => void;
+}) {
+  const text = useText();
+  const first = days[0]!;
+  const last = days.at(-1)!;
+  const start = formatShortDay(first);
+  const from = first.slice(0, 7) === last.slice(0, 7) ? start.split(" ").slice(0, 2).join(" ") : start;
+  return (
+    <AccordionItem
+      title={<span data-empty-days={`${first}|${last}`}>{text("common.periodShort", { from, to: formatShortDay(last) })}</span>}
+      meta={text("days.empty.meta", { count: days.length })}
+      flush
+    >
+      <ul className="m-0 flex list-none flex-col p-0 px-3.5 pt-1 pb-4 sm:px-6">
+        {days.map((day) => (
+          <li
+            key={day}
+            data-day={day}
+            className="flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b border-border-faint py-2.5 last:border-b-0"
+          >
+            <span className="text-[13.5px] leading-5">{longDay(day)}</span>
+            {canEdit ? (
+              <span className="flex flex-wrap gap-x-5 gap-y-1">
+                {onAdd && (
+                  <button
+                    type="button"
+                    onClick={() => onAdd(day)}
+                    aria-label={text("days.shift.addDay.label", { day: longDay(day) })}
+                    className={cx(way, "text-interactive hover:text-interactive-hover", focusRing)}
+                  >
+                    <Plus aria-hidden="true" className="size-3.5" />
+                    {text("days.shift.addDay")}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => onDrop(day)}
+                  aria-label={text("days.day.drop.label", { day: longDay(day) })}
+                  className={cx(way, "text-text-secondary hover:text-text-primary", focusRing)}
+                >
+                  {text("days.day.drop")}
+                </button>
+              </span>
+            ) : (
+              <span className="text-[13px] leading-5 text-text-muted">{text("days.day.noWork")}</span>
+            )}
+          </li>
+        ))}
+      </ul>
     </AccordionItem>
   );
 }
