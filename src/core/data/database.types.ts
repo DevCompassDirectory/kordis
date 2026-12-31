@@ -2750,6 +2750,7 @@ export type Database = {
           kind: string
           org_id: string
           project_id: string | null
+          project_role_id: string | null
           requires_all_signatures: boolean
           signed_file_path: string | null
           standing_agreement_id: string | null
@@ -2775,6 +2776,7 @@ export type Database = {
           kind: string
           org_id: string
           project_id?: string | null
+          project_role_id?: string | null
           requires_all_signatures?: boolean
           signed_file_path?: string | null
           standing_agreement_id?: string | null
@@ -2799,6 +2801,7 @@ export type Database = {
           kind?: string
           org_id?: string
           project_id?: string | null
+          project_role_id?: string | null
           requires_all_signatures?: boolean
           signed_file_path?: string | null
           standing_agreement_id?: string | null
@@ -2843,6 +2846,13 @@ export type Database = {
             columns: ["project_id"]
             isOneToOne: false
             referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "documents_project_role_id_fkey"
+            columns: ["project_role_id"]
+            isOneToOne: false
+            referencedRelation: "project_roles"
             referencedColumns: ["id"]
           },
           {
@@ -6918,6 +6928,7 @@ export type Database = {
           p_file_hash: string
           p_file_path: string
           p_project: string
+          p_role?: string
           p_sign: boolean
           p_title: string
         }
@@ -6934,6 +6945,15 @@ export type Database = {
           target_role: string
         }
         Returns: string
+      }
+      add_project_roles: {
+        Args: {
+          p_examples: string[]
+          p_org: string
+          p_own: string[]
+          p_project: string
+        }
+        Returns: number
       }
       add_role_requirement: {
         Args: { p_custom_name?: string; p_role: string; p_type: string }
@@ -7602,6 +7622,10 @@ export type Database = {
         Returns: boolean
       }
       can_read_review_answers: { Args: { p_review: string }; Returns: boolean }
+      can_read_signature_requests: {
+        Args: { p_document: string }
+        Returns: boolean
+      }
       can_read_terms: { Args: { target_terms: string }; Returns: boolean }
       can_see_contact: { Args: { target_profile: string }; Returns: boolean }
       can_see_phone: { Args: { target_profile: string }; Returns: boolean }
@@ -8895,6 +8919,7 @@ export type Database = {
       }
       job_abroad: { Args: { p_booking: string }; Returns: Json }
       job_detail: { Args: { p_booking: string }; Returns: Json }
+      job_documents: { Args: { p_booking: string }; Returns: Json }
       job_hiring_people: {
         Args: {
           b: Omit<
@@ -9626,6 +9651,20 @@ export type Database = {
           viewer: string
         }[]
       }
+      project_document_reaches: {
+        Args: {
+          d: Omit<
+            Database["public"]["Tables"]["documents"]["Row"],
+            Database["public"]["Tables"]["documents"]["ComputedFields"]
+          >
+          p_profile: string
+        }
+        Returns: boolean
+      }
+      project_document_reaches_me: {
+        Args: { p_document: string }
+        Returns: boolean
+      }
       project_documents: { Args: { p_project: string }; Returns: Json }
       project_duplicate_source: { Args: { p_project: string }; Returns: Json }
       project_history: {
@@ -9685,6 +9724,16 @@ export type Database = {
       project_role_certificates_json: {
         Args: { p_role: string }
         Returns: Json
+      }
+      project_role_choices: {
+        Args: { p_org: string; p_project: string }
+        Returns: {
+          answered: number
+          certificates: Json
+          id: string
+          last_project: string
+          name: string
+        }[]
       }
       project_role_detail: {
         Args: { p_role: string }

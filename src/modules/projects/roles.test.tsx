@@ -151,6 +151,7 @@ function open(
           is_active: true,
           example_role_certificates: [],
         },
+        { key: "rigger", name: { nl: "Rigger" }, sort_order: 2, is_active: true, example_role_certificates: [] },
       ],
     },
     rpc: {
@@ -162,16 +163,16 @@ function open(
         question("q1", 1),
         question("q2", 2, { review_at_completion: true }),
       ],
-      work_roles_overview: [
+      project_role_choices: [
         {
           id: "w1",
           name: "Ploegleider",
-          example_key: null,
-          certificates: [],
-          used_on: 2,
-          has_answers: true,
+          certificates: [{ type_key: "vca_basic", custom_name: null }],
+          answered: 11,
+          last_project: "Lowlands Opbouw",
         },
       ],
+      add_project_roles: 2,
       create_project_role: "r9",
       save_project_role: "ok",
       remove_project_role: "ok",
@@ -225,105 +226,64 @@ describe("E4.6 Rollen", () => {
     expect(document.body.textContent).not.toMatch(/€/);
   });
 
-  it("Rol toevoegen: a role used before is taken over without a form, with only the number asked", async () => {
+  it("Rol toevoegen: more roles at once, with what comes along; the button counts", async () => {
     const page = open("/projecten/p1/rollen");
-    await page.user.click(
-      await screen.findByRole("link", { name: "Rol toevoegen" }),
-    );
-    const own = await screen.findByRole("region", { name: "Onze rollen" });
-    expect(
-      within(own).getByText("Antwoorden gaan mee als voorstel"),
-    ).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Voorbeelden" })).toBeTruthy();
-    expect(screen.getByRole("region", { name: "Een nieuwe rol" })).toBeTruthy();
-    await page.user.click(within(own).getByRole("button", { name: "Kiezen" }));
-    expect(
-      await screen.findByRole("heading", { name: "Ploegleider" }),
-    ).toBeTruthy();
-    expect(screen.queryByLabelText("Naam")).toBeNull();
-    expect(document.querySelector("[data-certificate-picker]")).toBeNull();
-    expect(
-      screen.getByText("10-06-2099 tot en met 14-06-2099 · Nederland"),
-    ).toBeTruthy();
-    const number = screen.getByLabelText("Aantal mensen");
-    await page.user.clear(number);
-    await page.user.type(number, "3");
-    await page.user.click(
-      screen.getByRole("button", { name: "Rol toevoegen" }),
-    );
-    await waitFor(() =>
-      expect(page.router.state.location.pathname).toBe(
-        "/projecten/p1/rollen/r9",
-      ),
-    );
-    expect(
-      page.calls.find((c) => c.name === "create_project_role")?.args,
-    ).toMatchObject({
-      p_project: "p1",
-      p_org: "a",
-      p_source: "own",
-      p_ref: "w1",
-      p_headcount: 3,
-      p_starts: "2099-06-10",
-      p_ends: "2099-06-14",
-      p_country: "NL",
-    });
+    await page.user.click(await screen.findByRole("button", { name: "Rol toevoegen" }));
+    const dialog = screen.getByRole("dialog");
+    const own = await within(dialog).findByRole("checkbox", { name: /Ploegleider/ });
+    expect((own as HTMLInputElement).checked).toBe(false);
+    expect(within(dialog).getByText("Lowlands Opbouw · VCA Basis · 11 vragen beantwoord")).toBeTruthy();
+    expect((within(dialog).getByRole("button", { name: "Rollen toevoegen" }) as HTMLButtonElement).disabled).toBe(true);
+    // The examples are folded away: there are roles of its own. An example that stands on the project is left out.
+    expect(within(dialog).getByText("Voorbeelden van Kordis").closest("details")!.open).toBe(false);
+    expect(within(dialog).queryByRole("checkbox", { name: /^Rigger/, hidden: true })).toBeNull();
+    await page.user.click(own);
+    await page.user.click(within(dialog).getByText("Voorbeelden van Kordis"));
+    await page.user.click(within(dialog).getByRole("checkbox", { name: /Stagehand/ }));
+    await page.user.click(within(dialog).getByRole("button", { name: "2 rollen toevoegen" }));
+    expect(await screen.findByText("Ploegleider en Stagehand staan bij Rollen. Zet ze met + Rol op een shift.")).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(page.calls.find((c) => c.name === "add_project_roles")?.args).toEqual({ p_project: "p1", p_org: "a", p_own: ["w1"], p_examples: ["stagehand"] });
   });
 
-  it("taking over: the period and the country can change, within the project; another role goes back to the choice", async () => {
-    const page = open("/projecten/p1/rollen/nieuw?rol=w1");
-    await page.user.click(
-      await screen.findByRole("button", {
-        name: "Periode of werkland wijzigen",
-      }),
-    );
-    const to = screen.getByLabelText("Laatste dag");
-    // The fields stand on two equal columns, so their right edges line up (rule 12): the number and the
-    // country as wide as the first day, never over the whole card.
-    const days = screen.getByLabelText("Eerste dag").closest(".grid")!;
-    expect(days.className).toContain("sm:grid-cols-2");
-    expect(days.contains(to)).toBe(true);
-    expect(
-      screen.getByLabelText("Werkland").closest(".grid")?.className,
-    ).toContain("sm:grid-cols-2");
-    expect(
-      screen
-        .getByLabelText("Aantal mensen")
-        .closest('[class~="sm:w-[calc(50%-0.5rem)]"]'),
-    ).toBeTruthy();
-    await page.user.clear(to);
-    await page.user.type(to, "2099-06-20");
-    await page.user.click(
-      screen.getByRole("button", { name: "Rol toevoegen" }),
-    );
-    expect(
-      screen.getByText(
-        "De periode van de rol valt buiten die van het project.",
-      ),
-    ).toBeTruthy();
-    expect(page.calls.some((c) => c.name === "create_project_role")).toBe(
-      false,
-    );
-    await page.user.click(
-      screen.getByRole("button", { name: "Een andere rol kiezen" }),
-    );
-    expect(
-      await screen.findByRole("region", { name: "Onze rollen" }),
-    ).toBeTruthy();
+  it("Rol toevoegen opens from the address too, for a shift without roles left; closing clears it", async () => {
+    const page = open("/projecten/p1/rollen?rol=toevoegen");
+    await page.user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Annuleren" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(page.router.state.location.search).toBe("");
   });
 
-  it("without roles: what a role is, with the choice at once", async () => {
-    const page = open("/projecten/p1/rollen", {
-      rpc: { project_roles_overview: [] },
-    });
+  it("Rol toevoegen: searching finds an example too, and a choice stays when it is out of sight", async () => {
+    const page = open("/projecten/p1/rollen");
+    await page.user.click(await screen.findByRole("button", { name: "Rol toevoegen" }));
+    const dialog = screen.getByRole("dialog");
+    await page.user.click(await within(dialog).findByRole("checkbox", { name: /Ploegleider/ }));
+    await page.user.type(within(dialog).getByLabelText("Zoek een rol"), "stage");
+    expect(within(dialog).queryByRole("checkbox", { name: /Ploegleider/ })).toBeNull();
+    expect(within(dialog).getByText("Voorbeelden van Kordis").closest("details")!.open).toBe(true);
+    expect(within(dialog).getByRole("button", { name: "1 rol toevoegen" })).toBeTruthy();
+    await page.user.type(within(dialog).getByLabelText("Zoek een rol"), "xyz");
+    expect(within(dialog).getByText("Geen rol met die naam.")).toBeTruthy();
+  });
+
+  it("Rol toevoegen: when it fails the window stays, with the choice", async () => {
+    const page = open("/projecten/p1/rollen", { rpc: { add_project_roles: new Error("nee") } });
+    await page.user.click(await screen.findByRole("button", { name: "Rol toevoegen" }));
+    const own = await screen.findByRole("checkbox", { name: /Ploegleider/ });
+    await page.user.click(own);
+    await page.user.click(screen.getByRole("button", { name: "1 rol toevoegen" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect((own as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("without roles: what a role is, with the examples open and the way to a new one", async () => {
+    const page = open("/projecten/p1/rollen", { rpc: { project_roles_overview: [], project_role_choices: [] } });
     expect(await screen.findByText("Welke rollen heb je nodig?")).toBeTruthy();
-    await page.user.click(
-      await screen.findByRole("button", { name: "Nieuwe rol maken" }),
-    );
-    await waitFor(() =>
-      expect(page.router.state.location.search).toBe("?nieuw=1"),
-    );
+    await page.user.click(screen.getByRole("button", { name: "Rol toevoegen" }));
+    expect(await screen.findByRole("checkbox", { name: /Stagehand/ })).toBeTruthy();
+    await page.user.click(screen.getByRole("link", { name: "Een nieuwe rol maken" }));
     expect(await screen.findByLabelText("Naam")).toBeTruthy();
+    expect(page.router.state.location.pathname).toBe("/projecten/p1/rollen/nieuw");
   });
 
   it("a role with people invited is not removed, and says why", async () => {
@@ -353,7 +313,7 @@ describe("E4.6 Rollen", () => {
 
 describe("E11 Nieuwe rol", () => {
   it("asks a name and a period within the project; then saves with the requirements and opens the role", async () => {
-    const page = open("/projecten/p1/rollen/nieuw?nieuw=1");
+    const page = open("/projecten/p1/rollen/nieuw");
     await page.user.click(
       await screen.findByRole("button", { name: "Rol toevoegen" }),
     );

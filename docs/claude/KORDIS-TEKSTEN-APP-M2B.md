@@ -72,6 +72,13 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.dossier.read` | Lees het dossier |
 | `job.dossier.withdrawn` | Het dossier is ingetrokken op {date}. Reden: {reason} |
 | `job.documents.title` | Documenten |
+| `job.documents.read` | Om te lezen |
+| `job.documents.sign` | Wacht op je handtekening |
+| `job.documents.signed` | Door jou getekend |
+| `job.documents.declined` | Je tekent niet |
+| `job.documents.expired` | De termijn om te tekenen is voorbij |
+| `job.documents.open` | Openen |
+| `job.documents.toSign` | Tekenen |
 | `job.messages.title` | Berichten |
 | `job.messages.placeholder` | Bericht aan {orgName} |
 | `job.messages.send` | Bericht versturen |

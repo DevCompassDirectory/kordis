@@ -122,6 +122,20 @@ const abroad = {
   ],
 };
 
+const role = {
+  id: "r1",
+  name: "Rigger",
+  headcount: 2,
+  hired: 0,
+  starts_on: "2099-06-10",
+  ends_on: "2099-06-14",
+  country_code: "NL",
+  certificates: [],
+  answered: 0,
+  proposals: 0,
+  questions: 11,
+  has_invites: false,
+};
 const documents = [
   {
     id: "d1",
@@ -397,26 +411,37 @@ describe("E4.2 Documenten", () => {
     ).toHaveLength(1);
   });
 
-  it("in Opzet zonder documenten: waarvoor ze zijn, en de keuze staat op iedereen tekent", async () => {
-    const { user } = open("/projecten/p1/opzet", {
-      project_documents: [],
-    });
-    expect(await screen.findByText(/Voeg documenten toe die iedereen/)).toBeTruthy();
-    await user.click(
-      screen.getByRole("button", { name: "Document toevoegen" }),
-    );
+  it("in Opzet: de naam komt uit het bestand, lezen staat voor, en een document kan voor een rol zijn", async () => {
+    const { user } = open("/projecten/p1/opzet", { project_documents: [], project_roles_overview: [role] });
+    expect(await screen.findByText(/Voeg documenten toe die een zzp'er/)).toBeTruthy();
+    await user.click(await screen.findByRole("button", { name: "Document toevoegen" }));
     const dialog = await screen.findByRole("dialog");
-    expect(
-      within(dialog).getByRole("radio", {
-        name: /Iedereen op het project tekent/,
-      }),
-    ).toHaveProperty("checked", true);
-    await user.click(
-      within(dialog).getByRole("button", { name: "Document toevoegen" }),
-    );
-    expect(
-      within(dialog).getByText("Geef het document een naam."),
-    ).toBeTruthy();
+    expect(within(dialog).getByRole("radio", { name: /Alleen lezen/ })).toHaveProperty("checked", true);
+    expect(within(dialog).getByRole("radio", { name: "Iedereen op het project" })).toHaveProperty("checked", true);
+    const add = within(dialog).getByRole("button", { name: "Document toevoegen" });
+    await user.click(add);
+    expect(within(dialog).getByText("Geef het document een naam.")).toBeTruthy();
     expect(within(dialog).getByText("Kies een pdf.")).toBeTruthy();
+    const file = new File(["%PDF-1.4"], "Hijsplan hoofdpodium.pdf", { type: "application/pdf" });
+    await user.upload(dialog.querySelector('input[type="file"]') as HTMLInputElement, file);
+    expect(within(dialog).getByLabelText("Naam")).toHaveProperty("value", "Hijsplan hoofdpodium");
+    await user.click(within(dialog).getByRole("radio", { name: "Alleen Rigger" }));
+    const sent: Record<string, unknown>[] = [];
+    vi.stubGlobal(
+      "fetch",
+      vi.fn(async (_url: string, init: RequestInit) => {
+        sent.push(JSON.parse(String(init.body)));
+        return new Response(JSON.stringify({ ok: true, data: { documentId: "d9", requested: 0, mailed: 0 } }));
+      }),
+    );
+    await user.click(add);
+    await waitFor(() => expect(sent).toHaveLength(1));
+    expect(sent[0]).toMatchObject({ title: "Hijsplan hoofdpodium", sign: false, role: "r1" });
+    expect(await screen.findByText("Het document is toegevoegd.")).toBeTruthy();
+  });
+
+  it("in Opzet: de lijst zegt voor welke rol een document is", async () => {
+    open("/projecten/p1/opzet", { project_documents: [{ ...documents[0], roleName: "Rigger" }], project_roles_overview: [role] });
+    expect(await screen.findByText(/· alleen Rigger$/)).toBeTruthy();
   });
 });

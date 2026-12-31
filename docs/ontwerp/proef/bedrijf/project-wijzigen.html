@@ -13,7 +13,15 @@
   body.e .oshift{grid-template-columns:minmax(0,1fr) 150px 30px;grid-template-areas:none;align-items:center}
   body.e .oshift > *{grid-area:auto}
   body.e .oshift .sname .m{white-space:nowrap}
+  body.e .oshift .sroles{grid-column:1 / -1;display:flex;flex-direction:column;align-items:flex-start;gap:8px;border-top:1px solid var(--line-2);padding-top:10px}
+  body.e .oshift .srole .rn{min-width:150px}
+  body.e .dayadd{flex-wrap:wrap;row-gap:6px}
+  body.e .pickdays{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  body.e .pickdays label{display:flex;align-items:center;gap:7px;border:1px solid var(--line);border-radius:10px;padding:7px 11px;font-size:13.5px;cursor:pointer}
+  body.e .pickdays label.off{color:var(--ink-3);cursor:default}
+  body.e .needrow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 8px;font-size:14px}
   body.e .people{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line-2);padding-top:10px}
+  body.e .people:empty{display:none}
   body.e .people .pill{height:auto;white-space:normal}
   body.e .people .pill.wait{border:1px dashed var(--brand)}
   body.e dialog.pd{width:min(560px,92vw);max-height:88vh;overflow:auto}
@@ -38,7 +46,7 @@
   body.e .line{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;margin:0 0 8px}
   body.e .line s{color:var(--ink-3)}
   body.e .line .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
-  @media (max-width:700px){body.e .oshift{grid-template-columns:minmax(0,1fr) 30px}body.e .oshift .sfill{grid-column:1 / -1;grid-row:2}body.e dialog.pd .df{flex-wrap:wrap}body.e dialog.pd .df .left{order:3;margin:0 auto}}
+  @media (max-width:700px){body.e .oshift .srole{flex-wrap:wrap}body.e .oshift .srole .rn{min-width:0;flex:1 1 100%}body.e .oshift{grid-template-columns:minmax(0,1fr) 30px}body.e .oshift .sfill{grid-column:1 / -1;grid-row:2}body.e dialog.pd .df{flex-wrap:wrap}body.e dialog.pd .df .left{order:3;margin:0 auto}}
 </style>
 </head>
 <body class="e" data-party="bedrijf" data-page="project-opzet" data-title="Festival Zuid">
@@ -64,7 +72,7 @@
       </div>
       <div class="opzet">
         <div><section class="card">
-          <div class="ch"><h2>Dagen en shifts</h2><div class="r"><button class="btn sm" id="addday">+ Dag toevoegen</button></div></div>
+          <div class="ch"><h2>Dagen en shifts</h2><div class="r"><button class="btn sm" id="addday">+ Dag toevoegen</button><button class="btn sm" data-addshift="">+ Shift toevoegen</button></div></div>
           <div id="days"></div>
         </section></div>
         <div>
@@ -99,11 +107,15 @@
   const SIGNED = 'Sven de Vries';
 
   const z = (n) => ({ n, k: 'zzp' }), staff = (n) => ({ n, k: 'staff' }), crew = (n) => ({ n, k: 'crew' });
+  // The roles of the project, each with its usual number per shift.
+  const ROLES = { Podiumbouwer: 4, Heftruckchauffeur: 3 };
+  const needOf = (s) => Object.values(s.roles).reduce((n, c) => n + c, 0);
+  const stepper = (attr, n) => `<span class="stepper"><button type="button" ${attr} data-by="-1" aria-label="Een minder">−</button><input value="${n}" readonly aria-label="Aantal"><button type="button" ${attr} data-by="1" aria-label="Een meer">+</button></span>`;
   const start = () => ({ from: '2027-01-15', to: '2027-01-17', shifts: [
-    { id: 1, day: '2027-01-15', name: 'Opbouw', b: '07:30', e: '17:00', need: 4, on: [z('Sven de Vries'), z('Mark Jansen'), staff('Mila Jansen')], ask: [{ n: 'Lotte Licht', a: 'ja' }, { n: 'Fleur de Jong', a: 'nee' }] },
-    { id: 2, day: '2027-01-16', name: 'Opbouw', b: '08:00', e: '17:00', need: 4, on: [z('Sven de Vries'), crew('Dijkman Crew')], ask: [{ n: 'Lotte Licht', a: 'ja' }, { n: 'Bram Peters', a: 'open' }] },
-    { id: 3, day: '2027-01-17', name: 'Opbouw', b: '08:00', e: '17:00', need: 4, on: [z('Sven de Vries'), z('Mark Jansen'), staff('Mila Jansen')], ask: [{ n: 'Bram Peters', a: 'open' }] },
-    { id: 4, day: '2027-01-17', name: 'Afbouw', b: '18:00', e: '23:00', need: 3, on: [z('Noor van Dijk')], ask: [] },
+    { id: 1, day: '2027-01-15', name: 'Opbouw', b: '07:30', e: '17:00', roles: { Podiumbouwer: 4 }, on: [z('Sven de Vries'), z('Mark Jansen'), staff('Mila Jansen')], ask: [{ n: 'Lotte Licht', a: 'ja' }, { n: 'Fleur de Jong', a: 'nee' }] },
+    { id: 2, day: '2027-01-16', name: 'Opbouw', b: '08:00', e: '17:00', roles: { Podiumbouwer: 4 }, on: [z('Sven de Vries'), crew('Dijkman Crew')], ask: [{ n: 'Lotte Licht', a: 'ja' }, { n: 'Bram Peters', a: 'open' }] },
+    { id: 3, day: '2027-01-17', name: 'Opbouw', b: '08:00', e: '17:00', roles: { Podiumbouwer: 4 }, on: [z('Sven de Vries'), z('Mark Jansen'), staff('Mila Jansen')], ask: [{ n: 'Bram Peters', a: 'open' }] },
+    { id: 4, day: '2027-01-17', name: 'Afbouw', b: '18:00', e: '23:00', roles: { Heftruckchauffeur: 3 }, on: [z('Noor van Dijk')], ask: [] },
   ] });
   let P = start(), mails = [], shown = 0, openDays = new Set(['2027-01-15', '2027-01-16', '2027-01-17']);
   const when = (s) => `${short(s.day)}, ${s.b} tot ${s.e}`;
@@ -114,12 +126,12 @@
     const days = []; for (let d = P.from; d <= P.to; d = plus(d, 1)) days.push(d);
     $('#days').innerHTML = days.map((d) => {
       const list = P.shifts.filter((s) => s.day === d).sort((a, b) => a.b.localeCompare(b.b));
-      const on = list.reduce((n, s) => n + s.on.length, 0), need = list.reduce((n, s) => n + s.need, 0), wait = list.reduce((n, s) => n + s.on.filter((p) => p.wait).length, 0);
+      const on = list.reduce((n, s) => n + s.on.length, 0), need = list.reduce((n, s) => n + needOf(s), 0), wait = list.reduce((n, s) => n + s.on.filter((p) => p.wait).length, 0);
       return `<details class="day" data-day="${d}"${openDays.has(d) && list.length ? ' open' : ''}><summary><span class="chev">›</span><div><div class="t">${long(d)}</div><div class="m">${list.length ? `${plural(list.length, 'shift', 'shifts')} · ${on} van ${need} staan${wait ? ` · ${wait} wacht op akkoord` : ''}` : 'Geen werk op deze dag'}</div></div></summary><div class="dbody">` +
-        list.map((s) => `<div class="oshift"><div class="sname"><b>${s.name}</b><span class="m">${s.b} tot ${s.e}</span></div><div class="sfill"><div class="track"><i style="width:${Math.min(100, Math.round(s.on.length / s.need * 100))}%"></i></div><span class="pct">${s.on.length}/${s.need}</span></div><button class="iconbtn" data-edit="${s.id}" aria-label="${s.name} op ${long(d)} wijzigen">${PEN}</button><div class="people">` +
+        list.map((s) => `<div class="oshift"><div class="sname"><b>${s.name}</b><span class="m">${s.b} tot ${s.e}</span></div><div class="sfill"><div class="track"><i style="width:${Math.min(100, Math.round(s.on.length / needOf(s) * 100))}%"></i></div><span class="pct">${s.on.length}/${needOf(s)}</span></div><button class="iconbtn" data-edit="${s.id}" aria-label="${s.name} op ${long(d)} wijzigen">${PEN}</button><div class="sroles">${Object.entries(s.roles).map(([n, c]) => `<div class="srole"><span class="rn">${n}</span>${stepper(`data-count="${s.id}" data-role="${n}"`, c)}<span class="m">van de rol: ${ROLES[n]}</span></div>`).join('')}<button class="linkbtn" type="button" data-addrole="${s.id}">+ Rol</button></div><div class="people">` +
           s.on.map((p) => `<span class="pill ${p.wait ? 'p-lila wait' : 'p-grey'}">${p.n}${p.wait ? ' · Wacht op akkoord' : ''}</span>`).join('') +
           s.ask.map((p) => `<span class="pill p-lila">${p.n} · ${p.a === 'ja' ? 'zei ja' : p.a === 'nee' ? 'zei nee' : p.a === 'weer' ? 'opnieuw gevraagd' : 'gevraagd'}</span>`).join('') + '</div></div>').join('') +
-        `<div class="dayadd">${list.length ? `<button class="linkbtn" data-moveday="${d}">Dag verplaatsen</button>` : ''}<button class="linkbtn muted" data-dropday="${d}">Dag laten vervallen</button></div></div></details>`;
+        `<div class="dayadd"><button class="linkbtn" data-addshift="${d}">+ Shift op deze dag</button>${list.length ? `<button class="linkbtn muted" data-copyday="${d}">Kopiëren naar andere dagen</button>` : ''}${list.length ? `<button class="linkbtn muted" data-moveday="${d}">Dag verplaatsen</button>` : ''}<button class="linkbtn muted" data-dropday="${d}">Dag laten vervallen</button></div></div></details>`;
     }).join('');
     $$('details.day').forEach((el) => el.addEventListener('toggle', () => (el.open ? openDays.add(el.dataset.day) : openDays.delete(el.dataset.day))));
     drawMails();
@@ -249,11 +261,53 @@
     $('#go').onclick = () => { if ($('input[name=ad]:checked').value === 'to') P.to = plus(P.to, 1); else P.from = plus(P.from, -1); dlg.close(); draw(); proefSay('De dag staat erbij. Er gaat geen bericht uit.'); };
   }
 
+  const allDays = () => { const a = []; for (let d = P.from; d <= P.to; d = plus(d, 1)) a.push(d); return a; };
+  const stands = (d, x) => P.shifts.some((o) => o.day === d && o.name.toLowerCase() === x.name.toLowerCase() && o.b === x.b && o.e === x.e);
+  const put = (d, x) => { P.shifts.push({ id: Math.max(0, ...P.shifts.map((s) => s.id)) + 1, day: d, name: x.name, b: x.b, e: x.e, roles: { ...x.roles }, on: [], ask: [] }); openDays.add(d); };
+
+  function addShift(day) {
+    const roles = { ...ROLES, Heftruckchauffeur: 0 }, picked = new Set(day ? [day] : []);
+    frame('Shift toevoegen', `<label class="field"><span>Naam van de shift</span><input type="text" id="nm" placeholder="Bijvoorbeeld opbouw, show of afbouw"></label><div class="fgrid" style="margin-bottom:12px"><label class="field"><span>Begin</span><input type="time" id="nb" value="08:00"></label><label class="field"><span>Eind</span><input type="time" id="ne" value="17:00"></label></div><span class="lbl">Wie er nodig is</span><div id="needs"></div><span class="lbl" style="margin-top:12px">Op welke dagen</span><div class="pickdays" id="pd"></div><p class="m" id="nh"></p>`,
+      `${cancel}<button class="btn primary" type="button" id="go">Shift toevoegen</button>`);
+    const read = () => ({ name: $('#nm').value.trim(), b: $('#nb').value, e: $('#ne').value, roles: Object.fromEntries(Object.entries(roles).filter(([, c]) => c > 0)) });
+    const needs = () => { $('#needs').innerHTML = Object.entries(roles).map(([n, c]) => `<div class="needrow"><span>${n}</span>${stepper(`data-n="${n}"`, c)}</div>`).join(''); };
+    const days = () => { const x = read(); $('#pd').innerHTML = allDays().map((d) => { const off = x.name && stands(d, x); return `<label class="${off ? 'off' : ''}"><input type="checkbox" value="${d}"${off ? ' disabled' : picked.has(d) ? ' checked' : ''}>${short(d)}${off ? ' · staat er al' : ''}</label>`; }).join(''); };
+    const free = () => { const x = read(); return [...picked].filter((d) => !stands(d, x)); };
+    const hint = () => { const x = read(), n = free().length, why = !x.name ? 'Geef de shift een naam.' : !x.b || !x.e ? 'Vul een begin en een eind in.' : !Object.keys(x.roles).length ? 'Zet minstens een rol op 1 of meer.' : !n ? (picked.size ? 'Deze shift staat al op die dag. Kies een andere dag, naam of tijd.' : 'Kies minstens een dag.') : '';
+      $('#nh').textContent = why; $('#go').disabled = Boolean(why); $('#go').textContent = n > 1 ? `Shift toevoegen op ${n} dagen` : 'Shift toevoegen'; };
+    ['#nm', '#nb', '#ne'].forEach((q) => { $(q).oninput = () => { days(); hint(); }; });
+    $('#needs').onclick = (e) => { const b = e.target.closest('[data-n]'); if (!b) return; roles[b.dataset.n] = Math.max(0, roles[b.dataset.n] + +b.dataset.by); needs(); hint(); };
+    $('#pd').onchange = (e) => { e.target.checked ? picked.add(e.target.value) : picked.delete(e.target.value); hint(); };
+    needs(); days(); hint();
+    $('#go').onclick = () => { const x = read(), on = free(); x.name = x.name.replace(/</g, '&lt;'); on.forEach((d) => put(d, x)); dlg.close(); draw(); proefSay(on.length > 1 ? `De shift staat op ${on.length} dagen.` : 'De shift staat op die dag.'); };
+  }
+
+  function addRole(id) {
+    const s = P.shifts.find((x) => x.id === id), left = Object.keys(ROLES).filter((n) => !s.roles[n]);
+    if (!left.length) return proefSay('Alle rollen van het project staan al op deze shift. Een nieuwe rol maak je bij Rollen.');
+    frame('Rol op deze shift', left.map((n) => `<label class="opt"><input type="checkbox" value="${n}"${left.length === 1 ? ' checked' : ''}><span><b>${n}</b><br><span class="pdm">${ROLES[n]} per shift</span></span></label>`).join(''), `${cancel}<button class="btn primary" type="button" id="go">Toevoegen</button>`);
+    const on = () => $$('input:checked', dlg).map((i) => i.value), hint = () => { $('#go').disabled = !on().length; };
+    $$('input', dlg).forEach((i) => { i.onchange = hint; }); hint();
+    $('#go').onclick = () => { const names = on(); names.forEach((n) => { s.roles[n] = ROLES[n]; }); dlg.close(); draw(); proefSay(`${join(names)} staat op ${s.name}.`); };
+  }
+
+  function copyDay(d) {
+    const mine = P.shifts.filter((s) => s.day === d);
+    frame('Shifts kopiëren', `<p>De shifts van ${long(d)} komen erbij, met dezelfde tijden en aantallen. Mensen gaan niet mee.</p><span class="lbl">Naar welke dagen</span><div class="pickdays">${allDays().filter((x) => x !== d).map((x) => { const off = mine.every((s) => stands(x, s)); return `<label class="${off ? 'off' : ''}"><input type="checkbox" value="${x}"${off ? ' disabled' : ''}>${short(x)}${off ? ' · staat er al' : ''}</label>`; }).join('')}</div>`, `${cancel}<button class="btn primary" type="button" id="go">Kopiëren</button>`);
+    const to = () => $$('input:checked', dlg).map((i) => i.value), hint = () => { $('#go').disabled = !to().length; };
+    $$('input', dlg).forEach((i) => { i.onchange = hint; }); hint();
+    $('#go').onclick = () => { const on = to(); on.forEach((x) => mine.filter((s) => !stands(x, s)).forEach((s) => put(x, s))); dlg.close(); draw(); proefSay(`Gekopieerd naar ${join(on.map(short))}.`); };
+  }
+
   document.addEventListener('click', (e) => {
-    const t = e.target.closest('[data-try],[data-edit],[data-moveday],[data-dropday],[data-mail],[data-ans],[data-close],#addday'); if (!t) return;
+    const t = e.target.closest('[data-addshift],[data-addrole],[data-copyday],[data-count],[data-try],[data-edit],[data-moveday],[data-dropday],[data-mail],[data-ans],[data-close],#addday'); if (!t) return;
     const d = t.dataset;
     if (d.close !== undefined) return dlg.close();
     if (t.id === 'addday') return addDay();
+    if (d.addshift !== undefined) return addShift(d.addshift);
+    if (d.addrole) return addRole(+d.addrole);
+    if (d.copyday) return copyDay(d.copyday);
+    if (d.count) { const s = P.shifts.find((x) => x.id === +d.count); s.roles[d.role] = Math.max(1, s.roles[d.role] + +d.by); return draw(); }
     if (d.edit) return editShift(+d.edit);
     if (d.moveday) return moveDay(d.moveday);
     if (d.dropday) return dropDay(d.dropday);

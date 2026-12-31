@@ -1,11 +1,11 @@
 import { useState } from "react";
 import { formatMomentDate } from "~/core/i18n/format";
+import { openDocument } from "~/core/data/openDocument";
 import { useText } from "~/core/i18n/useText";
 import { StatusChip } from "~/core/patterns";
 import { Button, Card, ConfirmDialog, Dropdown, useToast } from "~/core/ui";
 import {
   type DossierDocument,
-  openDocument,
   withdrawConfirmation,
 } from "~/modules/dossiers/dossier";
 import { wholeDates } from "~/core/i18n/wholeDates";

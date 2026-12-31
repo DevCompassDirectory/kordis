@@ -1,7 +1,7 @@
 // request-signature: Document toevoegen (E4.2 4, DATABASE 7.1, ARCHITECTUUR 3.74). With a session; whoever
 // manages the people on the project. The browser put the pdf in the bucket documents under the company; this
 // function reads it back and computes the hash itself, so the hash that is signed is never the browser's.
-// Ter informatie it only adds the document. When everyone signs, a request per person who accepted the job,
+// To read it only adds the document. To sign, a request per person who accepted the job (with the role, when it is for one),
 // each with a link and a mail. Whoever accepts later gets his through respond-to-booking.
 import { z } from "zod";
 import { corsHeaders, type ErrorCode, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
@@ -29,7 +29,7 @@ export interface Deps {
   getUser: GetUser;
   hit: RateLimitHit;
   download: (path: string) => Promise<Uint8Array>;
-  add: (actor: string, projectId: string, title: string, path: string, hash: string, sign: boolean) => Promise<Added>;
+  add: (actor: string, projectId: string, title: string, path: string, hash: string, sign: boolean, role: string | null) => Promise<Added>;
   issue: (actor: string, requestId: string, tokenHash: string) => Promise<Issued>;
   send: SendMail;
   origins: string[];
@@ -42,6 +42,8 @@ const schema = z.object({
   title: z.string().trim().min(1).max(200),
   path: z.string().min(1).max(400),
   sign: z.boolean(),
+  // Only for who has this role on the project; without it, for everyone.
+  role: z.string().uuid().nullish(),
 });
 
 const refused: Record<string, ErrorCode> = { not_found: "not_found", conflict: "conflict", invalid_input: "invalid_input" };
@@ -75,9 +77,9 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   const parsed = schema.safeParse((await readObject(request)) ?? {});
   if (!parsed.success) {
     const field = parsed.error.issues[0]?.path[0];
-    return fail({ code: "invalid_input", field: field === "title" ? "name" : "file" }, headers);
+    return fail({ code: "invalid_input", field: field === "title" ? "name" : field === "role" ? "role" : "file" }, headers);
   }
-  const { projectId, title, path, sign } = parsed.data;
+  const { projectId, title, path, sign, role } = parsed.data;
 
   let bytes: Uint8Array;
   try {
@@ -89,7 +91,7 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
 
   let added: Added;
   try {
-    added = await deps.add(user.id, projectId, title, path, await sha256(bytes), sign);
+    added = await deps.add(user.id, projectId, title, path, await sha256(bytes), sign, role ?? null);
   } catch {
     return fail({ code: "unavailable" }, headers);
   }

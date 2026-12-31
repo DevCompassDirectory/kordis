@@ -217,18 +217,6 @@ export function exportDossier(dossierId: string): Promise<FunctionResult<{ url: 
   return callWithSession("export-dossier", { dossierId });
 }
 
-/** Opens a document of the dossier in a new tab, through a link that is valid for a minute. */
-export async function openDocument(path: string): Promise<void> {
-  const opened = window.open("", "_blank");
-  const { data, error } = await client().storage.from("documents").createSignedUrl(path, 60);
-  if (error || !data) {
-    opened?.close();
-    throw error ?? new Error("no link");
-  }
-  if (opened) opened.location.href = data.signedUrl;
-  else window.location.assign(data.signedUrl);
-}
-
 /** Afzien annuleert de klus (E8 4): through cancel-booking, with the rationale as the reason. */
 export function cancelBookingAfterDecision(bookingId: string, reason: string): Promise<FunctionResult<unknown>> {
   return callWithSession("cancel-booking", { bookingId, reason });

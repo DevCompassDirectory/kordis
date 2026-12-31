@@ -3144,3 +3144,16 @@ Besloten door Pascal op 31-12, aan de hand van `proef/bedrijf/project-wijzigen.h
 - **De periode volgt de dagen.** Een dag erbuiten rekt het project op, een lege eerste of laatste dag valt eraf, een lege dag in het midden blijft staan.
 - **Alles of niets** (`change_schedule`), en daarna een mail per persoon met alles wat er voor diegene verandert. Het bericht van de planner staat alleen in de mail, niet in de melding.
 - `remove-shift` bestaat niet meer in de app; `change-schedule` doet het. De functie blijft in het project staan tot OG Opruimen.
+
+### 3.186 Meer rollen tegelijk, en documenten voor een rol (31-12, O.47c, migratie 0125)
+
+Besloten door Pascal op 31-12, aan de hand van `proef/bedrijf/project-opzet.html`.
+
+- **Rol toevoegen is een venster op Opzet** (`AddRolesDialog`). Eerst de rollen die het bedrijf eerder gebruikte of in Onze rollen bewaart, met het laatste project, de certificaten en hoeveel vragen beantwoord zijn. Niets staat vooraf aan. Wat al op het project staat, staat er niet bij. De voorbeelden van Kordis staan eronder, dicht zodra er eigen rollen zijn. Alleen een nieuwe rol heeft nog een eigen pagina. `RolePickList` en `RoleTake` zijn weg.
+- **Alles of niets** (`add_project_roles`). De antwoorden gaan mee als voorstel, die loopt de planner daarna na.
+- **Een document is voor iedereen of voor een rol** (`documents.project_role_id`). Wie de rol later krijgt, krijgt het document ook. Wie de rol verliest, verliest het open verzoek; wat getekend is, blijft. Verdwijnt de rol van het project, dan gaan zijn documenten mee.
+- **Alleen lezen staat voor**, want tekenen vraagt iets van mensen. De naam komt uit het bestand zolang het veld leeg is. Alleen pdf, anders dan in de proef.
+- **Alleen voor ingehuurde zzp'ers.** Eigen medewerkers en de mensen van een leverancier krijgen de documenten nog niet via Kordis. De uitleg op de pagina zegt dat.
+- **De zzp'er ziet ze op zijn klus** (`job_documents`), zodra hij accepteert. Hiervoor kon alleen het bedrijf een document ter informatie openen.
+- **Een lek gedicht.** Wie een document van het project tekende, kon via de database de verzoeken van de anderen lezen: naam, mailadres en de reden van een weigering. Nu ziet een ondertekenaar alleen zijn eigen verzoek (`can_read_signature_requests`).
+- **Volgorde bij het live zetten:** migratie 0125, dan `request-signature`, dan pas de app. De oude functie negeert de rol en geeft het document aan iedereen.

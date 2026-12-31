@@ -28,6 +28,8 @@ export interface ProjectDocument {
   title: string;
   createdAt: string;
   requiresAll: boolean;
+  /** Only for who has this role; null is everyone on the project. */
+  roleName: string | null;
   withdrawnAt: string | null;
   filePath: string;
   signed: number;
@@ -51,6 +53,7 @@ export function documentsFrom(raw: unknown): ProjectDocument[] | null {
     title: String(d.title ?? ""),
     createdAt: String(d.createdAt),
     requiresAll: d.requiresAll === true,
+    roleName: str(d.roleName),
     withdrawnAt: str(d.withdrawnAt),
     filePath: String(d.filePath ?? ""),
     signed: Number(d.signed ?? 0),
@@ -90,6 +93,7 @@ export async function addProjectDocument(input: {
   title: string;
   file: File;
   sign: boolean;
+  roleId: string | null;
 }): Promise<
   FunctionResult<{ documentId: string; requested: number; mailed: number }>
 > {
@@ -110,6 +114,7 @@ export async function addProjectDocument(input: {
     title: input.title.trim(),
     path,
     sign: input.sign,
+    role: input.roleId,
   });
   if (!result.ok)
     await client()
@@ -129,18 +134,4 @@ export function withdrawDocument(
   documentId: string,
 ): Promise<FunctionResult<unknown>> {
   return callWithSession("withdraw-agreement", { documentId });
-}
-
-/** Opens the file in a new tab with a link that holds a minute. */
-export async function openDocument(path: string): Promise<void> {
-  const opened = window.open("", "_blank");
-  const { data, error } = await client()
-    .storage.from("documents")
-    .createSignedUrl(path, 60);
-  if (error || !data) {
-    opened?.close();
-    throw error ?? new Error("no link");
-  }
-  if (opened) opened.location.href = data.signedUrl;
-  else window.location.assign(data.signedUrl);
 }

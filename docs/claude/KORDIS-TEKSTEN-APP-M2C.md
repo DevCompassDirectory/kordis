@@ -18,8 +18,8 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | Sleutel | Tekst |
 |---|---|
 | `projectDocs.add` | Document toevoegen |
-| `projectDocs.card.title` | Documenten voor iedereen |
-| `projectDocs.card.tip` | Wie op dit project komt, krijgt deze documenten. Wie er tekende, zie je in Dossiers. |
+| `projectDocs.card.title` | Documenten |
+| `projectDocs.card.tip` | Een zzp'er krijgt deze documenten als hij de klus accepteert: allemaal, of alleen die van zijn rol. Je eigen medewerkers en de mensen van een leverancier krijgen ze nog niet via Kordis. Wie er tekende, zie je in Dossiers. |
 | `projectDocs.card.sign` | tekenen · {signed} van {total} getekend |
 | `projectDocs.card.read` | lezen |
 | `projectDocs.row.count` | {signed} van {total} getekend |
@@ -29,14 +29,22 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `projectDocs.person.declined` | Tekent niet: {reason} |
 | `projectDocs.remind` | Herinner |
 | `projectDocs.remindAll` | Herinner iedereen die nog niet tekende |
-| `projectDocs.empty.body` | Voeg documenten toe die iedereen op dit project moet lezen en tekenen, zoals een werkinstructie of een huisreglement. |
+| `projectDocs.empty.body` | Voeg documenten toe die een zzp'er op dit project moet lezen of tekenen, zoals een huisreglement. |
 | `projectDocs.form.title` | Document toevoegen |
 | `projectDocs.form.name` | Naam |
 | `projectDocs.form.file` | Het document, als pdf |
-| `projectDocs.form.mode.info` | Alleen ter informatie |
-| `projectDocs.form.mode.sign` | Iedereen op het project tekent |
-| `projectDocs.form.note` | Dit is voor regels die voor iedereen op het terrein gelden. Een document dat een zzp'er voorschrijft hoe hij zijn werk doet, zegt iets over gezag en hoort hier niet. |
-| `projectDocs.form.later` | Wie later op het project komt, krijgt het verzoek vanzelf zodra hij de klus accepteert. |
+| `projectDocs.form.mode.info` | Alleen lezen |
+| `projectDocs.form.mode.sign` | Laten tekenen |
+| `projectDocs.form.lead` | Elke zzp'er voor wie je hem klaarzet, krijgt hem bij zijn klus zodra hij accepteert. |
+| `projectDocs.form.mode` | Wat iemand ermee doet |
+| `projectDocs.form.mode.info.body` | Hij staat bij de klus om te openen. |
+| `projectDocs.form.mode.sign.body` | Iedereen voor wie hij is, tekent hem in Kordis. |
+| `projectDocs.form.who` | Voor wie |
+| `projectDocs.form.who.all` | Iedereen op het project |
+| `projectDocs.form.who.role` | Alleen {role} |
+| `projectDocs.row.role` | alleen {role} |
+| `projectDocs.form.note` | Dit is voor regels die op het terrein gelden, voor iedereen of voor een rol. Een document dat een zzp'er voorschrijft hoe hij zijn werk doet, zegt iets over gezag en hoort hier niet. |
+| `projectDocs.form.later` | Wie er later bij komt, krijgt hem ook. |
 | `projectDocs.form.submit` | Document toevoegen |
 | `projectDocs.added` | Het document is toegevoegd. {count} mensen hebben een verzoek om te tekenen gekregen. |
 | `projectDocs.locked` | Op dit document loopt een verzoek om te tekenen. Het is niet meer te wijzigen. |

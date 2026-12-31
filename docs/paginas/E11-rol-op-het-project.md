@@ -21,11 +21,7 @@ Van de rollen in Opzet (E4.6), of vanuit het inhuren (E6) als hij daar een nieuw
 
 **Rol toevoegen** (`/projecten/:id/rollen/nieuw`)
 
-Een scherm met drie blokken: Onze rollen (de naam, de eisen als labels, en of de antwoorden meegaan als voorstel), de voorbeelden, en een nieuwe rol.
-
-- **Een rol van Onze rollen of een voorbeeld.** Geen formulier. Een blok met de naam en de eisen als vaste tekst, en alleen wat per project verschilt: het aantal mensen. De periode en het werkland staan op die van het project, met een link om ze te wijzigen. Dan Rol toevoegen, en de rol opent.
-- **Een nieuwe rol.** Het formulier van deel 1.
-- **Een andere rol kiezen** gaat terug naar de keuze.
+Het formulier van deel 1, voor een nieuwe rol. Een rol die het bedrijf eerder gebruikte of een voorbeeld komt uit het venster Rol toevoegen op Opzet (E4.6 4).
 
 **De rol, als hij er is**
 

@@ -253,6 +253,32 @@ describe("F4 Klusdetail", () => {
     expect(await screen.findByText(/vaste afspraak Podium Bouw, getekend op 24-12-2026/)).toBeTruthy();
   });
 
+  it("Documenten op de klus: lezen of tekenen, pas na het accepteren", async () => {
+    const documents = [
+      { id: "d1", title: "Huisreglement", filePath: "o/1.pdf", state: "read", requestId: null },
+      { id: "d2", title: "Hijsplan", filePath: "o/2.pdf", state: "awaiting_signature", requestId: "sr2" },
+      { id: "d3", title: "Terreinregels", filePath: "o/3.pdf", state: "signed", requestId: null },
+    ];
+    const page = open("/klussen/b1", {
+      rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], state: "accepted" }), job_documents: documents },
+    });
+    const card = await waitFor(() => {
+      const found = document.querySelector("[data-job-documents]");
+      if (!found) throw new Error("not yet");
+      return found as HTMLElement;
+    });
+    expect(within(card).getAllByRole("button", { name: /^Openen/ })).toHaveLength(2);
+    expect(within(card).getByRole("link", { name: "Tekenen" }).getAttribute("href")).toBe("/ondertekenen/document/sr2");
+    expect(within(card).getByText("Door jou getekend")).toBeTruthy();
+    expect(page.calls.find((c) => c.name === "job_documents")?.args).toEqual({ p_booking: "b1" });
+  });
+
+  it("Documenten op de klus: zolang hij niet accepteerde wordt er niets opgehaald", async () => {
+    const page = open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [] }) } });
+    await waitFor(() => expect(document.querySelector("[data-page-job]")).toBeTruthy());
+    expect(page.calls.some((c) => c.name === "job_documents")).toBe(false);
+  });
+
   it("de projectleider op locatie staat er pas als hij heeft geaccepteerd, met een nummer om te bellen", async () => {
     const contact = { name: "Mila de Groot", phone: "06 1234 5678", email: "mila@podium.nl" };
     open("/klussen/b1", { rpc: { job_detail: job({ intakeValid: true, step: sent, messages: [], state: "accepted", contact }) } });

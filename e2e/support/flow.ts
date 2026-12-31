@@ -82,8 +82,9 @@ export async function createProject(page: Page, name: string, startsOn: string, 
 
 /** On Opzet: Rol toevoegen (E11), a new role without certificates, and its eleven questions by place. */
 export async function addRole(page: Page): Promise<void> {
-  // Without roles the choice stands on Opzet itself: one of our roles, an example, or a new one (E4.6 5, ARCHITECTUUR 3.184).
-  await page.getByRole("button", { name: t("roles:pick.newButton"), exact: true }).click();
+  // Rol toevoegen opens the window; a new role has its own page (E4.6 4, ARCHITECTUUR 3.186).
+  await page.getByRole("button", { name: t("roles:add"), exact: true }).click();
+  await page.getByRole("link", { name: t("roles:pick.new"), exact: true }).click();
   await expect(page).toHaveURL(route("projectRoleNew"));
   await page.getByLabel(t("role:name"), { exact: true }).fill(roleName);
   // No required certificates: the picker stays empty, the period and the country come from the project.

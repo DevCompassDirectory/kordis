@@ -15,6 +15,7 @@ import { Band, DetailLayout } from "~/core/patterns";
 import { jobBlock } from "~/modules/jobs/components/block";
 import { EmptyState, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { CrewBlock } from "~/modules/jobs/components/CrewBlock";
+import { JobDocuments } from "~/modules/jobs/components/JobDocuments";
 import { JobDossierBlock } from "~/modules/jobs/components/JobDossierBlock";
 import { JobAbroad } from "~/modules/jobs/components/JobAbroad";
 import { JobActions } from "~/modules/jobs/components/JobActions";
@@ -104,6 +105,7 @@ export default function JobPage() {
         </div>
       )}
       {j.state === "accepted" && !j.past && <JobTodo job={j} />}
+      {j.state === "accepted" && <JobDocuments bookingId={j.id} />}
       {j.state === "accepted" && !j.past && (
         // Afmelden and Ik kan toch niet in one card: what he does when he cannot (D.8).
         <div data-job-block="leave" className={jobBlock}>

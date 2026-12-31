@@ -11851,6 +11851,136 @@ select test.ok('N881 vervalt een shift waarvoor nog gevraagd wordt, dan zegt de 
   and ask_kind('inquiry_shift_removed') = 'ask_shift_removed'
   and exists (select 1 from jsonb_array_elements(test.got('n881') -> 'people') x where x ->> 'group' = 'open'));
 
+-- O.47c (0125): a document for one role, and several roles at once. UZ1 stands as Rigger, UZ2 as Stagehand.
+select test.as('UP');
+select test.put('pr125', create_project(test.id('UA'), 'Documenten per rol', current_date + 90, current_date + 91));
+select test.put('ra125', create_project_role(test.id('pr125'), test.id('UA'), 'new', null, 'Rigger 125', 3::smallint));
+select test.put('rb125', create_project_role(test.id('pr125'), test.id('UA'), 'new', null, 'Stagehand 125', 2::smallint));
+reset role;
+create function test.job125(k text, p_user text, p_conn text, p_role text) returns void language plpgsql as $$
+begin
+  insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_unit) values (test.put('t' || k, gen_random_uuid()), test.id('UA'), test.id('UP'), 4000, 'hour');
+  insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id, terms_set_id, starts_on, ends_on, state)
+  values (test.put(k, gen_random_uuid()), test.id('pr125'), test.id('UA'), test.id(p_user), test.id(p_user || 'org'), test.id(p_conn), test.id('t' || k),
+          current_date + 90, current_date + 91, 'accepted');
+  insert into booking_roles (booking_id, project_role_id) values (test.id(k), test.id(p_role));
+end $$;
+select test.job125('b125a', 'UZ1', 'cU1', 'ra125');
+select test.job125('b125b', 'UZ2', 'cU2', 'rb125');
+create function test.doc125(k text, p_sign boolean, p_role uuid) returns jsonb language plpgsql as $$
+declare r jsonb;
+begin
+  r := add_project_document_as(test.id('UP'), test.id('pr125'), 'Document ' || k, test.id('UA') || '/' || k || '.pdf', repeat('a', 64), p_sign, p_role);
+  perform test.put(k, (r ->> 'documentId')::uuid);
+  insert into storage.objects (bucket_id, name) values ('documents', test.id('UA') || '/' || k || '.pdf');
+  return r;
+end $$;
+select test.keep('n882all', test.doc125('d125all', false, null));
+select test.keep('n882role', test.doc125('d125role', false, test.id('ra125')));
+select test.keep('n882sign', test.doc125('d125sign', true, test.id('ra125')));
+select test.keep('n882both', test.doc125('d125both', true, null));
+create function test.sees125(k text) returns jsonb language sql stable as $$
+  select jsonb_build_object(
+    'docs', (select coalesce(jsonb_agg(title order by title), '[]') from documents where project_id = test.id('pr125')),
+    'files', (select count(*) from storage.objects where bucket_id = 'documents' and name like test.id('UA') || '/d125%'),
+    'others', (select count(*) from signature_requests sr join documents d on d.id = sr.document_id
+                where d.project_id = test.id('pr125') and sr.signer_profile_id <> auth.uid()),
+    'mine', (select count(*) from signature_requests sr join documents d on d.id = sr.document_id
+              where d.project_id = test.id('pr125') and sr.signer_profile_id = auth.uid()),
+    'job', job_documents(test.id(k))) $$;
+create function test.see125(k text) returns void language plpgsql as $$
+begin
+  perform test.as('UZ1'); perform test.keep(k || 'a', test.sees125('b125a'));
+  perform test.as('UZ2'); perform test.keep(k || 'b', test.sees125('b125b'));
+  perform test.keep(k || 'x', job_documents(test.id('b125a')));
+end $$;
+set role authenticated;
+select test.see125('n882');
+select test.as('X');
+select test.keep('n882o', test.sees125('b125a'));
+select test.as('UP');
+select test.keep('n882p', test.sees125('b125a'));
+select test.keep('n882l', project_documents(test.id('pr125')));
+reset role;
+select test.ok('N882 een document voor een rol opent wie die rol heeft, met het bestand, en niemand met een andere rol (0125)',
+  test.got('n882a') -> 'docs' = '["Document d125all", "Document d125both", "Document d125role", "Document d125sign"]' and test.got('n882a') ->> 'files' = '4'
+  and test.got('n882b') -> 'docs' = '["Document d125all", "Document d125both"]' and test.got('n882b') ->> 'files' = '2'
+  and test.got('n882o') -> 'docs' = '[]' and test.got('n882o') ->> 'files' = '0');
+select test.ok('N883 alleen wie de rol heeft, krijgt het verzoek om te tekenen (0125)',
+  jsonb_array_length(test.got('n882sign') -> 'requests') = 1 and jsonb_array_length(test.got('n882both') -> 'requests') = 2);
+select test.ok('N884 wie tekent, ziet niet wie er nog meer tekent; wie het project beheert wel (0125)',
+  test.got('n882a') ->> 'others' = '0' and test.got('n882a') ->> 'mine' = '2' and test.got('n882b') ->> 'others' = '0' and test.got('n882p') ->> 'others' = '3');
+select test.ok('N885 de klus toont zijn documenten, om te lezen of te tekenen, en alleen aan wie hem heeft (0125)',
+  (select array_agg(x ->> 'state' order by x ->> 'title') = array['read', 'awaiting_signature', 'read', 'awaiting_signature']
+          and bool_and((x ->> 'requestId' is not null) = (x ->> 'state' = 'awaiting_signature')) from jsonb_array_elements(test.got('n882a') -> 'job') x)
+  and jsonb_array_length(test.got('n882b') -> 'job') = 2 and test.got('n882x') = '[]' and test.got('n882p') -> 'job' = '[]'
+  and not has_function_privilege('anon', 'job_documents(uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'project_document_reaches(documents, uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'add_project_document_as(uuid, uuid, text, text, text, boolean, uuid)', 'execute'));
+select test.ok('N886 de lijst zegt voor welke rol een document is, en een rol van een ander project mag niet (0125)',
+  (select count(*) filter (where x ->> 'roleName' = 'Rigger 125') = 2 and count(*) filter (where x ->> 'roleName' is null) = 2
+     from jsonb_array_elements(test.got('n882l')) x)
+  and add_project_document_as(test.id('UP'), test.id('pr125'), 'Fout', test.id('UA') || '/f.pdf', repeat('a', 64), false, test.id('rM')) ->> 'field' = 'role');
+
+-- UZ2 gets the role later and signs one of the two; then he loses it again.
+insert into booking_roles (booking_id, project_role_id) values (test.id('b125b'), test.id('ra125'));
+set role authenticated;
+select test.see125('n887');
+reset role;
+select test.ok('N887 wie de rol later krijgt, krijgt het document en het verzoek ook (0125)',
+  jsonb_array_length(test.got('n887b') -> 'docs') = 4 and test.got('n887b') ->> 'mine' = '2'
+  and (select count(*) = 1 from notifications where profile_id = test.id('UZ2') and kind = 'signature_requested' and subject_id = test.id('d125sign')));
+select test.put('sr125', (select id from signature_requests where document_id = test.id('d125both') and signer_profile_id = test.id('UZ2')));
+select test.keep('n888s', submit_signature_as(test.id('UZ2'), null, test.id('sr125'), 'Zet Twee', repeat('a', 64), '10.0.0.1', 'test'));
+delete from booking_roles where booking_id = test.id('b125b') and project_role_id = test.id('ra125');
+set role authenticated;
+select test.see125('n888');
+reset role;
+select test.ok('N888 wie de rol kwijtraakt, hoeft niet meer te tekenen en leest het niet meer; wat getekend is blijft staan (0125)',
+  test.got('n888s') ->> 'code' = 'ok'
+  and (select withdrawn_at is not null from signature_requests where document_id = test.id('d125sign') and signer_profile_id = test.id('UZ2'))
+  and (select withdrawn_at is null from signature_requests where document_id = test.id('d125sign') and signer_profile_id = test.id('UZ1'))
+  and (select withdrawn_at is null from signature_requests where id = test.id('sr125'))
+  and (select array_agg(x ->> 'state' order by x ->> 'title') = array['read', 'signed'] from jsonb_array_elements(test.got('n888b') -> 'job') x));
+update bookings set state = 'cancelled', cancelled_at = now(), cancelled_by_side = 'hiring_org', cancel_reason = 'Test' where id = test.id('b125a');
+select test.ok('N889 vervalt de klus, dan vervallen al zijn open verzoeken op het project (0125)',
+  (select count(*) = 2 and bool_and(sr.withdrawn_at is not null) from signature_requests sr join documents d on d.id = sr.document_id
+    where d.project_id = test.id('pr125') and sr.signer_profile_id = test.id('UZ1')));
+
+-- Several roles at once, on a new project. Ploeg 125 has answers and a certificate and is not in Onze rollen.
+insert into project_role_answers (project_role_id, question_id, value, answered_by)
+select test.id('ra125'), q.id, 'yes', test.id('UP') from (select cq.id from checklist_questions cq join checklist_versions v on v.id = cq.checklist_version_id
+  where v.is_current order by cq.id limit 2) q;
+insert into project_role_certificates (project_role_id, type_key, custom_name) values (test.id('ra125'), 'other', 'Kaart 125');
+update work_roles set is_listed = false where id = (select work_role_id from project_roles where id = test.id('ra125'));
+select test.put('wa125', (select work_role_id from project_roles where id = test.id('ra125')));
+select test.put('wb125', (select work_role_id from project_roles where id = test.id('rb125')));
+set role authenticated;
+select test.as('UP');
+select test.put('ps125', create_project(test.id('UA'), 'Meer rollen', current_date + 95, current_date + 96));
+select test.keep('n890', (select jsonb_agg(to_jsonb(c)) from project_role_choices(test.id('ps125'), test.id('UA')) c));
+select test.keep('n891', jsonb_build_array(add_project_roles(test.id('ps125'), test.id('UA'), array[test.id('wa125'), test.id('wb125')], array['forklift_driver']),
+  add_project_roles(test.id('ps125'), test.id('UA'), array[test.id('wa125'), test.id('wb125')], array['forklift_driver'])));
+select test.keep('n891c', (select jsonb_agg(c.name) from project_role_choices(test.id('ps125'), test.id('UA')) c));
+select test.as('X');
+select test.keep('n892', jsonb_build_object('list', (select count(*) from project_role_choices(test.id('ps125'), test.id('UA'))),
+  'add', test.throws($$select add_project_roles(test.id('ps125'), test.id('UA'), array[test.id('wb125')], '{}')$$),
+  'mixed', test.throws($$select add_project_roles(test.id('ps125'), test.id('Xorg'), array[test.id('wb125')], '{}')$$)));
+reset role;
+select test.ok('N890 de keuze toont een rol die je eerder gebruikte met zijn project, certificaten en antwoorden, elke naam een keer (0125)',
+  (select x ->> 'last_project' = 'Documenten per rol' and x ->> 'answered' = '2' and x -> 'certificates' -> 0 ->> 'custom_name' = 'Kaart 125'
+     from jsonb_array_elements(test.got('n890')) x where x ->> 'id' = test.id('wa125')::text)
+  and (select count(distinct lower(x ->> 'name')) = count(*) from jsonb_array_elements(test.got('n890')) x));
+select test.ok('N891 meer rollen in een keer komen mee met aantal, certificaten en antwoorden, en twee keer toevoegen maakt niets dubbel (0125)',
+  test.got('n891') = '[3, 0]' and (select count(*) = 3 from project_roles where project_id = test.id('ps125'))
+  and (select r.headcount = 3 and r.name = 'Rigger 125'
+              and (select count(*) = 2 from project_role_answers a where a.project_role_id = r.id)
+              and (select count(*) = 1 from project_role_certificates c where c.project_role_id = r.id and c.custom_name = 'Kaart 125')
+         from project_roles r where r.project_id = test.id('ps125') and r.work_role_id = test.id('wa125'))
+  and not test.got('n891c') @> '["Rigger 125"]');
+select test.ok('N892 een ander bedrijf ziet die rollen niet en voegt ze niet toe (0125)',
+  test.got('n892') = '{"list": 0, "add": true, "mixed": true}');
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

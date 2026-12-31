@@ -17,9 +17,9 @@ Deno.serve((request) =>
     getUser: sessionUser(url, serviceKey),
     hit: rateLimitHit(db),
     download: (path) => storage.download(path),
-    add: (actor, projectId, title, path, hash, sign) =>
+    add: (actor, projectId, title, path, hash, sign, role) =>
       db.rpc<Added>("add_project_document_as", {
-        p_actor: actor, p_project: projectId, p_title: title, p_file_path: path, p_file_hash: hash, p_sign: sign,
+        p_actor: actor, p_project: projectId, p_title: title, p_file_path: path, p_file_hash: hash, p_sign: sign, p_role: role,
       }),
     issue: (actor, requestId, hash) => db.rpc<Issued>("issue_signature_token_as", { p_actor: actor, p_request: requestId, p_token_hash: hash }),
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),

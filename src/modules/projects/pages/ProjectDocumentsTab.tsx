@@ -3,6 +3,7 @@
 // accepted, and whoever comes later gets one by himself. Herinner, Herinner iedereen and Intrekken.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
+import { openDocument } from "~/core/data/openDocument";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
 import {
@@ -17,7 +18,6 @@ import { ProjectDocumentList } from "~/modules/projects/components/documents/Pro
 import {
   type DocumentSigner,
   fetchProjectDocuments,
-  openDocument,
   type ProjectDocument,
   remindSigner,
   withdrawDocument,

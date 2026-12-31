@@ -195,7 +195,7 @@ begin
 end $$;
 -- een document dat iedereen tekent vraagt ook een verwijderde zzp'er (add_project_document_as zoals in 0052)
 create or replace function add_project_document_as(p_actor uuid, p_project uuid, p_title text, p_file_path text,
-  p_file_hash text, p_sign boolean)
+  p_file_hash text, p_sign boolean, p_role uuid default null)
 returns jsonb language plpgsql security definer set search_path = public as $$
 declare
   p projects;
@@ -212,8 +212,8 @@ begin
     return jsonb_build_object('code', 'invalid_input', 'field', 'file');
   end if;
   perform set_config('kordis.actor_id', p_actor::text, true);
-  insert into documents (project_id, org_id, kind, title, file_path, file_hash, state, requires_all_signatures, uploaded_by)
-  values (p.id, p.org_id, 'other', title, p_file_path, p_file_hash, 'added', coalesce(p_sign, false), p_actor)
+  insert into documents (project_id, org_id, kind, title, file_path, file_hash, state, requires_all_signatures, uploaded_by, project_role_id)
+  values (p.id, p.org_id, 'other', title, p_file_path, p_file_hash, 'added', coalesce(p_sign, false), p_actor, p_role)
   returning id into doc_id;
   if coalesce(p_sign, false) then
     with people as (
@@ -857,6 +857,25 @@ declare
     [sig, 'if not jobs <@ coalesce(p_cancel, ''{}'') then', 'if false then'],
     [sig, 'where s.starts_at <= now()) then', 'where false) then'],
     ['change_impact(uuid, uuid[], boolean)', 'can_plan_as(auth.uid(), p_project)', 'true']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+
+-- 0125: een document bereikt ook wie een andere rol heeft, wie tekent ziet de anderen, wie de rol kwijtraakt houdt zijn
+-- verzoek, en een ander bedrijf ziet de eerdere rollen.
+do $$
+declare
+  fixes text[][] := array[
+    ['project_document_reaches(documents, uuid)', 'd.project_role_id is null', 'true'],
+    ['can_read_signature_requests(uuid)', 'd.project_id is null', 'true'],
+    ['booking_roles_documents()', 'else perform leave_project_documents(b);', 'else null;'],
+    ['project_role_choices(uuid, uuid)', 'and can_manage_bookings(p_org, p_project)', '']];
   i integer;
   src text;
 begin

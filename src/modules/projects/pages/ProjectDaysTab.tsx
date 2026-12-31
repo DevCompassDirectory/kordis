@@ -364,10 +364,13 @@ export default function ProjectDaysTab() {
       )}
       {addingRole && (
         <ShiftRoleDialog
-          projectId={project.id}
           shift={addingRole}
           roles={roleList}
           onClose={() => setAddingRole(null)}
+          onAddRole={() => {
+            setAddingRole(null);
+            void navigate({ search: "?rol=toevoegen" }, { replace: true, preventScrollReset: true });
+          }}
           onConfirm={async (needs) => {
             if (!(await changeNeeds(addingRole.id, needs))) return false;
             setAddingRole(null);

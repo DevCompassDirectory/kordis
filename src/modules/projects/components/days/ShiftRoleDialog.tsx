@@ -2,22 +2,22 @@
 // what the role asks. With one role left it is ticked already.
 import { useState } from "react";
 import { useText } from "~/core/i18n/useText";
-import { href } from "~/core/routing/paths";
 import { Button, Checkbox, Field, InlineNotice, Modal, NumberInput } from "~/core/ui";
 import type { ShiftRole } from "~/modules/projects/components/days/ShiftRow";
 import { longDay, useShiftTimes } from "~/modules/projects/components/days/shiftText";
 import type { PlanningShift, ShiftNeed } from "~/modules/projects/planning";
 
 export interface ShiftRoleDialogProps {
-  projectId: string;
   shift: PlanningShift;
   roles: ShiftRole[];
   onClose: () => void;
+  /** Every role of the project is on it already: opens Rol toevoegen. */
+  onAddRole: () => void;
   /** False when it did not work. */
   onConfirm: (needs: ShiftNeed[]) => Promise<boolean>;
 }
 
-export function ShiftRoleDialog({ projectId, shift, roles, onClose, onConfirm }: ShiftRoleDialogProps) {
+export function ShiftRoleDialog({ shift, roles, onClose, onAddRole, onConfirm }: ShiftRoleDialogProps) {
   const text = useText();
   const times = useShiftTimes()(shift);
   const left = roles.filter((role) => !shift.needs.some((n) => n.roleId === role.id));
@@ -43,7 +43,7 @@ export function ShiftRoleDialog({ projectId, shift, roles, onClose, onConfirm }:
         <>
           <Button onClick={onClose}>{text("common.cancel")}</Button>
           {left.length === 0 ? (
-            <Button variant="primary" href={href("projectRoleNew", { id: projectId })}>
+            <Button variant="primary" onClick={onAddRole}>
               {text("days.shift.role.toProject")}
             </Button>
           ) : (

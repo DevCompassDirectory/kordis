@@ -9,13 +9,14 @@ const PDF = new TextEncoder().encode("%PDF-1.7 huisreglement");
 
 function setup(added: Added, file: Uint8Array = PDF) {
   const mails: Mail[] = [];
-  const calls: { hash?: string; sign?: boolean; tokens: string[] } = { tokens: [] };
+  const calls: { hash?: string; sign?: boolean; role?: string | null; tokens: string[] } = { tokens: [] };
   let n = 0;
   const deps: Deps = {
     getUser: async () => ({ id: "planner-1", email: "petra@podium.nl" }),
     hit: async () => true,
     download: async () => file,
-    add: async (_a, _p, _t, _path, hash, sign) => {
+    add: async (_a, _p, _t, _path, hash, sign, role) => {
+      calls.role = role;
       calls.hash = hash;
       calls.sign = sign;
       return added;
@@ -54,6 +55,17 @@ describe("request-signature", () => {
     const { deps, mails } = setup({ code: "ok", documentId: "d-2", requests: [] });
     expect((await (await handle(post({ ...body, sign: false }), deps)).json()).data).toEqual({ documentId: "d-2", requested: 0, mailed: 0 });
     expect(mails).toHaveLength(0);
+  });
+
+  it("een document voor een rol gaat met die rol mee; zonder rol is het voor iedereen", async () => {
+    const one = setup({ code: "ok", documentId: "d-3", requests: [] });
+    await handle(post({ ...body, role: PROJECT }), one.deps);
+    expect(one.calls.role).toBe(PROJECT);
+    const all = setup({ code: "ok", documentId: "d-4", requests: [] });
+    await handle(post(body), all.deps);
+    expect(all.calls.role).toBeNull();
+    const wrong = setup({ code: "ok" });
+    expect((await (await handle(post({ ...body, role: "Rigger" }), wrong.deps)).json()).error).toEqual({ code: "invalid_input", field: "role" });
   });
 
   it("alleen een pdf, en een naam is nodig", async () => {

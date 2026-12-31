@@ -1547,6 +1547,8 @@ Sinds 31-12 (O.49a, ARCHITECTUUR 3.181) staat Lopend in `AskRunning`, met `AskTi
 
 Sinds 31-12 (O.47a, ARCHITECTUUR 3.184) bestaat Opzet uit `ProjectRolesTab` en `ProjectDaysTab` links, en `ProjectFactsCard`, `ProjectLeadCard` en `ProjectDocumentsCard` rechts. Een dag is `DayRow`, een shift `ShiftRow`. De vensters zijn `ShiftForm` (toevoegen en wijzigen), `ShiftRoleDialog`, `CopyShiftsDialog`, en sinds O.47b (3.185) in `components/change/`: `ChangeWindow` (Wat verandert er voor wie), `MoveProjectDialog`, `MoveDayDialog` en `AddDayDialog`; `DayPicker` kiest dagen. De regels over de periode staan in `schedule.ts`. `ProjectHeader`, `ProjectProperties`, `DayCard` en `PickDaysDialog` bestaan niet meer. Een `Field` met `hideLabel` neemt geen ruimte in voor zijn label.
 
+Sinds 31-12 (O.47c, ARCHITECTUUR 3.186) opent Rol toevoegen `AddRolesDialog`; `RolePickList` en `RoleTake` bestaan niet meer. `JobDocuments` staat op de klus (F4). `openDocument` staat in `core/data`.
+
 De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de linkpagina en de pagina in de app. Ze worden een keer gebouwd in hun module en door beide pagina's gebruikt. Ze staan niet in `core/patterns`, omdat ze bij een module horen.
 
 ### 8.2 Bestaat met opzet niet

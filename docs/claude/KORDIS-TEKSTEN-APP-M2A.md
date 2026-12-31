@@ -266,6 +266,20 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | Sleutel | Tekst |
 |---|---|
 | `roles.add` | Rol toevoegen |
+| `roles.pick.lead` | Kies een of meer rollen die je eerder gebruikte. Een rol komt mee met zijn certificaten, zijn aantal en de antwoorden op de vragen. Die antwoorden loop je daarna na. |
+| `roles.pick.lead.first` | Kies een voorbeeld om mee te beginnen, of maak een nieuwe rol. Je bepaalt zelf wat je vraagt. |
+| `roles.pick.search` | Zoek een rol |
+| `roles.pick.examples` | Voorbeelden van Kordis |
+| `roles.pick.none` | Geen rol met die naam. |
+| `roles.pick.noCertificates` | geen eisen |
+| `roles.pick.answered_one` | {count} vraag beantwoord |
+| `roles.pick.answered_other` | {count} vragen beantwoord |
+| `roles.pick.new` | Een nieuwe rol maken |
+| `roles.pick.submit` | Rollen toevoegen |
+| `roles.pick.submit.count_one` | {count} rol toevoegen |
+| `roles.pick.submit.count_other` | {count} rollen toevoegen |
+| `roles.pick.done_one` | {roles} staat bij Rollen. Zet hem met + Rol op een shift. |
+| `roles.pick.done_other` | {roles} staan bij Rollen. Zet ze met + Rol op een shift. |
 | `roles.row.questions.done` | {count} van {count} beantwoord |
 | `roles.row.questions.open_one` | {count} vraag na te lopen |
 | `roles.row.questions.open_other` | {count} vragen na te lopen |
@@ -274,36 +288,21 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `roles.row.unplaced` | nog op geen shift |
 | `roles.row.certificates.none` | Geen vereiste certificaten |
 | `roles.row.open` | Openen |
-| `roles.add.title` | Rol toevoegen |
-| `roles.add.new` | Een nieuwe rol |
-| `roles.add.new.body` | Met een eigen naam en eigen eisen. |
-| `roles.add.example.body` | Een begin. Jullie bepalen zelf wat je vraagt. |
-| `roles.add.choose` | Kiezen |
-| `roles.add.own.empty` | Jullie hebben nog geen eigen rollen. Kies een voorbeeld of maak een nieuwe rol. |
 | `roles.empty.title` | Welke rollen heb je nodig? |
 | `roles.empty.body` | Een rol is de naam die jullie aan het werk geven, met de certificaten die je ervoor vraagt. Je beantwoordt per rol een keer hoe het werk loopt, en niet per persoon opnieuw. |
 | `roles.empty.short` | Huur je maar een iemand in? Kies dan Persoon inhuren. De rol maak je in dezelfde stap. |
 | `roles.delete` | Rol verwijderen |
 | `roles.delete.title` | Rol {name} verwijderen |
-| `roles.delete.body` | De rol verdwijnt van dit project. |
+| `roles.delete.body` | De rol verdwijnt van dit project, met de documenten die alleen voor deze rol zijn. |
 | `roles.delete.blocked` | Deze rol is niet te verwijderen: er zijn mensen op uitgenodigd. |
 | `roles.delete.done` | De rol is verwijderd. |
-| `roles.pick.own` | Onze rollen |
-| `roles.pick.own.body` | De naam en de eisen gaan mee. Je vult alleen in wat bij dit project hoort. |
-| `roles.pick.examples` | Voorbeelden |
-| `roles.pick.answers` | Antwoorden gaan mee als voorstel |
-| `roles.pick.newButton` | Nieuwe rol maken |
 
 ### De rol (E11)
 
 | Sleutel | Tekst |
 |---|---|
 | `role.title.new` | Nieuwe rol |
-| `role.take.lead` | De naam en de eisen komen van de rol. Je vult alleen in wat bij dit project hoort. |
-| `role.take.example` | Dit is een voorbeeld. Jullie bepalen zelf wat je vraagt, en kunnen de rol daarna wijzigen. |
 | `role.take.where` | {period} · {country} |
-| `role.take.change` | Periode of werkland wijzigen |
-| `role.take.other` | Een andere rol kiezen |
 | `role.summary.headcount_one` | {count} persoon |
 | `role.summary.headcount_other` | {count} mensen |
 | `role.edit.title` | De rol wijzigen |

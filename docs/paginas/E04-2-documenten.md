@@ -29,23 +29,23 @@ De opdrachtbevestigingen staan hier niet. Die horen bij het dossier van een pers
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Document toevoegen | een pdf, een naam, en de keuze: alleen ter informatie, of iedereen op het project tekent |
-| Handtekeningen vragen | `request-signature`: een verzoek per persoon die de klus heeft geaccepteerd |
+| Document toevoegen | een pdf, een naam (uit de bestandsnaam), alleen lezen of laten tekenen, en voor wie: iedereen op het project of een rol |
+| Handtekeningen vragen | `request-signature`: een verzoek per zzp'er die de klus heeft geaccepteerd, en bij een document voor een rol alleen wie die rol heeft |
 | Herinner | een herinnering aan een persoon, of aan iedereen die nog niet tekende |
 | Intrekken | het document en de open verzoeken zijn ingetrokken. Wat al is getekend, blijft staan als getekend |
 | Bekijken en bewaren | het bestand, met de bewijsbladen |
 
 ## 5. Standen
 
-- **Leeg.** De uitleg: voeg documenten toe die iedereen op deze klus moet tekenen.
-- **Iemand komt later op het project.** Hij krijgt het verzoek vanzelf zodra hij de klus accepteert.
-- **Iemand is geannuleerd.** Zijn open verzoek is ingetrokken en telt niet meer mee.
+- **Leeg.** De uitleg: voeg documenten toe die een zzp'er op dit project moet lezen of tekenen.
+- **Iemand komt later op het project.** Hij krijgt de documenten en de verzoeken vanzelf zodra hij de klus accepteert, ook die van zijn rol.
+- **Iemand is geannuleerd.** Zijn open verzoek is ingetrokken en telt niet meer mee. Dat geldt ook voor wie de rol van het document verliest.
 - **Een nieuwe versie van een document.** Dat is een nieuw document. Het oude trekt hij in. Wie de oude tekende, tekent de nieuwe opnieuw.
 - **Upload mislukt.** De melding zegt waarom.
 
 ## 6. Gegevens
 
-`documents` met `requires_all_signatures`, `signature_requests` en `signatures` (DATABASE 7.1 en 7.2).
+`documents` met `requires_all_signatures` en `project_role_id`, `signature_requests` en `signatures` (DATABASE 7.1 en 7.2).
 
 ## 8. Wat verder belangrijk is
 

@@ -34,7 +34,7 @@ De rij heeft de naam, daaronder 4 per shift · 12 plekken in 3 shifts, dan de ei
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Rol toevoegen | naar de pagina Rol toevoegen (`/projecten/:id/rollen/nieuw`, zie E11 3). Daar staan Onze rollen, de voorbeelden en een nieuwe rol op een scherm. Daarna naar de rol (E11) |
+| Rol toevoegen | een venster: een of meer rollen die het bedrijf eerder gebruikte, met wat er meekomt, en de voorbeelden. Een nieuwe rol maken gaat naar `/projecten/:id/rollen/nieuw` (E11 3) |
 | Een rol openen | naar E11 |
 | Een rol verwijderen | kan alleen als er niemand op is uitgenodigd. Anders niet |
 
@@ -42,7 +42,7 @@ Iemand inhuren voor een rol gebeurt in Inplannen (J2): daar kies je de plekken v
 
 ## 5. Standen
 
-- **Leeg.** De uitleg van wat een rol is, met daaronder meteen de keuze uit Rol toevoegen: Onze rollen, de voorbeelden en een nieuwe rol. En de korte weg: Persoon inhuren maakt de rol in dezelfde stap.
+- **Leeg.** De uitleg van wat een rol is, met de knop Rol toevoegen. In het venster staan de voorbeelden dan open. En de korte weg: Persoon inhuren maakt de rol in dezelfde stap.
 - **Een rol met open vragen.** Dat houdt het uitnodigen niet tegen. Afronden per persoon kan pas als de elf vragen van de rol zijn beantwoord.
 - **Een rol van een hoofdopdrachtnemer.** Brengt iemand mensen mee, dan zet hij zijn eigen rollen op het project. Het bedrijf ziet die hier niet. Hij ziet de rollen van het bedrijf niet.
 - **Laden en mislukt** volgens de leeswijzer.

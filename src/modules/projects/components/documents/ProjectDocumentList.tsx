@@ -60,6 +60,7 @@ function DocumentRow({
     doc.requiresAll
       ? text("projectDocs.row.count", { signed: doc.signed, total: doc.total })
       : text("projectDocs.row.info"),
+    doc.roleName ? text("projectDocs.row.role", { role: doc.roleName }) : null,
     text("status.document.addedOn", { date: formatMomentDate(doc.createdAt) }),
     doc.withdrawnAt
       ? text("projectDocs.row.withdrawn", {

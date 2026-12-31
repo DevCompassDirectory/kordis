@@ -513,3 +513,27 @@ export async function fetchCrew(jobId: string): Promise<CrewMember[]> {
   const rows = (data ?? []) as Array<{ booking_id: string; state: CrewMember["state"]; name: string | null; starts_on: string; ends_on: string; role_names: string[] | null }>;
   return rows.map((r) => ({ bookingId: r.booking_id, state: r.state, name: r.name ?? "", startsOn: r.starts_on, endsOn: r.ends_on, roleNames: r.role_names ?? [] }));
 }
+
+export type JobDocumentState = "read" | "sign" | "signed" | "declined" | "expired";
+
+/** A document of the project for this job (F4 3): to read, or with where his signature stands. */
+export interface JobDocument {
+  id: string;
+  title: string;
+  filePath: string;
+  state: JobDocumentState;
+  /** Only while it waits on his signature. */
+  requestId: string | null;
+}
+
+export async function fetchJobDocuments(bookingId: string): Promise<JobDocument[]> {
+  const { data, error } = await client().rpc("job_documents", { p_booking: bookingId });
+  if (error) throw error;
+  return ((data ?? []) as { id: string; title: string; filePath: string; state: string; requestId: string | null }[]).map((d) => ({
+    id: d.id,
+    title: d.title,
+    filePath: d.filePath,
+    state: d.state === "awaiting_signature" ? "sign" : (d.state as JobDocumentState),
+    requestId: d.requestId,
+  }));
+}

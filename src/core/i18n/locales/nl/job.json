@@ -202,5 +202,12 @@
   "terms.kind.standing": "Vaste afspraak",
   "terms.kind.job": "Voor deze klus",
   "what.place": "Op de werkplek",
-  "required.certificates": "Certificaten"
+  "required.certificates": "Certificaten",
+  "documents.read": "Om te lezen",
+  "documents.sign": "Wacht op je handtekening",
+  "documents.signed": "Door jou getekend",
+  "documents.declined": "Je tekent niet",
+  "documents.expired": "De termijn om te tekenen is voorbij",
+  "documents.open": "Openen",
+  "documents.toSign": "Tekenen"
 }

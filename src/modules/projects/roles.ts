@@ -202,6 +202,33 @@ export async function createRole(
   return data as string;
 }
 
+/** A role this company used before, or keeps in Onze rollen, that is not on this project yet. */
+export interface RoleChoice {
+  id: string;
+  name: string;
+  certificates: RoleCertificate[];
+  answered: number;
+  lastProject: string | null;
+}
+
+export async function fetchRoleChoices(projectId: string, orgId: string): Promise<RoleChoice[]> {
+  const { data, error } = await client().rpc("project_role_choices", { p_project: projectId, p_org: orgId });
+  if (error) throw error;
+  return ((data ?? []) as { id: string; name: string; certificates: unknown; answered: number | null; last_project: string | null }[]).map((row) => ({
+    id: row.id,
+    name: row.name,
+    certificates: certificatesFromRows(row.certificates),
+    answered: row.answered ?? 0,
+    lastProject: row.last_project,
+  }));
+}
+
+/** Several roles at once, all or none. A role that stands on the project already is skipped. */
+export async function addRoles(projectId: string, orgId: string, own: string[], examples: string[]): Promise<void> {
+  const { error } = await client().rpc("add_project_roles", { p_project: projectId, p_org: orgId, p_own: own, p_examples: examples });
+  if (error) throw error;
+}
+
 /** What a role from Onze rollen or an example needs on this project: the rest comes from the role itself. */
 export interface TakeValues {
   headcount: number;
