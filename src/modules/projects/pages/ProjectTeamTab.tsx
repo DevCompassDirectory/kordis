@@ -683,7 +683,9 @@ export default function ProjectTeamTab() {
   // U.9e: Kan per shift and role. Owner and planner tick who comes; who is left on a full line waits on Laten weten.
   const canData = canQuery.data ?? null;
   const manager = (canData?.manager ?? false) && canEdit;
-  const entries = canData?.entries ?? [];
+  // Who asks other terms is not to choose before the answer in Uitvragen (0120): he stands apart under Kan.
+  const isAsking = (e: CanEntry) => e.kind === "yes" && !e.lapsed && e.asksTerms === true;
+  const entries = (canData?.entries ?? []).filter((e) => !isAsking(e));
   const openOf = (shiftId: string, roleId: string) => {
     const shift = plan.shifts.find((s) => s.id === shiftId);
     return shift ? openPlaces(shift, roleId) : 0;
@@ -752,6 +754,7 @@ export default function ProjectTeamTab() {
   const approval = canData
     ? {
         entries,
+        asking: (canData.entries ?? []).filter(isAsking),
         manager,
         selected: approveSel,
         onToggle: (entry: CanEntry, on: boolean) =>

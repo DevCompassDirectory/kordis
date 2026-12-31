@@ -69,6 +69,8 @@ const conflicts = new Set([
   "full",
   "no_name",
   "removed",
+  // A name of the supplier stands on a place (withdraw-crew-request, 0120).
+  "placed",
 ]);
 
 /** The codes of the database, in the words of the browser (functionError). */

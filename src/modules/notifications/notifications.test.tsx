@@ -669,6 +669,8 @@ describe("the sentences and the places (3.3)", () => {
       "ask_lapsing",
       "ask_changed",
       "ask_removed",
+      "ask_terms_accepted",
+      "ask_terms_declined",
       "crew_request_name_returned",
       "crew_request_closed",
     ];

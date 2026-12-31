@@ -1,5 +1,6 @@
 // remove-ask-recipient: Verwijderen uit de uitvraag in Uitvragen (J16, U.9, DATABASE 16.9). With a session. His open
-// answers lapse, his link stops and he no longer reads the inquiry; a job he has stays (remove_ask_recipient_as).
+// answers lapse, his link stops and he no longer reads the inquiry; while he stands on a place it is refused with the
+// reason placed (remove_ask_recipient_as, 0120).
 // He gets mail.ask.removed and the notification.
 import { z } from "zod";
 import { ok, readObject } from "../_shared/http.ts";

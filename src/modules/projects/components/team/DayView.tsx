@@ -22,7 +22,8 @@ import {
   type TeamPerson,
   teamPeople,
 } from "~/modules/projects/team";
-import { CanList, type CanEntry, canOf } from "~/modules/asks";
+import { href } from "~/core/routing/paths";
+import { askingOf, CanList, type CanEntry, canOf } from "~/modules/asks";
 import { OpenPlaceRow, type OpenPlaceRowProps } from "./OpenPlaceRow";
 import { SlotRow, type SlotRowProps } from "./SlotRow";
 
@@ -53,6 +54,8 @@ export interface DayViewProps {
 
 export interface DayApproval {
   entries: CanEntry[];
+  /** Who asks other terms and waits for an answer in Uitvragen (0120). */
+  asking?: CanEntry[];
   /** Owner or planner, and the project can be changed. */
   manager: boolean;
   selected: Set<string>;
@@ -319,6 +322,8 @@ export function DayView({
                             <CanList
                               live={can.live}
                               lapsed={can.lapsed}
+                              asking={askingOf(approval.asking ?? [], shift.id, need.roleId)}
+                              answerHref={(e) => `${href("projectAsk", { id: projectId })}?persoon=${e.recipientId}`}
                               open={open}
                               manager={approval.manager}
                               shiftName={shift.name}

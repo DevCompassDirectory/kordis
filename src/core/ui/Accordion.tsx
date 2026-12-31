@@ -220,7 +220,11 @@ export function AccordionItem({
                 inline
                   ? // On the first line of the title on a phone, also when the title wraps; centred from 560.
                     "col-start-3 row-start-1 flex self-start justify-self-end sm:self-center"
-                  : "col-start-2 mt-1 justify-self-start sm:col-start-3 sm:row-start-1 sm:mt-0 sm:justify-self-end"
+                  : cx(
+                      "col-start-2 mt-1 justify-self-start sm:col-start-3 sm:row-start-1 sm:mt-0 sm:justify-self-end",
+                      // On a phone under the title, not under the avatar.
+                      Boolean(lead) && leadSize === "avatar" && "max-sm:pl-11",
+                    )
               }
             >
               {aside}
@@ -232,8 +236,9 @@ export function AccordionItem({
         <div
           data-accordion-content=""
           className={cx(
-            "border-t border-border-faint bg-surface",
-            !flush && "px-4 pt-3 pb-4",
+            // Flat rows, as .party in the proef, have no line between the row and what folds open.
+            rows ? "bg-surface" : "border-t border-border-faint bg-surface",
+            !flush && (rows ? "px-4 pt-0.5 pb-4" : "px-4 pt-3 pb-4"),
             // Under the title: after the chevron (48), and after a lead when there is one.
             !flush && (!lead ? "sm:pl-12" : leadSize === "avatar" ? "sm:pl-[86px]" : "sm:pl-[72px]"),
           )}

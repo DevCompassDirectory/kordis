@@ -593,7 +593,6 @@ De stap heet `project.steps.ask`, met de vraag `project.steps.ask.question`. Bij
 |---|---|
 | `ask.title` | Uitvragen |
 | `ask.lead` | Vraag je netwerk wie er kan. Je mag een plek aan zoveel mensen vragen als je wilt. Wie kan, zie je in Inplannen; daar kies je wie erop komt. |
-| `ask.next` | Naar Inplannen |
 | `ask.noRoles` | Eerst de rollen: welke mensen heb je nodig? Dat zet je in Opzet. |
 | `ask.noShifts` | Dit project heeft nog geen shifts. De plekken staan per dag als Hele dag. |
 | `ask.archived` | Dit project staat in het archief. Je kunt de uitvragen lezen, niet aanpassen. |
@@ -601,25 +600,6 @@ De stap heet `project.steps.ask`, met de vraag `project.steps.ask.question`. Bij
 | `ask.freeUsed` | Je tien gratis dossiers zijn gebruikt. Uitvragen kan nog, akkoord geven in Inplannen niet. |
 
 Bij `ask.noRoles` staat de link `team.noDays.link.setup` (Naar Opzet). Bij `ask.closed` en `ask.freeUsed` staat voor de eigenaar `common.error.cannotHire.link`. Laden en mislukt volgen de leeswijzer (`common.state.failed.*`).
-
-### Wat op je wacht
-
-| Sleutel | Tekst |
-|---|---|
-| `ask.waiting.title` | Wat op je wacht |
-| `ask.waiting.draft` | Een uitvraag in concept van {date} |
-| `ask.waiting.draft.action` | Verder |
-| `ask.waiting.answers_one` | {count} nieuw antwoord op de uitvraag van {date} |
-| `ask.waiting.answers_other` | {count} nieuwe antwoorden op de uitvraag van {date} |
-| `ask.waiting.names` | {supplier} heeft namen gegeven op de uitvraag van {date} |
-| `ask.waiting.view` | Bekijken |
-| `ask.waiting.lapsing` | De ja van {name} vervalt op {date}. Je hebt nog geen akkoord gegeven. |
-| `ask.waiting.lapsing.action` | Naar Inplannen |
-| `ask.waiting.notSupplied_one` | {supplier} kan {count} plek niet leveren |
-| `ask.waiting.notSupplied_other` | {supplier} kan {count} plekken niet leveren |
-| `ask.waiting.notSupplied.action` | Opnieuw uitvragen |
-
-`ask.waiting.view` opent die uitvraag bij Wat er binnenkwam. `ask.waiting.notSupplied.action` kiest die plekken bij Open plekken en opent het paneel.
 
 ### Open plekken
 
@@ -639,54 +619,110 @@ Bij `ask.noRoles` staat de link `team.noDays.link.setup` (Naar Opzet). Bij `ask.
 | `ask.places.dayCount_other` | {count} plekken, {open} open |
 | `ask.places.ask` | Uitvragen |
 | `ask.places.none` | Er is geen open plek. |
-| `ask.places.asked` | Al gevraagd aan {names} |
-| `ask.places.askedMore_one` | Al gevraagd aan {names} en nog {count} |
-| `ask.places.askedMore_other` | Al gevraagd aan {names} en nog {count} |
-| `ask.places.notSupplied_one` | {supplier} kan er {count} niet leveren |
-| `ask.places.notSupplied_other` | {supplier} kan er {count} niet leveren |
-| `ask.places.yes_one` | {count} kan |
-| `ask.places.yes_other` | {count} kunnen |
 
-Een plek blijft open tot er iemand op staat, ook als hij gevraagd is (U.9). Onder de regel staat aan wie hij al gevraagd is, met ten hoogste drie namen en `ask.places.askedMore_*` voor de rest, en `ask.places.notSupplied_*` als een leverancier er een niet kan leveren. `ask.places.yes_*` staat rechts als er al iemand kan. `ask.places.day` is het vakje in de kop van een dag. `ask.places.choose` is de naam van het vakje van een regel voor een schermlezer. Een rol die op een dag nodig is maar nog geen shift heeft, staat met `ask.places.wholeDay` in plaats van de tijden.
+Dit staat er alleen zolang het project nog geen verstuurde uitvraag heeft; daarna toont de pagina Lopend. `ask.places.day` is het vakje in de kop van een dag, `ask.places.choose` de naam van het vakje van een regel voor een schermlezer. Een rol die op een dag nodig is maar nog geen shift heeft, staat met `ask.places.wholeDay` in plaats van de tijden.
 
-### Wat er binnenkwam
+### Lopend (O.49a)
+
+Zodra er een uitvraag is, toont de pagina Lopend: vier tegels, Wie je vroeg met een rij per partij, en onderaan de volgende stap. Er is een uitvraag per project. `{name}` is een voornaam of de naam van een bedrijf; nergens staat hij of zij.
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.sent.title` | Wat er binnenkwam |
-| `ask.sent.none` | Nog geen uitvraag voor dit project. |
-| `ask.sent.row` | Verstuurd op {date}, terugkoppelen voor {until} |
-| `ask.sent.answered` | {total} gevraagd · {answered} hebben geantwoord |
+| `ask.run.sent` | Verstuurd op {date} · antwoord graag voor {until} |
+| `ask.run.change` | Wijzigen |
+| `ask.run.add` | Mensen of plekken vragen |
+| `ask.run.next` | Volgende: inplannen |
 | `ask.sent.closedOn` | Gesloten op {date} |
 | `ask.sent.draft` | Concept van {date} |
 | `ask.sent.draft.continue` | Verder |
 | `ask.sent.draft.discard` | Weggooien |
 | `ask.sent.noTerms` | De voorwaarden zien de eigenaar en de planners. |
-| `ask.recipient.state.asked` | Gevraagd |
-| `ask.recipient.state.viewed` | Gezien |
-| `ask.recipient.state.answered` | Geantwoord |
-| `ask.recipient.state.lapsed` | Vervallen |
-| `ask.recipient.state.new` | Nieuw |
-| `ask.recipient.state.named` | Namen gegeven |
-| `ask.recipient.state.declined` | Afgewezen |
-| `ask.recipient.yes_one` | Ja op {yes} van {count} shift |
-| `ask.recipient.yes_other` | Ja op {yes} van {count} shifts |
-| `ask.recipient.filled` | {filled} van {total} plekken gevuld |
-| `ask.recipient.notSupplied_one` | {count} plek niet te leveren |
-| `ask.recipient.notSupplied_other` | {count} plekken niet te leveren |
+| `ask.run.asked` | Gevraagd |
+| `ask.run.asked.workers_one` | {count} zzp'er |
+| `ask.run.asked.workers_other` | {count} zzp'ers |
+| `ask.run.asked.crew_one` | {count} met mensen |
+| `ask.run.asked.crew_other` | {count} met mensen |
+| `ask.run.yes` | Ja of namen gestuurd |
+| `ask.run.people_one` | {count} mens om uit te kiezen |
+| `ask.run.people_other` | {count} mensen om uit te kiezen |
+| `ask.run.lapsing_one` | {count} loopt af voor de eerste shift |
+| `ask.run.lapsing_other` | {count} lopen af voor de eerste shift |
+| `ask.run.lapsing.name` | De ja van {name} geldt tot {date}. |
+| `ask.run.lapsing.tip` | De eerste shift is {date}. Plan je iemand niet eerder in, dan vervalt de ja. |
+| `ask.run.wait` | Wacht op jou |
+| `ask.run.wait.terms` | vraagt andere voorwaarden |
+| `ask.run.none` | Niets |
+| `ask.run.open` | Open plekken zonder vraag |
+| `ask.run.open.tip` | Een open plek waar je nog niemand voor vroeg. Vragen opent het vragen met die plekken al gekozen. |
+| `ask.run.open.more_one` | en nog {count} plek |
+| `ask.run.open.more_other` | en nog {count} plekken |
+| `ask.run.open.ask` | Vragen |
+
+`ask.sent.draft` met Verder en Weggooien staat boven de tegels zolang er een concept is. `ask.sent.closedOn` staat in plaats van `ask.run.sent` als de uitvraag gesloten is.
+
+**Wie je vroeg.**
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.party.title` | Wie je vroeg |
+| `ask.party.remindAll` | Herinner wie nog niet antwoordde |
+| `ask.party.remindAll.done_one` | {count} herinnering verstuurd. |
+| `ask.party.remindAll.done_other` | {count} herinneringen verstuurd. |
+| `ask.party.agreement` | vaste afspraak |
+| `ask.party.pill.yes` | Ja op {yes} van {total} |
+| `ask.party.pill.no` | Kan niet |
+| `ask.party.pill.none` | Nog geen antwoord |
+| `ask.party.pill.lapsed` | Ja vervallen |
+| `ask.party.pill.terms` | Andere voorwaarden |
+| `ask.party.pill.declined` | Niet akkoord |
+| `ask.party.pill.names_one` | {count} naam gestuurd |
+| `ask.party.pill.names_other` | {count} namen gestuurd |
+| `ask.party.pill.crewNo` | Kan niet leveren |
+| `ask.party.until` | ja geldt tot {date} |
+| `ask.party.until.tip` | Tot {date} houdt {name} deze shifts voor je vrij. Plan je {name} niet eerder in, dan vervalt de ja. Twee dagen ervoor krijg je een melding. |
+| `ask.party.reminded` | herinnerd op {date} |
+| `ask.party.hasPeople` | heeft mensen |
+| `ask.party.hasPeople.tip` | Je vraagt {name} hoeveel mensen je per shift nodig hebt. {name} vraagt de eigen mensen en stuurt je hun namen. Jij kiest in Inplannen wie erop komt. |
+| `ask.party.places_one` | {count} plek gevraagd |
+| `ask.party.places_other` | {count} plekken gevraagd |
+| `ask.party.times` | {start} tot {end} |
+| `ask.party.answer.yes` | Ja |
+| `ask.party.answer.times` | Ja, {start} tot {end} |
+| `ask.party.answer.times.tip` | {name} kan wel, maar niet de hele shift. In Inplannen zie je dat bij de naam, en kies je of het goed genoeg is. |
+| `ask.party.answer.no` | Nee |
+| `ask.party.answer.none` | Nog geen antwoord |
+| `ask.party.answer.lapsed` | Ja vervallen |
+| `ask.party.answer.assigned` | Ingepland |
+| `ask.party.answer.notThisTime` | Dit keer niet |
+| `ask.party.answer.notAsked` | Niet gevraagd |
+| `ask.party.crew.asked` | {count} gevraagd |
+| `ask.party.crew.names_one` | {count} naam |
+| `ask.party.crew.names_other` | {count} namen |
+| `ask.party.crew.not_one` | {count} niet te leveren |
+| `ask.party.crew.not_other` | {count} niet te leveren |
+| `ask.party.crew.sent` | Gestuurd: {names}. |
+| `ask.party.crew.more` | {name} stuurt meer namen zodra er mensen ja zeggen. Je ziet ze in Inplannen, onder de naam {name}. |
+| `ask.party.crew.wished` | Je zag graag: {names}. |
+| `ask.party.crew.wished.sent` | {name} (gestuurd) |
+| `ask.party.crew.wished.open` | {name} (nog niet) |
+| `ask.party.terms.agreement` | uit jullie vaste afspraak |
+| `ask.party.terms.own` | eigen voorwaarden |
+| `ask.party.asks_one` | {name} zegt ja op {count} shift, met andere voorwaarden dan jullie vaste afspraak: |
+| `ask.party.asks_other` | {name} zegt ja op {count} shifts, met andere voorwaarden dan jullie vaste afspraak: |
+| `ask.party.asks.tip` | Ga je akkoord, dan geldt dit alleen voor deze uitvraag. De vaste afspraak blijft zoals hij is. Ga je niet akkoord, dan vervalt de ja. |
+| `ask.party.asks.lead` | {name} vraagt andere voorwaarden. Een eigenaar of planner beslist. |
+| `ask.party.asks.yes` | Akkoord |
+| `ask.party.asks.no` | Niet akkoord |
+| `ask.party.asks.yes.done` | {name} krijgt bericht dat je akkoord gaat, en staat nu in Inplannen bij wie kan. |
+| `ask.party.asks.no.done` | {name} krijgt bericht dat je niet akkoord gaat. De ja vervalt. |
+| `ask.party.asks.decided` | Hier is al over beslist. |
+| `ask.party.adjust` | Vraag aanpassen |
+| `ask.party.remove` | Uit de uitvraag halen |
+| `ask.recipient.menu` | Meer voor {name} |
 | `ask.recipient.remind` | Herinneren |
 | `ask.recipient.remind.done` | We hebben {name} een herinnering gestuurd. |
-| `ask.recipient.more` | Plekken bijvragen |
-| `ask.recipient.supplier` | leverancier |
-| `ask.recipient.menu` | Meer voor {name} |
-| `ask.recipient.edit` | Aanpassen |
-| `ask.recipient.count` | Aantal aanpassen |
-| `ask.recipient.remove` | Verwijderen uit de uitvraag |
-| `ask.sent.addPeople` | Mensen erbij vragen |
-| `ask.sent.addPlaces` | Plekken erbij |
-| `ask.sent.editMessage` | Bericht en datum wijzigen |
 
-Een zzp'er heeft Gevraagd, Gezien, Geantwoord of Vervallen, met `ask.recipient.yes_*`. Een leverancier heeft Nieuw, Gezien, Namen gegeven of Afgewezen, met `ask.recipient.filled` en, als het speelt, `ask.recipient.notSupplied_*`. Een tweede herinnering op dezelfde dag geeft `status.step.remindLimit`. `ask.sent.noTerms` staat voor de projectleider; hij ziet alleen de zzp'ers.
+Herinneren staat alleen bij wie nog niet antwoordde, een keer per dag; een tweede keer geeft `status.step.remindLimit`. `ask.sent.noTerms` staat voor de projectleider onder de lijst; hij ziet geen leveranciers en geen voorwaarden.
 
 **Een concept weggooien.**
 
@@ -701,73 +737,60 @@ Een zzp'er heeft Gevraagd, Gezien, Geantwoord of Vervallen, met `ask.recipient.y
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.close` | Sluiten |
+| `ask.close` | Uitvraag sluiten |
 | `ask.close.title` | Deze uitvraag sluiten |
 | `ask.close.body` | Wie nog niet antwoordde, kan daarna niet meer antwoorden en krijgt bericht. Wat er al binnenkwam, blijft staan. |
 | `ask.close.confirm` | Sluiten |
 | `ask.close.done` | De uitvraag is gesloten. |
 
-### Na het versturen (U.9)
+### Na het versturen
 
-Een verstuurde uitvraag blijft werkbaar. Onder de uitvraag staan Mensen erbij vragen, Plekken erbij, Bericht en datum wijzigen en Sluiten. Per zzp'er staat een menu (`ask.recipient.menu`, het teken ⋯) met Aanpassen, Herinneren en Verwijderen uit de uitvraag; per leverancier met Aantal aanpassen, Plekken bijvragen, Herinneren en Verwijderen uit de uitvraag.
+Een verstuurde uitvraag blijft werkbaar. Per rij staan Vraag aanpassen en Uit de uitvraag halen, boven de tegels Wijzigen voor het bericht en de datum, en Uitvraag sluiten staat in Meer van het project.
 
-**Aanpassen.**
-
-| Sleutel | Tekst |
-|---|---|
-| `ask.edit.title` | Aanpassen voor {name} |
-| `ask.edit.lead` | Kies voor welke shifts je {name} vraagt. Gaat er een shift uit, dan vervalt zijn antwoord daarop. Komt er een shift bij, dan krijgt hij een mail. Zijn andere antwoorden blijven staan. |
-| `ask.edit.job` | Hier heeft hij een klus |
-| `ask.edit.yes` | Zei ja |
-| `ask.edit.save` | Opslaan |
-| `ask.edit.none` | Kies minstens een shift. Wil je hem niet meer vragen, kies dan Verwijderen uit de uitvraag. |
-| `ask.edit.done` | De uitvraag voor {name} is aangepast. |
-| `ask.edit.same` | Er is niets veranderd. |
-| `ask.edit.error.job` | Op die shift heeft {name} al een klus. Die blijft staan. |
-
-**Verwijderen uit de uitvraag.**
+**Vraag aanpassen.**
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.remove.title` | {name} verwijderen uit de uitvraag |
-| `ask.remove.body` | {name} hoeft dan niet meer te antwoorden, en een ja die hij gaf, geldt niet meer. Zijn link werkt niet meer en hij krijgt bericht. Een klus die hij al heeft, blijft staan. |
-| `ask.remove.confirm` | Verwijderen |
+| `ask.adjust.title` | Vraag aan {name} aanpassen |
+| `ask.adjust.lead` | Vink de shifts aan waarvoor je {name} vraagt. Je ziet alleen de shifts voor {roles}. |
+| `ask.adjust.lead.crew` | Zet per shift hoeveel mensen je {name} vraagt. Minder dan de namen die al gestuurd zijn kan hier niet. |
+| `ask.adjust.tip` | Alleen wat verandert gaat naar de ander. Haal je een shift weg waarop iemand ja zei, dan vervalt die ja. |
+| `ask.adjust.label` | {name} vragen voor {shift} |
+| `ask.adjust.count` | Mensen op {shift} |
+| `ask.adjust.same` | Je hebt nog niets veranderd. |
+| `ask.adjust.none` | Kies minstens een shift. Wil je {name} niet meer vragen, kies dan Uit de uitvraag halen. |
+| `ask.adjust.lapse_one` | {name} zei ja op {shifts}. Die ja vervalt, en de shift komt vrij in de agenda. |
+| `ask.adjust.lapse_other` | {name} zei ja op {shifts}. Die ja vervalt, en de shifts komen vrij in de agenda. |
+| `ask.adjust.add_one` | {count} shift erbij |
+| `ask.adjust.add_other` | {count} shifts erbij |
+| `ask.adjust.off_one` | {count} shift eraf |
+| `ask.adjust.off_other` | {count} shifts eraf |
+| `ask.adjust.addPlaces_one` | {count} plek erbij |
+| `ask.adjust.addPlaces_other` | {count} plekken erbij |
+| `ask.adjust.offPlaces_one` | {count} plek eraf |
+| `ask.adjust.offPlaces_other` | {count} plekken eraf |
+| `ask.adjust.news` | {name} krijgt een bericht met {change}. |
+| `ask.adjust.newsBoth` | {name} krijgt een bericht met {add} en {off}. |
+| `ask.adjust.send` | Versturen |
+| `ask.adjust.done` | De vraag aan {name} is aangepast. |
+| `ask.adjust.job` | Op die shift staat {name} al ingepland. Die blijft staan. |
+
+**Uit de uitvraag halen.**
+
+| Sleutel | Tekst |
+|---|---|
+| `ask.remove.title` | {name} uit de uitvraag halen? |
+| `ask.remove.body` | {name} krijgt bericht dat je voor {project} niet meer vraagt. |
+| `ask.remove.yes_one` | De ja op {count} shift vervalt, en die shift komt vrij in de agenda. |
+| `ask.remove.yes_other` | De ja op {count} shifts vervalt, en die shifts komen vrij in de agenda. |
+| `ask.remove.names_one` | De {count} naam die gestuurd is, vervalt. {name} laat het de eigen mensen weten. |
+| `ask.remove.names_other` | De {count} namen die gestuurd zijn, vervallen. {name} laat het de eigen mensen weten. |
+| `ask.remove.rule` | Staat iemand al ingepland, dan haal je die eerst weg in Inplannen. |
+| `ask.remove.placed` | {name} staat al ingepland. Haal die eerst weg in Inplannen. |
+| `ask.remove.placedCrew` | Een naam van {name} staat al ingepland. Haal die eerst weg in Inplannen. |
+| `ask.remove.toPlan` | Naar Inplannen |
+| `ask.remove.confirm` | Uit de uitvraag halen |
 | `ask.remove.done` | {name} staat niet meer in de uitvraag. |
-| `ask.remove.doneJobs` | {name} staat niet meer in de uitvraag. Zijn klus blijft staan. |
-| `ask.removeSupplier.title` | {supplier} verwijderen uit de uitvraag |
-| `ask.removeSupplier.body` | De aanvraag bij {supplier} gaat dicht, ook de plekken waar al een naam op staat. {supplier} krijgt bericht. |
-| `ask.removeSupplier.confirm` | Verwijderen |
-| `ask.removeSupplier.done` | {supplier} staat niet meer in de uitvraag. |
-
-**Mensen erbij vragen.**
-
-| Sleutel | Tekst |
-|---|---|
-| `ask.addPeople.title` | Mensen erbij vragen |
-| `ask.addPeople.lead` | Ze krijgen deze uitvraag met een eigen link en alleen de shifts die je aanzet. Een leverancier vraag je met een nieuwe uitvraag. |
-| `ask.addPeople.none` | Iedereen in je netwerk is al gevraagd. |
-| `ask.addPeople.empty` | Kies minstens een persoon. |
-| `ask.addPeople.send` | Vragen |
-| `ask.addPeople.done_one` | {count} persoon erbij gevraagd. |
-| `ask.addPeople.done_other` | {count} mensen erbij gevraagd. |
-| `ask.addPeople.passed_one` | {count} persoon heeft al een klus op dit project en is niet gevraagd. |
-| `ask.addPeople.passed_other` | {count} mensen hebben al een klus op dit project en zijn niet gevraagd. |
-
-Het zoeken is `ask.who.search`; per persoon staan de shifts zoals in het paneel (`ask.worker.*`).
-
-**Plekken erbij.**
-
-| Sleutel | Tekst |
-|---|---|
-| `ask.addPlaces.title` | Plekken erbij |
-| `ask.addPlaces.lead` | Kies de open plekken die erbij komen, en wie je ervoor vraagt. Wie je kiest, krijgt een mail met alleen de nieuwe shifts. Bij een leverancier vraag je plekken bij met Plekken bijvragen. |
-| `ask.addPlaces.places` | Plekken |
-| `ask.addPlaces.count` | Aantal |
-| `ask.addPlaces.who` | Wie vraag je ervoor |
-| `ask.addPlaces.none` | Alle open plekken staan al in deze uitvraag. |
-| `ask.addPlaces.empty` | Kies minstens een plek. |
-| `ask.addPlaces.send` | Erbij zetten |
-| `ask.addPlaces.done` | De plekken staan in de uitvraag. |
 
 **Bericht en datum wijzigen.**
 
@@ -779,30 +802,6 @@ Het zoeken is `ask.who.search`; per persoon staan de shifts zoals in het paneel 
 | `ask.message.done` | Het bericht en de datum zijn aangepast. |
 
 De velden zijn `ask.send.message` en `ask.send.feedbackBy`, met hun fouten.
-
-**Aantal aanpassen bij een leverancier.**
-
-| Sleutel | Tekst |
-|---|---|
-| `ask.count.title` | Aantal aanpassen bij {supplier} |
-| `ask.count.lead` | Meer plekken vragen we bij in dezelfde aanvraag. Minder kan tot het aantal plekken waar al een naam op staat. {supplier} krijgt bericht. |
-| `ask.count.named_one` | {count} met een naam |
-| `ask.count.named_other` | {count} met een naam |
-| `ask.count.min` | Niet minder dan {min}: zoveel plekken hebben al een naam. |
-| `ask.count.save` | Opslaan |
-| `ask.count.done` | Het aantal bij {supplier} is aangepast. |
-
-### Plekken bijvragen
-
-| Sleutel | Tekst |
-|---|---|
-| `ask.more.choose` | Kies eerst bij Open plekken welke plekken je erbij vraagt. |
-| `ask.more.title` | Plekken bijvragen bij {supplier} |
-| `ask.more.lead` | De nieuwe plekken komen in de lopende aanvraag. {supplier} krijgt een melding en een mail, en ziet ze in dezelfde aanvraag. |
-| `ask.more.send` | Plekken bijvragen |
-| `ask.more.done` | {supplier} ziet de nieuwe plekken in dezelfde aanvraag. |
-
-Het getal per regel is `ask.crew.count`, met dezelfde grenzen als bij versturen.
 
 ### Het paneel: de gekozen plekken
 
@@ -957,6 +956,8 @@ Staat er niemand onder Kan en zijn er nog open plekken, dan staat er `team.plan.
 | `ask.can.meta` | {count} · zei ja of genoemd door een leverancier |
 | `ask.can.full` | {count} · deze shift is vol |
 | `ask.can.crew` | Genoemd door {supplier} · zonder akkoord van jou staat hij nergens op |
+| `ask.can.asksTerms` | vraagt andere voorwaarden |
+| `ask.can.answer` | Antwoorden |
 | `ask.can.waitingWord` | Zei ja · wacht op bericht van jou |
 | `ask.can.crewWaiting` | Genoemd door {supplier} · wacht op bericht van jou |
 | `ask.can.limit_one` | Je koos er {count}: er is {count} plek open. |

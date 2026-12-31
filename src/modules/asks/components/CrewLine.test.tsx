@@ -11,6 +11,8 @@ import { optionLabels, pickOption } from "~/test/pickOption";
 const place = (shiftId: string, day: string, shift: string, open: number): Place & { count: number } => ({
   key: `${shiftId}|r1`,
   shiftId,
+  endsAt: "2099-06-11T16:00:00Z",
+  shiftName: null,
   roleId: "r1",
   day,
   startsAt: `${day}T08:00:00Z`,

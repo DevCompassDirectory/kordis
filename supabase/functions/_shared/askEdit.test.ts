@@ -4,6 +4,7 @@ import { describe, expect, it } from "vitest";
 import { handle as addPlaces } from "../add-ask-places/handle.ts";
 import { handle as addRecipients } from "../add-ask-recipients/handle.ts";
 import { makeHandle as chooseName } from "../choose-crew-name/handle.ts";
+import { handle as decideTerms } from "../decide-ask-terms/handle.ts";
 import { handle as removeRecipient } from "../remove-ask-recipient/handle.ts";
 import { handle as updateMessage } from "../update-ask-message/handle.ts";
 import { handle as updateRecipient } from "../update-ask-recipient/handle.ts";
@@ -214,5 +215,28 @@ describe("choose-crew-name", () => {
     expect((await chooseName(async () => ({ code: "not_allowed" }))(post({ assignmentId: ASSIGNMENT }), d)).status).toBe(404);
     expect(await (await chooseName(async () => ({ code: "closed" }))(post({ assignmentId: ASSIGNMENT }), d)).json())
       .toEqual({ ok: false, error: { code: "locked" } });
+  });
+});
+
+describe("decide-ask-terms (O.49a)", () => {
+  it("passes Akkoord and Niet akkoord on for the signed-in planner, and mails nobody", async () => {
+    const { deps, mails } = base();
+    const got: unknown[] = [];
+    const decide = async (actor: string, rc: string, accept: boolean) => (got.push([actor, rc, accept]), { code: "ok", count: 3 });
+    expect(await (await decideTerms(post({ recipientId: RC1, accept: true }), { ...deps, decide })).json()).toEqual({ ok: true, data: { count: 3 } });
+    await decideTerms(post({ recipientId: RC1, accept: false }), { ...deps, decide });
+    expect(got).toEqual([["planner-1", RC1, true], ["planner-1", RC1, false]]);
+    expect(mails).toHaveLength(0);
+  });
+
+  it("without an answer nothing is decided, and what was decided says so", async () => {
+    const { deps } = base();
+    let calls = 0;
+    const decide = async () => ((calls += 1), { code: "conflict", reason: "decided" });
+    expect(((await (await decideTerms(post({ recipientId: RC1 }), { ...deps, decide })).json()) as { ok: boolean }).ok).toBe(false);
+    expect(calls).toBe(0);
+    expect(await (await decideTerms(post({ recipientId: RC1, accept: true }), { ...deps, decide })).json()).toMatchObject({
+      ok: false, error: { code: "conflict", reason: "decided" },
+    });
   });
 });

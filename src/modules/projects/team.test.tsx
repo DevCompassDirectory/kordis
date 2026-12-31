@@ -989,7 +989,9 @@ const askRow = (extra: Record<string, unknown> = {}) => ({
   items: [{ index: 0, shiftId: "s1", roleId: "r1", day: "2099-06-10", slotCount: 2 }],
   provisional: 1,
   lapsing: 0,
-  recipients: [{ recipientId: "rc1", connectionId: "c1", name: "Anna de Wit", skip: [], state: "answered", yes: 1, lapsesOn: null, remindable: true, fresh: true }],
+  recipients: [{ recipientId: "rc1", connectionId: "c1", name: "Anna de Wit", businessName: null, agreement: false, placedShift: null, remindedAt: null, jobs: [], yesLines: [0],
+    answers: [{ index: 0, answer: "yes", startsAt: null, endsAt: null, state: "open", decision: null, terms: null }],
+    skip: [], state: "answered", yes: 1, lapsesOn: null, remindable: false }],
   suppliers: [],
   people: 1,
   answered: 1,
@@ -997,24 +999,29 @@ const askRow = (extra: Record<string, unknown> = {}) => ({
 });
 
 describe("J16 Uitvragen in the project (U.4)", () => {
-  it("Wat op je wacht has the concept with Verder and the answers with Bekijken, which opens that inquiry (U.4)", async () => {
+  it("Lopend: the concept with Verder on top, who answered, the bar with the next step, and Uitvraag sluiten in Meer (O.49a)", async () => {
     const { user } = open(
       plan([shift("s1", "2099-06-10", "Opbouw")]),
       undefined,
       undefined,
-      { project_asks: { inquiries: [askRow({ id: "inq9", state: "draft", sentAt: null }), askRow()] } },
+      { project_asks: { inquiries: [askRow({ id: "inq9", state: "draft", sentAt: null }), askRow()] }, ask_network: { workers: [], suppliers: [] } },
       "/projecten/p1/uitvragen",
     );
-    const waiting = await screen.findByRole("region", { name: "Wat op je wacht" });
-    expect(await within(waiting).findByText(/Een uitvraag in concept van/)).toBeTruthy();
-    expect(within(waiting).getByText(/1 nieuw antwoord op de uitvraag van/)).toBeTruthy();
-    expect(within(waiting).getByRole("button", { name: "Verder" })).toBeTruthy();
-    await user.click(within(waiting).getByRole("button", { name: "Bekijken" }));
-    const item = document.querySelector("[data-ask-item='inq1']") as HTMLElement;
-    expect(within(item).getByText("Anna de Wit")).toBeTruthy();
-    // Since U.9 Herinneren stands in the menu of the recipient.
-    await user.click(within(item).getByRole("button", { name: "Meer voor Anna de Wit" }));
-    expect(screen.getByRole("menuitem", { name: "Herinneren" })).toBeTruthy();
+    const list = await screen.findByRole("region", { name: "Wie je vroeg" });
+    expect(within(list).getByText("Ja op 1 van 1")).toBeTruthy();
+    expect(document.querySelector("[data-ask-place]")).toBeNull();
+    const draft = document.querySelector("[data-ask-draft='inq9']") as HTMLElement;
+    expect(within(draft).getByRole("button", { name: "Verder" })).toBeTruthy();
+    expect(within(draft).getByRole("button", { name: "Weggooien" })).toBeTruthy();
+    const bar = document.querySelector("[data-sticky-action]") as HTMLElement;
+    expect(bar.textContent).toContain("1 mens om uit te kiezen");
+    expect(within(bar).getByRole("link", { name: "Volgende: inplannen" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "Meer" }));
+    await user.click(screen.getByRole("menuitem", { name: "Uitvraag sluiten" }));
+    expect(await screen.findByRole("dialog", { name: "Deze uitvraag sluiten" })).toBeTruthy();
+    await user.keyboard("{Escape}");
+    await user.click(screen.getByRole("button", { name: /Mensen of plekken vragen/ }));
+    expect(await screen.findByRole("dialog", { name: "Uitvragen" })).toBeTruthy();
   });
 
   it("Uitvragen: the open places per day, Uitvragen opens the panel with the chosen places (U.4)", async () => {
@@ -1161,6 +1168,20 @@ describe("J2 Inplannen, Kan (U.9e)", () => {
     expect(screen.getByRole("checkbox", { name: "Kies Sven Rigging op Afbouw" })).toBeChecked();
     expect(document.querySelector("[data-can-also]")).toBeNull();
     expect(within(document.querySelector("[data-approve-bar]") as HTMLElement).getByText("2 gekozen")).toBeTruthy();
+  });
+
+  it("who asks other terms is not to choose; Antwoorden goes to his row in Uitvragen (0120)", async () => {
+    open(oneOpen(), undefined, undefined, {
+      project_provisional: { manager: true, answers: [yes("y1", "Sven Rigging"), yes("y2", "Anna Licht", { asksTerms: true, recipientId: "rc2" })] },
+    });
+    await openDays();
+    const list = await can();
+    const anna = list.querySelector("[data-can-asking='rc2']") as HTMLElement;
+    expect(anna.textContent).toContain("vraagt andere voorwaarden");
+    expect(within(anna).queryByRole("checkbox")).toBeNull();
+    expect(within(anna).getByRole("link", { name: "Antwoorden" })).toHaveAttribute("href", "/projecten/p1/uitvragen?persoon=rc2");
+    expect(screen.queryByRole("checkbox", { name: "Kies Anna Licht op Opbouw" })).toBeNull();
+    expect(screen.getByRole("checkbox", { name: "Kies Sven Rigging op Opbouw" })).toBeTruthy();
   });
 
   it("cannot choose more people than there are open places", async () => {

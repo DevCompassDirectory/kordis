@@ -173,6 +173,9 @@ const sentences: Record<string, SentenceKey> = {
   // A sent inquiry changed for him, or he was taken out of it (U.9): that line has no link.
   ask_changed: "notification.ask.changed",
   ask_removed: "notification.ask.removed",
+  // Other terms at his answer: what the company decided, without the terms (O.49a).
+  ask_terms_accepted: "notification.ask.termsAccepted",
+  ask_terms_declined: "notification.ask.termsDeclined",
   deadline_certificate: "notification.deadline.certificate",
   deadline_certificate_other: "notification.deadline.certificateOther",
   deadline_intake: "notification.deadline.intake",

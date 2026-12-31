@@ -1,0 +1,227 @@
+// One zzp'er in Wie je vroeg (J16, O.49a, as in the proef): closed his name, what he said and until when his yes holds;
+// open the shifts he is asked for with his answer, his terms for owner and planner, and what you can do. Other terms
+// than the standing agreement wait here for Akkoord or Niet akkoord. AskShiftList is shared with AskPartyCrew.
+import "~/core/i18n/ask";
+import { type ReactNode, useState } from "react";
+import { HelpTip } from "~/core/content/HelpTip";
+import { errorText } from "~/core/data/functionError";
+import { formatMomentDate, formatShortDay, formatTime } from "~/core/i18n/format";
+import { useText } from "~/core/i18n/useText";
+import { TermsSummary } from "~/core/patterns/terms/TermsSummary";
+import { AccordionItem, Avatar, Button, Pill, useToast } from "~/core/ui";
+import {
+  type AskAnswer,
+  type AskRecipient,
+  asksTerms,
+  decideAskTerms,
+  type Place,
+  type ProjectAsk,
+  shortName,
+  standOf,
+  waitsForAnswer,
+} from "~/modules/asks/asks";
+
+export type PlaceOf = (shiftId: string, roleId: string) => Place | undefined;
+
+export interface AskShiftRow {
+  key: string;
+  place: Place;
+  answer: ReactNode;
+}
+
+/** The shifts of one party with what was said. The role stands behind the shift only when there is more than one. */
+export function AskShiftList({ rows }: { rows: AskShiftRow[] }) {
+  const text = useText();
+  const roles = new Set(rows.map((r) => r.place.roleId)).size;
+  return (
+    <ul data-ask-shifts="" className="m-0 max-w-[600px] list-none rounded-lg border border-border-subtle p-0 text-[13.5px] leading-5">
+      {rows.map(({ key, place, answer }) => (
+        <li
+          key={key}
+          className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 border-b border-border-faint px-3 py-[9px] last:border-b-0 sm:grid-cols-[minmax(0,1fr)_112px_minmax(150px,auto)]"
+        >
+          <span className="min-w-0 font-medium [overflow-wrap:anywhere]">
+            {[formatShortDay(place.day), place.shiftName, roles > 1 ? place.roleName : null].filter(Boolean).join(" · ")}
+          </span>
+          <span className="text-text-secondary tabular-nums max-sm:row-start-2">
+            {text("ask.party.times", { start: formatTime(place.startsAt), end: formatTime(place.endsAt) })}
+          </span>
+          <span className="flex items-center justify-end gap-1.5 text-right max-sm:row-span-2 max-sm:row-start-1 max-sm:col-start-2">{answer}</span>
+        </li>
+      ))}
+    </ul>
+  );
+}
+
+/** What stands right of the name: the pill, and one quiet line that a phone puts under it. */
+export function PartyAside({ pill, brand, note, tip }: { pill: string; brand: boolean; note?: string | null; tip?: ReactNode }) {
+  return (
+    <span className="flex flex-wrap items-center gap-x-2.5 gap-y-1 sm:justify-end">
+      <Pill tone={brand ? "brand" : "neutral"}>{pill}</Pill>
+      {note && <span className="text-[13px] leading-5 whitespace-nowrap text-text-secondary">{note}</span>}
+      {tip}
+    </span>
+  );
+}
+
+export interface AskPartyActions {
+  onAdjust: () => void;
+  onRemove: () => void;
+  onRemind: () => void;
+}
+
+export function PartyFoot({ remind, actions }: { remind: boolean; actions: AskPartyActions }) {
+  const text = useText();
+  return (
+    <div data-party-actions="" className="mt-3.5 flex flex-wrap gap-x-[18px] gap-y-1 border-t border-border-faint pt-2.5">
+      <Button variant="link" onClick={actions.onAdjust}>
+        {text("ask.party.adjust")}
+      </Button>
+      {remind && (
+        <Button variant="link" onClick={actions.onRemind}>
+          {text("ask.recipient.remind")}
+        </Button>
+      )}
+      <Button variant="link-muted" onClick={actions.onRemove}>
+        {text("ask.party.remove")}
+      </Button>
+    </div>
+  );
+}
+
+export interface AskPartyProps {
+  ask: ProjectAsk;
+  recipient: AskRecipient;
+  placeOf: PlaceOf;
+  open: boolean;
+  /** Owner or planner: decides on the terms. */
+  manager: boolean;
+  /** The buttons; left out on a closed inquiry, in the archive and for who may not. */
+  actions?: AskPartyActions;
+  /** After a decision on his terms. */
+  onDone: () => void;
+}
+
+export function AskParty({ ask, recipient: r, placeOf, open, manager, actions, onDone }: AskPartyProps) {
+  const text = useText();
+  const name = shortName(r.name);
+  const answers = new Map(r.answers.map((a) => [a.index, a]));
+  const lines = ask.items.flatMap((it) => {
+    const place = it.shiftId && !r.skip.includes(it.index) ? placeOf(it.shiftId, it.roleId) : undefined;
+    return place ? [{ it, place, answer: answers.get(it.index) }] : [];
+  });
+  const stand = standOf(r);
+  const yes = r.answers.filter((a) => a.answer === "yes" && (a.state === "open" || a.state === "assigned")).length;
+  const pill = text(`ask.party.pill.${stand}`, { yes, total: Math.max(yes, lines.length) });
+  const until = stand === "yes" || stand === "terms" ? r.lapsesOn : null;
+  const roles = [...new Set(lines.map((l) => l.place.roleName))].join(", ");
+  const note = until
+    ? text("ask.party.until", { date: formatShortDay(until) })
+    : stand === "none" && r.remindedAt
+      ? text("ask.party.reminded", { date: formatMomentDate(r.remindedAt) })
+      : null;
+  const pending = asksTerms(r);
+  // The terms of what he said yes to, each once; what waits for a decision stands in its own block.
+  const terms = [
+    ...new Map(
+      r.answers
+        .filter((a) => a.answer === "yes" && a.decision !== "pending" && a.state !== "lapsed" && a.terms)
+        .map((a) => [JSON.stringify(a.terms), a.terms as NonNullable<AskAnswer["terms"]>]),
+    ).values(),
+  ];
+  return (
+    <AccordionItem
+      title={<span data-ask-party={r.recipientId}>{r.name}</span>}
+      meta={[r.businessName !== r.name ? r.businessName : null, roles, r.agreement ? text("ask.party.agreement") : null].filter(Boolean).join(" · ")}
+      lead={<Avatar name={r.name} size="md" />}
+      leadSize="avatar"
+      defaultOpen={open}
+      aside={
+        <PartyAside
+          pill={pill}
+          brand={stand === "yes" || stand === "terms"}
+          note={note}
+          tip={until && <HelpTip article="vast-tot" text={text("ask.party.until.tip", { name, date: formatShortDay(until) })} />}
+        />
+      }
+    >
+      <AskShiftList rows={lines.map(({ it, place, answer }) => ({ key: it.id, place, answer: <Answer name={name} answer={answer} place={place} /> }))} />
+      {pending &&
+        (manager ? (
+          <AsksTerms recipient={r} name={name} canDecide={Boolean(actions)} onDone={onDone} />
+        ) : (
+          <p className="m-0 mt-3 text-[13px] leading-5 text-text-secondary">{text("ask.party.asks.lead", { name })}</p>
+        ))}
+      {terms.map((tm, i) => (
+        <p key={i} data-party-terms={tm.source} className="m-0 mt-3 text-[13px] leading-5 text-text-secondary">
+          <TermsSummary terms={tm.values} density="line" />, {text(tm.source === "agreement" ? "ask.party.terms.agreement" : "ask.party.terms.own")}
+        </p>
+      ))}
+      {actions && <PartyFoot remind={waitsForAnswer(r)} actions={actions} />}
+    </AccordionItem>
+  );
+}
+
+function Answer({ name, answer: a, place }: { name: string; answer: AskAnswer | undefined; place: Place }) {
+  const text = useText();
+  if (!a) return <span className="text-text-muted">{text("ask.party.answer.none")}</span>;
+  if (a.state === "notThisTime") return <span className="text-text-secondary">{text("ask.party.answer.notThisTime")}</span>;
+  if (a.answer === "no") return <span className="text-text-secondary">{text("ask.party.answer.no")}</span>;
+  if (a.state === "lapsed") return <span className="text-text-secondary">{text("ask.party.answer.lapsed")}</span>;
+  if (a.state === "assigned") return <b className="font-semibold">{text("ask.party.answer.assigned")}</b>;
+  const own = (a.startsAt && a.startsAt !== place.startsAt) || (a.endsAt && a.endsAt !== place.endsAt);
+  if (!own) return <b className="font-semibold">{text("ask.party.answer.yes")}</b>;
+  return (
+    <>
+      <b className="font-semibold tabular-nums">
+        {text("ask.party.answer.times", { start: formatTime(a.startsAt ?? place.startsAt), end: formatTime(a.endsAt ?? place.endsAt) })}
+      </b>
+      <HelpTip text={text("ask.party.answer.times.tip", { name })} />
+    </>
+  );
+}
+
+/** Other terms than the standing agreement: what he asks, and Akkoord or Niet akkoord (0120). */
+function AsksTerms({ recipient: r, name, canDecide, onDone }: { recipient: AskRecipient; name: string; canDecide: boolean; onDone: () => void }) {
+  const text = useText();
+  const toast = useToast();
+  const [busy, setBusy] = useState<"yes" | "no" | null>(null);
+  const asked = r.answers.filter((a) => a.decision === "pending" && a.state === "open");
+  const terms = [...new Map(asked.flatMap((a) => (a.terms ? [[JSON.stringify(a.terms), a.terms] as const] : []))).values()];
+  const decide = async (accept: boolean) => {
+    setBusy(accept ? "yes" : "no");
+    const result = await decideAskTerms(r.recipientId, accept);
+    setBusy(null);
+    if (result.ok) toast.confirm(text(accept ? "ask.party.asks.yes.done" : "ask.party.asks.no.done", { name }));
+    else if (result.error.reason === "decided") toast.problem(text("ask.party.asks.decided"));
+    else {
+      const e = errorText(result.error);
+      toast.problem(text(e.key, e.values));
+      return;
+    }
+    onDone();
+  };
+  return (
+    <div data-asks-terms="" className="mt-3 max-w-[600px] rounded-lg bg-surface-tint px-3.5 py-3 text-[13.5px] leading-5">
+      <p className="m-0 font-medium">
+        {text("ask.party.asks", { name, count: asked.length })} <HelpTip text={text("ask.party.asks.tip")} article="andere-voorwaarden" />
+      </p>
+      {terms.map((tm, i) => (
+        <div key={i} className="mt-1.5">
+          <TermsSummary terms={tm.values} density="line" />
+          {tm.note && <p className="m-0 mt-1 text-text-secondary [overflow-wrap:anywhere]">{tm.note}</p>}
+        </div>
+      ))}
+      {canDecide && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Button size="sm" variant="primary" loading={busy === "yes"} disabled={busy !== null} onClick={() => void decide(true)}>
+            {text("ask.party.asks.yes")}
+          </Button>
+          <Button size="sm" loading={busy === "no"} disabled={busy !== null} onClick={() => void decide(false)}>
+            {text("ask.party.asks.no")}
+          </Button>
+        </div>
+      )}
+    </div>
+  );
+}

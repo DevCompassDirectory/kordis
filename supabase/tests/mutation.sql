@@ -776,3 +776,24 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+
+-- O.49a (0120): zijn voorwaarden wachten niet, een projectleider beslist, Niet akkoord laat de ja staan, plannen zonder
+-- besluit, uit de uitvraag terwijl hij op een plek staat, en de voorwaarden leesbaar voor de projectleider.
+do $$
+declare
+  fixes text[][] := array[
+    ['inquiry_answer_terms()', 'then ''pending'' end', 'then null end'],
+    ['decide_ask_terms_as(uuid, uuid, boolean)', 'if not is_org_manager_as(p_actor, (o.i).org_id) then', 'if false then'],
+    ['decide_ask_terms_as(uuid, uuid, boolean)', 'then outcome else ''lapsed'' end', 'then outcome else outcome end'],
+    ['remove_ask_recipient_as(uuid, uuid)', 'if ask_placed_shift(rc.id) is not null then', 'if false then'],
+    ['withdraw_crew_request(uuid, uuid)', 'and crew_placed_shift(r.id) is not null', 'and false'],
+    ['ask_answers(uuid, boolean)', 'when not p_manager then null', 'when false then null']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

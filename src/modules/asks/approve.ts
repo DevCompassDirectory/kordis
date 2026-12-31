@@ -34,6 +34,8 @@ export interface CanYes {
   endsAt: string | null;
   lapsed: boolean;
   lapsedOn: string | null;
+  /** He asks other terms than the standing agreement: nobody can plan him before the answer in Uitvragen (0120). */
+  asksTerms?: boolean;
   /** Only for owner and planner. */
   terms: { source: TermsSource; values: TermsValues; note: string | null; differs: boolean } | null;
 }
@@ -106,6 +108,11 @@ export function canOf(entries: CanEntry[], shiftId: string, roleId: string): { l
     live: here.filter((e) => !e.lapsed),
     lapsed: here.filter((e): e is CanYes => e.kind === "yes" && e.lapsed),
   };
+}
+
+/** Who asks other terms on this shift and role: shown under Kan, not to choose. */
+export function askingOf(entries: CanEntry[], shiftId: string, roleId: string): CanYes[] {
+  return entries.filter((e): e is CanYes => e.kind === "yes" && !e.lapsed && e.asksTerms === true && e.shiftId === shiftId && e.roleId === roleId);
 }
 
 /** How many different people can on the project: the line at the top. */

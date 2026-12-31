@@ -10321,7 +10321,7 @@ select test.ok('N771 wat er binnenkwam: per uitvraag de ontvangers met hun stand
                    where x -> 'suppliers' <> '[]'::jsonb)
   and not exists (select 1 from jsonb_array_elements(test.got('n771l') -> 'asks' -> 'inquiries') x where (x ->> 'canAct')::boolean)
   and (test.uask('inqU') ->> 'canAct')::boolean
-  and test.got('n771z') is null and test.plain(test.got('n771')::text) not like '%4000%' and test.plain(test.got('n771')::text) not like '%3500%');
+  and test.got('n771z') is null and test.plain(test.got('n771l')::text) not like '%4000%' and test.plain(test.got('n771l')::text) not like '%3500%');
 select test.ok('N772 weggooien kan alleen bij een concept, door wie het mag beheren',
   test.got('n771l') -> 'discard' ->> 'code' = 'not_found'
   and test.got('n772') -> 'sent' ->> 'code' = 'conflict' and test.got('n772') -> 'draft' ->> 'code' = 'ok'
@@ -10697,7 +10697,7 @@ select test.ok('N789 aanpassen: een shift eruit laat alleen dat antwoord vervall
   and (select count(*) >= 1 from notifications where profile_id = test.id('UZ3') and kind = 'inquiry_changed'
         and subject_id = test.id('inqU9')));
 
--- Verwijderen: his answers lapse, his link stops, he no longer reads it; a job stays.
+-- Verwijderen: his answers lapse, his link stops, he no longer reads it. Who stands on a place stays (0120).
 select test.keep('n790', jsonb_build_object(
   'three', remove_ask_recipient_as(test.id('UP'), test.u9rc('UZ3')),
   'again', remove_ask_recipient_as(test.id('UP'), test.u9rc('UZ3')),
@@ -10708,17 +10708,17 @@ select test.keep('n790z', jsonb_build_object('list', my_inquiries(test.id('UZ3or
 select test.as('UP');
 select test.keep('n790p', jsonb_build_object('asks', project_asks(test.id('prU9')), 'plan', project_planning(test.id('prU9'))));
 reset role;
-select test.ok('N790 verwijderen: zijn antwoorden vervallen, zijn link werkt niet meer en hij leest de uitvraag niet meer; een klus blijft (0108)',
+select test.ok('N790 verwijderen: zijn antwoorden vervallen, zijn link werkt niet meer en hij leest de uitvraag niet meer; wie op een plek staat, blijft (0108, 0120)',
   test.got('n790') -> 'three' ->> 'code' = 'ok' and test.got('n790') -> 'again' ->> 'code' = 'not_found'
-  and (test.got('n790') -> 'one' ->> 'jobs')::int = 1
-  and not exists (select 1 from inquiry_responses where recipient_id in (test.u9rc('UZ3'), test.u9rc('UZ1')) and outcome is null)
+  and test.got('n790') -> 'one' ->> 'reason' = 'placed'
+  and not exists (select 1 from inquiry_responses where recipient_id = test.u9rc('UZ3') and outcome is null)
   and (select outcome = 'assigned' from inquiry_responses where id = test.u9resp('shU9a', 'UZ1'))
   and (select count(*) = 1 from bookings where project_id = test.id('prU9') and state = 'accepted')
   and not exists (select 1 from access_tokens where purpose = 'inquiry' and subject_id = test.u9rc('UZ3') and revoked_at is null)
   and (select count(*) = 1 from notifications where profile_id = test.id('UZ3') and kind = 'inquiry_removed' and subject_id = test.id('inqU9'))
   and not exists (select 1 from jsonb_array_elements(test.got('n790z') -> 'list') x where x ->> 'id' = test.id('inqU9')::text)
   and test.got('n790z') -> 'one' = 'null'::jsonb
-  and (select jsonb_array_length(x -> 'recipients') = 0 and (x ->> 'people')::int = 0
+  and (select jsonb_array_length(x -> 'recipients') = 1 and (x ->> 'people')::int = 1
          from jsonb_array_elements(test.got('n790p') -> 'asks' -> 'inquiries') x where x ->> 'id' = test.id('inqU9')::text)
   and (select bool_and(it ->> 'id' is not null) from jsonb_array_elements(test.got('n790p') -> 'asks' -> 'inquiries') x,
          jsonb_array_elements(x -> 'items') it where x ->> 'id' = test.id('inqU9')::text)
@@ -10738,7 +10738,7 @@ select test.keep('n791', jsonb_build_object(
            jsonb_build_array(jsonb_build_object('connectionId', test.id('cU1'), 'items', jsonb_build_array(test.u9item('shU9b')))),
            jsonb_build_object(test.id('cU1')::text, md5('u9cU1'))),
   'noItems', add_ask_recipients_as(test.id('UP'), test.id('inqU9'),
-           jsonb_build_array(jsonb_build_object('connectionId', test.id('cU1'), 'items', '[]'::jsonb)), '{}'::jsonb)));
+           jsonb_build_array(jsonb_build_object('connectionId', test.id('cU4'), 'items', '[]'::jsonb)), '{}'::jsonb)));
 set role authenticated;
 select test.as('UZ3');
 select test.keep('n791z', my_inquiry(test.id('inqU9')));
@@ -10747,7 +10747,7 @@ select test.ok('N791 mensen erbij vragen: ze krijgen de uitvraag met hun link en
   test.got('n791') -> 'add' ->> 'code' = 'ok' and jsonb_array_length(test.got('n791') -> 'add' -> 'recipients') = 2
   and test.got('n791') -> 'add' -> 'recipients' -> 0 -> 'projectNames' = '["Werkbaar"]'::jsonb
   and test.got('n791') -> 'twice' ->> 'reason' = 'already'
-  and test.got('n791') -> 'job' -> 'passed' -> 0 ->> 'reason' = 'job' and jsonb_array_length(test.got('n791') -> 'job' -> 'recipients') = 0
+  and test.got('n791') -> 'job' ->> 'reason' = 'already'
   and test.got('n791') -> 'noItems' ->> 'field' = 'items'
   and (select removed_at is null and skipped_items = array[test.u9item('shU9a')] from inquiry_recipients where id = test.u9rc('UZ3'))
   and exists (select 1 from access_tokens where purpose = 'inquiry' and subject_id = test.u9rc('UZ2') and token_hash = md5('u9cU2'))
@@ -11485,6 +11485,137 @@ select test.ok('N849 vast is nooit meer dan gevuld, en telt wat bevestigd is',
   and (select sum((u ->> 'firm')::int) > 0 and bool_and(u ? 'clientConfirmedAt' and (u ->> 'firm')::int <= (u ->> 'filled')::int)
          from jsonb_array_elements(start_figures(test.id('A')) -> 'upcoming') u));
 reset role;
+
+-- ------------------------------------------------------------------ O.49a Uitvragen, Lopend (0120)
+-- A project of its own with two shifts. UZ2 has a standing agreement for the role; UZ3 has none; the supplier one place.
+set role authenticated;
+select test.as('UP');
+select test.put('prL', create_project(test.id('UA'), 'Lopend', current_date + 90, current_date + 91));
+select test.put('rL', add_project_role(test.id('prL'), test.id('UA'), test.id('wrU')));
+reset role;
+insert into project_leads (project_id, profile_id) values (test.id('prL'), test.id('UL'));
+insert into standing_agreements (connection_id, name, terms_set_id, state, effective_from, signed_at, created_by, work_role_ids)
+values (test.id('cU2'), 'Lopend', insert_terms_set(test.id('UA'), test.id('UP'), test.uterms(), array['hour', 'day', 'fixed']),
+        'signed', current_date - 1, now(), test.id('UP'), array[test.id('wrU')]);
+select test.put('shLa', (save_shift(test.id('UP'), test.id('prL'), null, current_date + 90, 'Opbouw', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rL'), 'count', 3))) ->> 'shiftId')::uuid);
+select test.put('shLb', (save_shift(test.id('UP'), test.id('prL'), null, current_date + 91, 'Show', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rL'), 'count', 2))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.put('inqL', (save_project_inquiry(test.id('prL'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('shLa'), 'roleId', test.id('rL'), 'slotCount', 3),
+                    jsonb_build_object('shiftId', test.id('shLb'), 'roleId', test.id('rL'), 'slotCount', 2)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU2')), jsonb_build_object('connectionId', test.id('cU3'))),
+  test.usup(1, '{}')) ->> 'inquiryId')::uuid);
+reset role;
+select test.keep('n850s', send_project_inquiry_as(test.id('UP'), test.id('inqL'),
+  (select jsonb_object_agg(id::text, md5(id::text || 'lo')) from inquiry_recipients where inquiry_id = test.id('inqL'))));
+create function test.lrc(p_conn text) returns uuid language sql stable security definer as $$
+  select id from inquiry_recipients where inquiry_id = test.id('inqL') and connection_id = test.id(p_conn) $$;
+create function test.lresp(p_shift text, p_conn text) returns uuid language sql stable security definer as $$
+  select r.id from inquiry_responses r join inquiry_items it on it.id = r.inquiry_item_id
+   where r.recipient_id = test.lrc(p_conn) and it.shift_id = test.id(p_shift) $$;
+create function test.lyes(p_user text) returns jsonb language sql volatile security definer as $$
+  select respond_to_inquiry_as(test.id(p_user), test.id('inqL'), (select jsonb_agg(jsonb_build_object('itemId', it.id, 'answer', 'yes',
+    'terms', test.uterms())) from inquiry_items it where it.inquiry_id = test.id('inqL'))) $$;
+create function test.lask(p_key text, p_conn text) returns jsonb language sql stable as $$
+  select r from jsonb_array_elements(test.got(p_key) -> 'inquiries' -> 0 -> 'recipients') r where r ->> 'connectionId' = test.id(p_conn)::text $$;
+select test.keep('n850y', jsonb_build_object('two', test.lyes('UZ2'), 'three', test.lyes('UZ3')));
+select test.keep('n850a', assign_inquiry_shifts_as(test.id('UP'), test.lrc('cU2'), test.id('prL'), array[test.lresp('shLa', 'cU2')], 'assign'));
+set role authenticated;
+select test.as('UP');
+select test.keep('n850', project_asks(test.id('prL')));
+select test.keep('n850k', project_provisional(test.id('prL')));
+select test.as('UL');
+select test.keep('n850l', project_asks(test.id('prL')));
+reset role;
+select test.ok('N850 andere voorwaarden dan de vaste afspraak wachten op een besluit; zonder afspraak niet (0120)',
+  test.got('n850y') -> 'two' ->> 'code' = 'ok' and test.got('n850y') -> 'three' ->> 'code' = 'ok'
+  and (select count(*) = 2 from inquiry_responses where recipient_id = test.lrc('cU2') and terms_decision = 'pending')
+  and (select count(*) = 2 from inquiry_responses where recipient_id = test.lrc('cU3') and terms_decision is null)
+  and test.got('n850a') ->> 'reason' = 'terms'
+  and place_yes(test.id('shLa'), test.id('rL')) = 1
+  and (select count(*) = 2 and bool_and(a ->> 'recipientId' = test.lrc('cU2')::text) from jsonb_array_elements(test.got('n850k') -> 'answers') a
+        where (a ->> 'asksTerms')::boolean));
+select test.ok('N851 per persoon staat er wat hij per shift zei; de voorwaarden leest de projectleider niet (0120)',
+  (test.lask('n850', 'cU2') ->> 'agreement')::boolean and not (test.lask('n850', 'cU3') ->> 'agreement')::boolean
+  and jsonb_array_length(test.lask('n850', 'cU2') -> 'answers') = 2
+  and test.lask('n850', 'cU2') -> 'answers' -> 0 ->> 'decision' = 'pending'
+  and test.lask('n850', 'cU2') -> 'answers' -> 0 -> 'terms' ->> 'source' = 'own'
+  and (select bool_and(a -> 'terms' = 'null'::jsonb) from jsonb_array_elements(test.lask('n850l', 'cU2') -> 'answers') a)
+  and test.lask('n850', 'cU2') -> 'placedShift' = 'null'::jsonb);
+
+select test.keep('n852', jsonb_build_object(
+  'lead', decide_ask_terms_as(test.id('UL'), test.lrc('cU2'), true),
+  'worker', decide_ask_terms_as(test.id('UZ2'), test.lrc('cU2'), true),
+  'none', decide_ask_terms_as(test.id('UP'), test.lrc('cU3'), true),
+  'empty', decide_ask_terms_as(test.id('UP'), test.lrc('cU2'), null),
+  'no', decide_ask_terms_as(test.id('UP'), test.lrc('cU2'), false),
+  'twice', decide_ask_terms_as(test.id('UP'), test.lrc('cU2'), true)));
+select test.keep('n852k', jsonb_build_object(
+  'state', (select jsonb_agg(jsonb_build_object('o', outcome, 't', terms_decision)) from inquiry_responses where recipient_id = test.lrc('cU2'))));
+set role authenticated;
+select test.as('UP');
+select test.keep('n852p', project_provisional(test.id('prL')));
+reset role;
+select test.ok('N852 alleen eigenaar en planner beslissen; Niet akkoord laat de ja vervallen (0120)',
+  test.got('n852') -> 'lead' ->> 'code' = 'not_found' and test.got('n852') -> 'worker' ->> 'code' = 'not_found'
+  and test.got('n852') -> 'none' ->> 'reason' = 'decided' and test.got('n852') -> 'empty' ->> 'code' = 'invalid_input'
+  and (test.got('n852') -> 'no' ->> 'count')::int = 2 and test.got('n852') -> 'twice' ->> 'reason' = 'decided'
+  and test.got('n852k') -> 'state' = '[{"o": "lapsed", "t": "declined"}, {"o": "lapsed", "t": "declined"}]'::jsonb
+  and not exists (select 1 from jsonb_array_elements(test.got('n852p') -> 'answers') a where a ->> 'recipientId' = test.lrc('cU2')::text)
+  and not has_function_privilege('authenticated', 'decide_ask_terms_as(uuid,uuid,boolean)', 'execute'));
+
+-- He answers again: it is asked again. Akkoord: he can be planned with those terms.
+select test.keep('n853', jsonb_build_object('again', test.lyes('UZ2')));
+select test.keep('n853', test.got('n853') || jsonb_build_object(
+  'pending', (select count(*) from inquiry_responses where recipient_id = test.lrc('cU2') and terms_decision = 'pending' and outcome is null),
+  'yes', decide_ask_terms_as(test.id('UP'), test.lrc('cU2'), true)));
+select test.keep('n853', test.got('n853') || jsonb_build_object(
+  'assign', assign_inquiry_shifts_as(test.id('UP'), test.lrc('cU2'), test.id('prL'), array[test.lresp('shLa', 'cU2')], 'assign')));
+select test.as('UZ2');
+select test.keep('n853n', (select jsonb_agg(notification_item(n) order by n.created_at) from notifications n
+  where n.profile_id = test.id('UZ2') and n.subject_id = test.id('inqL') and n.kind like 'inquiry\_terms\_%'));
+reset role;
+select test.ok('N853 een nieuw antwoord vraagt opnieuw; na Akkoord kan hij op een plek, met zijn voorwaarden (0120)',
+  test.got('n853') -> 'again' ->> 'code' = 'ok' and (test.got('n853') ->> 'pending')::int = 2
+  and (test.got('n853') -> 'yes' ->> 'count')::int = 2
+  and test.got('n853') -> 'assign' ->> 'result' = 'accepted'
+  and (select t.rate_cents = 4000 from bookings b join terms_sets t on t.id = b.terms_set_id where b.project_id = test.id('prL')));
+select test.ok('N854 de zzp''er leest het besluit in de bel, bij Uitvragen en zonder bedrag (0120)',
+  (select array_agg(x ->> 'kind' order by x ->> 'kind') = array['ask_terms_accepted', 'ask_terms_declined']
+      and bool_and(x ->> 'group' = 'inquiry' and (x ->> 'ok')::boolean and x -> 'target' ->> 'inquiryId' = test.id('inqL')::text
+                   and x -> 'vars' ->> 'projectName' = 'Lopend' and x::text !~ '4000|40,00|rate')
+     from jsonb_array_elements(test.got('n853n')) x));
+
+-- Uit de uitvraag halen: not while he, or a name of the supplier, stands on a place.
+select test.put('slL', (select sl.id from crew_request_slots sl join crew_requests q on q.id = sl.crew_request_id where q.inquiry_id = test.id('inqL')));
+select test.put('asL', (select id from shift_assignments where crew_request_slot_id = test.id('slL')));
+select test.put('crL', (select crew_request_id from crew_request_slots where id = test.id('slL')));
+select assign_crew_member(test.id('USO'), array[test.id('slL')], test.id('cmUE'), null);
+select test.keep('n855', jsonb_build_object('choose', choose_crew_name_as(test.id('UP'), test.id('asL'))));
+set role authenticated;
+select test.as('UP');
+select test.keep('n855p', project_asks(test.id('prL')));
+reset role;
+select test.keep('n855', test.got('n855') || jsonb_build_object(
+  'person', remove_ask_recipient_as(test.id('UP'), test.lrc('cU2')),
+  'crew', withdraw_crew_request(test.id('UP'), test.id('crL')),
+  'free', remove_ask_recipient_as(test.id('UP'), test.lrc('cU3'))));
+select test.ok('N855 wie op een plek staat, gaat niet uit de uitvraag, en een leverancier met een gekozen naam ook niet (0120)',
+  test.got('n855') -> 'choose' ->> 'code' = 'ok'
+  and test.got('n855') -> 'person' ->> 'reason' = 'placed' and test.got('n855') -> 'crew' ->> 'code' = 'placed'
+  and test.got('n855') -> 'free' ->> 'code' = 'ok'
+  and test.lask('n855p', 'cU2') ->> 'placedShift' = test.id('shLa')::text
+  and (select s ->> 'placedShift' = test.id('shLa')::text and jsonb_array_length(s -> 'names') = 1 and (s -> 'names' -> 0 ->> 'chosen')::boolean
+         from jsonb_array_elements(test.got('n855p') -> 'inquiries' -> 0 -> 'suppliers') s));
+update shift_assignments a set state = 'removed' from bookings b where b.id = a.booking_id and b.project_id = test.id('prL');
+select unassign_crew_slot(test.id('USO'), array[test.id('slL')]);
+select test.keep('n856', jsonb_build_object('person', remove_ask_recipient_as(test.id('UP'), test.lrc('cU2')),
+  'crew', withdraw_crew_request(test.id('UP'), test.id('crL'))));
+select test.ok('N856 staat hij nergens meer, dan gaat hij er wel uit (0120)',
+  test.got('n856') -> 'person' ->> 'code' = 'ok' and test.got('n856') -> 'crew' ->> 'code' = 'ok');
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

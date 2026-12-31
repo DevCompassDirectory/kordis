@@ -30,6 +30,8 @@ const now = new Date("2099-03-01T10:00:00Z");
 const place = (shiftId: string, roleId = "r1", day = "2099-06-11", open = 2): Place => ({
   key: `${shiftId}|${roleId}`,
   shiftId,
+  endsAt: "2099-06-11T16:00:00Z",
+  shiftName: null,
   roleId,
   day,
   startsAt: `${day}T08:00:00Z`,

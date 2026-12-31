@@ -872,7 +872,7 @@ De patronen van DESIGN 11 die nog niet bestonden. Ze halen niets op en hebben ge
 | Patroon | Props | Wat het doet |
 |---|---|---|
 | `Band` | `title`, `as`, `from`, `body`, `facts`, `action` | het zachtpaarse vlak bovenaan het Startpunt, een dossier en een klus (O.41, in plaats van `InviteHead`). Hooguit een per scherm |
-| `StatCard`, `StatRow` | `label`, `value`, `note`, `icon`, `href` | een getal op een overzicht (11.2). Vier naast elkaar vanaf 1100 pixels, daaronder twee. De drie regels liggen op de rijen van `StatRow` (subgrid), dus een lang label verschuift geen cijfer. Een getal telt, het oordeelt niet: de kleur van het tegeltje zegt niets |
+| `StatCard`, `StatRow` | `label`, `tip`, `value`, `note` (ook met een link of knop), `icon`, `href` | een getal op een overzicht (11.2). Vier naast elkaar vanaf 1100 pixels, daaronder twee. De drie regels liggen op de rijen van `StatRow` (subgrid), dus een lang label verschuift geen cijfer. Een getal telt, het oordeelt niet: de kleur van het tegeltje zegt niets |
 | `ChartCard` | `title`, `control` | een kaart met een kop en rechts een keuze, zoals de periode |
 | `DetailHeader` | `name`, `mono`, `stand`, `actions`, `meta`, `as` | het tegeltje in het verloop met de letters, de naam, de stand en de knoppen (11.4) |
 | `DetailLayout` | `aside`, `wide`, `asideFirstOnPhone` | het werk links, 260 pixels eigenschappen rechts (300 met `wide`, zoals Inplannen), vanaf 980 pixels; smaller staat de zijkolom onder het werk. Met `asideFirstOnPhone` staat hij dan erboven, voor een pagina waar de eigenschappen het eerste antwoord zijn, zoals E12; in de DOM blijft het werk eerst |
@@ -1542,6 +1542,8 @@ trackCta(placement: string): void;
 De bouwstenen van Planning die op pagina's van meer modules staan (4.15 tot en met 4.20), staan daarom in `core/patterns`. Het blok Je shifts staat op D2 en F4 en wordt, net als de andere blokken van de klus, een keer gebouwd in `jobs`.
 
 Sinds 27-12 (ARCHITECTUUR 3.135) staan het paneel Uitvragen, Wat er binnenkwam, het antwoord van de zzp'er en `ApproveBar` in een nieuwe module `modules/asks`. Het project haalt ze via `index.ts` van die module. `modules/inquiries` en het paneel Crew aanvragen gaan weg in U.8. De namen kunnen bij de bouw nog veranderen; ze staan hier naar wat ze doen.
+
+Sinds 31-12 (O.49a, ARCHITECTUUR 3.181) staat Lopend in `AskRunning`, met `AskTiles` (de vier tegels), `AskParty` (een zzp'er), `AskPartyCrew` (een leverancier), `AdjustAskDialog` en `RemoveRecipientDialog`. `AskPlacesCard` in `modules/projects` is de kaart Open plekken. `ProjectPage` geeft een tab `setBar` via de outlet: daarmee zet hij de vaste balk onderaan.
 
 De blokken van de klus, de uitvraag en het tekenen staan op twee pagina's: de linkpagina en de pagina in de app. Ze worden een keer gebouwd in hun module en door beide pagina's gebruikt. Ze staan niet in `core/patterns`, omdat ze bij een module horen.
 

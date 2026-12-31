@@ -3497,6 +3497,9 @@ export type Database = {
           responded_at: string
           standing_agreement_id: string | null
           starts_at: string | null
+          terms_decided_at: string | null
+          terms_decided_by: string | null
+          terms_decision: string | null
           terms_note: string | null
           valid_until: string
           inquiry_also_project: string | null
@@ -3565,6 +3568,9 @@ export type Database = {
           responded_at?: string
           standing_agreement_id?: string | null
           starts_at?: string | null
+          terms_decided_at?: string | null
+          terms_decided_by?: string | null
+          terms_decision?: string | null
           terms_note?: string | null
           valid_until: string
         }
@@ -3584,6 +3590,9 @@ export type Database = {
           responded_at?: string
           standing_agreement_id?: string | null
           starts_at?: string | null
+          terms_decided_at?: string | null
+          terms_decided_by?: string | null
+          terms_decision?: string | null
           terms_note?: string | null
           valid_until?: string
         }
@@ -3628,6 +3637,20 @@ export type Database = {
             columns: ["standing_agreement_id"]
             isOneToOne: false
             referencedRelation: "standing_agreements"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiry_responses_terms_decided_by_fkey"
+            columns: ["terms_decided_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "inquiry_responses_terms_decided_by_fkey"
+            columns: ["terms_decided_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -7162,6 +7185,10 @@ export type Database = {
       }
       archive_booking: { Args: { target_booking: string }; Returns: string }
       archive_work_role: { Args: { p_role: string }; Returns: string }
+      ask_agreement_holds: {
+        Args: { p_connection: string; p_item: string }
+        Returns: boolean
+      }
       ask_answer_mails: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -7171,7 +7198,13 @@ export type Database = {
           project_name: string
         }[]
       }
+      ask_answers: {
+        Args: { p_manager: boolean; p_recipient: string }
+        Returns: Json
+      }
       ask_company_people: { Args: { p_inquiry: string }; Returns: string[] }
+      ask_crew_names: { Args: { p_request: string }; Returns: Json }
+      ask_crew_preferred: { Args: { p_request: string }; Returns: Json }
       ask_item_line: { Args: { p_item: string }; Returns: Json }
       ask_kind: { Args: { p_kind: string }; Returns: string }
       ask_line: { Args: { p_response: string }; Returns: Json }
@@ -7200,6 +7233,7 @@ export type Database = {
         Args: { p_project: string; p_shifts: string[] }
         Returns: Json
       }
+      ask_placed_shift: { Args: { p_recipient: string }; Returns: string }
       ask_recipient_lines: {
         Args: { p_inquiry: string }
         Returns: {
@@ -8188,6 +8222,7 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      crew_placed_shift: { Args: { p_request: string }; Returns: string }
       crew_project_readers: { Args: { p_project: string }; Returns: string[] }
       crew_request_close_if_empty: {
         Args: { p_actor: string; p_request: string }
@@ -8304,6 +8339,10 @@ export type Database = {
         Returns: boolean
       }
       current_profile_id: { Args: Record<PropertyKey, never>; Returns: string }
+      decide_ask_terms_as: {
+        Args: { p_accept: boolean; p_actor: string; p_recipient: string }
+        Returns: Json
+      }
       decides_booking_as: {
         Args: { p_actor: string; p_booking: string }
         Returns: boolean

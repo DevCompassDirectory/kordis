@@ -1,30 +1,22 @@
 // The step Uitvragen of a project (J16): what another module may use.
 export { AskPanel } from "./components/AskPanel";
 export type { AskPanelProps } from "./components/AskPanel";
-export { AskSent } from "./components/AskSent";
-export type { AskSentProps } from "./components/AskSent";
-export { MorePlaces } from "./components/MorePlaces";
-export { AddLinesDialog } from "./components/AddLinesDialog";
-export { AddPeopleDialog } from "./components/AddPeopleDialog";
-export { EditMessageDialog } from "./components/EditMessageDialog";
-export { EditRecipientDialog } from "./components/EditRecipientDialog";
-export { RemoveRecipientDialog } from "./components/RemoveRecipientDialog";
-export { SupplierCountDialog } from "./components/SupplierCountDialog";
+export { AskRunning } from "./components/AskRunning";
+export type { AskRunningProps } from "./components/AskRunning";
 export {
-  askedOf,
   asksKey,
   closeAsk,
   discardAsk,
   fetchProjectAsks,
   placeKey,
-  remindAsk,
-  waitingOf,
+  runFigures,
 } from "./asks";
-export type { AskRecipient, AskSupplier, Place, ProjectAsk, Waiting } from "./asks";
+export type { Place, ProjectAsk } from "./asks";
 export { ApproveBar, ApproveDialog } from "./components/ApproveBar";
 export { CanList } from "./components/CanList";
 export { LetKnowDialog } from "./components/LetKnowDialog";
 export {
+  askingOf,
   canCount,
   canKey,
   canOf,

@@ -98,5 +98,7 @@
   "ask.removed": "{orgName} vraagt je niet meer voor {projectName}",
   "replacement.declined": "{orgName} kiest zelf een vervanger bij {projectName}",
   "replacement.proposedChain": "{name} meldt zich af en draagt {replacement} voor bij {projectName}",
-  "replacement.proposed": "{name} meldt zich af en draagt {replacement} voor bij {projectName}"
+  "replacement.proposed": "{name} meldt zich af en draagt {replacement} voor bij {projectName}",
+  "ask.termsAccepted": "{orgName} gaat akkoord met je voorwaarden voor {projectName}",
+  "ask.termsDeclined": "{orgName} gaat niet akkoord met je voorwaarden voor {projectName}. Je ja is vervallen, en de shifts zijn weer vrij"
 }

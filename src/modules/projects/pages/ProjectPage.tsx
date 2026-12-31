@@ -13,12 +13,14 @@ import "~/core/i18n/projects";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
 import { useText } from "~/core/i18n/useText";
-import { type PageAction, PageShell, PageTabs } from "~/core/layout";
+import { type PageAction, type PageBar, PageShell, PageTabs } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
 import { ProjectStand } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
+import "~/core/i18n/ask";
 import "~/core/i18n/calendar";
 import { Button, ConfirmDialog, Dropdown, ErrorState, InlineNotice, Modal, Skeleton, useToast } from "~/core/ui";
+import { asksKey, closeAsk, fetchProjectAsks } from "~/modules/asks";
 import { initials } from "~/modules/projects/components/ProjectRow";
 import { ProjectHeader, useProjectFacts } from "~/modules/projects/components/ProjectHeader";
 import { planningTotals } from "~/modules/projects/planning";
@@ -42,6 +44,8 @@ export function useProjectOutlet() {
     project: Project;
     /** Puts the handlings of the tab in the bar at the bottom, or takes them away with null. */
     setPhoneActions?: (actions: PhoneActions | null) => void;
+    /** Puts the next step of the tab in the bar at the bottom, on every width (Uitvragen, O.49a). */
+    setBar?: (bar: PageBar | null) => void;
   }>();
 }
 
@@ -56,6 +60,8 @@ export default function ProjectPage() {
   const [deleting, setDeleting] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [calendar, setCalendar] = useState(false);
+  const [bar, setBar] = useState<PageBar | null>(null);
+  const [closing, setClosing] = useState(false);
   const [phoneActions, setPhoneActions] = useState<PhoneActions | null>(null);
   const party = useActiveParty();
   const canExport = party.status === "ready" && hasPermission(party.party.role, "dossier.export");
@@ -81,6 +87,9 @@ export default function ProjectPage() {
   const totals = planning.data ? planningTotals(planning.data) : null;
   const roleCount = roles.data?.length ?? null;
   const tab = location.pathname.split("/")[3] ?? null;
+  // Uitvraag sluiten stands in Meer, on the step Uitvragen (O.49a). There is one inquiry per project.
+  const asks = useQuery({ queryKey: asksKey(id ?? ""), queryFn: () => fetchProjectAsks(id ?? ""), enabled: Boolean(id) && tab === "uitvragen" });
+  const openAsk = tab === "uitvragen" && planning.data?.open ? (asks.data ?? []).find((a) => a.state === "sent" && a.canAct && !a.empty) : undefined;
   // The four steps are the first tabs, Chat and Historie after a thin line (D.7, E4 2 and 3). As in the proef,
   // Inplannen counts the open places and Dossiers what waits on you (O.46); an archived project counts nothing.
   const openPlaces = p && !p.archivedAt && totals ? totals.count.open : 0;
@@ -240,6 +249,7 @@ export default function ProjectPage() {
                     },
                   ]
                 : []),
+              ...(openAsk ? [{ label: text("ask.close"), onSelect: () => setClosing(true) }] : []),
               {
                 label: text("project.menu.archive"),
                 onSelect: () => setArchiving(true),
@@ -281,7 +291,7 @@ export default function ProjectPage() {
         crumb={p ? [{ label: text("projects.title"), href: href("projects") }, { label: p.name }] : undefined}
         subtitle={p ? projectFacts : undefined}
         // Persoon inhuren shows its buttons in its summary from 640 pixels, and on a phone in the bar (rule 3).
-        bar={tab === "inhuren" && phoneActions ? { ...phoneActions, phoneOnly: true } : undefined}
+        bar={tab === "inhuren" && phoneActions ? { ...phoneActions, phoneOnly: true } : (bar ?? undefined)}
         primaryAction={tab === "inhuren" ? null : primaryAction}
         width="wide"
         notice={
@@ -320,7 +330,7 @@ export default function ProjectPage() {
                 <ProjectHeader project={p} />
               </div>
             )}
-            <Outlet context={{ project: p, setPhoneActions }} />
+            <Outlet context={{ project: p, setPhoneActions, setBar }} />
           </div>
         )}
       </PageShell>
@@ -376,6 +386,22 @@ export default function ProjectPage() {
             toast.confirm(text("project.delete.done", { name: p.name }));
             void queryClient.invalidateQueries({ queryKey: ["projects"] });
             void navigate(href("projects"));
+          }}
+        />
+      )}
+      {p && openAsk && (
+        <ConfirmDialog
+          open={closing}
+          onClose={() => setClosing(false)}
+          title={text("ask.close.title")}
+          body={<p className="m-0">{text("ask.close.body")}</p>}
+          confirmVerb={text("ask.close.confirm")}
+          onConfirm={async () => {
+            const result = await closeAsk(openAsk.id);
+            if (!result.ok) throw new Error(result.error.reason ?? result.error.code);
+            toast.confirm(text("ask.close.done"));
+            await queryClient.invalidateQueries({ queryKey: asksKey(p.id) });
+            await refresh();
           }}
         />
       )}

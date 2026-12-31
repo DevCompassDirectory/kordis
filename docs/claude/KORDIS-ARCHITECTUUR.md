@@ -3080,3 +3080,16 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Op een telefoon staat het tegeltje boven de naam**, ook bij een persoon in Netwerk, zoals in de proef.
 - **Meer** houdt Exporteer alle dossiers, Agenda koppelen en Archiveren, die de proef niet toont, want ze zijn nergens anders te vinden.
 - **`aria-current` op een diepere pagina.** `NavLink` gaf het alleen bij het exacte adres; op een rol hoorde een schermlezer niet in welke tab je was. `PageTabs` bepaalt het nu zelf.
+
+### 3.181 Uitvragen, de weergave Lopend (31-12, O.49a, migratie 0120)
+
+- **De pagina volgt de proef**: de regel met de data, vier tegels, Wie je vroeg en de balk met Volgende: inplannen. Wat op je wacht en Wat er binnenkwam zijn weg.
+- **Andere voorwaarden vragen een besluit.** Zegt een zzp'er ja met andere voorwaarden dan een getekende vaste afspraak voor die rol, dan krijgt zijn antwoord `terms_decision = pending`. Tot Akkoord kan hij niet op een plek (`conflict`, reden `terms`). Alleen eigenaar en planner beslissen. Zonder vaste afspraak verandert er niets: dan is het akkoord in Inplannen genoeg.
+- **Alleen een melding, geen mail**, na Akkoord of Niet akkoord. Er staat geen prijs in.
+- **De code is `placed`**, niet `planned` zoals in het plan: `planned` betekent elders dat de planning bevestigd is.
+- **Uit de uitvraag halen kan niet zolang iemand op een plek staat**, ook niet bij een leverancier van wie een naam gekozen is.
+- **De einddatum van een ja en de melding twee dagen ervoor bestonden al** (0102 en 0103), dus daarvoor kwam niets bij.
+- **Herinneren blijft**, al toont de proef het niet, en alleen bij wie nog niets zei.
+- **Geen puntje voor Ja** in de lijst met shifts: het woord staat er al.
+- **Een zzp'er die ook mensen heeft**, krijgt twee rijen als je hem voor beide vroeg: het zijn twee vragen met twee antwoorden.
+- **Het vragen zelf is nog het venster** van hoofdstuk 4 in J16, tot O.49b. Komt erop terug volgt in O.69.

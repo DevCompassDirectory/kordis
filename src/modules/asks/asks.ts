@@ -6,6 +6,8 @@ import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import { addDays, today } from "~/core/i18n/format";
+import { fromRow, type TermsRow } from "~/core/patterns/terms/termsSchema";
+import type { TermsValues } from "~/core/patterns/types";
 
 function client() {
   const c = getSupabase();
@@ -106,10 +108,29 @@ export async function fetchCrew(supplierConnectionId: string, projectId: string)
 export type RecipientState = "asked" | "seen" | "answered" | "lapsed";
 export type SupplierState = "new" | "seen" | "names" | "declined" | "closed";
 
+/** What he said per line (0120): his answer, his own times, and for owner and planner the terms. */
+export interface AskAnswer {
+  index: number;
+  answer: "yes" | "no";
+  startsAt: string | null;
+  endsAt: string | null;
+  state: "open" | "assigned" | "notThisTime" | "lapsed";
+  /** Other terms than the standing agreement: they wait for Akkoord or Niet akkoord. */
+  decision: "pending" | "accepted" | "declined" | null;
+  terms: { source: "agreement" | "own"; values: TermsValues; note: string | null } | null;
+}
+
 export interface AskRecipient {
   recipientId: string;
   connectionId: string;
   name: string;
+  businessName: string | null;
+  /** A signed standing agreement holds for a role he is asked for. */
+  agreement: boolean;
+  answers: AskAnswer[];
+  /** The first shift he stands on: then he cannot be taken out of the inquiry. */
+  placedShift: string | null;
+  remindedAt: string | null;
   /** The line numbers he is not asked for. */
   skip: number[];
   state: RecipientState;
@@ -142,6 +163,13 @@ export interface AskSupplier {
   remindable?: boolean;
   /** A concept: what you chose. */
   lines?: AskSupplierLine[];
+  /** The names it sent, per place, and whether you chose that one in Inplannen (0120). */
+  names?: Array<{ shiftId: string; roleId: string; name: string; chosen: boolean }>;
+  /** Whom you like to see, and whether that name came. */
+  preferred?: Array<{ name: string; sent: boolean }>;
+  /** The first shift one of its names stands on: then it cannot be taken out of the inquiry. */
+  placedShift?: string | null;
+  remindedAt?: string | null;
   /** A sent request, per shift and role: how many asked, how many named, and the open places that can go (U.9). */
   counts?: AskSupplierCount[];
 }
@@ -192,8 +220,20 @@ export interface ProjectAsk {
 export const asksKey = (projectId: string) => ["projectAsks", projectId];
 
 export async function fetchProjectAsks(projectId: string): Promise<ProjectAsk[] | null> {
-  const data = await rpc<{ inquiries: ProjectAsk[] } | null>("project_asks", { p_project: projectId });
-  return data ? data.inquiries : null;
+  type RawAnswer = Omit<AskAnswer, "terms"> & { terms: { source: "agreement" | "own"; values: TermsRow; note?: string | null } | null };
+  type Raw = Omit<ProjectAsk, "recipients"> & { recipients: Array<Omit<AskRecipient, "answers"> & { answers?: RawAnswer[] }> };
+  const data = await rpc<{ inquiries: Raw[] } | null>("project_asks", { p_project: projectId });
+  if (!data) return null;
+  return data.inquiries.map((ask) => ({
+    ...ask,
+    recipients: ask.recipients.map((r) => ({
+      ...r,
+      answers: (r.answers ?? []).map((a) => ({
+        ...a,
+        terms: a.terms ? { source: a.terms.source, values: fromRow(a.terms.values), note: a.terms.note ?? null } : null,
+      })),
+    })),
+  }));
 }
 
 // The form of the panel (J16 4).
@@ -205,6 +245,9 @@ export interface Place {
   roleId: string;
   day: string;
   startsAt: string;
+  endsAt: string;
+  /** The name of the shift alone, such as Opbouw. */
+  shiftName: string | null;
   roleName: string;
   /** The shift as one line: its name and the times (useShiftText). Under a day heading. */
   shiftLabel: string;
@@ -394,20 +437,6 @@ export function removeAskRecipient(recipientId: string): Promise<FunctionResult<
   return callWithSession("remove-ask-recipient", { recipientId });
 }
 
-/** Mensen erbij vragen: per person the lines he is asked, by their id. */
-export function addAskRecipients(inquiryId: string, people: Array<{ connectionId: string; items: string[] }>): Promise<FunctionResult<{ added: number; passed: string[]; mailed: number }>> {
-  return callWithSession("add-ask-recipients", { inquiryId, people });
-}
-
-/** Plekken erbij: new lines in the inquiry, asked only from the recipients given. */
-export function addAskLines(
-  inquiryId: string,
-  items: Array<{ shiftId: string; roleId: string; slotCount: number }>,
-  recipientIds: string[],
-): Promise<FunctionResult<{ items: number; mailed: number }>> {
-  return callWithSession("add-ask-places", { inquiryId, items, recipientIds });
-}
-
 /** Bericht en datum wijzigen. */
 export function updateAskMessage(inquiryId: string, message: string | null, feedbackBy: string): Promise<FunctionResult<{ changed: boolean }>> {
   return callWithSession("update-ask-message", { inquiryId, message, feedbackBy });
@@ -423,60 +452,76 @@ export function withdrawAskRequest(requestId: string): Promise<FunctionResult<Re
   return callWithSession("withdraw-crew-request", { requestId });
 }
 
-/** Who a place of the project is asked from in a running inquiry, and what a supplier cannot supply of it (U.9). */
-export interface PlaceAsked {
-  names: string[];
-  notSupplied: Array<{ supplier: string; count: number }>;
+/** Akkoord or Niet akkoord on the other terms he asks (0120): it holds for this inquiry alone. */
+export function decideAskTerms(recipientId: string, accept: boolean): Promise<FunctionResult<{ count: number }>> {
+  return callWithSession("decide-ask-terms", { recipientId, accept });
 }
 
-export function askedOf(asks: ProjectAsk[], shiftId: string, roleId: string): PlaceAsked {
-  const names: string[] = [];
-  const notSupplied: PlaceAsked["notSupplied"] = [];
-  for (const ask of asks) {
-    if (ask.state !== "sent") continue;
-    const lines = ask.items.filter((it) => it.shiftId === shiftId && it.roleId === roleId).map((it) => it.index);
-    if (lines.length > 0) {
-      for (const r of ask.recipients) {
-        if (r.state === "lapsed") continue;
-        if (lines.some((i) => !r.skip.includes(i)) && !names.includes(r.name)) names.push(r.name);
-      }
-    }
-    for (const s of ask.suppliers) {
-      if (s.state === "declined" || s.state === "closed") continue;
-      const count = (s.counts ?? []).find((c) => c.shiftId === shiftId && c.roleId === roleId);
-      if (!count) continue;
-      if (count.total > 0 && !names.includes(s.name)) names.push(s.name);
-      if (count.unavailable > 0) notSupplied.push({ supplier: s.name, count: count.unavailable });
-    }
-  }
-  return { names, notSupplied };
+// Lopend (J16, O.49a): what the tiles and the rows say. Kordis counts, it ranks nobody.
+
+/** For in a sentence: the first name of a person. A company keeps its whole name. */
+export const shortName = (name: string) => name.trim().split(/\s+/)[0] ?? name;
+
+export const asksTerms = (r: AskRecipient) => r.answers.some((a) => a.decision === "pending" && a.state === "open");
+
+const standing = (a: AskAnswer) => a.answer === "yes" && (a.state === "assigned" || (a.state === "open" && a.decision !== "pending"));
+
+export type RecipientStand = "terms" | "yes" | "declined" | "lapsed" | "no" | "none";
+
+/** The pill of a zzp'er: what asks something of you first, then what he said. */
+export function standOf(r: AskRecipient): RecipientStand {
+  if (asksTerms(r)) return "terms";
+  if (r.answers.some(standing)) return "yes";
+  if (r.answers.some((a) => a.decision === "declined")) return "declined";
+  if (r.answers.some((a) => a.answer === "yes" && a.state === "lapsed")) return "lapsed";
+  return r.answers.length > 0 ? "no" : "none";
 }
 
-/** What waits on you (J16 3): concepts, answers, names, a yes that lapses soon, places a supplier cannot fill. */
-export type Waiting =
-  | { kind: "draft"; ask: ProjectAsk }
-  | { kind: "answers"; ask: ProjectAsk; count: number }
-  | { kind: "names"; ask: ProjectAsk; supplier: AskSupplier }
-  | { kind: "lapsing"; ask: ProjectAsk; recipient: AskRecipient }
-  | { kind: "notSupplied"; ask: ProjectAsk; supplier: AskSupplier };
+/** Whether he, or a supplier, has not said anything yet and can be reminded. */
+export const waitsForAnswer = (who: AskRecipient | AskSupplier) =>
+  Boolean(who.remindable) && ("recipientId" in who ? who.answers.length === 0 : who.state === "new" || who.state === "seen");
 
-export function waitingOf(asks: ProjectAsk[], now: Date = new Date()): Waiting[] {
-  const soon = addDays(today(now), 2);
-  const out: Waiting[] = [];
-  for (const ask of asks) {
-    if (ask.state === "draft") {
-      if (ask.mine || ask.canAct) out.push({ kind: "draft", ask });
-      continue;
-    }
-    const yes = ask.recipients.filter((r) => r.state === "answered" && r.yes > 0).length;
-    if (yes > 0 && ask.provisional > 0) out.push({ kind: "answers", ask, count: yes });
-    for (const s of ask.suppliers) {
-      if (s.state === "names") out.push({ kind: "names", ask, supplier: s });
-      if ((s.unavailable ?? 0) > 0) out.push({ kind: "notSupplied", ask, supplier: s });
-    }
-    for (const r of ask.recipients) {
-      if (r.lapsesOn && r.lapsesOn <= soon) out.push({ kind: "lapsing", ask, recipient: r });
-    }
-  }
-  return out;
+export interface RunFigures {
+  workers: number;
+  crews: number;
+  /** Zzp'ers with a yes, and suppliers that sent names. */
+  yes: number;
+  /** Different people to choose from: a yes or a name, on no place yet. */
+  people: number;
+  /** Whose yes lapses before the first shift. */
+  lapsing: Array<{ name: string; date: string }>;
+  firstDay: string | null;
+  /** Who asks other terms. */
+  terms: AskRecipient[];
+  /** Open places nobody is asked for. */
+  unasked: Place[];
+  unaskedCount: number;
+}
+
+export function runFigures(asks: ProjectAsk[], places: Array<Place & { asked: number; yes: number }>): RunFigures {
+  const recipients = asks.flatMap((a) => a.recipients);
+  const suppliers = asks.flatMap((a) => a.suppliers).filter((s) => s.requestId);
+  const names = suppliers.map((s) => ({ s, names: s.names ?? [] }));
+  const firstDay = places.map((p) => p.day).sort()[0] ?? null;
+  const unasked = places.filter((p) => p.open > 0 && p.asked + p.yes === 0);
+  const canCome = recipients.filter((r) => !r.placedShift && r.answers.some((a) => a.state === "open" && standing(a)));
+  return {
+    workers: new Set(recipients.map((r) => r.connectionId)).size,
+    crews: new Set(suppliers.map((s) => s.supplierConnectionId)).size,
+    yes:
+      new Set(recipients.filter((r) => r.answers.some(standing)).map((r) => r.connectionId)).size +
+      new Set(names.filter((n) => n.names.length > 0).map((n) => n.s.supplierConnectionId)).size,
+    people:
+      new Set(canCome.map((r) => r.connectionId)).size +
+      new Set(names.flatMap((n) => n.names.filter((x) => !x.chosen).map((x) => `${n.s.supplierConnectionId}|${x.name}`))).size,
+    lapsing: recipients.flatMap((r) =>
+      r.lapsesOn && firstDay && r.lapsesOn < firstDay && r.answers.some((a) => a.state === "open" && standing(a))
+        ? [{ name: r.name, date: r.lapsesOn }]
+        : [],
+    ),
+    firstDay,
+    terms: recipients.filter(asksTerms),
+    unasked,
+    unaskedCount: unasked.reduce((n, p) => n + p.open, 0),
+  };
 }
