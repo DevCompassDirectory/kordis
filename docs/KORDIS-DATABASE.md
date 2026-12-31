@@ -4666,7 +4666,10 @@ create table shift_needs (
 |---|---|
 | `save_shift` | een shift maken of wijzigen, met wat hij nodig heeft. Nieuwe tijden gaan naar wie erop staat: een medewerker krijgt een melding, een zzp'er die accepteerde een voorstel (zijn oude tijden gelden tot hij antwoordt), een plek van crew gaat naar de leverancier |
 | `copy_shifts` | shifts met wat ze nodig hebben naar andere dagen van de periode. Wat er al stond, blijft staan, en komt sinds 0123 niet dubbel. Geen mensen |
-| `remove_shift` | een shift weghalen. Hij blijft bewaard met `removed_at`: de klus van een zzp'er toont hem als Vervallen, en de melding noemt de dag en de tijden. Wie erop staat, krijgt een melding. Is het de laatste shift van een klus, dan is dat de klus annuleren (E4.1), en zegt de functie `last_shift` |
+| `remove_shift` | een shift weghalen. Hij blijft bewaard met `removed_at`: de klus van een zzp'er toont hem als Vervallen, en de melding noemt de dag en de tijden. Wie erop staat, krijgt een melding. Is het de laatste shift van een klus, dan is dat de klus annuleren (E4.1), en zegt de functie `last_shift`. Sinds 0124 intern: de app gaat langs `change_schedule` |
+| `change_impact(p_project, p_shifts, p_drop)` | voor wie het project plant: wie een wijziging raakt, per groep (`worker`, `invited`, `staff`, `crew`, `yes`, `no`, `open`), met `last` (zijn laatste shift) en `signed` (een vastgelegd dossier). Geen adres, geen prijs (0124) |
+| `change_schedule(p_actor, p_project, p_moves, p_drops, p_from, p_to, p_cancel, p_reason)` | alleen voor `change-schedule`: verplaatst en laat vervallen, en zet de periode, alles of niets. Zegt `started`, `exists`, `outside_period` of `last_shift` als het niet kan. Geeft per persoon wat het was en wordt, voor de mail. Controles N870 tot en met N881 |
+| `shift_day(p_at)` | de dag van een moment in Nederland. De klus, de agenda en de herinnering nemen hiermee de oude dag zolang de oude tijden gelden |
 
 ### 15.1a Een project hergebruiken (PL-12, migratie 0094)
 

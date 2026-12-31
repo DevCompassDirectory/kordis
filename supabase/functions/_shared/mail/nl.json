@@ -784,6 +784,96 @@
       "subject": "{name} meldt zich af voor {count} shifts en draagt iemand voor bij {projectName}",
       "body": "{name} heeft zich afgemeld en draagt een vervanger voor. In Inplannen zie je wie, en kies je Uitnodigen of Dit keer niet.",
       "button": "Naar Inplannen"
+    },
+    "change.ask": {
+      "subject": "{projectName} is gewijzigd. Kun je dan ook?",
+      "body": "{orgName} heeft de planning gewijzigd. Je plek blijft van jou tot je antwoordt.",
+      "button": "Nieuwe tijden bekijken"
+    },
+    "change.invited": {
+      "subject": "{projectName} is gewijzigd. Kun je dan ook?",
+      "body": "{orgName} heeft de planning gewijzigd voordat je antwoordde op je uitnodiging. De nieuwe tijden staan hieronder.",
+      "button": "Klus bekijken"
+    },
+    "change.invited.link": {
+      "subject": "",
+      "body": "Antwoorden kan met de link uit je uitnodiging.",
+      "button": ""
+    },
+    "change.askYes": {
+      "subject": "{projectName} is gewijzigd. Kun je dan ook?",
+      "body": "{orgName} heeft de planning gewijzigd. Je antwoord geldt pas als je het voor de nieuwe tijd geeft.",
+      "button": "Opnieuw antwoorden"
+    },
+    "change.askNo": {
+      "subject": "{projectName} is gewijzigd. Kun je dan wel?",
+      "body": "{orgName} heeft de planning gewijzigd. Je kon eerder niet. Misschien past het nu wel.",
+      "button": "Opnieuw antwoorden"
+    },
+    "change.askOpen": {
+      "subject": "{projectName} is gewijzigd. Kun je dan?",
+      "body": "{orgName} heeft de planning gewijzigd. De nieuwe tijden staan in dezelfde uitvraag.",
+      "button": "Antwoorden"
+    },
+    "change.crew": {
+      "subject": "{projectName} is gewijzigd. Kunnen je mensen dan?",
+      "body": "{orgName} heeft de planning gewijzigd. De plekken blijven van je mensen tot je antwoordt.",
+      "button": "Nieuwe tijden bekijken"
+    },
+    "change.staff": {
+      "subject": "Je shifts op {projectName} zijn gewijzigd",
+      "body": "{orgName} heeft de planning gewijzigd. Dit zijn je nieuwe tijden.",
+      "button": "Naar je agenda"
+    },
+    "change.dropped": {
+      "subject": "Een shift op {projectName} vervalt",
+      "body": "{orgName} heeft een shift laten vervallen.",
+      "button": ""
+    },
+    "change.droppedMany": {
+      "subject": "Shifts op {projectName} vervallen",
+      "body": "{orgName} heeft shifts laten vervallen.",
+      "button": ""
+    },
+    "change.dropped.worker": {
+      "subject": "",
+      "body": "Je andere shifts blijven zoals ze waren.",
+      "button": "Klus bekijken"
+    },
+    "change.dropped.staff": {
+      "subject": "",
+      "body": "Je andere shifts blijven zoals ze waren.",
+      "button": "Naar je agenda"
+    },
+    "change.dropped.asked": {
+      "subject": "",
+      "body": "Je hoeft hier niet meer op te antwoorden.",
+      "button": "Uitvraag bekijken"
+    },
+    "change.dropped.crew": {
+      "subject": "",
+      "body": "Geef het door aan je mensen die erop stonden.",
+      "button": "Aanvraag bekijken"
+    },
+    "change.cancelled": {
+      "subject": "Je klus op {projectName} gaat niet door",
+      "body": "{orgName} heeft de planning gewijzigd. Al je shifts op dit project vervallen.",
+      "button": "Klus bekijken"
+    },
+    "change.cancelled.reason": {
+      "subject": "",
+      "body": "De shifts van deze klus vervallen.",
+      "button": ""
+    },
+    "change.note": {
+      "subject": "",
+      "body": "Bericht van {orgName}: {note}",
+      "button": ""
+    },
+    "change.alsoAsked": {
+      "subject": "",
+      "body": "Een deel van deze shifts staat in een uitvraag. Daar antwoord je in Uitvragen.",
+      "button": ""
     }
   },
   "shared": {

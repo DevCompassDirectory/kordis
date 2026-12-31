@@ -665,6 +665,7 @@ describe("the sentences and the places (3.3)", () => {
       "ask_not_this_time",
       "ask_closed",
       "ask_shift_changed",
+      "ask_shift_removed",
       "ask_lapsed",
       "ask_lapsing",
       "ask_changed",

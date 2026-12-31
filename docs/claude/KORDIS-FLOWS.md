@@ -468,7 +468,7 @@ Klaar wanneer: zijn gegevens kloppen. Wat er bij verwijderen blijft staan hoort 
 - Wie: planner, zzp'er
 - Begint bij: een verstuurde of geaccepteerde boeking
 
-1. Verandert de periode, de rol of het tarief, dan annuleert de planner de boeking en nodigt opnieuw uit. Een verstuurde boeking wijzigt nooit (J2, E6). Met Planning (24-12) kunnen de tijden van een shift wel veranderen: als voorstel, dat de zzp'er accepteert of afwijst (J1, D2). De afspraken van de klus veranderen niet
+1. Verandert de rol of het tarief, dan annuleert de planner de boeking en nodigt opnieuw uit. De afspraken van een verstuurde boeking wijzigen nooit (J2, E6). De dag en de tijden van een shift kunnen wel veranderen (O.47b, 31-12): als voorstel, dat de zzp'er accepteert of afwijst (J1, D2). De afspraken van de klus veranderen niet
 2. Kan de zzp'er toch niet, dan trekt hij zich terug met een bericht (F4)
 3. Was het dossier al vastgelegd, dan trekt de planner het in met een reden (E8)
 4. Was de bevestiging al getekend, dan trekt de planner hem in. Beide partijen zien dat (E8, F4)

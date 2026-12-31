@@ -11730,6 +11730,127 @@ select test.ok('N868 eerdere namen van shifts: elke naam een keer, nieuwste eers
   and (select count(distinct lower(x ->> 'name')) = count(*) from jsonb_array_elements(test.got('n868')) x)
   and test.got('n868x') = '[]'::jsonb);
 
+-- O.47b (0124): a change of the planning. A project of three days: UZ1 on all days, UZ2 only on the last, USO's crew on the
+-- first, UP as staff on the second, and an inquiry for the second day with a yes, a no and nobody else.
+select test.as('UP');
+select test.put('prM', create_project(test.id('UA'), 'Verplaatsen', current_date + 80, current_date + 82));
+select test.put('rM', add_project_role(test.id('prM'), test.id('UA'), test.id('wrU')));
+reset role;
+create function test.d124(n integer) returns date language sql stable as $$ select current_date + 80 + n $$;
+create function test.sh124(k text, n integer, p_name text) returns uuid language sql as $$
+  select test.put(k, (save_shift(test.id('UP'), test.id('prM'), null, test.d124(n), p_name, '08:00', '16:00',
+    jsonb_build_array(jsonb_build_object('roleId', test.id('rM'), 'count', 4))) ->> 'shiftId')::uuid) $$;
+select test.sh124('shM' || n, n, 'Opbouw') from generate_series(0, 2) n;
+create function test.job124(k text, p_user text, p_conn text, p_shifts text[]) returns void language plpgsql as $$
+begin
+  insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_unit) values (test.put('t' || k, gen_random_uuid()), test.id('UA'), test.id('UP'), 4000, 'hour');
+  insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, connection_id, terms_set_id, starts_on, ends_on, state)
+  select test.put(k, gen_random_uuid()), test.id('prM'), test.id('UA'), test.id(p_user), test.id(p_user || 'org'), test.id(p_conn), test.id('t' || k), min(day), max(day), 'accepted'
+    from shifts where id in (select test.id(x) from unnest(p_shifts) x);
+  insert into shift_assignments (shift_id, project_role_id, kind, booking_id, state)
+  select test.id(x), test.id('rM'), 'booking', test.id(k), 'accepted' from unnest(p_shifts) x;
+end $$;
+select test.job124('bM1', 'UZ1', 'cU1', array['shM0', 'shM1', 'shM2']);
+select test.job124('bM2', 'UZ2', 'cU2', array['shM2']);
+insert into shift_assignments (shift_id, project_role_id, kind, org_member_id, state)
+select test.id('shM1'), test.id('rM'), 'employee', m.id, 'planned' from org_members m where m.org_id = test.id('UA') and m.profile_id = test.id('UP');
+insert into inquiries (id, org_id, title, state, feedback_by, sent_at, created_by, per_shift, project_id)
+values (test.put('inM', gen_random_uuid()), test.id('UA'), 'Verplaatsen', 'sent', current_date + 5, now(), test.id('UP'), true, test.id('prM'));
+insert into inquiry_items (id, inquiry_id, project_id, project_role_id, starts_on, ends_on, shift_id, slot_count)
+values (test.put('itM', gen_random_uuid()), test.id('inM'), test.id('prM'), test.id('rM'), test.d124(1), test.d124(1), test.id('shM1'), 2);
+insert into inquiry_recipients (id, inquiry_id, connection_id, sent_at)
+values (test.put('rcM2', gen_random_uuid()), test.id('inM'), test.id('cU2'), now()), (test.put('rcM3', gen_random_uuid()), test.id('inM'), test.id('cU3'), now());
+insert into inquiry_responses (inquiry_item_id, recipient_id, answer, valid_until)
+values (test.id('itM'), test.id('rcM2'), 'yes', current_date + 9), (test.id('itM'), test.id('rcM3'), 'no', current_date + 9);
+create function test.go124(p_actor text, p_moves jsonb, p_drops text[], p_from int, p_to int, p_cancel text[] default '{}') returns jsonb language sql as $$
+  select change_schedule(test.id(p_actor), test.id('prM'), p_moves, array(select test.id(x) from unnest(p_drops) x), test.d124(p_from), test.d124(p_to),
+                         array(select test.id(x) from unnest(p_cancel) x), 'De planning is veranderd') $$;
+create function test.mv124(p_shift text, n integer) returns jsonb language sql stable as $$ select jsonb_build_object('shiftId', test.id(p_shift), 'day', test.d124(n)) $$;
+create function test.grp124(k text, g text) returns integer language sql stable as $$
+  select count(*)::int from jsonb_array_elements(case when jsonb_typeof(test.got(k)) = 'array' then test.got(k) else test.got(k) -> 'people' end) x where x ->> 'group' = g $$;
+
+set role authenticated;
+select test.as('UP');
+select test.keep('n870', change_impact(test.id('prM'), array[test.id('shM1'), test.id('shM2')], false));
+select test.keep('n870d', change_impact(test.id('prM'), array[test.id('shM1'), test.id('shM2')], true));
+select test.as('X');
+select test.keep('n870x', jsonb_build_object('it', change_impact(test.id('prM'), array[test.id('shM1')], false)));
+reset role;
+select test.ok('N870 het venster noemt per persoon wat er verandert: wie erop staat, wie ja of nee zei en je eigen mensen, een keer elk (0124)',
+  test.grp124('n870', 'worker') = 2 and test.grp124('n870', 'yes') = 1 and test.grp124('n870', 'no') = 1 and test.grp124('n870', 'staff') = 1
+  and test.got('n870')::text !~ '@|rate|4000');
+select test.ok('N871 vervalt er iets, dan staat wie zijn hele klus kwijt is apart, en wie nee zei hoort niets (0124)',
+  test.grp124('n870d', 'no') = 0
+  and (select bool_and((x ->> 'last')::boolean = (x ->> 'bookingId' = test.id('bM2')::text)) from jsonb_array_elements(test.got('n870d')) x where x ->> 'group' = 'worker'));
+select test.ok('N872 een ander bedrijf ziet niet wie het raakt, en niemand wijzigt langs de voordeur (0124)',
+  test.got('n870x') -> 'it' = 'null'::jsonb
+  and not has_function_privilege('authenticated', 'change_schedule(uuid, uuid, jsonb, uuid[], date, date, uuid[], text)', 'execute')
+  and not has_function_privilege('authenticated', 'change_people(uuid, uuid[], boolean)', 'execute')
+  and not has_function_privilege('anon', 'change_impact(uuid, uuid[], boolean)', 'execute')
+  and test.go124('X', jsonb_build_array(test.mv124('shM0', 1)), '{}', 0, 2) ->> 'code' = 'not_allowed');
+
+-- The whole project a day on: every shift lands where the next one stood.
+select test.keep('n873', test.go124('UP', jsonb_build_array(test.mv124('shM0', 1), test.mv124('shM1', 2), test.mv124('shM2', 3)), '{}', 1, 3));
+select test.ok('N873 schuift het project een dag op, dan schuiven de shifts en de klussen mee, op dezelfde tijden (0124)',
+  test.got('n873') ->> 'code' = 'ok'
+  and (select starts_on = test.d124(1) and ends_on = test.d124(3) from projects where id = test.id('prM'))
+  and (select array_agg(day order by day) = array[test.d124(1), test.d124(2), test.d124(3)]
+              and bool_and((starts_at at time zone 'Europe/Amsterdam')::time = '08:00') from shifts where project_id = test.id('prM') and removed_at is null)
+  and (select starts_on = test.d124(1) and ends_on = test.d124(3) from bookings where id = test.id('bM1'))
+  and (select starts_on = test.d124(3) and ends_on = test.d124(3) from bookings where id = test.id('bM2')));
+select test.ok('N874 wie erop stond, houdt zijn plek en wacht op akkoord, met zijn oude tijden tot hij antwoordt (0124)',
+  (select bool_and((x ->> 'day')::date = shift_day((x ->> 'startsAt')::timestamptz) and shift_day((x ->> 'newStartsAt')::timestamptz) = (x ->> 'day')::date + 1)
+     from bookings b cross join lateral jsonb_array_elements(job_shifts(b, test.id('UZ1'))) x where b.id = test.id('bM1'))
+  and (select count(*) = 4 and bool_and(a.state = 'awaiting_times' and slot_holds(assignment_state(a)) and a.starts_at < s.starts_at)
+     from shift_assignments a join shifts s on s.id = a.shift_id where a.booking_id in (test.id('bM1'), test.id('bM2'))));
+select test.ok('N875 een ja vervalt en een nee wordt opnieuw gevraagd, op de nieuwe dag van de uitvraag, met een melding voor beiden (0124)',
+  (select count(*) = 2 and bool_and(outcome = 'lapsed') from inquiry_responses where inquiry_item_id = test.id('itM'))
+  and (select starts_on = test.d124(2) and ends_on = test.d124(2) from inquiry_items where id = test.id('itM'))
+  and (select count(distinct profile_id) = 2 from notifications where kind = 'inquiry_shift_changed' and subject_id = test.id('inM'))
+  and jsonb_array_length(ask_answers(test.id('rcM3'), true)) = 0
+  and place_asked(test.id('shM1'), test.id('rM')) = 2);
+select test.ok('N876 de berichten zeggen per shift wat het was en wordt, met een adres en zonder prijs (0124)',
+  jsonb_array_length(test.got('n873') -> 'people') = 7
+  and (select bool_and(jsonb_array_length(x -> 'emails') = 1 and (x -> 'becomes' ->> 'day')::date = (x -> 'was' ->> 'day')::date + 1
+                       and x -> 'was' ->> 'start' = '08:00') from jsonb_array_elements(test.got('n873') -> 'people') x)
+  and test.got('n873')::text !~ 'rate|4000');
+
+-- Dropping the last day.
+select test.keep('n877', jsonb_build_object('silent', test.go124('UP', '[]', array['shM2'], 1, 2), 'state', (select state from bookings where id = test.id('bM2')),
+  'outside', test.go124('UP', '[]', '{}', 1, 2)));
+select test.ok('N877 een klus vervalt alleen als je het zag, en een dag met shifts verdwijnt nooit vanzelf (0124)',
+  test.got('n877') -> 'silent' = jsonb_build_object('code', 'last_shift', 'bookingIds', jsonb_build_array(test.id('bM2')))
+  and test.got('n877') ->> 'state' = 'accepted' and test.got('n877') -> 'outside' ->> 'code' = 'outside_period'
+  and (select ends_on = test.d124(3) from projects where id = test.id('prM')));
+select test.keep('n878', test.go124('UP', '[]', array['shM2'], 1, 2, array['bM2']));
+select test.ok('N878 vervalt een dag, dan vervalt de klus van wie alleen daar stond, en de rest houdt zijn andere shifts (0124)',
+  test.got('n878') ->> 'code' = 'ok' and (select state = 'cancelled' from bookings where id = test.id('bM2'))
+  and (select state = 'accepted' and ends_on = test.d124(2) from bookings where id = test.id('bM1'))
+  and (select ends_on = test.d124(2) from projects where id = test.id('prM'))
+  and (select removed_at is not null from shifts where id = test.id('shM2'))
+  and (select bool_and(x -> 'becomes' = 'null'::jsonb) from jsonb_array_elements(test.got('n878') -> 'people') x)
+  and (select count(*) = 1 from jsonb_array_elements(test.got('n878') -> 'people') x where (x ->> 'last')::boolean));
+
+-- One thing refused, nothing changed.
+select test.sh124('shM9', 1, 'Afbouw');
+select test.keep('n879', test.go124('UP', jsonb_build_array(jsonb_build_object('shiftId', test.id('shM1'), 'day', test.d124(2), 'startsAt', '09:00'),
+  jsonb_build_object('shiftId', test.id('shM9'), 'day', test.d124(1), 'name', 'Opbouw')), '{}', 1, 2));
+select test.ok('N879 staat dezelfde shift er al, dan verandert er niets, ook niet aan de andere shifts (0124)',
+  test.got('n879') ->> 'code' = 'exists'
+  and (select (starts_at at time zone 'Europe/Amsterdam')::time = '08:00' from shifts where id = test.id('shM1')));
+create function test.set124(d date) returns void language sql as $$
+  update shifts set day = d, starts_at = (d + time '08:00') at time zone 'Europe/Amsterdam', ends_at = (d + time '16:00') at time zone 'Europe/Amsterdam' where id = test.id('shM0') $$;
+select test.set124(current_date - 1);
+select test.keep('n880', test.go124('UP', jsonb_build_array(test.mv124('shM0', 2)), '{}', 1, 2));
+select test.ok('N880 een shift die begonnen is en waar iemand op staat, blijft staan (0124)', test.got('n880') ->> 'code' = 'started');
+select test.set124(test.d124(1));
+select test.keep('n881', test.go124('UP', '[]', array['shM1'], 1, 2));
+select test.ok('N881 vervalt een shift waarvoor nog gevraagd wordt, dan zegt de melding dat, en is de vraag weg (0124)',
+  test.got('n881') ->> 'code' = 'ok'
+  and exists (select 1 from notifications n where n.kind = 'inquiry_shift_removed' and n.subject_id = test.id('inM') and n.profile_id = test.id('UZ2'))
+  and ask_kind('inquiry_shift_removed') = 'ask_shift_removed'
+  and exists (select 1 from jsonb_array_elements(test.got('n881') -> 'people') x where x ->> 'group' = 'open'));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

@@ -1,5 +1,5 @@
 // The planning of a project: its days, its shifts and who is needed (J1, DATABASE 15). Read with project_planning;
-// changed only through the edge functions save-shift, copy-shifts and remove-shift (ARCHITECTUUR 3.94), which
+// changed only through the edge functions save-shift, copy-shifts and change-schedule (schedule.ts), which
 // notify whoever stands on a shift. A shift has no price of its own (J1 8).
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
@@ -208,10 +208,4 @@ export function copyShifts(
   days: string[],
 ): Promise<FunctionResult<{ made: number; mailed: number }>> {
   return callWithSession("copy-shifts", { shiftIds, days });
-}
-
-export function removeShift(
-  shiftId: string,
-): Promise<FunctionResult<{ mailed: number }>> {
-  return callWithSession("remove-shift", { shiftId });
 }

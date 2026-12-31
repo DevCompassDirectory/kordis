@@ -176,5 +176,10 @@
   "facts.leads.none": "Nog niemand gekozen.",
   "facts.both": "Projectleider en contact op locatie",
   "facts.lead": "Projectleider",
-  "facts.contact": "Contact op locatie"
+  "facts.contact": "Contact op locatie",
+  "move": "Verplaatsen",
+  "move.title": "Project verplaatsen",
+  "move.body": "Alle shifts schuiven evenveel dagen mee, op dezelfde tijden.",
+  "move.begun": "Shifts die al begonnen zijn, blijven staan.",
+  "move.to": "Nieuwe eerste dag"
 }

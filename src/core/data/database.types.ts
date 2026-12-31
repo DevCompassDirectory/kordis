@@ -7700,6 +7700,39 @@ export type Database = {
           isSetofReturn: false
         }
       }
+      change_impact: {
+        Args: { p_drop: boolean; p_project: string; p_shifts: string[] }
+        Returns: Json
+      }
+      change_people: {
+        Args: { p_drop: boolean; p_project: string; p_shifts: string[] }
+        Returns: {
+          booking_id: string
+          crew_request_id: string
+          emails: string[]
+          grp: string
+          has_account: boolean
+          inquiry_id: string
+          last: boolean
+          name: string
+          shift_id: string
+          signed: boolean
+          who: string
+        }[]
+      }
+      change_schedule: {
+        Args: {
+          p_actor: string
+          p_cancel: string[]
+          p_drops: string[]
+          p_from: string
+          p_moves: Json
+          p_project: string
+          p_reason: string
+          p_to: string
+        }
+        Returns: Json
+      }
       choose_crew_name_as: {
         Args: { p_actor: string; p_assignment: string }
         Returns: Json
@@ -9895,7 +9928,7 @@ export type Database = {
       remove_own_terms: { Args: { p_own_terms: string }; Returns: string }
       remove_project_role: { Args: { p_role: string }; Returns: string }
       remove_shift: {
-        Args: { p_actor: string; p_shift: string }
+        Args: { p_actor: string; p_any?: boolean; p_shift: string }
         Returns: Json
       }
       replace_calendar_busy: {
@@ -10320,6 +10353,7 @@ export type Database = {
           profile_id: string
         }[]
       }
+      shift_day: { Args: { p_at: string }; Returns: string }
       shift_like: {
         Args: {
           p_day: string

@@ -4,7 +4,7 @@
 import { type ReactNode, useState } from "react";
 import { dayOfWeek, formatDay, formatMomentDate, formatTime, weekdayName } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { ShiftAnswer, ShiftLine, type ShiftLineProps, shiftTimeZone, TimesChange } from "~/core/patterns";
+import { ShiftAnswer, ShiftLine, type ShiftLineProps, shiftDayOf, shiftTimeZone, TimesChange } from "~/core/patterns";
 import type { ShiftState } from "~/core/status/slot";
 import type { TextKey } from "~/core/i18n/resources";
 import { Button, ConfirmDialog, InlineNotice, Pill } from "~/core/ui";
@@ -51,7 +51,8 @@ function ShiftChange({ job, shift, onDone }: { job: Job; shift: JobShift; onDone
   const [done, setDone] = useState<string | null>(null);
   const holding = job.shifts.filter((s) => s.state === "accepted" || s.state === "awaiting_times");
   const last = holding.length === 1;
-  const date = formatDay(shift.day);
+  const becomes = shift.newStartsAt ?? shift.startsAt;
+  const date = formatDay(shiftDayOf(becomes));
 
   async function answer(accept: boolean) {
     setBusy(accept ? "accept" : "cannot");
@@ -75,7 +76,7 @@ function ShiftChange({ job, shift, onDone }: { job: Job; shift: JobShift; onDone
       <p className="m-0 text-[14px] leading-[21px] text-text-secondary">{text("job.change.lead", { orgName: job.orgName })}</p>
       <TimesChange
         before={{ startsAt: shift.startsAt, endsAt: shift.endsAt }}
-        after={{ startsAt: shift.newStartsAt ?? shift.startsAt, endsAt: shift.newEndsAt ?? shift.endsAt }}
+        after={{ startsAt: becomes, endsAt: shift.newEndsAt ?? shift.endsAt }}
         beforeLabel={text("job.change.was")}
         afterLabel={text("job.change.becomes")}
         actions={
@@ -89,7 +90,7 @@ function ShiftChange({ job, shift, onDone }: { job: Job; shift: JobShift; onDone
           </>
         }
       />
-      <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("job.change.until", { date, time: formatTime(shift.startsAt, shiftTimeZone) })}</p>
+      <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("job.change.until", { date, time: formatTime(becomes, shiftTimeZone) })}</p>
       {failed && (
         <div role="alert">
           <InlineNotice variant="alert" title={text("common.error.generic")} />

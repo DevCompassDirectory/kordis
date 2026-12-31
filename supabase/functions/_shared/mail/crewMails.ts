@@ -102,6 +102,8 @@ export function crewMail(origin: string, row: CrewMailRow): Mail | null {
 
 /** A shift under a mail of a request: as in Planning, with the times before the change when there are any. */
 export interface CrewShiftLine extends ShiftLine {
+  /** The day it was on (0124). */
+  wasDay?: string | null;
   wasStart?: string | null;
   wasEnd?: string | null;
   wasNextDay?: boolean | null;
@@ -256,15 +258,17 @@ export function crewRequestMail(origin: string, row: CrewRequestMailRow): Mail |
       return buildRequest("crew.requestMore", row, url, { ...values, name: row.actor_name, from: mailDate(row.first_day), to: mailDate(row.last_day) });
     case "crew_request_shift_changed": {
       if (!first) return null;
-      const now = shiftRow(first.name, first.start, first.end, first.nextDay);
+      const moved = Boolean(first.wasDay) && first.wasDay !== first.day;
+      const on = (day: string, line: string) => (moved ? `${mailDate(day)}: ${line}` : line);
+      const now = on(first.day, shiftRow(first.name, first.start, first.end, first.nextDay));
       // Without the old times (only Aangevraagd on the shift) the shift stands there with its new times.
       const rows: Array<[string, string]> = first.wasStart && first.wasEnd
         ? [
-            [mailText("shift.field.was"), shiftRow(first.name, first.wasStart, first.wasEnd, first.wasNextDay ?? false)],
+            [mailText("shift.field.was"), on(first.wasDay ?? first.day, shiftRow(first.name, first.wasStart, first.wasEnd, first.wasNextDay ?? false))],
             [mailText("shift.field.becomes"), now],
           ]
         : [dayRow(first)];
-      const day = first.wasStart && first.wasEnd ? [mailDate(first.day)] : [];
+      const day = !moved && first.wasStart && first.wasEnd ? [mailDate(first.day)] : [];
       return buildRequest("crew.shiftChanged", row, url, { ...values, shift: shiftOnDay(first) }, rows, day);
     }
     case "crew_request_slot_cancelled":

@@ -19,18 +19,19 @@ export interface DayRowProps extends Pick<ShiftRowProps, "projectId" | "roles" |
   onAdd?: () => void;
   /** Not there on a project of one day. */
   onCopy?: () => void;
+  onMove: () => void;
+  onDrop: () => void;
   onAddRole: (shift: PlanningShift) => void;
   onEdit: (shift: PlanningShift) => void;
 }
 
 const way = "inline-flex cursor-pointer items-center gap-1 text-[13px] leading-5 font-medium";
 
-export function DayRow({ day, shifts, open, onToggle, lit, onAdd, onCopy, onAddRole, onEdit, ...row }: DayRowProps) {
+export function DayRow({ day, shifts, open, onToggle, lit, onAdd, onCopy, onMove, onDrop, onAddRole, onEdit, ...row }: DayRowProps) {
   const text = useText();
   const count = addCounts(shifts.map(shiftCount));
   const total = shifts.flatMap((s) => s.needs).reduce((n, need) => n + need.count, 0);
   const many = text("shift.count", { count: shifts.length });
-  const add = row.canEdit && onAdd;
   return (
     <AccordionItem
       title={<span data-day-title={day}>{longDay(day)}</span>}
@@ -47,17 +48,19 @@ export function DayRow({ day, shifts, open, onToggle, lit, onAdd, onCopy, onAddR
             ))}
           </ul>
         )}
-        {add && (
+        {row.canEdit && (
           <div className="flex flex-wrap gap-x-5 gap-y-2">
-            <button
-              type="button"
-              onClick={add}
-              aria-label={text("days.shift.addDay.label", { day: longDay(day) })}
-              className={cx(way, "text-interactive hover:text-interactive-hover", focusRing)}
-            >
-              <Plus aria-hidden="true" className="size-3.5" />
-              {text("days.shift.addDay")}
-            </button>
+            {onAdd && (
+              <button
+                type="button"
+                onClick={onAdd}
+                aria-label={text("days.shift.addDay.label", { day: longDay(day) })}
+                className={cx(way, "text-interactive hover:text-interactive-hover", focusRing)}
+              >
+                <Plus aria-hidden="true" className="size-3.5" />
+                {text("days.shift.addDay")}
+              </button>
+            )}
             {onCopy && shifts.length > 0 && (
               <button
                 type="button"
@@ -68,9 +71,27 @@ export function DayRow({ day, shifts, open, onToggle, lit, onAdd, onCopy, onAddR
                 {text("days.copy")}
               </button>
             )}
+            {shifts.length > 0 && (
+              <button
+                type="button"
+                onClick={onMove}
+                aria-label={text("days.day.move.label", { day: longDay(day) })}
+                className={cx(way, "text-text-secondary hover:text-text-primary", focusRing)}
+              >
+                {text("days.day.move")}
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={onDrop}
+              aria-label={text("days.day.drop.label", { day: longDay(day) })}
+              className={cx(way, "text-text-secondary hover:text-text-primary", focusRing)}
+            >
+              {text("days.day.drop")}
+            </button>
           </div>
         )}
-        {!add && shifts.length === 0 && <p className="m-0 text-[13px] leading-5 text-text-muted">{text("days.day.noWork")}</p>}
+        {!row.canEdit && shifts.length === 0 && <p className="m-0 text-[13px] leading-5 text-text-muted">{text("days.day.noWork")}</p>}
       </div>
     </AccordionItem>
   );

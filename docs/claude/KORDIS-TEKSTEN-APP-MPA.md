@@ -382,24 +382,110 @@ Sinds O.47a (31-12) staan de dagen in de kaart Dagen en shifts van Opzet, als re
 | `project.facts.lead` | Projectleider |
 | `project.facts.contact` | Contact op locatie |
 
-### Aanpassen als er al mensen op staan
+### Verplaatsen en laten vervallen (O.47b)
+
+Elke wijziging van een dag of een tijd gaat eerst langs een venster met Was en Wordt en wie het raakt. Daarna krijgt elke persoon een mail (TEKSTEN-MAILS 8b).
 
 | Sleutel | Tekst |
 |---|---|
-| `days.change.title` | Tijden van {shift} aanpassen |
-| `days.change.body` | Er staan al mensen op deze shift. Zo gaat het verder: |
-| `days.change.employee` | Je medewerkers krijgen een melding en zien de nieuwe tijden in hun agenda. |
-| `days.change.worker` | Een zzp'er die al accepteerde, krijgt de nieuwe tijden als voorstel. Tot hij akkoord geeft, gelden de oude. Zegt hij nee, dan komt zijn plek open. |
-| `days.change.crew` | Bij crew van een leverancier kijkt de leverancier eerst of zijn mensen kunnen. |
-| `days.change.confirm` | Tijden aanpassen |
-| `days.change.done` | De tijden zijn aangepast. Wie op deze shift staat, hoort het van ons. |
-| `days.over` | Er staan meer mensen op deze shift dan je nodig hebt. In Inplannen kies je wie blijft. |
+| `days.day.add` | Dag toevoegen |
+| `days.day.add.body` | De nieuwe dag begint zonder shifts. |
+| `days.day.add.which` | Welke dag |
+| `days.day.add.after` | na de laatste dag |
+| `days.day.add.before` | voor de eerste dag |
+| `days.day.add.confirm` | Toevoegen |
+| `days.day.add.done` | De dag staat erbij. Er gaat geen bericht uit. |
+| `days.day.move` | Dag verplaatsen |
+| `days.day.move.label` | {day} verplaatsen |
+| `days.day.move.body` | Alle shifts van deze dag gaan mee, op dezelfde tijden. |
+| `days.day.move.to` | Naar welke dag |
+| `days.day.move.taken` | {shift}, {times}, staat al op {day}. Kies een andere dag, of wijzig die shift. |
+| `days.day.move.outside` | Deze dag valt buiten de periode. Het project loopt dan van {from} tot {to}. |
+| `days.day.move.inside` | De shifts komen erbij op {day}. |
+| `days.day.drop` | Dag laten vervallen |
+| `days.day.drop.label` | {day} laten vervallen |
+| `days.day.drop.was` | {day}, {shifts} |
+| `days.day.drop.gone` | De dag is weg |
+| `days.day.drop.stays` | Geen werk op deze dag. De dag blijft staan, want het project loopt door. |
+| `days.day.drop.only` | Dit is de enige dag. Archiveer of verwijder het project als het niet doorgaat. |
+| `days.day.drop.empty` | Deze dag is al leeg. Hij blijft staan omdat het project ervoor en erna doorloopt. |
+| `project.move` | Verplaatsen |
+| `project.move.title` | Project verplaatsen |
+| `project.move.body` | Alle shifts schuiven evenveel dagen mee, op dezelfde tijden. |
+| `project.move.begun` | Shifts die al begonnen zijn, blijven staan. |
+| `project.move.to` | Nieuwe eerste dag |
+| `days.move.period` | Het project loopt dan van {from} tot {to}. |
+| `days.move.other` | Kies een andere dag. |
+| `days.move.look` | Bekijk wat er verandert |
+| `days.shift.day` | Dag |
+| `days.shift.edit.people` | Er staan mensen op of ze zijn gevraagd. Je ziet eerst wie het raakt. |
+| `days.shift.edit.nameOnly` | Alleen een andere naam? Dan gaat er geen bericht uit. |
+| `days.shift.at` | {shift}, {day}, {times} |
 | `days.remove` | Shift weghalen |
-| `days.remove.title` | {shift} weghalen |
-| `days.remove.body` | De shift verdwijnt van deze dag. |
-| `days.remove.people` | Op deze shift staan {names}. Ze krijgen een melding dat de shift vervalt. |
-| `days.remove.confirm` | Weghalen |
-| `days.remove.done` | De shift is weggehaald. |
+| `days.remove.gone` | De shift is weg |
+
+### Het venster Wat verandert er voor wie
+
+| Sleutel | Tekst |
+|---|---|
+| `days.impact.was` | Was |
+| `days.impact.becomes` | Wordt |
+| `days.impact.project` | Project |
+| `days.impact.period` | loopt dan van {from} tot {to} |
+| `days.impact.title` | Wat verandert er voor wie |
+| `days.impact.nobody` | Hier staat nog niemand op en er is niemand voor gevraagd. Er gaat geen bericht uit. |
+| `days.impact.move.worker` | Staan erop: opnieuw vragen |
+| `days.impact.move.worker.body` | Hun plek blijft bezet tot ze antwoorden. Zegt iemand nee, dan komt de plek open. |
+| `days.impact.move.invited` | Uitgenodigd, nog geen antwoord |
+| `days.impact.move.invited.body` | Ze zien de nieuwe tijd in hun uitnodiging. |
+| `days.impact.move.crew` | Via de leverancier: opnieuw vragen |
+| `days.impact.move.crew.body` | De leverancier kijkt of zijn mensen kunnen. |
+| `days.impact.move.yes` | Zeiden ja: opnieuw vragen |
+| `days.impact.move.yes.body` | Hun ja gold voor de oude tijd en vervalt. |
+| `days.impact.move.no` | Zeiden nee: ook vragen |
+| `days.impact.move.no.body` | Misschien kunnen ze nu wel. |
+| `days.impact.move.open` | Nog geen antwoord |
+| `days.impact.move.open.body` | Ze zien de nieuwe tijd in dezelfde uitvraag. |
+| `days.impact.move.staff` | Eigen medewerkers |
+| `days.impact.move.staff.body` | Krijgen bericht met de nieuwe tijd. |
+| `days.impact.drop.last` | Hele klus vervalt |
+| `days.impact.drop.last.body` | Hierna staan ze op geen enkele shift meer. Kordis meldt dat de klus niet doorgaat. |
+| `days.impact.drop.worker` | Shift vervalt, de rest blijft |
+| `days.impact.drop.worker.body` | Hun andere shifts op dit project veranderen niet. |
+| `days.impact.drop.staff` | Eigen medewerkers |
+| `days.impact.drop.staff.body` | Krijgen bericht dat de shift vervalt. |
+| `days.impact.drop.crew` | Via de leverancier |
+| `days.impact.drop.crew.body` | De leverancier hoort het en geeft het door aan zijn mensen. |
+| `days.impact.drop.asked` | Alleen gevraagd |
+| `days.impact.drop.asked.body` | De vraag vervalt. Ze krijgen bericht. |
+| `days.impact.signed` | Al getekend |
+| `days.impact.signed.move` | De opdrachtbevestiging noemt de oude dagen en blijft zoals hij is. Laat na een ja een nieuwe tekenen in Dossiers. |
+| `days.impact.signed.drop` | De opdrachtbevestiging noemt de oude dagen en blijft zoals hij is. Laat een nieuwe tekenen in Dossiers. |
+| `days.impact.note` | Bericht erbij (mag leeg blijven) |
+| `days.impact.note.hint` | Bijvoorbeeld waarom het verandert. Iedereen krijgt een bericht met alles wat er voor diegene verandert. |
+| `days.impact.verb.move` | Verplaatsen |
+| `days.impact.verb.edit` | Wijzigen |
+| `days.impact.verb.drop` | Laten vervallen |
+| `days.impact.go.ask_one` | {verb} en {count} persoon vragen |
+| `days.impact.go.ask_other` | {verb} en {count} mensen vragen |
+| `days.impact.go.tell_one` | {verb} en {count} persoon berichten |
+| `days.impact.go.tell_other` | {verb} en {count} mensen berichten |
+| `days.impact.go.send` | {verb} en bericht sturen |
+| `days.impact.done.move` | Verplaatst. |
+| `days.impact.done.edit` | Gewijzigd. |
+| `days.impact.done.drop` | Vervallen. |
+| `days.impact.done.people_one` | {done} {count} persoon krijgt bericht. |
+| `days.impact.done.people_other` | {done} {count} mensen krijgen bericht. |
+| `days.impact.error.started` | Een van deze shifts is al begonnen, en er staan mensen op of ze zijn gevraagd. Die shift blijft staan. |
+| `days.impact.error.exists` | Een van deze shifts staat al op die dag, met dezelfde naam en tijden. |
+| `days.impact.error.outside` | Er staat nog werk of een klus buiten de nieuwe periode. |
+| `days.impact.error.changed` | Er is net iets veranderd. Hierboven staat wie het nu raakt. Kijk het na en probeer het opnieuw. |
+
+### Overig
+
+| Sleutel | Tekst |
+|---|---|
+| `days.over` | Er staan meer mensen op deze shift dan je nodig hebt. In Inplannen kies je wie blijft. |
 | `days.outside.title` | Deze dag valt buiten het project |
 | `days.outside.body` | Het project loopt van {from} tot en met {to}. Wil je de periode groter maken? |
 | `days.outside.confirm` | Periode aanpassen |

@@ -243,6 +243,31 @@ Twee mails aan de zzp'er die D2, F4 en J2 vragen: de herinnering bij Herinner op
 
 Onder de tekst van `mail.shift.changedReminder` staan de oude en de nieuwe tijden met Was en Wordt, zoals bij `mail.shift.changed`.
 
+#### Verplaatst of vervallen (O.47b)
+
+Verandert de planning op meer plekken tegelijk (een shift, een dag of het hele project), dan krijgt elke persoon een mail met alles wat er voor hem verandert. Onder de tekst staat per shift Was en Wordt met de dag en de tijden, en bij vervallen de shift met de dag. Het bericht van de planner staat erbij met `mail.change.note`. Wie gevraagd wordt te antwoorden, krijgt de mail altijd. Staat iemand op de ene shift en is hij voor de andere alleen gevraagd, dan staat `mail.change.alsoAsked` onder de knop.
+
+| Sleutel | Onderwerp | Tekst | Knop |
+|---|---|---|---|
+| `mail.change.ask` | {projectName} is gewijzigd. Kun je dan ook? | {orgName} heeft de planning gewijzigd. Je plek blijft van jou tot je antwoordt. | Nieuwe tijden bekijken |
+| `mail.change.invited` | {projectName} is gewijzigd. Kun je dan ook? | {orgName} heeft de planning gewijzigd voordat je antwoordde op je uitnodiging. De nieuwe tijden staan hieronder. | Klus bekijken |
+| `mail.change.invited.link` | | Antwoorden kan met de link uit je uitnodiging. | |
+| `mail.change.askYes` | {projectName} is gewijzigd. Kun je dan ook? | {orgName} heeft de planning gewijzigd. Je antwoord geldt pas als je het voor de nieuwe tijd geeft. | Opnieuw antwoorden |
+| `mail.change.askNo` | {projectName} is gewijzigd. Kun je dan wel? | {orgName} heeft de planning gewijzigd. Je kon eerder niet. Misschien past het nu wel. | Opnieuw antwoorden |
+| `mail.change.askOpen` | {projectName} is gewijzigd. Kun je dan? | {orgName} heeft de planning gewijzigd. De nieuwe tijden staan in dezelfde uitvraag. | Antwoorden |
+| `mail.change.crew` | {projectName} is gewijzigd. Kunnen je mensen dan? | {orgName} heeft de planning gewijzigd. De plekken blijven van je mensen tot je antwoordt. | Nieuwe tijden bekijken |
+| `mail.change.staff` | Je shifts op {projectName} zijn gewijzigd | {orgName} heeft de planning gewijzigd. Dit zijn je nieuwe tijden. | Naar je agenda |
+| `mail.change.dropped` | Een shift op {projectName} vervalt | {orgName} heeft een shift laten vervallen. | |
+| `mail.change.droppedMany` | Shifts op {projectName} vervallen | {orgName} heeft shifts laten vervallen. | |
+| `mail.change.dropped.worker` | | Je andere shifts blijven zoals ze waren. | Klus bekijken |
+| `mail.change.dropped.staff` | | Je andere shifts blijven zoals ze waren. | Naar je agenda |
+| `mail.change.dropped.asked` | | Je hoeft hier niet meer op te antwoorden. | Uitvraag bekijken |
+| `mail.change.dropped.crew` | | Geef het door aan je mensen die erop stonden. | Aanvraag bekijken |
+| `mail.change.cancelled` | Je klus op {projectName} gaat niet door | {orgName} heeft de planning gewijzigd. Al je shifts op dit project vervallen. | Klus bekijken |
+| `mail.change.cancelled.reason` | | De shifts van deze klus vervallen. | |
+| `mail.change.note` | | Bericht van {orgName}: {note} | |
+| `mail.change.alsoAsked` | | Een deel van deze shifts staat in een uitvraag. Daar antwoord je in Uitvragen. | |
+
 #### De medewerker en het crewlid
 
 Een medewerker krijgt geen uitnodiging en geen dossier (J6): hij staat er meteen op. Een crewlid in dienst van een leverancier krijgt dezelfde mails, met de leverancier als `{orgName}`. De knop gaat naar Agenda (G1). De shifts staan onder de tekst, zoals bij `mail.shift.changed`.
@@ -407,6 +432,7 @@ Groep Uitvraag. De knop gaat naar de uitvraag: met een account naar F8 (`/mijn-u
 | `notification.ask.approved` | Je klus op {projectName} staat klaar |
 | `notification.ask.lapsed` | Je ja voor {projectName} is vervallen. De shifts zijn weer vrij |
 | `notification.ask.shiftChanged` | {orgName} heeft de shift op {date} bij {projectName} gewijzigd. Zeg opnieuw of je kan |
+| `notification.ask.shiftRemoved` | {orgName} heeft de shift op {date} bij {projectName} laten vervallen. Je hoeft niet meer te antwoorden |
 | `notification.ask.notThisTime` | {orgName}: dit keer niet voor {projectName}. De shifts zijn weer vrij |
 | `notification.ask.closed` | De uitvraag van {orgName} voor {projectName} is gesloten |
 | `notification.ask.changed` | {orgName} heeft de uitvraag voor {projectName} aangepast |

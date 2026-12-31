@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kordis · Project · Verplaatsen en laten vervallen (proef)</title>
+<link rel="stylesheet" href="../proef.css">
+<link rel="stylesheet" href="../bezoeker/font-A.css">
+<link rel="stylesheet" href="../app-E.css">
+<style>
+  body.e .try{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 0 18px;padding:12px 14px;border:1px dashed var(--line);border-radius:12px}
+  body.e .try b{font-size:13px;margin-right:4px}
+  body.e .oshift{grid-template-columns:minmax(0,1fr) 150px 30px;grid-template-areas:none;align-items:center}
+  body.e .oshift > *{grid-area:auto}
+  body.e .oshift .sname .m{white-space:nowrap}
+  body.e .people{grid-column:1 / -1;display:flex;flex-wrap:wrap;gap:6px;border-top:1px solid var(--line-2);padding-top:10px}
+  body.e .people .pill{height:auto;white-space:normal}
+  body.e .people .pill.wait{border:1px dashed var(--brand)}
+  body.e dialog.pd{width:min(560px,92vw);max-height:88vh;overflow:auto}
+  body.e dialog.pd .lbl{display:block;font-size:13px;font-weight:500;margin:0 0 6px}
+  body.e dialog.pd input[type=date],body.e dialog.pd input[type=time]{font:inherit;height:36px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:#fff;color:var(--ink);width:100%}
+  body.e .waswordt{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;padding:12px 14px;border-radius:10px;background:var(--sunken);font-size:13.5px;margin:0 0 14px}
+  body.e .waswordt .k{color:var(--ink-3)}
+  body.e .grp{border:1px solid var(--line-2);border-radius:10px;margin:0 0 10px;padding:11px 14px}
+  body.e .grp .t{font-weight:600;color:var(--ink);font-size:14px}
+  body.e .grp .n{color:var(--ink);font-size:13.5px;margin-top:3px}
+  body.e .grp .m{font-size:12.5px;margin-top:2px}
+  body.e .grp.big{border-color:var(--brand);background:var(--tint)}
+  body.e .df .left{margin-right:auto}
+  body.e .df .rmv{color:var(--alert)}
+  body.e dialog.pd .df{position:sticky;bottom:0;background:#fff}
+  body.e .mailtabs{display:flex;flex-wrap:wrap;gap:6px;padding:12px 16px 0}
+  body.e .mailtabs button{border:1px solid var(--line);background:#fff;border-radius:8px;font:inherit;font-size:12.5px;padding:4px 10px;cursor:pointer;color:var(--ink-2)}
+  body.e .mailtabs button.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);font-weight:600}
+  body.e .mailb{padding:14px 16px 16px;font-size:13.5px;line-height:1.5}
+  body.e .mailb h3{margin:0 0 6px;font-size:15.5px;line-height:1.35}
+  body.e .mailb p{margin:0 0 10px}
+  body.e .line{border:1px solid var(--line-2);border-radius:10px;padding:10px 12px;margin:0 0 8px}
+  body.e .line s{color:var(--ink-3)}
+  body.e .line .acts{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+  @media (max-width:700px){body.e .oshift{grid-template-columns:minmax(0,1fr) 30px}body.e .oshift .sfill{grid-column:1 / -1;grid-row:2}body.e dialog.pd .df{flex-wrap:wrap}body.e dialog.pd .df .left{order:3;margin:0 auto}}
+</style>
+</head>
+<body class="e" data-party="bedrijf" data-page="project-opzet" data-title="Festival Zuid">
+<!--
+  O.47b, vraag van Pascal van 31-12: een opdracht wordt kleiner of gaat naar een andere datum, terwijl er al is
+  uitgevraagd of ingepland. Alles gaat langs een venster: Wat verandert er voor wie. Pas daarna gaat er bericht uit.
+  - Een ja geldt nooit vanzelf voor een andere datum. Wie erop staat houdt zijn plek tot hij antwoordt.
+  - Wie nee zei, wordt opnieuw gevraagd: de nieuwe datum kan hem wel passen.
+  - Getekend en vastgelegd blijft zoals het was; het venster zegt bij wie.
+-->
+<div class="app">
+  <aside id="side"></aside>
+  <main>
+    <div class="top" id="top"></div>
+    <div class="wrap">
+      <div id="phead" data-tab="opzet"></div>
+      <div class="try"><b>Probeer</b>
+        <button class="btn sm" data-try="project">Het project schuift een week op</button>
+        <button class="btn sm" data-try="drop">Zondag vervalt</button>
+        <button class="btn sm" data-try="day">Vrijdag wordt maandag</button>
+        <button class="btn sm" data-try="shift">Opbouw op zaterdag wijzigen</button>
+        <button class="btn sm ghost" data-try="reset">Opnieuw beginnen</button>
+      </div>
+      <div class="opzet">
+        <div><section class="card">
+          <div class="ch"><h2>Dagen en shifts</h2><div class="r"><button class="btn sm" id="addday">+ Dag toevoegen</button></div></div>
+          <div id="days"></div>
+        </section></div>
+        <div>
+          <section class="card">
+            <div class="ch"><h2>Project</h2><div class="r"><button class="btn sm" data-try="project">Verplaatsen</button></div></div>
+            <div class="kv"><span class="k">Periode</span><span id="period"></span><span class="k">Waar</span><span>Park Zuid, Eindhoven</span></div>
+          </section>
+          <section class="card">
+            <div class="ch"><h2>Wat zij ontvangen</h2></div>
+            <div id="mails"></div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+<dialog id="dlg" class="pd"></dialog>
+<script src="../proef.js"></script>
+<script>
+  const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
+  const WD = ['zondag', 'maandag', 'dinsdag', 'woensdag', 'donderdag', 'vrijdag', 'zaterdag'], MO = ['jan', 'feb', 'mrt', 'apr', 'mei', 'jun', 'jul', 'aug', 'sep', 'okt', 'nov', 'dec'];
+  const D = (iso) => new Date(`${iso}T12:00:00Z`);
+  const plus = (iso, n) => new Date(D(iso).getTime() + n * 864e5).toISOString().slice(0, 10);
+  const diff = (a, b) => Math.round((D(b) - D(a)) / 864e5);
+  const long = (iso) => `${WD[D(iso).getUTCDay()]} ${D(iso).getUTCDate()} ${MO[D(iso).getUTCMonth()]}`;
+  const short = (iso) => `${WD[D(iso).getUTCDay()].slice(0, 2)} ${D(iso).getUTCDate()} ${MO[D(iso).getUTCMonth()]}`;
+  const span = (a, b) => (a === b ? short(a) : `${short(a)} tot ${short(b)}`);
+  const plural = (n, one, more) => `${n} ${n === 1 ? one : more}`;
+  const join = (a) => (a.length < 2 ? a.join('') : `${a.slice(0, -1).join(', ')} en ${a[a.length - 1]}`);
+  const uniq = (a) => [...new Set(a)];
+  const PEN = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+  const SIGNED = 'Sven de Vries';
+
+  const z = (n) => ({ n, k: 'zzp' }), staff = (n) => ({ n, k: 'staff' }), crew = (n) => ({ n, k: 'crew' });
+  const start = () => ({ from: '2027-01-15', to: '2027-01-17', shifts: [
+    { id: 1, day: '2027-01-15', name: 'Opbouw', b: '07:30', e: '17:00', need: 4, on: [z('Sven de Vries'), z('Mark Jansen'), staff('Mila Jansen')], ask: [{ n: 'Lotte Licht', a: 'ja' }, { n: 'Fleur de Jong', a: 'nee' }] },
+    { id: 2, day: '2027-01-16', name: 'Opbouw', b: '08:00', e: '17:00', need: 4, on: [z('Sven de Vries'), crew('Dijkman Crew')], ask: [{ n: 'Lotte Licht', a: 'ja' }, { n: 'Bram Peters', a: 'open' }] },
+    { id: 3, day: '2027-01-17', name: 'Opbouw', b: '08:00', e: '17:00', need: 4, on: [z('Sven de Vries'), z('Mark Jansen'), staff('Mila Jansen')], ask: [{ n: 'Bram Peters', a: 'open' }] },
+    { id: 4, day: '2027-01-17', name: 'Afbouw', b: '18:00', e: '23:00', need: 3, on: [z('Noor van Dijk')], ask: [] },
+  ] });
+  let P = start(), mails = [], shown = 0, openDays = new Set(['2027-01-15', '2027-01-16', '2027-01-17']);
+  const when = (s) => `${short(s.day)}, ${s.b} tot ${s.e}`;
+
+  function draw() {
+    $('#period').textContent = `${span(P.from, P.to)} ${P.to.slice(0, 4)}`;
+    const sub = $$('#phead *').find((x) => !x.children.length && x.textContent.includes('FZ-2027')); if (sub) sub.textContent = `${span(P.from, P.to)} ${P.to.slice(0, 4)} · Park Zuid, Eindhoven · FZ-2027`;
+    const days = []; for (let d = P.from; d <= P.to; d = plus(d, 1)) days.push(d);
+    $('#days').innerHTML = days.map((d) => {
+      const list = P.shifts.filter((s) => s.day === d).sort((a, b) => a.b.localeCompare(b.b));
+      const on = list.reduce((n, s) => n + s.on.length, 0), need = list.reduce((n, s) => n + s.need, 0), wait = list.reduce((n, s) => n + s.on.filter((p) => p.wait).length, 0);
+      return `<details class="day" data-day="${d}"${openDays.has(d) && list.length ? ' open' : ''}><summary><span class="chev">›</span><div><div class="t">${long(d)}</div><div class="m">${list.length ? `${plural(list.length, 'shift', 'shifts')} · ${on} van ${need} staan${wait ? ` · ${wait} wacht op akkoord` : ''}` : 'Geen werk op deze dag'}</div></div></summary><div class="dbody">` +
+        list.map((s) => `<div class="oshift"><div class="sname"><b>${s.name}</b><span class="m">${s.b} tot ${s.e}</span></div><div class="sfill"><div class="track"><i style="width:${Math.min(100, Math.round(s.on.length / s.need * 100))}%"></i></div><span class="pct">${s.on.length}/${s.need}</span></div><button class="iconbtn" data-edit="${s.id}" aria-label="${s.name} op ${long(d)} wijzigen">${PEN}</button><div class="people">` +
+          s.on.map((p) => `<span class="pill ${p.wait ? 'p-lila wait' : 'p-grey'}">${p.n}${p.wait ? ' · Wacht op akkoord' : ''}</span>`).join('') +
+          s.ask.map((p) => `<span class="pill p-lila">${p.n} · ${p.a === 'ja' ? 'zei ja' : p.a === 'nee' ? 'zei nee' : p.a === 'weer' ? 'opnieuw gevraagd' : 'gevraagd'}</span>`).join('') + '</div></div>').join('') +
+        `<div class="dayadd">${list.length ? `<button class="linkbtn" data-moveday="${d}">Dag verplaatsen</button>` : ''}<button class="linkbtn muted" data-dropday="${d}">Dag laten vervallen</button></div></div></details>`;
+    }).join('');
+    $$('details.day').forEach((el) => el.addEventListener('toggle', () => (el.open ? openDays.add(el.dataset.day) : openDays.delete(el.dataset.day))));
+    drawMails();
+  }
+
+  function drawMails() {
+    const box = $('#mails');
+    if (!mails.length) { box.innerHTML = '<p class="m" style="padding:14px 16px;margin:0">Nog niets. Verplaats iets of laat iets vervallen; daarna zie je hier per persoon het bericht, en kun je namens hen antwoorden.</p>'; return; }
+    const m = mails[shown] || mails[0];
+    box.innerHTML = `<div class="mailtabs">${mails.map((x, i) => `<button type="button" data-mail="${i}" class="${x === m ? 'on' : ''}">${x.n}</button>`).join('')}</div><div class="mailb"><h3>${m.title}</h3><p>${m.body}</p>${m.note ? `<p>“${m.note}”</p>` : ''}` +
+      m.lines.map((l, i) => `<div class="line"><b>${l.name}</b><br>${l.to ? `Was: <s>${l.from}</s><br>Wordt: <b>${l.to}</b>` : `<s>${l.from}</s><br>Vervalt`}${l.ask ? `<div class="acts">${l.done ? `<span class="pill p-brand">${l.done}</span>` : `<button class="btn sm primary" data-ans="ja" data-l="${i}">Ja, dat kan</button><button class="btn sm" data-ans="nee" data-l="${i}">Kan ik niet</button>`}</div>` : ''}</div>`).join('') + '</div>';
+  }
+
+  // What a change does, per person. change: { drop: [ids] } or { move: Map(id => {day,b,e}) }.
+  function impact(change) {
+    const by = new Map();
+    const add = (n, k, line) => { const key = `${n}|${k}`; if (!by.has(key)) by.set(key, { n, k, lines: [] }); by.get(key).lines.push(line); };
+    P.shifts.forEach((s) => {
+      const next = change.move && change.move.get(s.id), gone = change.drop && change.drop.includes(s.id);
+      if (!next && !gone) return;
+      const line = { id: s.id, name: s.name, from: when(s), to: next ? when({ ...s, ...next }) : null };
+      s.on.forEach((p) => add(p.n, p.k, { ...line, ask: Boolean(next) && p.k !== 'staff' }));
+      s.ask.forEach((p) => { if (next || p.a !== 'nee') add(p.n, p.a, { ...line, ask: Boolean(next) }); });
+    });
+    const list = [...by.values()];
+    if (change.drop) list.filter((x) => x.k === 'zzp').forEach((x) => { x.last = !P.shifts.some((s) => !change.drop.includes(s.id) && s.on.some((p) => p.n === x.n)); });
+    return list;
+  }
+
+  const group = (title, people, text, big) => (people.length ? `<div class="grp${big ? ' big' : ''}"><div class="t">${title}</div><div class="n">${join(uniq(people.map((p) => p.n)))}</div><div class="m">${text}</div></div>` : '');
+  function groups(list, drop) {
+    const of = (k) => list.filter((x) => x.k === k);
+    if (drop) return group('Hele klus vervalt', of('zzp').filter((x) => x.last), 'Dit was de enige shift. Kordis meldt dat de klus niet doorgaat.', true) +
+      group('Shift vervalt, de rest blijft', of('zzp').filter((x) => !x.last), 'Hun andere shifts op dit project veranderen niet.') +
+      group('Eigen medewerkers', of('staff'), 'Krijgen bericht dat de shift vervalt.') +
+      group('Via de leverancier', of('crew'), 'De leverancier hoort het en geeft het door aan zijn mensen.') +
+      group('Alleen gevraagd', [...of('ja'), ...of('open')], 'De vraag vervalt. Ze krijgen bericht.');
+    return group('Staan erop: opnieuw vragen', of('zzp'), 'Hun plek blijft bezet tot ze antwoorden. Zegt iemand nee, dan komt de plek open.', true) +
+      group('Via de leverancier: opnieuw vragen', of('crew'), 'De leverancier kijkt of zijn mensen kunnen.') +
+      group('Zeiden ja: opnieuw vragen', of('ja'), 'Hun ja gold voor de oude tijd en vervalt.') +
+      group('Zeiden nee: ook vragen', of('nee'), 'Misschien kunnen ze nu wel.') +
+      group('Nog geen antwoord', of('open'), 'Ze zien de nieuwe tijd in dezelfde uitvraag.') +
+      group('Eigen medewerkers', of('staff'), 'Krijgen bericht met de nieuwe tijd.');
+  }
+
+  const dlg = $('#dlg');
+  const frame = (title, body, foot) => { dlg.innerHTML = `<div class="dh">${title}</div><div class="db">${body}</div><div class="df">${foot}</div>`; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; };
+  const cancel = '<button class="btn" type="button" data-close>Annuleren</button>';
+
+  /** The one window every change goes through. back opens the step before it. */
+  function confirmChange({ whole, title, was, wordt, change, period, verb, back }) {
+    const list = impact(change), drop = Boolean(change.drop), n = uniq(list.map((x) => x.n)).length;
+    const signed = list.some((x) => x.n === SIGNED && x.k === 'zzp');
+    const asks = uniq(list.filter((x) => x.lines.some((l) => l.ask)).map((x) => x.n)).length;
+    frame(title, `<div class="waswordt"><span class="k">Was</span><span>${was}</span><span class="k">Wordt</span><span><b>${wordt}</b></span>${!whole && (period.from !== P.from || period.to !== P.to) ? `<span class="k">Project</span><span>loopt dan van ${span(period.from, period.to)}</span>` : ''}</div>` +
+      (n ? `<span class="lbl">Wat verandert er voor wie</span>${groups(list, drop)}` : '<p>Hier staat nog niemand op en er is niemand voor gevraagd. Er gaat geen bericht uit.</p>') +
+      (signed ? `<div class="grp"><div class="t">Al getekend</div><div class="n">${SIGNED}</div><div class="m">Zijn opdrachtbevestiging noemt de oude dagen en blijft zoals hij is. ${drop ? 'Laat' : 'Laat na zijn ja'} een nieuwe tekenen in Dossiers.</div></div>` : '') +
+      (n ? '<label class="field"><span>Bericht erbij (mag leeg blijven)</span><input type="text" id="note" placeholder="Bijvoorbeeld waarom het verandert"></label><p class="m">Iedereen krijgt een bericht met alles wat er voor hem verandert.</p>' : ''),
+      `${back ? '<button class="btn ghost left" type="button" id="back">Terug</button>' : ''}${cancel}<button class="btn primary" type="button" id="go">${n ? (drop ? `${verb} en ${plural(n, 'persoon', 'mensen')} berichten` : asks ? `${verb} en ${plural(asks, 'persoon', 'mensen')} vragen` : `${verb} en bericht sturen`) : verb}</button>`);
+    if (back) $('#back').onclick = back;
+    $('#go').onclick = () => { apply(change, period, list, n ? $('#note').value.trim().replace(/</g, '&lt;') : ''); dlg.close(); proefSay(n ? `${verb.replace('Laten vervallen', 'Vervallen').replace('Verplaatsen', 'Verplaatst').replace('Wijzigen', 'Gewijzigd')}. ${plural(n, 'persoon krijgt', 'mensen krijgen')} bericht.` : 'Opgeslagen.'); };
+  }
+
+  function apply(change, period, list, note) {
+    if (change.drop) P.shifts = P.shifts.filter((s) => !change.drop.includes(s.id));
+    else P.shifts = P.shifts.map((s) => { const next = change.move.get(s.id); if (!next) return s; openDays.add(next.day || s.day);
+      return { ...s, ...next, on: s.on.map((p) => (p.k === 'staff' ? p : { ...p, wait: true })), ask: s.ask.map((p) => ({ ...p, a: p.a === 'open' ? 'open' : 'weer' })) }; });
+    Object.assign(P, period);
+    if (list.length) {
+      const people = new Map();
+      list.forEach((x) => { const o = people.get(x.n) || { n: x.n, k: x.k, last: x.last, lines: [] }; o.lines.push(...x.lines); if (['zzp', 'crew'].includes(x.k)) o.k = x.k; people.set(x.n, o); });
+      const drop = Boolean(change.drop);
+      mails = [...people.values()].map((x) => ({ ...x, note,
+        title: drop ? (x.last ? 'Je klus op Festival Zuid gaat niet door' : x.lines.length > 1 ? 'Shifts op Festival Zuid vervallen' : 'Een shift op Festival Zuid vervalt') : x.k === 'staff' ? 'Je shifts op Festival Zuid zijn gewijzigd' : x.k === 'crew' ? 'Festival Zuid is gewijzigd. Kunnen je mensen dan?' : 'Festival Zuid is gewijzigd. Kun je dan ook?',
+        body: drop ? (x.last ? 'Dit was je enige shift op dit project.' : ['ja', 'open'].includes(x.k) ? 'Je hoeft hier niet meer op te antwoorden.' : 'Je andere shifts blijven zoals ze waren.') : x.k === 'staff' ? 'Dit zijn je nieuwe tijden.' : x.k === 'nee' ? 'Je kon eerder niet. Misschien past het nu wel.' : ['ja', 'open'].includes(x.k) ? 'Je antwoord geldt pas als je het voor de nieuwe tijd geeft.' : 'Je plek blijft van jou tot je antwoordt.' }));
+      shown = 0;
+    }
+    draw();
+  }
+
+  function moveProject() {
+    const len = diff(P.from, P.to);
+    frame('Project verplaatsen', `<p>Alle shifts schuiven evenveel dagen mee, op dezelfde tijden.</p><label class="field"><span>Nieuwe eerste dag</span><input type="date" id="nd" value="${plus(P.from, 7)}"></label><p class="m" id="nh"></p>`, `${cancel}<button class="btn primary" type="button" id="next">Bekijk wat er verandert</button>`);
+    const hint = () => { const v = $('#nd').value; $('#next').disabled = !v || v === P.from; $('#nh').textContent = v && v !== P.from ? `Het project loopt dan van ${span(v, plus(v, len))}.` : 'Kies een andere dag.'; };
+    $('#nd').oninput = hint; hint();
+    $('#next').onclick = () => { const v = $('#nd').value, by = diff(P.from, v);
+      confirmChange({ whole: true, title: 'Project verplaatsen', was: span(P.from, P.to), wordt: span(v, plus(v, len)), period: { from: v, to: plus(v, len) }, verb: 'Verplaatsen', back: moveProject,
+        change: { move: new Map(P.shifts.map((s) => [s.id, { day: plus(s.day, by) }])) } }); };
+  }
+
+  function moveDay(d, preset) {
+    frame(`${long(d)} verplaatsen`, `<p>Alle shifts van deze dag gaan mee, op dezelfde tijden.</p><label class="field"><span>Naar welke dag</span><input type="date" id="nd" value="${preset || plus(P.to, 1)}"></label><p class="m" id="nh"></p>`, `${cancel}<button class="btn primary" type="button" id="next">Bekijk wat er verandert</button>`);
+    const mine = P.shifts.filter((s) => s.day === d);
+    const same = (v) => mine.find((s) => P.shifts.some((o) => o.day === v && o.name === s.name && o.b === s.b && o.e === s.e));
+    const period = (v) => { let from = v < P.from ? v : P.from, to = v > P.to ? v : P.to; if (d === from && d !== v) from = plus(from, 1); if (d === to && d !== v) to = plus(to, -1); return { from, to }; };
+    const hint = () => { const v = $('#nd').value, dub = v && v !== d && same(v); $('#next').disabled = !v || v === d || Boolean(dub);
+      $('#nh').textContent = !v || v === d ? 'Kies een andere dag.' : dub ? `${dub.name} ${dub.b} tot ${dub.e} staat al op ${short(v)}. Kies een andere dag, of wijzig die shift.` : v < P.from || v > P.to ? `Deze dag valt buiten de periode. Het project loopt dan van ${span(period(v).from, period(v).to)}.` : `De shifts komen erbij op ${long(v)}.`; };
+    $('#nd').oninput = hint; hint();
+    $('#next').onclick = () => { const v = $('#nd').value; confirmChange({ title: 'Dag verplaatsen', was: long(d), wordt: long(v), period: period(v), verb: 'Verplaatsen', back: () => moveDay(d, v), change: { move: new Map(mine.map((s) => [s.id, { day: v }])) } }); };
+  }
+
+  function dropDay(d) {
+    if (P.from === P.to) return proefSay('Dit is de enige dag. Archiveer of verwijder het project als het niet doorgaat.');
+    const ids = P.shifts.filter((s) => s.day === d).map((s) => s.id), edge = d === P.from || d === P.to;
+    const period = { from: d === P.from ? plus(d, 1) : P.from, to: d === P.to ? plus(d, -1) : P.to };
+    if (!edge && !ids.length) return proefSay('Deze dag is al leeg. Hij blijft staan omdat het project ervoor en erna doorloopt.');
+    confirmChange({ title: 'Dag laten vervallen', was: `${long(d)}${ids.length ? `, ${plural(ids.length, 'shift', 'shifts')}` : ''}`, wordt: edge ? 'De dag is weg' : 'Geen werk op deze dag. De dag blijft staan, want het project loopt door.', period, verb: 'Laten vervallen', change: { drop: ids } });
+  }
+
+  function editShift(id, draft) {
+    const s = P.shifts.find((x) => x.id === id), v = draft || s;
+    frame('Shift wijzigen', `<label class="field"><span>Naam</span><input type="text" id="nm" value="${v.name}"></label><label class="field"><span>Dag</span><input type="date" id="nd" value="${v.day}" min="${P.from}" max="${P.to}"></label><div class="fgrid" style="margin-bottom:12px"><label class="field"><span>Begin</span><input type="time" id="nb" value="${v.b}"></label><label class="field"><span>Eind</span><input type="time" id="ne" value="${v.e}"></label></div><p class="m" id="nh"></p>`,
+      `<button class="btn ghost rmv left" type="button" id="rm">Shift weghalen</button>${cancel}<button class="btn primary" type="button" id="next">Opslaan</button>`);
+    const read = () => ({ name: $('#nm').value.trim() || s.name, day: $('#nd').value, b: $('#nb').value, e: $('#ne').value });
+    const moved = (x) => x.day !== s.day || x.b !== s.b || x.e !== s.e;
+    const hint = () => { const x = read(), dub = P.shifts.some((o) => o.id !== id && o.day === x.day && o.name.toLowerCase() === x.name.toLowerCase() && o.b === x.b && o.e === x.e), people = s.on.length + s.ask.length;
+      $('#next').disabled = dub || !x.day || !x.b || !x.e || x.day < P.from || x.day > P.to; $('#next').textContent = moved(x) && people ? 'Bekijk wat er verandert' : 'Opslaan';
+      $('#nh').textContent = dub ? `Deze shift staat al op ${short(x.day)}.` : moved(x) && people ? 'Er staan mensen op of ze zijn gevraagd. Je ziet eerst wie het raakt.' : 'Alleen een andere naam? Dan gaat er geen bericht uit.'; };
+    $$('input', dlg).forEach((i) => { i.oninput = hint; }); hint();
+    $('#rm').onclick = () => confirmChange({ title: 'Shift weghalen', was: `${s.name}, ${when(s)}`, wordt: 'De shift is weg', period: { from: P.from, to: P.to }, verb: 'Laten vervallen', back: () => editShift(id), change: { drop: [id] } });
+    $('#next').onclick = () => { const x = read(); if (!moved(x)) { s.name = x.name; dlg.close(); draw(); return proefSay('De shift is opgeslagen.'); }
+      confirmChange({ title: 'Shift wijzigen', was: `${s.name}, ${when(s)}`, wordt: `${x.name}, ${when(x)}`, period: { from: P.from, to: P.to }, verb: 'Wijzigen', back: () => editShift(id, x), change: { move: new Map([[id, x]]) } }); };
+  }
+
+  function addDay() {
+    frame('Dag toevoegen', `<p>De nieuwe dag begint zonder shifts.</p><label class="opt"><input type="radio" name="ad" value="to" checked><span><b>${long(plus(P.to, 1))}</b><br><span class="pdm">na de laatste dag</span></span></label><label class="opt"><input type="radio" name="ad" value="from"><span><b>${long(plus(P.from, -1))}</b><br><span class="pdm">voor de eerste dag</span></span></label>`, `${cancel}<button class="btn primary" type="button" id="go">Toevoegen</button>`);
+    $('#go').onclick = () => { if ($('input[name=ad]:checked').value === 'to') P.to = plus(P.to, 1); else P.from = plus(P.from, -1); dlg.close(); draw(); proefSay('De dag staat erbij. Er gaat geen bericht uit.'); };
+  }
+
+  document.addEventListener('click', (e) => {
+    const t = e.target.closest('[data-try],[data-edit],[data-moveday],[data-dropday],[data-mail],[data-ans],[data-close],#addday'); if (!t) return;
+    const d = t.dataset;
+    if (d.close !== undefined) return dlg.close();
+    if (t.id === 'addday') return addDay();
+    if (d.edit) return editShift(+d.edit);
+    if (d.moveday) return moveDay(d.moveday);
+    if (d.dropday) return dropDay(d.dropday);
+    if (d.mail) { shown = +d.mail; return drawMails(); }
+    if (d.ans) {
+      const m = mails[shown], l = m.lines[+d.l], s = P.shifts.find((x) => x.id === l.id), yes = d.ans === 'ja', placed = s.on.some((p) => p.n === m.n);
+      l.done = yes ? 'Ja gezegd' : 'Nee gezegd';
+      if (placed) s.on = yes ? s.on.map((p) => (p.n === m.n ? { ...p, wait: false } : p)) : s.on.filter((p) => p.n !== m.n);
+      else s.ask = s.ask.map((p) => (p.n === m.n ? { ...p, a: d.ans } : p));
+      draw(); return proefSay(yes ? (placed ? `${m.n} kan op de nieuwe tijd en blijft staan.` : `${m.n} zei ja. Inplannen kan nu.`) : placed ? `${m.n} kan niet. De plek is weer open.` : `${m.n} kan ook dan niet.`);
+    }
+    if (d.try === 'reset') { P = start(); mails = []; openDays = new Set(['2027-01-15', '2027-01-16', '2027-01-17']); return draw(); }
+    if (d.try === 'project') return moveProject();
+    // The examples start from the beginning, so each always shows the same.
+    P = start(); mails = []; draw();
+    if (d.try === 'drop') dropDay('2027-01-17');
+    if (d.try === 'day') moveDay('2027-01-15', '2027-01-18');
+    if (d.try === 'shift') editShift(2);
+  });
+  draw();
+</script>
+</body>
+</html>

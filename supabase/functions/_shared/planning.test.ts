@@ -4,7 +4,7 @@ import type { PlanningMailRow } from "./mail/planningMails.ts";
 import type { Mail } from "./mail/send.ts";
 import { type PlanningDeps, type PlanningResult, planningError } from "./planning.ts";
 import { makeHandle as makeCopy } from "../copy-shifts/handle.ts";
-import { makeHandle as makeRemove } from "../remove-shift/handle.ts";
+import { makeHandle as makeChange } from "../change-schedule/handle.ts";
 import { makeHandle as makeSave } from "../save-shift/handle.ts";
 import { makeHandle as makeAdd } from "../add-booking-shifts/handle.ts";
 import { makeHandle as makeClear } from "../clear-assignment/handle.ts";
@@ -119,7 +119,7 @@ describe("save-shift", () => {
   });
 });
 
-describe("copy-shifts and remove-shift", () => {
+describe("copy-shifts", () => {
   it("copies to the chosen days and says how many", async () => {
     const handle = makeCopy(async () => ({ code: "ok", made: 3 }));
     const { deps } = setup();
@@ -127,20 +127,85 @@ describe("copy-shifts and remove-shift", () => {
     expect((await handle(post({ shiftIds: [], days: ["2027-03-04"] }), deps)).status).toBe(400);
   });
 
-  it("removes and mails, or says it is the last shift of a job", async () => {
-    const { deps, mails } = setup();
-    const removed = await makeRemove(async () => ({ code: "ok", notificationIds: [row.notification_id] }))(post({ shiftId: SHIFT }), deps);
-    expect((await removed.json()).data).toEqual({ mailed: 1 });
-    expect(mails).toHaveLength(1);
-    const last = await makeRemove(async () => ({ code: "last_shift", bookingIds: ["b"] }))(post({ shiftId: SHIFT }), deps);
-    expect((await last.json()).error).toEqual({ code: "conflict", reason: "last_shift" });
-  });
-
   it("maps every code of the database", () => {
     expect(planningError("invalid")).toEqual({ code: "invalid_input" });
     // Planning bevestigen on an option (0119).
     expect(planningError("option")).toEqual({ code: "conflict", reason: "option" });
     expect(planningError("something_new")).toEqual({ code: "unavailable" });
+  });
+});
+
+describe("change-schedule", () => {
+  const line = (day: string) => ({ name: "Opbouw", day, start: "09:00", end: "17:00", nextDay: false });
+  const person = (group: string, email: string, extra = {}) => ({
+    group, emails: [email], bookingId: null, inquiryId: null, requestId: null, hasAccount: true, last: false,
+    was: line("2027-03-03"), becomes: line("2027-03-10"), ...extra,
+  });
+  const period = { projectId: PROJECT, startsOn: "2027-03-10", endsOn: "2027-03-12" };
+  const run = async (people: unknown[], body = {}) => {
+    const { deps, mails } = setup();
+    const calls: unknown[][] = [];
+    const handle = makeChange(async (...args) => {
+      calls.push(args);
+      return { code: "ok", orgName: "A Licht", projectName: "Zomerfestival", people, notificationIds: [] };
+    });
+    const res = await handle(post({ ...period, ...body }), deps);
+    return { res, mails, calls };
+  };
+
+  it("sends one mail per person with was and wordt, the note, and the way to answer", async () => {
+    const { res, mails, calls } = await run([
+      person("worker", "s@z.nl", { bookingId: "b1" }),
+      person("open", "s@z.nl", { inquiryId: "i1", was: line("2027-03-04"), becomes: line("2027-03-11") }),
+      person("no", "n@z.nl", { inquiryId: "i1" }),
+      person("invited", "nieuw@z.nl", { bookingId: "b2", hasAccount: false }),
+      person("staff", "e@licht.nl"),
+    ], { moves: [{ shiftId: SHIFT, day: "2027-03-10" }], note: "De vergunning schuift op" });
+    expect((await res.json()).data).toEqual({ mailed: 4 });
+    expect(mails.map((m) => [m.to, m.kind])).toEqual([
+      ["s@z.nl", "change.ask"], ["n@z.nl", "change.askNo"], ["nieuw@z.nl", "change.invited"], ["e@licht.nl", "change.staff"],
+    ]);
+    expect(mails[0]!.text).toContain("Was: 3 maart 2027: Opbouw, 09:00 tot 17:00\nWordt: 10 maart 2027: Opbouw, 09:00 tot 17:00");
+    expect(mails[0]!.text).toContain("4 maart 2027");
+    expect(mails[0]!.text).toContain("Uitvragen");
+    expect(mails[0]!.text).toContain(`${ORIGIN}/klussen/b1`);
+    expect(mails[1]!.text).toContain(`${ORIGIN}/mijn-uitvragen/i1`);
+    expect(mails[2]!.text).toContain("link uit je uitnodiging");
+    expect(mails[2]!.text).not.toContain("/klussen/");
+    for (const m of mails) expect(m.text).toContain("Bericht van A Licht: De vergunning schuift op");
+    // Who is asked always gets it; only the message to staff can be turned off.
+    expect(mails.map((m) => m.group)).toEqual([undefined, undefined, undefined, "planning"]);
+    expect(calls[0]![0]).toBe("planner-1");
+    expect(calls[0]![2]).toBe("De vergunning schuift op");
+  });
+
+  it("says that a shift drops, that a whole job drops, and once per shift to a supplier", async () => {
+    const gone = { becomes: null };
+    const { mails, calls } = await run([
+      person("worker", "s@z.nl", { bookingId: "b1", ...gone }),
+      person("worker", "l@z.nl", { bookingId: "b2", last: true, ...gone }),
+      person("crew", "c@crew.nl", { requestId: "q1", ...gone }),
+      person("crew", "c@crew.nl", { requestId: "q1", ...gone }),
+      person("yes", "j@z.nl", { inquiryId: "i1", ...gone }),
+      person("yes", "j@z.nl", { inquiryId: "i1", was: line("2027-03-04"), ...gone }),
+    ], { drops: [SHIFT] });
+    expect(mails.map((m) => [m.to, m.kind, m.group])).toEqual([
+      ["s@z.nl", "change.dropped", "planning"], ["l@z.nl", "change.cancelled", "booking"],
+      ["c@crew.nl", "change.dropped", "crew"], ["j@z.nl", "change.droppedMany", "inquiry"],
+    ]);
+    expect(mails[2]!.text.match(/Opbouw/g)).toHaveLength(1);
+    expect(mails[3]!.text).toContain("niet meer op te antwoorden");
+    expect(calls[0]![2]).toBe("De shifts van deze klus vervallen.");
+  });
+
+  it("passes what the database refuses, and refuses a period that ends before it starts", async () => {
+    const { deps, mails } = setup();
+    for (const reason of ["last_shift", "started", "exists", "outside_period"]) {
+      const res = await makeChange(async () => ({ code: reason }))(post(period), deps);
+      expect((await res.json()).error).toEqual({ code: "conflict", reason });
+    }
+    expect((await makeChange(async () => ({ code: "ok" }))(post({ ...period, endsOn: "2027-03-01" }), deps)).status).toBe(400);
+    expect(mails).toEqual([]);
   });
 });
 

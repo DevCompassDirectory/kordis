@@ -1,5 +1,5 @@
 // J1 Dagen en shifts (P.7, O.47a, ARCHITECTUUR 3.94, 3.184), inside the shell of the app, with a pretend Supabase and pretend functions.
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -94,7 +94,9 @@ function functions(
   return calls;
 }
 
-function open(planning: unknown, roles = [roleRow("r1", "stagehand")]) {
+const person = (group: string, name: string, extra: Record<string, unknown> = {}) => ({ group, id: name, name, last: false, signed: false, bookingId: null, ...extra });
+
+function open(planning: unknown, roles = [roleRow("r1", "stagehand")], impact: unknown[] = []) {
   const fake = fakeSupabase({
     user: { id: "u1", email: "petra@podium.nl" },
     tables: {
@@ -114,6 +116,7 @@ function open(planning: unknown, roles = [roleRow("r1", "stagehand")]) {
       admin_step: "none",
       project_detail: [project],
       project_planning: planning,
+      change_impact: impact,
       project_roles_overview: roles,
       recent_shift_names: [{ name: "Opbouw", startsAt: "07:30", endsAt: "16:30" }],
     },
@@ -356,32 +359,117 @@ describe("J1 Dagen", () => {
     expect(await screen.findByText(/1 shift toegevoegd op vr 12 jun/)).toBeTruthy();
   });
 
-  it("Shift wijzigen: other times with people on the shift say first how it goes on, and the numbers stay", async () => {
-    const calls = functions(() => ({ ok: true, data: { shiftId: "s1", mailed: 1 } }));
-    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", { people: [booked] })]));
+  it("Shift wijzigen: another day or time shows first whom it touches, and Terug keeps what was filled in", async () => {
+    const calls = functions(() => ({ ok: true, data: { mailed: 2 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", { people: [booked] })]), undefined, [
+      person("worker", "Sven de Vries", { signed: true }),
+      person("no", "Fleur de Jong"),
+      person("staff", "Mila Jansen"),
+    ]);
     await user.click(await screen.findByRole("button", { name: "Opbouw op woensdag 10 juni wijzigen" }));
     const form = await screen.findByRole("dialog", { name: "Shift wijzigen" });
-    const start = within(form).getByLabelText("Begin");
-    await user.clear(start);
-    await user.type(start, "09:00");
-    await user.click(within(form).getByRole("button", { name: "Opslaan" }));
-    const confirm = await screen.findByRole("dialog", { name: "Tijden van Opbouw aanpassen" });
-    expect(within(confirm).getByText(/krijgt de nieuwe tijden als voorstel/)).toBeTruthy();
+    fireEvent.change(within(form).getByLabelText("Dag"), { target: { value: "2099-06-12" } });
+    fireEvent.change(within(form).getByLabelText("Begin"), { target: { value: "09:00" } });
+    await user.click(within(form).getByRole("button", { name: "Bekijk wat er verandert" }));
+    let look = await screen.findByRole("dialog", { name: "Shift wijzigen" });
+    expect(await within(look).findByText("Staan erop: opnieuw vragen")).toBeTruthy();
+    expect(within(look).getByText("Zeiden nee: ook vragen")).toBeTruthy();
+    expect(within(look).getByText("Al getekend")).toBeTruthy();
+    expect(within(look).getByText("Opbouw, vr 12 jun, 09:00 tot 17:00")).toBeTruthy();
     expect(calls).toHaveLength(0);
-    await user.click(within(confirm).getByRole("button", { name: "Tijden aanpassen" }));
-    await waitFor(() => expect(saves(calls)[0]).toMatchObject({ shiftId: "s1", day: "2099-06-10", startsAt: "09:00", needs: [{ roleId: "r1", count: 4 }] }));
+    await user.click(within(look).getByRole("button", { name: "Terug" }));
+    const again = await screen.findByRole("dialog", { name: "Shift wijzigen" });
+    expect((within(again).getByLabelText("Dag") as HTMLInputElement).value).toBe("2099-06-12");
+    await user.click(within(again).getByRole("button", { name: "Bekijk wat er verandert" }));
+    look = await screen.findByRole("dialog", { name: "Shift wijzigen" });
+    await user.type(await within(look).findByLabelText("Bericht erbij (mag leeg blijven)"), "De vergunning schuift op");
+    await user.click(within(look).getByRole("button", { name: "Wijzigen en 2 mensen vragen" }));
+    await waitFor(() =>
+      expect(calls.find((c) => c.name === "change-schedule")?.body).toEqual({
+        projectId: "p1",
+        moves: [{ shiftId: "s1", day: "2099-06-12", name: "Opbouw", startsAt: "09:00", endsAt: "17:00" }],
+        drops: [],
+        startsOn: "2099-06-10",
+        endsOn: "2099-06-12",
+        cancel: [],
+        note: "De vergunning schuift op",
+      }),
+    );
+    expect(await screen.findByText("Gewijzigd. 3 mensen krijgen bericht.")).toBeTruthy();
   });
 
-  it("Shift weghalen, from the same window, names who stands on it", async () => {
+  it("another day without anyone on it saves at once", async () => {
+    const calls = functions(() => ({ ok: true, data: { shiftId: "s1", mailed: 0 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]));
+    await user.click(await screen.findByRole("button", { name: "Opbouw op woensdag 10 juni wijzigen" }));
+    const form = await screen.findByRole("dialog", { name: "Shift wijzigen" });
+    fireEvent.change(within(form).getByLabelText("Dag"), { target: { value: "2099-06-11" } });
+    await user.click(within(form).getByRole("button", { name: "Opslaan" }));
+    await waitFor(() => expect(saves(calls)[0]).toMatchObject({ shiftId: "s1", day: "2099-06-11", needs: [{ roleId: "r1", count: 4 }] }));
+  });
+
+  it("the window also comes when someone only said no", async () => {
     const calls = functions(() => ({ ok: true, data: { mailed: 1 } }));
-    const people = [{ id: "a1", kind: "employee", roleId: "r1", state: "employee", name: "Mila Jansen" }];
-    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", { people })]));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]), undefined, [person("no", "Fleur de Jong")]);
+    await user.click(await screen.findByRole("button", { name: "Opbouw op woensdag 10 juni wijzigen" }));
+    const form = await screen.findByRole("dialog", { name: "Shift wijzigen" });
+    fireEvent.change(within(form).getByLabelText("Dag"), { target: { value: "2099-06-11" } });
+    await user.click(within(form).getByRole("button", { name: "Opslaan" }));
+    expect(await screen.findByText("Zeiden nee: ook vragen")).toBeTruthy();
+    expect(calls).toHaveLength(0);
+  });
+
+  it("Shift weghalen names whose whole job drops, apart, and sends that job along", async () => {
+    const calls = functions(() => ({ ok: true, data: { mailed: 2 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", { people: [booked] })]), undefined, [
+      person("worker", "Noor van Dijk", { last: true, bookingId: "b9" }),
+      person("worker", "Sven de Vries", { bookingId: "b1" }),
+    ]);
     await user.click(await screen.findByRole("button", { name: "Opbouw op woensdag 10 juni wijzigen" }));
     await user.click(within(await screen.findByRole("dialog")).getByRole("button", { name: "Shift weghalen" }));
-    const dialog = await screen.findByRole("dialog", { name: "Opbouw weghalen" });
-    expect(within(dialog).getByText("Op deze shift staan Mila Jansen. Ze krijgen een melding dat de shift vervalt.")).toBeTruthy();
-    await user.click(within(dialog).getByRole("button", { name: "Weghalen" }));
-    await waitFor(() => expect(calls.find((c) => c.name === "remove-shift")?.body).toEqual({ shiftId: "s1" }));
+    const look = await screen.findByRole("dialog", { name: "Shift weghalen" });
+    const whole = (await within(look).findByText("Hele klus vervalt")).parentElement!;
+    expect(within(whole).getByText("Noor van Dijk")).toBeTruthy();
+    await user.click(within(look).getByRole("button", { name: "Laten vervallen en 2 mensen berichten" }));
+    await waitFor(() => expect(calls.find((c) => c.name === "change-schedule")?.body).toMatchObject({ drops: ["s1"], moves: [], cancel: ["b9"] }));
+  });
+
+  it("a day moves outside the period, not onto its own double; a refusal says why", async () => {
+    const calls = functions(() => ({ ok: false, error: { code: "conflict", reason: "started" } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw"), shift("s2", "2099-06-11", "Opbouw")]));
+    await user.click(await screen.findByRole("button", { name: "woensdag 10 juni verplaatsen" }));
+    const step = await screen.findByRole("dialog", { name: "woensdag 10 juni verplaatsen" });
+    expect(within(step).getByText("Deze dag valt buiten de periode. Het project loopt dan van do 11 tot za 13 jun 2099.")).toBeTruthy();
+    const next = within(step).getByRole("button", { name: "Bekijk wat er verandert" }) as HTMLButtonElement;
+    fireEvent.change(within(step).getByLabelText("Naar welke dag"), { target: { value: "2099-06-11" } });
+    expect(next.disabled).toBe(true);
+    expect(within(step).getByText(/staat al op do 11 jun/)).toBeTruthy();
+    fireEvent.change(within(step).getByLabelText("Naar welke dag"), { target: { value: "2099-06-13" } });
+    await user.click(next);
+    const look = await screen.findByRole("dialog", { name: "Dag verplaatsen" });
+    expect(await within(look).findByText(/Er gaat geen bericht uit/)).toBeTruthy();
+    await user.click(within(look).getByRole("button", { name: "Verplaatsen" }));
+    await waitFor(() => expect(calls[0]?.body).toMatchObject({ moves: [{ shiftId: "s1", day: "2099-06-13" }], startsOn: "2099-06-11", endsOn: "2099-06-13" }));
+    expect(await within(look).findByText(/is al begonnen/)).toBeTruthy();
+  });
+
+  it("the last day drops and the project gets shorter; an empty day in the middle stays; a day comes on", async () => {
+    const calls = functions(() => ({ ok: true, data: { mailed: 0 } }));
+    const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw")]));
+    await user.click(await screen.findByText("donderdag 11 juni"));
+    await user.click(screen.getByRole("button", { name: "donderdag 11 juni laten vervallen" }));
+    expect(await screen.findByText(/Deze dag is al leeg/)).toBeTruthy();
+    await user.click(screen.getByText("vrijdag 12 juni"));
+    await user.click(screen.getByRole("button", { name: "vrijdag 12 juni laten vervallen" }));
+    const look = await screen.findByRole("dialog", { name: "Dag laten vervallen" });
+    expect(within(look).getByText("De dag is weg")).toBeTruthy();
+    await user.click(await within(look).findByRole("button", { name: "Laten vervallen" }));
+    await waitFor(() => expect(calls[0]?.body).toMatchObject({ drops: [], moves: [], startsOn: "2099-06-10", endsOn: "2099-06-11" }));
+    await user.click(await screen.findByRole("button", { name: "Dag toevoegen" }));
+    const add = await screen.findByRole("dialog", { name: "Dag toevoegen" });
+    await user.click(within(add).getByRole("radio", { name: /dinsdag 9 juni/ }));
+    await user.click(within(add).getByRole("button", { name: "Toevoegen" }));
+    await waitFor(() => expect(calls[1]?.body).toMatchObject({ startsOn: "2099-06-09", endsOn: "2099-06-12" }));
   });
 
   it("without a subscription: readable, nothing to change", async () => {

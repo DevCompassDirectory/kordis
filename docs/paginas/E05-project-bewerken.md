@@ -32,7 +32,7 @@ Het formulier van Project aanmaken (E3), ingevuld. Met de knoppen Opslaan en Ann
 
 ## 8. Wat verder belangrijk is
 
-- **Een verstuurde klus wijzigt nooit** (FLOWS KE-15). Andere dagen, een andere rol of een andere prijs voor een persoon: annuleren en opnieuw uitnodigen. Deze pagina raakt alleen het project.
+- **Een verstuurde klus wijzigt nooit** (FLOWS KE-15). Een andere rol of een andere prijs voor een persoon: annuleren en opnieuw uitnodigen. Andere dagen gaan sinds O.47b via Verplaatsen in Opzet (J1), en worden opnieuw gevraagd. Deze pagina raakt alleen het project.
 - **Wat is vastgelegd, is bevroren.** De bundel van een vastgelegd dossier toont het project zoals het toen was.
 - **De zzp'ers op het project krijgen een melding** als de naam, de locatie of de periode verandert.
 

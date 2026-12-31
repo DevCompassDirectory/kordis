@@ -73,7 +73,7 @@ export default function ProjectPlanTab() {
       wide
       aside={
         <div className="flex flex-col gap-5">
-          <ProjectFactsCard project={project} />
+          <ProjectFactsCard project={project} plan={planning.data} />
           <ProjectLeadCard project={project} />
           <ProjectDocumentsCard project={project} />
         </div>

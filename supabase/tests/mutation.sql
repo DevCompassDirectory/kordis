@@ -585,7 +585,7 @@ declare
     ['assign_inquiry_shifts_as(uuid, uuid, uuid, uuid[], text, text[])', 'if newm and not is_org_manager_as(p_actor, i.org_id) then', 'if false then'],
     ['crew_visible_to(uuid, uuid)', 'and (cm.org_member_id is not null or cm.share_with_clients)', ''],
     ['save_project_inquiry(uuid, uuid, text, date, jsonb, jsonb, jsonb)', 'if jsonb_array_length(coalesce(p_suppliers, ''[]'')) > 0 and not is_org_manager_as(me, pj.org_id) then', 'if false then'],
-    ['inquiry_answers_lapse_on_shift()', 'and r.outcome is null and r.answer = ''yes''', 'and false'],
+    ['inquiry_answers_lapse_on_shift()', 'and case when gone then r.outcome is null and r.answer = ''yes'' else coalesce(r.outcome, ''lapsed'') = ''lapsed'' end', 'and false'],
     ['return_crew_name_as(uuid, uuid, text)', 'if s.id is null or not is_org_manager_as(p_actor, r.hiring_org_id) then', 'if s.id is null then'],
     ['set_crew_share(uuid, uuid, boolean)', 'or not exists (select 1 from connections c where c.id = cm.connection_id and c.worker_profile_id = p_actor)', ''],
     ['send_inquiry_as_without_names(uuid, uuid, jsonb)', 'unnest(x.skipped_items ||', 'unnest(''{}''::uuid[] ||']];
@@ -839,6 +839,24 @@ declare
     ['save_shift(uuid, uuid, uuid, date, text, time, time, jsonb)', 'where o.id = p_shift', 'where true or o.id = p_shift'],
     ['copy_shifts(uuid, uuid[], date[])', 'is not null then continue', 'is null and false then continue'],
     ['recent_shift_names(uuid)', 'and can_manage_project(s.project_id)', '']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+
+-- 0124: een klus vervalt zonder dat je het zag, een ander bedrijf ziet wie het raakt, en een begonnen shift schuift.
+do $$
+declare
+  sig text := 'change_schedule(uuid, uuid, jsonb, uuid[], date, date, uuid[], text)';
+  fixes text[][] := array[
+    [sig, 'if not jobs <@ coalesce(p_cancel, ''{}'') then', 'if false then'],
+    [sig, 'where s.starts_at <= now()) then', 'where false) then'],
+    ['change_impact(uuid, uuid[], boolean)', 'can_plan_as(auth.uid(), p_project)', 'true']];
   i integer;
   src text;
 begin

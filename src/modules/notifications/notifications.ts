@@ -168,6 +168,7 @@ const sentences: Record<string, SentenceKey> = {
   ask_not_this_time: "notification.ask.notThisTime",
   ask_closed: "notification.ask.closed",
   ask_shift_changed: "notification.ask.shiftChanged",
+  ask_shift_removed: "notification.ask.shiftRemoved",
   ask_lapsed: "notification.ask.lapsed",
   ask_lapsing: "notification.ask.lapsing",
   // A sent inquiry changed for him, or he was taken out of it (U.9): that line has no link.

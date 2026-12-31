@@ -3129,4 +3129,18 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Een shift op meer dagen gaat in een keer**, alles of niets (`add_shifts`).
 - **Eerder gebruikt** toont namen van shifts van het hele bedrijf met de laatste tijden (`recent_shift_names`). Dit vervangt Eerder op dit project uit 3.96. De aantallen beginnen bij wat de rol vraagt.
 - **Een rol toevoegen bij een shift** kiest uit de rollen van het project. Een nieuwe rol maak je bij Rollen, niet meer in het venster van de shift.
-- **O.47 is gesplitst.** O.47b: meer rollen tegelijk toevoegen en documenten voor één rol. Begroting en adres horen bij O.45.
+- **O.47 is gesplitst.** O.47b: dagen en shifts verplaatsen of laten vervallen, met opnieuw vragen (Pascal, 31-12). O.47c: meer rollen tegelijk toevoegen en documenten voor één rol. Begroting en adres horen bij O.45.
+
+### 3.185 Verplaatsen en laten vervallen, met opnieuw vragen (31-12, O.47b, migratie 0124)
+
+Besloten door Pascal op 31-12, aan de hand van `proef/bedrijf/project-wijzigen.html`. Dit gaat voor op oudere regels waarin een ja bij een andere datum bleef staan.
+
+- **Eerst het venster, dan het bericht.** Een andere dag of tijd, een shift of dag die vervalt en een project dat verplaatst, gaan langs Wat verandert er voor wie (`ChangeWindow`). Wie het raakt, komt uit de database (`change_impact`), nooit uit een telling in de browser. Raakt het niemand, dan slaat Shift wijzigen meteen op.
+- **Een ja geldt nooit vanzelf voor een andere datum.** Wie erop staat, houdt zijn plek als Wacht op akkoord. Een open ja en een nee vervallen en worden opnieuw gevraagd. Een leverancier kijkt eerst. Een eigen medewerker krijgt bericht.
+- **Tot het antwoord geldt de oude dag.** De klus, de agenda en de herinnering tonen de dag van de tijden die nog gelden, met de nieuwe dag als voorstel ernaast.
+- **Vervalt iemands laatste shift, dan vervalt de klus.** Het venster noemt die mensen apart en de app stuurt mee welke klussen de planner zag. Klopt dat niet meer, dan stopt de wijziging en toont het venster de nieuwe stand (`last_shift`).
+- **Getekend blijft getekend.** Een vastgelegd dossier verandert niet; het venster zegt voor wie een nieuwe opdrachtbevestiging nodig is.
+- **Een shift die begonnen is, blijft staan** als er mensen op staan of voor gevraagd zijn. Bij Project verplaatsen blijven begonnen shifts achter en houdt de periode hun dag.
+- **De periode volgt de dagen.** Een dag erbuiten rekt het project op, een lege eerste of laatste dag valt eraf, een lege dag in het midden blijft staan.
+- **Alles of niets** (`change_schedule`), en daarna een mail per persoon met alles wat er voor diegene verandert. Het bericht van de planner staat alleen in de mail, niet in de melding.
+- `remove-shift` bestaat niet meer in de app; `change-schedule` doet het. De functie blijft in het project staan tot OG Opruimen.

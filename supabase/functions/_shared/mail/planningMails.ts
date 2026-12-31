@@ -170,6 +170,8 @@ export function planningMail(origin: string, row: PlanningMailRow): Mail | null 
 
 /** A shift on new times in Herinner (J2 4): the line as it was and as it becomes. */
 export interface ShiftLineChange extends ShiftLine {
+  /** The day it was on (0124). */
+  wasDay?: string;
   wasStart: string;
   wasEnd: string;
   wasNextDay: boolean;
@@ -181,7 +183,7 @@ export function shiftChangedReminderMail(origin: string, to: string, bookingId: 
   if (!first) return null;
   const values = { orgName, projectName, shift: `${first.name} op ${mailDate(first.day).replace(/ \d{4}$/, "")}` };
   const rows: Array<[string, string]> = lines.flatMap((l): Array<[string, string]> => [
-    [mailText("shift.field.was"), `${mailDate(l.day)}: ${shiftRow(l.name, l.wasStart, l.wasEnd, l.wasNextDay)}`],
+    [mailText("shift.field.was"), `${mailDate(l.wasDay ?? l.day)}: ${shiftRow(l.name, l.wasStart, l.wasEnd, l.wasNextDay)}`],
     [mailText("shift.field.becomes"), `${mailDate(l.day)}: ${shiftRow(l.name, l.start, l.end, l.nextDay)}`],
   ]);
   const { text, html } = render({

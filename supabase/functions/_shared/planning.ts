@@ -10,7 +10,7 @@ import { type AskMailRow, mailAsks } from "./mail/askMails.ts";
 import { corsHeaders, type ErrorCode, type FunctionError, fail, ok, readObject, siteOrigin } from "./http.ts";
 import type { CrewRequestMailRow } from "./mail/crewMails.ts";
 import { type PlanningMailRow, planningMail } from "./mail/planningMails.ts";
-import type { SendMail } from "./mail/send.ts";
+import type { Mail, SendMail } from "./mail/send.ts";
 import { type RateLimitHit, limit } from "./rateLimit.ts";
 import type { GetUser } from "./session.ts";
 
@@ -113,6 +113,8 @@ export function planningHandler<S extends z.ZodType>(options: {
   schema: S;
   call: (actor: string, input: z.infer<S>) => Promise<PlanningResult>;
   answer: (result: PlanningResult) => unknown;
+  /** The mails that do not come from a notification: change-schedule sends one per person (O.47b). */
+  mails?: (origin: string, result: PlanningResult, input: z.infer<S>) => Mail[];
 }) {
   return async function handle(request: Request, deps: PlanningDeps): Promise<Response> {
     const origin = request.headers.get("origin");
@@ -149,7 +151,14 @@ export function planningHandler<S extends z.ZodType>(options: {
     }
     if (result.code !== "ok") return fail(planningError(result.code, result), headers);
 
-    const mailed = await mailPlanning(result.notificationIds ?? [], deps, siteOrigin(origin, deps.origins)).catch(() => 0);
+    const site = siteOrigin(origin, deps.origins);
+    let mailed = await mailPlanning(result.notificationIds ?? [], deps, site).catch(() => 0);
+    const own = options.mails?.(site, result, parsed.data) ?? [];
+    // Twenty at a time: a festival has hundreds of people, and the planner waits for the answer.
+    for (let i = 0; i < own.length; i += 20) {
+      const sent = await Promise.all(own.slice(i, i + 20).map((mail) => deps.send(mail).catch(() => ({ sent: false }))));
+      mailed += sent.filter((s) => s.sent).length;
+    }
     return ok({ ...(options.answer(result) as object), mailed }, headers);
   };
 }

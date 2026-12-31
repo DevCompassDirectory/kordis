@@ -1,7 +1,7 @@
 // J1 Dagen en shifts, a card of Opzet (ARCHITECTUUR 3.98, 3.184): every day of the period as a row that folds open, with
 // its shifts and per shift how many people per role. Numbers change on the shift itself; a new shift goes on one or more
-// days at once. Changes go through save-shift, copy-shifts and remove-shift, which notify whoever stands on a shift
-// (3.94). Archived or without a subscription: everything readable, nothing changeable. A shift has no price (J1 8).
+// days at once. Changes go through save-shift and copy-shifts; another day or time, and a shift or a day that
+// drops, go first through the window with whom it touches (O.47b, 3.185). Archived or without a subscription: everything readable, nothing changeable. A shift has no price (J1 8).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
 import { useNavigate } from "react-router";
@@ -12,13 +12,14 @@ import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
 import { Accordion, Button, Card, ConfirmDialog, ErrorState, InfoTip, InlineNotice, Skeleton, useToast } from "~/core/ui";
-import { ChangeTimesDialog } from "~/modules/projects/components/days/ChangeTimesDialog";
+import { AddDayDialog } from "~/modules/projects/components/change/AddDayDialog";
+import { ChangeWindow, type ChangeWindowProps } from "~/modules/projects/components/change/ChangeWindow";
+import { MoveDayDialog } from "~/modules/projects/components/change/MoveDialogs";
 import { CopyShiftsDialog } from "~/modules/projects/components/days/CopyShiftsDialog";
 import { DayRow } from "~/modules/projects/components/days/DayRow";
-import { RemoveShiftDialog } from "~/modules/projects/components/days/RemoveShiftDialog";
-import { ShiftForm } from "~/modules/projects/components/days/ShiftForm";
+import { ShiftForm, type ShiftFormProps } from "~/modules/projects/components/days/ShiftForm";
 import { ShiftRoleDialog } from "~/modules/projects/components/days/ShiftRoleDialog";
-import { shortDay } from "~/modules/projects/components/days/shiftText";
+import { longDay, shortDay, useShiftTimes, useTimes } from "~/modules/projects/components/days/shiftText";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import {
   addShifts,
@@ -27,11 +28,11 @@ import {
   periodDays,
   type Planning,
   type PlanningShift,
-  removeShift,
   saveNeeds,
   saveShift,
   type ShiftNeed,
 } from "~/modules/projects/planning";
+import { changeSchedule, dayDropped, fetchImpact, type ScheduleChange } from "~/modules/projects/schedule";
 import type { ShiftValues } from "~/modules/projects/shiftSchema";
 import { projectKey } from "~/modules/projects/useProject";
 import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
@@ -54,6 +55,8 @@ function withCounts(needs: ShiftNeed[], changes: ShiftNeed[]): ShiftNeed[] {
 
 export default function ProjectDaysTab() {
   const text = useText();
+  const times = useTimes();
+  const shiftTimes = useShiftTimes();
   const toast = useToast();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
@@ -66,11 +69,12 @@ export default function ProjectDaysTab() {
   const names = useQuery({ queryKey: ["shiftNames", orgId], queryFn: () => fetchShiftNames(orgId!), enabled: orgId !== null });
   const [open, setOpen] = useState<Record<string, boolean>>({});
   const [lit, setLit] = useState<{ id: string; focus: boolean } | null>(null);
-  const [form, setForm] = useState<{ shift: PlanningShift | null; day?: string } | null>(null);
-  const [pending, setPending] = useState<{ shift: PlanningShift; values: ShiftValues } | null>(null);
+  const [form, setForm] = useState<{ shift: PlanningShift | null; day?: string; draft?: ShiftFormProps["draft"] } | null>(null);
+  const [changing, setChanging] = useState<Omit<ChangeWindowProps, "plan" | "onClose"> | null>(null);
+  const [movingDay, setMovingDay] = useState<string | null>(null);
+  const [addingDay, setAddingDay] = useState(false);
   const [addingRole, setAddingRole] = useState<PlanningShift | null>(null);
   const [copying, setCopying] = useState<string | null>(null);
-  const [removing, setRemoving] = useState<PlanningShift | null>(null);
   const [outside, setOutside] = useState(false);
 
   // Someone was sent to a shift, or it was just added: bring it on the screen.
@@ -175,11 +179,11 @@ export default function ProjectDaysTab() {
     return null;
   };
 
-  const change = async (shift: PlanningShift, values: ShiftValues): Promise<TextKey | null> => {
+  const change = async (shift: PlanningShift, values: ShiftValues, day: string): Promise<TextKey | null> => {
     const result = await saveShift({
       projectId: project.id,
       shiftId: shift.id,
-      day: shift.day,
+      day,
       ...values,
       needs: shift.needs.map((n) => ({ roleId: n.roleId, count: n.count })),
     });
@@ -191,6 +195,24 @@ export default function ProjectDaysTab() {
     return null;
   };
 
+  const period = { startsOn: plan.startsOn, endsOn: plan.endsOn };
+  const shiftAt = (name: string, day: string, at: string) => text("days.shift.at", { shift: name, day: shortDay(day), times: at });
+
+  const dropDay = (day: string) => {
+    if (days.length === 1) return toast.problem(text("days.day.drop.only"));
+    const dropped = dayDropped(plan, day);
+    const edge = day === plan.startsOn || day === plan.endsOn;
+    if (!edge && dropped.drops.length === 0) return toast.problem(text("days.day.drop.empty"));
+    const count = dropped.drops.length;
+    setChanging({
+      title: text("days.day.drop"),
+      was: count > 0 ? text("days.day.drop.was", { day: longDay(day), shifts: text("shift.count", { count }) }) : longDay(day),
+      becomes: text(edge ? "days.day.drop.gone" : "days.day.drop.stays"),
+      change: dropped,
+      verb: "drop",
+    });
+  };
+
   return (
     <Card
       title={text("project.section.days")}
@@ -199,10 +221,17 @@ export default function ProjectDaysTab() {
       region
       flush
       action={
-        canAdd ? (
-          <Button size="sm" onClick={() => setForm({ shift: null })}>
-            {text("days.shift.add")}
-          </Button>
+        canEdit ? (
+          <div className="flex flex-wrap justify-end gap-2">
+            <Button size="sm" onClick={() => setAddingDay(true)}>
+              {text("days.day.add")}
+            </Button>
+            {canAdd && (
+              <Button size="sm" onClick={() => setForm({ shift: null })}>
+                {text("days.shift.add")}
+              </Button>
+            )}
+          </div>
         ) : undefined
       }
     >
@@ -242,6 +271,8 @@ export default function ProjectDaysTab() {
                 lit={lit?.id ?? null}
                 onAdd={canAdd ? () => setForm({ shift: null, day }) : undefined}
                 onCopy={days.length > 1 ? () => setCopying(day) : undefined}
+                onMove={() => setMovingDay(day)}
+                onDrop={() => dropDay(day)}
                 onAddRole={setAddingRole}
                 onEdit={(shift) => setForm({ shift })}
                 onCount={async (shift, roleId, count) => {
@@ -257,6 +288,7 @@ export default function ProjectDaysTab() {
         <ShiftForm
           key={form.shift?.id ?? form.day ?? "new"}
           shift={form.shift}
+          draft={form.draft}
           day={form.day}
           days={days}
           roles={roleList}
@@ -264,21 +296,47 @@ export default function ProjectDaysTab() {
           names={names.data ?? []}
           onClose={() => setForm(null)}
           onAdd={add}
-          onChange={async (shift, values, timesChanged) => {
-            if (timesChanged && shift.people.length > 0) {
-              setPending({ shift, values });
+          onChange={async (shift, values, day, moved) => {
+            const moving: ScheduleChange = { ...period, moves: [{ shiftId: shift.id, day, ...values }], drops: [] };
+            // The database knows whom it touches, also who only said no.
+            const touched = moved ? await fetchImpact(project.id, moving).catch(() => null) : [];
+            if (!touched) return "common.error.generic";
+            if (touched.length > 0) {
               setForm(null);
+              setChanging({
+                title: text("days.shift.edit"),
+                was: shiftAt(shift.name, shift.day, shiftTimes(shift)),
+                becomes: shiftAt(values.name, day, times(values.startsAt, values.endsAt)),
+                change: moving,
+                verb: "edit",
+                onBack: () => {
+                  setChanging(null);
+                  setForm({ shift, draft: { values, day } });
+                },
+                onDone: () => openDays([day]),
+              });
               return null;
             }
-            const problem = await change(shift, values);
+            const problem = await change(shift, values, day);
             if (problem) return problem;
             toast.confirm(text("days.shift.save.done"));
+            openDays([day]);
             setForm(null);
             return null;
           }}
           onRemove={(shift) => {
             setForm(null);
-            setRemoving(shift);
+            setChanging({
+              title: text("days.remove"),
+              was: shiftAt(shift.name, shift.day, shiftTimes(shift)),
+              becomes: text("days.remove.gone"),
+              change: { ...period, moves: [], drops: [shift.id] },
+              verb: "drop",
+              onBack: () => {
+                setChanging(null);
+                setForm({ shift });
+              },
+            });
           }}
           onGoTo={(shift) => {
             setForm(null);
@@ -287,14 +345,20 @@ export default function ProjectDaysTab() {
           }}
         />
       )}
-      {pending && (
-        <ChangeTimesDialog
-          shift={pending.shift}
-          onClose={() => setPending(null)}
-          onConfirm={async () => {
-            const problem = await change(pending.shift, pending.values);
-            if (problem) throw new Error(problem);
-            toast.confirm(text("days.change.done"));
+      {changing && <ChangeWindow {...changing} plan={plan} onClose={() => setChanging(null)} />}
+      {movingDay && <MoveDayDialog plan={plan} day={movingDay} onClose={() => setMovingDay(null)} onMoved={(day) => openDays([day])} />}
+      {addingDay && (
+        <AddDayDialog
+          period={period}
+          onClose={() => setAddingDay(false)}
+          onAdd={async (longer, day) => {
+            const result = await changeSchedule(project.id, { ...longer, moves: [], drops: [] });
+            if (!result.ok) return problemOf(result.error);
+            await refresh();
+            setAddingDay(false);
+            openDays([day]);
+            toast.confirm(text("days.day.add.done"));
+            return null;
           }}
         />
       )}
@@ -329,18 +393,6 @@ export default function ProjectDaysTab() {
             openDays(to);
             toast.confirm(text("days.copy.done", { count: result.data.made, days: formatList(to.map(shortDay)) }));
             return true;
-          }}
-        />
-      )}
-      {removing && (
-        <RemoveShiftDialog
-          shift={removing}
-          onClose={() => setRemoving(null)}
-          onConfirm={async () => {
-            const result = await removeShift(removing.id);
-            if (!result.ok) throw new Error(result.error.reason ?? result.error.code);
-            toast.confirm(text("days.remove.done"));
-            await refresh();
           }}
         />
       )}

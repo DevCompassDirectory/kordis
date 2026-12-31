@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { formatShortDay } from "~/core/i18n/format";
 import { shiftDayOf, useShiftText } from "./ShiftLine";
 
 export interface TimesChangeProps {
@@ -19,7 +20,10 @@ export function TimesChange({
   actions,
 }: TimesChangeProps) {
   const shiftText = useShiftText();
+  // On another day the times alone would say nothing changed (O.47b).
+  const moved = shiftDayOf(before.startsAt) !== shiftDayOf(after.startsAt);
   const times = (t: { startsAt: string; endsAt: string }) =>
+    (moved ? `${formatShortDay(shiftDayOf(t.startsAt))}, ` : "") +
     shiftText({
       day: shiftDayOf(t.startsAt),
       startsAt: t.startsAt,

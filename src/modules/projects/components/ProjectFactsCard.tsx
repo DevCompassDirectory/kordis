@@ -1,17 +1,20 @@
-// Project, the first card next to Opzet (O.47a, DESIGN 11.4): when, where, for whom and the stand, with Wijzigen. On a phone
+// Project, the first card next to Opzet (O.47a, DESIGN 11.4): when, where, for whom and the stand, with Verplaatsen and Wijzigen. On a phone
 // it stands under the days.
 import "~/core/i18n/projects";
-import type { ReactNode } from "react";
+import { type ReactNode, useState } from "react";
 import { shortPeriod } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { ProjectStand } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Button, Card } from "~/core/ui";
 import { canConfirmClient, ClientConfirmedButton } from "~/modules/projects/components/ClientConfirmedButton";
+import { MoveProjectDialog } from "~/modules/projects/components/change/MoveDialogs";
+import type { Planning } from "~/modules/projects/planning";
 import { countryKey, isWorkCountry, type Project } from "~/modules/projects/projects";
 
-export function ProjectFactsCard({ project }: { project: Project }) {
+export function ProjectFactsCard({ project, plan }: { project: Project; /** Without it, or when it cannot change, there is no Verplaatsen. */ plan?: Planning | null }) {
   const text = useText();
+  const [moving, setMoving] = useState(false);
   const period = shortPeriod(project.startsOn, project.endsOn);
   const rows: Array<[string, ReactNode]> = [
     [text("project.period"), project.startsOn === project.endsOn ? period.to : text("common.periodShort", period)],
@@ -28,9 +31,16 @@ export function ProjectFactsCard({ project }: { project: Project }) {
       region
       action={
         project.archivedAt ? undefined : (
-          <Button size="sm" href={href("projectEdit", { id: project.id })}>
-            {text("common.edit")}
-          </Button>
+          <div className="flex gap-2">
+            {plan?.open && (
+              <Button size="sm" onClick={() => setMoving(true)}>
+                {text("project.move")}
+              </Button>
+            )}
+            <Button size="sm" href={href("projectEdit", { id: project.id })}>
+              {text("common.edit")}
+            </Button>
+          </div>
         )
       }
     >
@@ -44,6 +54,7 @@ export function ProjectFactsCard({ project }: { project: Project }) {
             </div>
           ))}
       </dl>
+      {moving && plan && <MoveProjectDialog plan={plan} onClose={() => setMoving(false)} />}
       {canConfirmClient(project) && (
         <div className="mt-4">
           <ClientConfirmedButton project={project} />

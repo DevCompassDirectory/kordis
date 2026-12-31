@@ -26,7 +26,7 @@ Van de stap Opzet van het project (E4), onder de rollen. Ook vanuit Inplannen, a
 Sinds 31-12 in de vorm van de proef (O.47a, ARCHITECTUUR 3.184).
 
 1. **De stappen van het project** (E4). Opzet is de gekozen stap.
-2. **De kaart Dagen en shifts**, onder Rollen, met de knop Shift toevoegen.
+2. **De kaart Dagen en shifts**, onder Rollen, met de knoppen Dag toevoegen en Shift toevoegen.
 3. **De dagen, als regels die openklappen.** Elke datum van de periode staat er al. Bij hooguit vijf dagen staan de dagen met shifts open. Per dag:
 
 | Onderdeel | Opmerking |
@@ -34,7 +34,7 @@ Sinds 31-12 in de vorm van de proef (O.47a, ARCHITECTUUR 3.184).
 | De dag en de datum | daaronder 1 shift · 3 van 4 staan, of Geen werk op deze dag |
 | Per shift de naam en de tijden | met een balk en 3/4, en een potlood voor Shift wijzigen |
 | Per rol een aantal | met min en plus, en wat de rol vraagt. Eronder + Rol |
-| Onder de shifts | Shift op deze dag, en Kopiëren naar andere dagen |
+| Onder de shifts | Shift op deze dag, Kopiëren naar andere dagen, Dag verplaatsen en Dag laten vervallen |
 
 4. **De vaste balk onderaan**: wat er staat of mist, en Volgende: uitvragen. Zonder rollen of shifts staat die knop uit.
 
@@ -46,8 +46,12 @@ Sinds 31-12 in de vorm van de proef (O.47a, ARCHITECTUUR 3.184).
 | Staat hij er al | het venster zegt op welke dag, en Naar de shift opent die dag. Dezelfde shift komt niet dubbel |
 | Een aantal wijzigen | met min en plus op de shift. Kordis slaat het zelf op |
 | Rol op deze shift | een of meer rollen van het project die er nog niet op staan, met een aantal |
-| Shift wijzigen | met het potlood: de naam en de tijden. Zie de standen als er al mensen op staan |
-| Shift weghalen | in het venster van Shift wijzigen, na een bevestiging. Staan er mensen op, dan zegt het venster wie, en krijgen zij een melding |
+| Shift wijzigen | met het potlood: de naam, de dag en de tijden. Raakt een andere dag of tijd iemand, dan komt eerst het venster Wat verandert er voor wie. Alleen een andere naam geeft geen bericht |
+| Shift weghalen | in het venster van Shift wijzigen, langs hetzelfde venster met wie het raakt |
+| Dag toevoegen | voor de eerste of na de laatste dag. Er gaat geen bericht uit |
+| Dag verplaatsen | alle shifts van die dag gaan mee. Buiten de periode rekt het project op. Staat dezelfde shift al op die dag, dan kan het niet |
+| Dag laten vervallen | de shifts vervallen. De eerste of laatste dag valt van het project af, een dag in het midden blijft leeg staan |
+| Project verplaatsen | op de kaart Project: alle shifts schuiven evenveel dagen mee |
 | Een dag kopiëren | de shifts met hun aantallen gaan naar de dagen die de planner aanvinkt, zonder mensen. Wat daar al staat, komt er niet dubbel op |
 | Een dag buiten de periode | vraagt eerst of de periode van het project groter wordt (E5) |
 
@@ -55,7 +59,7 @@ Sinds 31-12 in de vorm van de proef (O.47a, ARCHITECTUUR 3.184).
 
 - **Nieuw project, nog geen shifts.** Alle dagen staan er, dichtgeklapt, met Geen werk op deze dag.
 - **Nog geen rollen.** De dagen staan er, zonder Shift toevoegen, met de regel dat je eerst een rol toevoegt.
-- **Er staan al mensen op een shift en de tijden veranderen.**
+- **Er staan al mensen op een shift, of ze zijn gevraagd, en de dag of de tijden veranderen** (O.47b, ARCHITECTUUR 3.185). Eerst het venster Was en Wordt met wie het raakt en een bericht erbij, dan een mail per persoon. Wie ja of nee zei op de uitvraag, wordt opnieuw gevraagd.
   - Een medewerker krijgt een melding en ziet de nieuwe tijden in zijn agenda.
   - Een zzp'er die al accepteerde, krijgt de wijziging als voorstel. Tot hij akkoord geeft, staat zijn plek in Inplannen als Wacht op akkoord over tijden. Zegt hij nee, dan komt de plek open.
   - Crew van een leverancier: de leverancier krijgt de wijziging en kijkt of zijn mensen kunnen (J12). Tot hij antwoordt, staat de plek in Inplannen als Wijziging bij de leverancier (J2 3).
