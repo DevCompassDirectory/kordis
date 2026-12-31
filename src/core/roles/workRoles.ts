@@ -26,6 +26,16 @@ export const certificatesFromRows = (rows: unknown): RoleCertificate[] =>
 export const certificatesToRows = (certificates: RoleCertificate[]): CertificateRow[] =>
   certificates.map((c) => ({ type_key: c.typeKey, custom_name: c.typeKey === "other" ? (c.customName ?? "").trim() : null }));
 
+/** An answer to one of the eleven questions of a role. */
+export interface RoleAnswerInput {
+  questionId: string;
+  value: string;
+  note: string | null;
+}
+
+export const answersToRows = (answers: RoleAnswerInput[]) =>
+  answers.map((a) => ({ question_id: a.questionId, value: a.value, note: a.note?.trim() || null }));
+
 export interface WorkRole {
   id: string;
   name: string;
@@ -33,6 +43,8 @@ export interface WorkRole {
   certificates: RoleCertificate[];
   usedOn: number;
   hasAnswers: boolean;
+  /** Its own answers in the current version; a project takes them over as a proposal (0130). */
+  answers: RoleAnswerInput[];
 }
 
 export interface ExampleRole {
@@ -53,6 +65,11 @@ export async function fetchWorkRoles(orgId: string): Promise<WorkRole[]> {
     certificates: certificatesFromRows(row.certificates),
     usedOn: row.used_on,
     hasAnswers: row.has_answers,
+    answers: ((row.answers as Array<{ question_id: string; value: string; note: string | null }> | null) ?? []).map((a) => ({
+      questionId: a.question_id,
+      value: a.value,
+      note: a.note,
+    })),
   }));
 }
 
@@ -72,15 +89,24 @@ export async function fetchExampleRoles(): Promise<ExampleRole[]> {
   );
 }
 
-export async function saveWorkRole(orgId: string, id: string | null, name: string, certificates: RoleCertificate[]): Promise<WorkRoleOutcome> {
+/** Save a role of Onze rollen with its answers. A new one gets its id back. */
+export async function saveWorkRole(
+  orgId: string,
+  id: string | null,
+  name: string,
+  certificates: RoleCertificate[],
+  answers: RoleAnswerInput[] = [],
+): Promise<{ outcome: WorkRoleOutcome; id: string | null }> {
   const { data, error } = await client().rpc("save_work_role", {
     p_org: orgId,
     p_role: id as string,
     p_name: name,
     p_certificates: certificatesToRows(certificates) as never,
+    p_answers: answersToRows(answers) as never,
   });
   if (error) throw error;
-  return ((data ?? [])[0]?.outcome ?? "invalid") as WorkRoleOutcome;
+  const row = (data ?? [])[0];
+  return { outcome: (row?.outcome ?? "invalid") as WorkRoleOutcome, id: row?.id ?? null };
 }
 
 export async function archiveWorkRole(id: string): Promise<WorkRoleOutcome> {

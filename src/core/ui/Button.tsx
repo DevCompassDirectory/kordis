@@ -25,6 +25,8 @@ export interface ButtonProps {
   className?: string;
   /** The id of a text that says more, such as why the button is disabled. */
   "aria-describedby"?: string;
+  /** For a button that opens and shuts a part under it, such as Wijzigen on a question. */
+  "aria-expanded"?: boolean;
   children: ReactNode;
 }
 
@@ -69,6 +71,7 @@ export function Button({
   onClick,
   className,
   "aria-describedby": describedBy,
+  "aria-expanded": expanded,
   children,
 }: ButtonProps) {
   const inactive = disabled || loading;
@@ -141,6 +144,7 @@ export function Button({
       disabled={inactive}
       aria-busy={loading || undefined}
       aria-describedby={describedBy}
+      aria-expanded={expanded}
       onClick={onClick}
     >
       {content}

@@ -3221,3 +3221,16 @@ Gebouwd aan de hand van `proef/bedrijf/project-aanmaken.html`, `project-bewerken
 - **Een gekopieerd document deelt het bestand** met het oude project. `delete_project_as` haalt daarom alleen bestanden weg die geen ander document meer gebruikt.
 - **Project verwijderen vraagt eerst wat:** Archiveren of Het project en alles wat eraan hangt. De proef zegt Alleen het project; dat kan niet zonder het andere weg te halen, dus is de eerste keuze Archiveren (besloten door Pascal, 31-12). Bij allebei eerst Typ {naam} om te bevestigen. Een project in het archief heeft alleen de tweede keuze.
 - **Geen mail bij verwijderen.** De proef zegt dat iedereen bericht krijgt; `delete-project` mailt niet en de zin Er gaat geen mail uit blijft. Dat is de eenvoudigste keuze die bij 3.141 past.
+
+### 3.192 Een rol in E (31-12, O.48, migratie 0130)
+
+Gebouwd aan de hand van `proef/bedrijf/rol.html`.
+
+- **Een pagina, geen venster.** De rol op een project (`/projecten/:id/rollen/:roleId` en `/nieuw`) en de rol van het bedrijf (`/instellingen/rollen/:roleId` en `/nieuw`) gebruiken hetzelfde scherm, `RoleScreen`. Bij Onze rollen staat er geen Per shift. De routes staan los van de tabs van het project, zodat de pagina de hele breedte heeft. `RoleEditDialog`, `RoleForm`, `RoleSummary`, `RoleQuestions`, `AddRequirementDialog`, `WorkRoleDialog`, `CertificatePicker` en `roleSchema` zijn weg.
+- **Opslaan bewaart alles in een keer.** `save_project_role` en `save_work_role` nemen naam, aantal, certificaten en antwoorden samen. `keep_work_role` en `add_role_requirement` zijn weg. Alleen de rol op een klus in een keten (E11 8a) bewaart elk antwoord meteen, met `answer_role_question`, en een toelichting na een korte pauze.
+- **Een naam is genoeg om op te slaan** (besloten door Pascal, 31-12). De balk noemt de open vragen.
+- **De antwoorden van een rol van het bedrijf staan bij die rol,** in `work_role_answers` (besloten door Pascal, 31-12). Een nieuwe rol op een project krijgt ze als voorstel. Een wijziging op een project verandert de rol van het bedrijf niet.
+- **Een nieuwe rol van Eigenaar of Planner komt ook in Onze rollen.** Van een projectleider alleen op het project. Een naam die al bestaat, geeft `name_taken`.
+- **Certificaten als labels.** De gekozen met een kruisje, daaronder de eerste acht soorten om toe te voegen, Nog {n} certificaten voor de rest, en Anders. Zijn er al mensen uitgenodigd, dan staan de naam en de bestaande certificaten vast; toevoegen kan.
+- **Bij openen scrolt de pagina niet naar de open vraag.** Pas als je zelf een vraag opent of beantwoordt, komt de volgende in beeld.
+

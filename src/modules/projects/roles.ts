@@ -1,12 +1,16 @@
 // The roles on a project (E4.6, E11, ARCHITECTUUR 3.63). Read through project_roles_overview,
-// project_role_detail and project_role_questions; changed through create_project_role, save_project_role,
-// remove_project_role, add_role_requirement, answer_role_question and keep_work_role (0039_roles.sql).
+// project_role_detail, project_role_questions, role_questions and work_role_projects; changed through
+// create_project_role, save_project_role, remove_project_role and answer_role_question (0039, 0130).
 import { getSupabase } from "~/core/data/supabase";
 import {
+  answersToRows,
   certificatesFromRows,
   certificatesToRows,
+  type RoleAnswerInput,
   type RoleCertificate,
 } from "~/core/roles/workRoles";
+
+export type { RoleAnswerInput };
 
 function client() {
   const c = getSupabase();
@@ -51,6 +55,9 @@ export interface RoleDetail {
   invited: number;
   lockedDossiers: number;
   workRoleListed: boolean;
+  workRoleId: string;
+  /** On how many projects the role of the company stands. */
+  usedOn: number;
 }
 
 export interface RoleQuestion {
@@ -70,18 +77,15 @@ export interface RoleQuestion {
   };
 }
 
+/** What the role page saves in one go. The period of a role follows the project. */
 export interface RoleValues {
   name: string;
   headcount: number;
-  startsOn: string;
-  endsOn: string;
-  countryCode: string;
   certificates: RoleCertificate[];
 }
 
 export type RoleSource = "new" | "own" | "example";
-export type SaveRoleOutcome =
-  "ok" | "not_found" | "not_allowed" | "invalid" | "outside_project" | "locked";
+export type SaveRoleOutcome = "ok" | "not_found" | "not_allowed" | "invalid" | "locked";
 
 /** The eleven questions are done when each has an answer that is not a proposal. */
 export const questionsOpen = (
@@ -147,17 +151,42 @@ export async function fetchRole(roleId: string): Promise<RoleDetail | null> {
     invited: row.invited,
     lockedDossiers: row.locked_dossiers,
     workRoleListed: row.work_role_listed,
+    workRoleId: row.work_role_id,
+    usedOn: row.used_on,
   };
 }
 
-export async function fetchRoleQuestions(
-  roleId: string,
-): Promise<RoleQuestion[]> {
-  const { data, error } = await client().rpc("project_role_questions", {
-    p_role: roleId,
-  });
+type QuestionRow = {
+  id: string;
+  sort_order: number;
+  viewpoint_name: string;
+  question: string;
+  help: string | null;
+  options: unknown;
+  review_at_completion: boolean;
+  hints: string[] | null;
+  version: string;
+  source_note: string;
+  source_url: string | null;
+  last_checked_at: string;
+};
+
+/** The questions of a role on a project, in the version of that role. */
+export async function fetchRoleQuestions(roleId: string): Promise<RoleQuestion[]> {
+  const { data, error } = await client().rpc("project_role_questions", { p_role: roleId });
   if (error) throw error;
-  return (data ?? []).map((row) => ({
+  return ((data ?? []) as QuestionRow[]).map(questionFromRow);
+}
+
+/** The questions of a role that is not on a project yet: the current version, with the hints of the sector. */
+export async function fetchNewRoleQuestions(orgId: string): Promise<RoleQuestion[]> {
+  const { data, error } = await client().rpc("role_questions", { p_org: orgId });
+  if (error) throw error;
+  return ((data ?? []) as QuestionRow[]).map(questionFromRow);
+}
+
+function questionFromRow(row: QuestionRow): RoleQuestion {
+  return {
     id: row.id,
     sortOrder: row.sort_order,
     viewpointName: row.viewpoint_name,
@@ -173,33 +202,34 @@ export async function fetchRoleQuestions(
       lastCheckedAt: row.last_checked_at,
       url: row.source_url,
     },
-  }));
+  };
 }
 
-/** Put a role on the project. A new role brings its values; one used before and an example bring their own. */
+/**
+ * Put a new role on the project. With listed, an owner or planner also puts it in Onze rollen, with its
+ * answers; a name that stands there already gives name_taken.
+ */
 export async function createRole(
   projectId: string,
   orgId: string,
-  source: RoleSource,
-  ref: string | null,
-  values?: RoleValues,
-): Promise<string> {
+  values: RoleValues,
+  options: { listed?: boolean; answers?: RoleAnswerInput[] } = {},
+): Promise<{ id: string } | "name_taken"> {
   const { data, error } = await client().rpc("create_project_role", {
     p_project: projectId,
     p_org: orgId,
-    p_source: source,
-    p_ref: ref as string,
-    p_name: values?.name as string,
-    p_headcount: values?.headcount ?? 1,
-    p_starts: values?.startsOn as string,
-    p_ends: values?.endsOn as string,
-    p_country: values?.countryCode as string,
-    p_certificates: (values
-      ? certificatesToRows(values.certificates)
-      : null) as never,
+    p_source: "new",
+    p_name: values.name,
+    p_headcount: values.headcount,
+    p_certificates: certificatesToRows(values.certificates) as never,
+    p_listed: options.listed ?? false,
+    p_answers: answersToRows(options.answers ?? []) as never,
   });
-  if (error) throw error;
-  return data as string;
+  if (error) {
+    if (error.code === "23505") return "name_taken";
+    throw error;
+  }
+  return { id: data as string };
 }
 
 /** A role this company used before, or keeps in Onze rollen, that is not on this project yet. */
@@ -229,24 +259,48 @@ export async function addRoles(projectId: string, orgId: string, own: string[], 
   if (error) throw error;
 }
 
-export async function saveRole(
-  roleId: string,
-  values: RoleValues,
-  withCertificates: boolean,
-): Promise<SaveRoleOutcome> {
+/** Save the name, the number, the certificates and the changed answers of a role on a project, all or nothing. */
+export async function saveRole(roleId: string, values: RoleValues, answers: RoleAnswerInput[]): Promise<SaveRoleOutcome> {
   const { data, error } = await client().rpc("save_project_role", {
     p_role: roleId,
     p_name: values.name,
     p_headcount: values.headcount,
-    p_starts: values.startsOn,
-    p_ends: values.endsOn,
-    p_country: values.countryCode,
-    p_certificates: (withCertificates
-      ? certificatesToRows(values.certificates)
-      : null) as never,
+    p_certificates: certificatesToRows(values.certificates) as never,
+    p_answers: answersToRows(answers) as never,
   });
   if (error) throw error;
   return data as SaveRoleOutcome;
+}
+
+/** A project that has not ended, with the places and shifts of the role there (Komende projecten). */
+export interface RoleProject {
+  projectId: string;
+  name: string;
+  startsOn: string;
+  endsOn: string;
+  locationName: string | null;
+  city: string | null;
+  clientConfirmedAt: string | null;
+  planningConfirmedAt: string | null;
+  places: number;
+  shifts: number;
+}
+
+export async function fetchRoleProjects(workRoleId: string): Promise<RoleProject[]> {
+  const { data, error } = await client().rpc("work_role_projects", { p_work_role: workRoleId });
+  if (error) throw error;
+  return (data ?? []).map((row) => ({
+    projectId: row.project_id,
+    name: row.name,
+    startsOn: row.starts_on,
+    endsOn: row.ends_on,
+    locationName: row.location_name,
+    city: row.city,
+    clientConfirmedAt: row.client_confirmed_at,
+    planningConfirmedAt: row.planning_confirmed_at,
+    places: row.places,
+    shifts: row.shifts,
+  }));
 }
 
 export async function removeRole(
@@ -257,20 +311,6 @@ export async function removeRole(
   });
   if (error) throw error;
   return data as "ok" | "not_found" | "not_allowed" | "invited";
-}
-
-export async function addRequirement(
-  roleId: string,
-  certificate: RoleCertificate,
-): Promise<{ outcome: string; notified: number }> {
-  const { data, error } = await client().rpc("add_role_requirement", {
-    p_role: roleId,
-    p_type: certificate.typeKey,
-    p_custom_name: certificate.customName as string,
-  });
-  if (error) throw error;
-  const row = (data ?? [])[0];
-  return { outcome: row?.outcome ?? "invalid", notified: row?.notified ?? 0 };
 }
 
 export async function answerQuestion(
@@ -287,14 +327,4 @@ export async function answerQuestion(
   });
   if (error) throw error;
   return data as string;
-}
-
-export async function keepRole(
-  roleId: string,
-): Promise<"ok" | "not_found" | "not_allowed" | "name_taken"> {
-  const { data, error } = await client().rpc("keep_work_role", {
-    p_role: roleId,
-  });
-  if (error) throw error;
-  return data as "ok" | "not_found" | "not_allowed" | "name_taken";
 }

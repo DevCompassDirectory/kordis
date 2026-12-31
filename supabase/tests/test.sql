@@ -119,8 +119,8 @@ select test.put('r2', add_project_role(test.id('pr1'), test.id('A'), test.id('wr
 select test.ok('B09 rol op het project kopieert de eis', (select count(*) from project_role_certificates where project_role_id = test.id('r1')) = 1);
 select answer_role_question(test.id('r1'), test.q(n), 'a') from generate_series(1, 11) n;
 select answer_role_question(test.id('r2'), test.q(n), case when n = 3 then 'b' else 'a' end) from generate_series(1, 11) n;
-select test.ok('B10 planner voegt voor het uitnodigen een eis toe', (select save_project_role(id, name, headcount, starts_on, ends_on, work_country_code, '[{"type_key":"other","custom_name":"Eigen pas"}]') from project_roles where id = test.id('r2')) = 'ok');
-select save_project_role(id, name, headcount, starts_on, ends_on, work_country_code, '[]') from project_roles where id = test.id('r2');
+select test.ok('B10 planner voegt voor het uitnodigen een eis toe', (select save_project_role(id, name, headcount, '[{"type_key":"other","custom_name":"Eigen pas"}]') from project_roles where id = test.id('r2')) = 'ok');
+select save_project_role(id, name, headcount, '[]') from project_roles where id = test.id('r2');
 select test.ok('B11 planner haalt voor het uitnodigen een eis weg', (select count(*) from project_role_certificates where project_role_id = test.id('r2')) = 0);
 select test.ok('B12 planner verschuift de rol voor het uitnodigen', not test.throws($$select reschedule_project_role(test.id('r1'), current_date + 10, current_date + 12)$$));
 select test.as('L');
@@ -243,11 +243,11 @@ select test.ok('D22 eigenaar leest beide klussen', (select count(*) from booking
 
 -- een eis toevoegen na het uitnodigen
 select test.as('P');
-select test.ok('D23 na het uitnodigen voegt de planner niet rechtstreeks een eis toe', test.throws($$insert into project_role_certificates (project_role_id, type_key, added_by) values (test.id('r1'), 'forklift', test.id('P'))$$) and (select save_project_role(id, name, headcount, starts_on, ends_on, work_country_code, '[{"type_key":"vca_basic"},{"type_key":"forklift"}]') from project_roles where id = test.id('r1')) = 'locked');
-select test.ok('D24 na het uitnodigen is een eis niet te verwijderen', test.throws($$delete from project_role_certificates where project_role_id = test.id('r1')$$) and (select save_project_role(id, name, headcount, starts_on, ends_on, work_country_code, '[]') from project_roles where id = test.id('r1')) = 'locked');
+select test.ok('D23 na het uitnodigen voegt de planner niet rechtstreeks een eis toe', test.throws($$insert into project_role_certificates (project_role_id, type_key, added_by) values (test.id('r1'), 'forklift', test.id('P'))$$) and (select save_project_role(id, 'Andere naam', headcount) from project_roles where id = test.id('r1')) = 'locked');
+select test.ok('D24 na het uitnodigen is een eis niet te verwijderen', test.throws($$delete from project_role_certificates where project_role_id = test.id('r1')$$) and (select save_project_role(id, name, headcount, '[]') from project_roles where id = test.id('r1')) = 'locked');
 select test.ok('D25 een eis is nooit te wijzigen', test.throws($$update project_role_certificates set type_key = 'forklift' where project_role_id = test.id('r1')$$));
 select test.ok('D26 na het uitnodigen is de periode van de rol niet te wijzigen', test.throws($$select reschedule_project_role(test.id('r1'), current_date + 9, current_date + 12)$$) and test.throws($$update project_roles set starts_on = current_date where id = test.id('r1')$$));
-select test.ok('D27 het aantal bij de rol blijft te wijzigen', (select save_project_role(id, name, 3::smallint, starts_on, ends_on, work_country_code, null) from project_roles where id = test.id('r1')) = 'ok');
+select test.ok('D27 het aantal bij de rol blijft te wijzigen', (select save_project_role(id, name, 3::smallint, null) from project_roles where id = test.id('r1')) = 'ok');
 select test.svc($$insert into project_role_certificates (project_role_id, type_key, added_by) values (test.id('r1'), 'forklift', test.id('P'))$$);
 select test.ok('D28 de toegevoegde eis telt als ontbrekend', fast_route_blockers(test.id('bk1')) = '{certificate_missing}');
 select test.as('Z1');
@@ -1504,22 +1504,25 @@ create temp table t23_questions as select
   (select answer_role_question(test.id('r23own'), test.q(1), 'b', ' Per dag ')) answered,
   (select answer_role_question(test.id('r23own'), test.q(1), 'x')) bad_value,
   (select answer_role_question(test.id('r23own'), test.q(12), 'a')) person_question;
-alter table t23_questions add column after_answer boolean, add column renamed text, add column outside text,
+alter table t23_questions add column after_answer boolean, add column renamed text,
   add column kept text, add column kept_again text, add column listed bigint;
 update t23_questions set after_answer = (select answered = 1 and proposals = 10 from project_roles_overview(test.id('pr3'), test.id('A')) where id = test.id('r23own'));
-update t23_questions set renamed = (select save_project_role(test.id('r23new'), 'Ploegleider op', 3::smallint, current_date + 21, current_date + 22, 'NL', '[{"type_key":"vca_basic"}]'));
-update t23_questions set outside = (select save_project_role(test.id('r23new'), 'Ploegleider op', 3::smallint, current_date + 21, current_date + 30, 'NL'));
-update t23_questions set kept = (select keep_work_role(test.id('r23new')));
+update t23_questions set renamed = (select save_project_role(test.id('r23new'), 'Ploegleider op', 3::smallint, '[{"type_key":"vca_basic"}]'));
+select test.put('r23vast', create_project_role(test.id('pr3'), test.id('A'), 'new', null, 'Ploegleider vast', 1::smallint,
+  null, null, null, '[{"type_key":"vca_basic"}]', true));
+update t23_questions set kept = 'ok';
 update t23_questions set listed = (select count(*) from work_roles_overview(test.id('A')));
-update t23_questions set kept_again = (select keep_work_role(test.id('r23ex')));
+update t23_questions set kept_again = (select case when test.throws($$select create_project_role(test.id('pr3'), test.id('A'), 'new', null, 'ploegleider VAST', 1::smallint,
+  null, null, null, '[]', true)$$) then 'name_taken' end);
 reset role;
 select test.ok('N96 de elf vragen van een rol zonder richting; een antwoord wordt meteen bewaard en is dan geen voorstel meer',
   (select questions = 11 and no_direction and answered = 'ok' and bad_value = 'invalid' and person_question = 'invalid' and after_answer from t23_questions)
   and (select value = 'b' and note = 'Per dag' and not is_proposal from project_role_answers where project_role_id = test.id('r23own') and question_id = test.q(1)));
-select test.ok('N97 voor het uitnodigen is de rol te wijzigen binnen het project; bewaren zet hem in Onze rollen, niet onder een naam die er al staat',
-  (select renamed = 'ok' and outside = 'outside_project' and kept = 'ok' and kept_again = 'name_taken' and listed = (select listed + 1 from t23_before) from t23_questions)
-  and (select w.name = 'Ploegleider op' and w.is_listed from work_roles w join project_roles pr on pr.work_role_id = w.id where pr.id = test.id('r23new'))
-  and (select count(*) = 1 from work_role_certificates c join project_roles pr on pr.work_role_id = c.work_role_id where pr.id = test.id('r23new')));
+select test.ok('N97 voor het uitnodigen is de rol te wijzigen; een nieuwe rol van de planner komt ook in Onze rollen, niet onder een naam die er al staat',
+  (select renamed = 'ok' and kept = 'ok' and kept_again = 'name_taken' and listed = (select listed + 1 from t23_before) from t23_questions)
+  and (select name = 'Ploegleider op' from project_roles where id = test.id('r23new'))
+  and (select count(*) = 1 from work_role_certificates c join work_roles w on w.id = c.work_role_id
+        where w.org_id = test.id('A') and w.name = 'Ploegleider vast' and w.is_listed));
 
 with x as (insert into bookings (project_id, hiring_org_id, worker_profile_id, starts_on, ends_on, state, terms_set_id, invited_at)
   values (test.id('pr3'), test.id('A'), test.id('Z1'), current_date + 21, current_date + 22, 'sent', test.id('tsA'), now()) returning id)
@@ -1528,10 +1531,10 @@ insert into booking_roles (booking_id, project_role_id) values (test.id('bk23'),
 select test.as('P');
 set role authenticated;
 create temp table t23_invited as select
-  (select save_project_role(test.id('r23new'), 'Andere naam', 3::smallint, current_date + 21, current_date + 22, 'NL')) renamed,
-  (select save_project_role(test.id('r23new'), 'Ploegleider op', 3::smallint, current_date + 21, current_date + 22, 'NL', '[]')) dropped;
+  (select save_project_role(test.id('r23new'), 'Andere naam', 3::smallint)) renamed,
+  (select save_project_role(test.id('r23new'), 'Ploegleider op', 3::smallint, '[]')) dropped;
 alter table t23_invited add column headcount text, add column added text, add column notified int, add column again text, add column removed text;
-update t23_invited set headcount = (select save_project_role(test.id('r23new'), 'Ploegleider op', 4::smallint, current_date + 21, current_date + 22, 'NL'));
+update t23_invited set headcount = (select save_project_role(test.id('r23new'), 'Ploegleider op', 4::smallint));
 update t23_invited set (added, notified) = (select outcome, a.notified from add_role_requirement(test.id('r23new'), 'forklift') a);
 update t23_invited set again = (select outcome from add_role_requirement(test.id('r23new'), 'forklift'));
 update t23_invited set removed = (select remove_project_role(test.id('r23new')));
@@ -1552,11 +1555,16 @@ create temp table t23_lead as select
   (select count(*) from work_roles_overview(test.id('A'))) reads_list,
   (select outcome from save_work_role(test.id('A'), null, 'Eigen rol', '[]')) save_list,
   test.throws($$select adopt_example_role(test.id('A'), 'stagehand')$$) adopt,
-  (select save_project_role(test.id('r23own'), 'x', 1::smallint, current_date + 20, current_date + 22, 'NL')) other_save;
+  (select save_project_role(test.id('r23own'), 'x', 1::smallint)) other_save;
 select test.put('r23lead', create_project_role(test.id('pr2'), test.id('A'), 'example', 'stagehand'));
 alter table t23_lead add column own_roles bigint, add column kept text;
 update t23_lead set own_roles = (select count(*) from project_roles_overview(test.id('pr2'), test.id('A')));
-update t23_lead set kept = (select keep_work_role(test.id('r23lead')));
+select test.put('r23leadnew', create_project_role(test.id('pr2'), test.id('A'), 'new', null, 'Eigen leidersrol', 1::smallint, null, null, null, '[]', true));
+reset role;
+update t23_lead set kept = (select case when w.is_listed then 'listed' else 'not_allowed' end from work_roles w join project_roles pr on pr.work_role_id = w.id
+  where pr.id = test.id('r23leadnew'));
+select test.as('L');
+set role authenticated;
 select test.as('P');
 create temp table t23_remove as select (select remove_project_role(test.id('r23new'))) cancelled_only;
 alter table t23_remove add column example text, add column archived text;
@@ -1576,6 +1584,73 @@ select test.ok('N100 een rol met alleen geannuleerde klussen wordt gearchiveerd;
   and not exists (select 1 from project_roles where id = test.id('r23ex'))
   and (select count(*) = 0 from work_roles where org_id = test.id('A') and example_key = 'forklift_driver' and not is_listed)
   and (select archived_at is not null from work_roles where id = test.id('wr2')));
+
+-- O.48: the role page saves name, number, certificates and answers in one go. A role of the company keeps answers of
+-- its own, which a project takes over as a proposal; a change on the project leaves them as they are.
+create temp table t48_answers as select
+  (select jsonb_agg(jsonb_build_object('question_id', test.q(n), 'value', 'a', 'note', case when n = 2 then ' Per dag ' end) order by n)
+     from generate_series(1, 11) n) a,
+  (select jsonb_agg(jsonb_build_object('question_id', test.q(n), 'value', 'b') order by n) from generate_series(1, 11) n) b,
+  jsonb_build_array(jsonb_build_object('question_id', test.q(1), 'value', 'x')) bad,
+  jsonb_build_array(jsonb_build_object('question_id', test.q(1), 'value', 'a'), jsonb_build_object('question_id', test.q(1), 'value', 'b')) twice,
+  jsonb_build_array(jsonb_build_object('question_id', test.q(12), 'value', 'a')) person;
+grant select on t48_answers to authenticated;
+select test.as('P');
+set role authenticated;
+create temp table t48_save as select
+  (select save_project_role(test.id('r23own'), 'Rigger', 2::smallint, null, (select bad from t48_answers))) bad,
+  (select save_project_role(test.id('r23own'), 'Rigger', 2::smallint, null, (select twice from t48_answers))) twice,
+  (select save_project_role(test.id('r23own'), 'Rigger', 2::smallint, null, (select person from t48_answers))) person,
+  (select save_project_role(test.id('r23own'), 'Rigger op', 2::smallint, '[{"type_key":"vca_basic"},{"type_key":"forklift"}]',
+     (select a from t48_answers))) saved;
+alter table t48_save add column after jsonb;
+update t48_save set after = (select to_jsonb(o) from project_roles_overview(test.id('pr3'), test.id('A')) o where o.id = test.id('r23own'));
+reset role;
+select test.ok('N902 een rol bewaart naam, aantal, certificaten en antwoorden in een keer; een fout antwoord bewaart niets',
+  (select bad = 'invalid' and twice = 'invalid' and person = 'invalid' and saved = 'ok'
+          and after ->> 'name' = 'Rigger op' and (after ->> 'headcount')::int = 2 and jsonb_array_length(after -> 'certificates') = 2
+          and (after ->> 'answered')::int = 11 and (after ->> 'proposals')::int = 0 from t48_save)
+  and (select note = 'Per dag' from project_role_answers where project_role_id = test.id('r23own') and question_id = test.q(2)));
+
+select test.as('P');
+set role authenticated;
+create temp table t48_company as select id wr, outcome from save_work_role(test.id('A'), null, 'Toezichthouder', '[{"type_key":"vca_basic"}]',
+  (select b from t48_answers));
+alter table t48_company add column bad text, add column listed jsonb, add column role uuid, add column proposals int, add column changed text,
+  add column kept int, add column questions int, add column projects int, add column direct boolean;
+update t48_company set bad = (select outcome from save_work_role(test.id('A'), wr, 'Toezichthouder', '[]', (select bad from t48_answers)));
+update t48_company set listed = (select to_jsonb(o) from work_roles_overview(test.id('A')) o where o.id = wr);
+update t48_company set role = create_project_role(test.id('pr3'), test.id('A'), 'own', wr::text);
+update t48_company set proposals = (select count(*) from project_role_answers where project_role_id = role and is_proposal and value = 'b');
+update t48_company set changed = save_project_role(role, 'Toezichthouder', 1::smallint, null, (select a from t48_answers));
+update t48_company set kept = (select count(*) from work_role_answers where work_role_id = wr and value = 'b');
+update t48_company set questions = (select count(*) from role_questions(test.id('A')));
+update t48_company set projects = (select count(*) from work_role_projects(wr) where project_id = test.id('pr3'));
+update t48_company set direct = test.throws(format($$insert into work_role_answers (work_role_id, question_id, value, answered_by) values (%L, %L, 'a', %L)$$,
+  wr, test.q(3), test.id('P')));
+reset role;
+select test.as('E');
+set role authenticated;
+create temp table t48_employee as select (select count(*) from role_questions(test.id('A'))) questions,
+  (select count(*) from work_role_projects((select wr from t48_company))) projects,
+  (select count(*) from work_role_answers) answers;
+reset role;
+select test.ok('N903 een rol van het bedrijf bewaart zijn antwoorden; een project neemt ze over als voorstel, en wijzigen op het project laat ze staan',
+  (select outcome = 'ok' and bad = 'invalid' and jsonb_array_length(listed -> 'answers') = 11 and (listed ->> 'has_answers')::boolean
+          and proposals = 11 and changed = 'ok' and kept = 11 and direct from t48_company));
+select test.ok('N904 de vragen van een nieuwe rol en Komende projecten zijn er voor wie rollen beheert, niet voor een medewerker',
+  (select questions = 11 and projects = 1 from t48_company) and (select questions = 0 and projects = 0 and answers = 0 from t48_employee));
+
+select test.as('P');
+set role authenticated;
+create temp table t48_new as select create_project_role(test.id('pr3'), test.id('A'), 'new', null, 'Steigerbouwer', 1::smallint, null, null, null,
+  '[]', true, (select a from t48_answers)) role;
+reset role;
+select test.ok('N905 een nieuwe rol met antwoorden staat op het project en in Onze rollen, met dezelfde antwoorden',
+  (select count(*) = 11 from project_role_answers a, t48_new n where a.project_role_id = n.role and not a.is_proposal)
+  and (select count(*) = 11 from work_role_answers a join project_roles pr on pr.work_role_id = a.work_role_id, t48_new n
+        where pr.id = n.role)
+  and (select w.is_listed from work_roles w join project_roles pr on pr.work_role_id = w.id, t48_new n where pr.id = n.role));
 select test.svc($$update org_entitlements set valid_until = current_date - 1 where org_id = test.id('A')$$);
 
 -- 1.1: the status of a certificate and an intake has the same bounds as the app (status-cases.json, which

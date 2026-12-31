@@ -107,7 +107,8 @@ export function fakeSupabase({ user = null, tables = {}, rpc = {}, mfa = {}, upl
       const answer = rpc[name];
       const data = typeof answer === "function" ? (answer as (a: unknown) => unknown)(args) : answer;
       // An Error as the answer is a refusal of the database.
-      if (data instanceof Error) return { data: null, error: { message: data.message } };
+      // With a code, as Postgres gives one: 23505 is a name that is there already.
+      if (data instanceof Error) return { data: null, error: { message: data.message, code: (data as Error & { code?: string }).code } };
       return { data: data ?? null, error: null };
     },
   };

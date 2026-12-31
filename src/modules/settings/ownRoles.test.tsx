@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import AppLayout from "~/app/AppLayout";
 import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
+import WorkRolePage from "~/modules/projects/pages/WorkRolePage";
 import RolesPage from "~/modules/settings/pages/RolesPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
@@ -88,7 +89,10 @@ function open({ role = "planner", rpc = {} as Record<string, unknown> } = {}) {
     [
       {
         Component: AppLayout,
-        children: [{ path: "/instellingen/rollen", Component: RolesPage }],
+        children: [
+          { path: "/instellingen/rollen", Component: RolesPage },
+          { path: "/instellingen/rollen/*", Component: () => null },
+        ],
       },
     ],
     {
@@ -96,7 +100,7 @@ function open({ role = "planner", rpc = {} as Record<string, unknown> } = {}) {
     },
   );
   render(<RouterProvider router={router} />);
-  return { ...fake, user: userEvent.setup() };
+  return { ...fake, router, user: userEvent.setup() };
 }
 
 afterEach(() => {
@@ -122,46 +126,13 @@ describe("H8 Onze rollen", () => {
     expect(document.body.textContent).not.toMatch(/€/);
   });
 
-  it("adds a role with a name and requirements", async () => {
+  it("Rol toevoegen and a row open the page of the role; Wijzigen in Meer too (O.48)", async () => {
     const page = open();
-    await page.user.click(
-      await screen.findByRole("button", { name: "Rol toevoegen" }),
-    );
-    const dialog = screen.getByRole("dialog");
-    await page.user.click(
-      within(dialog).getByRole("button", { name: "Opslaan" }),
-    );
-    expect(within(dialog).getByText("Vul dit in.")).toBeTruthy();
-    await page.user.type(
-      within(dialog).getByLabelText("Naam"),
-      "Lichttechnicus",
-    );
-    await page.user.click(
-      within(dialog).getByRole("checkbox", { name: "Heftruck" }),
-    );
-    await page.user.click(
-      within(dialog).getByRole("button", { name: "Opslaan" }),
-    );
-    await waitFor(() =>
-      expect(
-        page.calls.find((c) => c.name === "save_work_role")?.args,
-      ).toMatchObject({
-        p_org: "a",
-        p_role: null,
-        p_name: "Lichttechnicus",
-        p_certificates: [{ type_key: "forklift", custom_name: null }],
-      }),
-    );
-  });
-
-  it("changing a role used on projects says that those keep the old version", async () => {
-    const page = open();
-    await screen.findByText("Ploegleider");
+    expect((await screen.findByRole("link", { name: "Rol toevoegen" })).getAttribute("href")).toBe("/instellingen/rollen/nieuw");
+    expect(screen.getByRole("link", { name: /Ploegleider/ }).getAttribute("href")).toBe("/instellingen/rollen/w1");
     await page.user.click(screen.getAllByRole("button", { name: "Meer" })[0]!);
     await page.user.click(screen.getByRole("menuitem", { name: "Wijzigen" }));
-    expect(
-      screen.getByText(/Op 3 projecten blijft de oude versie staan/),
-    ).toBeTruthy();
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/instellingen/rollen/w1"));
   });
 
   it("takes an example over; a name that is there already is said", async () => {
@@ -213,8 +184,99 @@ describe("H8 Onze rollen", () => {
     expect(
       screen.getByText(/Wijzigen doet de eigenaar of een planner/),
     ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Rol toevoegen" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Rol toevoegen" })).toBeNull();
+    expect(screen.queryByRole("link", { name: /Ploegleider/ })).toBeNull();
     expect(screen.queryByRole("button", { name: "Overnemen" })).toBeNull();
     expect(screen.queryByRole("button", { name: "Meer" })).toBeNull();
+  });
+});
+
+describe("H8 Een rol in Onze rollen (O.48)", () => {
+  const q = (id: string, n: number) => ({
+    id,
+    sort_order: n,
+    viewpoint_name: `Gezichtspunt ${n}`,
+    question: `Vraag over het werk ${n}`,
+    help: null,
+    options: [
+      { value: "a", label: `Situatie A${n}` },
+      { value: "b", label: `Situatie B${n}` },
+      { value: "c", label: `Situatie C${n}` },
+    ],
+    review_at_completion: false,
+    hints: [],
+    version: "2027.1",
+    source_note: "Afwegingskader",
+    source_url: null,
+    last_checked_at: "2026-12-10",
+  });
+
+  function openRole(rpc: Record<string, unknown> = {}) {
+    const fake = fakeSupabase({
+      user,
+      tables: { org_members: [membership("a", "Podiumbouw Noord", "company", "planner")], certificate_types: types },
+      rpc: {
+        admin_step: "none",
+        work_roles_overview: [
+          {
+            id: "w1",
+            name: "Ploegleider",
+            example_key: null,
+            certificates: [{ type_key: "vca_basic", custom_name: null }],
+            used_on: 1,
+            has_answers: true,
+            answers: [{ question_id: "q1", value: "a", note: null }],
+          },
+        ],
+        role_questions: [q("q1", 1), q("q2", 2)],
+        work_role_projects: [],
+        save_work_role: [{ outcome: "ok", id: "w1" }],
+        ...rpc,
+      },
+    });
+    const router = createMemoryRouter(
+      [
+        {
+          Component: AppLayout,
+          children: [
+            { path: "/instellingen/rollen", Component: () => null },
+            { path: "/instellingen/rollen/:roleId", Component: WorkRolePage },
+          ],
+        },
+      ],
+      { initialEntries: ["/instellingen/rollen/w1"] },
+    );
+    render(<RouterProvider router={router} />);
+    return { ...fake, router, user: userEvent.setup() };
+  }
+
+  it("saves the name, the certificates and the changed answer in one call, then goes back to Onze rollen", async () => {
+    const page = openRole();
+    const name = await screen.findByRole("textbox", { name: "Naam" });
+    expect(screen.queryByRole("textbox", { name: "Per shift" })).toBeNull();
+    expect(screen.getByText(/Op 1 project blijft de oude versie staan/)).toBeTruthy();
+    await page.user.clear(name);
+    await page.user.type(name, "Voorman");
+    const second = document.querySelector('[data-question="2"]') as HTMLElement;
+    await page.user.click(within(second).getByRole("button", { name: "Beantwoorden" }));
+    await page.user.click(within(second).getByRole("radio", { name: /Situatie B2/ }));
+    await page.user.click(screen.getByRole("button", { name: /Opslaan/ }));
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/instellingen/rollen"));
+    expect(page.calls.find((c) => c.name === "save_work_role")?.args).toMatchObject({
+      p_org: "a",
+      p_role: "w1",
+      p_name: "Voorman",
+      p_certificates: [{ type_key: "vca_basic", custom_name: null }],
+      p_answers: [{ question_id: "q2", value: "b", note: null }],
+    });
+  });
+
+  it("says it at the name when Onze rollen has that name already, and stays", async () => {
+    const page = openRole({ save_work_role: [{ outcome: "name_taken", id: null }] });
+    const name = await screen.findByRole("textbox", { name: "Naam" });
+    await page.user.type(name, " 2");
+    await page.user.click(screen.getByRole("button", { name: /Opslaan/ }));
+    expect(await screen.findByText(/staat al een rol met deze naam/)).toBeTruthy();
+    expect(page.router.state.location.pathname).toBe("/instellingen/rollen/w1");
   });
 });

@@ -22,9 +22,9 @@ De rollen die het bedrijf steeds opnieuw gebruikt, met hun naam en hun eisen. Ee
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Rol toevoegen | naam en vereiste certificaten |
+| Rol toevoegen | opent de pagina van een rol, `/instellingen/rollen/nieuw`: naam, certificaten en de elf vragen, zonder Per shift (O.48) |
 | Een voorbeeld overnemen | `adopt_example_role`. De rol staat daarna bij Onze rollen en is van het bedrijf: naam en eisen zijn te wijzigen |
-| Een rol wijzigen | geldt voor projecten waar hij daarna op komt. Projecten waar hij al op staat, veranderen niet |
+| Een rol wijzigen | de rij of Meer, Wijzigen opent `/instellingen/rollen/:id`, dezelfde pagina als E11. Geldt voor projecten waar hij daarna op komt. Projecten waar hij al op staat, veranderen niet. De antwoorden op de elf vragen staan bij de rol van het bedrijf en gaan mee als voorstel |
 | Een rol archiveren | hij is niet meer te kiezen. Projecten houden hem |
 | Een soort certificaat missen | Anders kiezen met een eigen naam. De app meldt ons de naam, en wij voegen de soort toe als hij vaker voorkomt |
 

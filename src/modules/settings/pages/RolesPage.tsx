@@ -4,6 +4,7 @@
 // the page opens on the list itself.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useMemo, useState } from "react";
+import { useNavigate } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
 import {
   certificateGroups,
@@ -36,8 +37,8 @@ import {
   Skeleton,
   useToast,
 } from "~/core/ui";
+import { href } from "~/core/routing/paths";
 import { CertificateLabels } from "~/modules/settings/components/roles/CertificateLabels";
-import { WorkRoleDialog } from "~/modules/settings/components/roles/WorkRoleDialog";
 import { SettingsShell } from "~/modules/settings/components/SettingsShell";
 
 /** The ⋯ of a row, quiet and as large as a small button, as on the rows of a project. */
@@ -70,7 +71,7 @@ export default function RolesPage() {
     () => new Map((types.data ?? []).map((t) => [t.key, t.name])),
     [types.data],
   );
-  const [editing, setEditing] = useState<WorkRole | "new" | null>(null);
+  const navigate = useNavigate();
   const [archiving, setArchiving] = useState<WorkRole | null>(null);
   const [adopting, setAdopting] = useState<string | null>(null);
 
@@ -143,7 +144,7 @@ export default function RolesPage() {
               flush
               action={
                 canEdit ? (
-                  <Button variant="primary" onClick={() => setEditing("new")}>
+                  <Button variant="primary" href={href("settingsRoleNew")}>
                     {text("ownRoles.add")}
                   </Button>
                 ) : undefined
@@ -164,6 +165,8 @@ export default function RolesPage() {
                     <ListRow
                       key={role.id}
                       stackOnPhone
+                      // A role opens on its page (O.48), with its questions; only owner and planner change it.
+                      href={canEdit ? href("settingsRole", { roleId: role.id }) : undefined}
                       primary={
                         <span
                           data-work-role={role.id}
@@ -184,7 +187,7 @@ export default function RolesPage() {
                             : "ownRoles.row.answers.none",
                         ),
                       ]}
-                      trailing={
+                      action={
                         canEdit ? (
                           <Dropdown
                             align="end"
@@ -205,7 +208,7 @@ export default function RolesPage() {
                             items={[
                               {
                                 label: text("common.edit"),
-                                onSelect: () => setEditing(role),
+                                onSelect: () => void navigate(href("settingsRole", { roleId: role.id })),
                               },
                               {
                                 label: text("ownRoles.archive"),
@@ -325,15 +328,6 @@ export default function RolesPage() {
           </>
         )}
       </SettingsShell>
-      {editing && orgId && (
-        <WorkRoleDialog
-          orgId={orgId}
-          role={editing === "new" ? null : editing}
-          types={types.data ?? []}
-          onClose={() => setEditing(null)}
-          onSaved={refresh}
-        />
-      )}
       {archiving && (
         <ConfirmDialog
           open

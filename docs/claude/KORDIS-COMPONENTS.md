@@ -527,7 +527,6 @@ core/patterns/
   parties/     PartyLine, PartyCard
   terms/       TermsForm, TermsSummary, TermsChanges, PresumptionNotice, termsSchema
   questions/   QuestionCard, AnswerOrigin
-  certificates/ CertificatePicker
   documents/   DocumentRow, UploadField
   commit/      AutosaveStatus, CommitDialog, CommitRecords, commitActions
   availability/ AvailabilityStrip
@@ -887,7 +886,10 @@ De patronen van DESIGN 11 die nog niet bestonden. Ze halen niets op en hebben ge
 
 In `modules/admin/components/posts/`: `PostFields` (de kop als velden, met de bronnen), `MarkdownEditor` (de tekst met het voorbeeld ernaast, gebouwd met `compileContent`) en `Notices` (wat het opslaan tegenhield, en de verboden woorden). `modules/admin/postSource.ts` zet de bron om in velden en terug, en maakt het adres uit de titel (ARCHITECTUUR 3.49).
 
-### 4.14 De eisen van een rol (stap 2.3)
+### 4.14 De eisen van een rol (stap 2.3, vervangen in O.48)
+
+Vervangen door `modules/projects/components/role/RoleCertificatesCard`: de certificaten als labels, zie ARCHITECTUUR 3.192. Wat hieronder staat, was de eerste vorm.
+
 
 ```ts
 interface CertificatePickerProps {

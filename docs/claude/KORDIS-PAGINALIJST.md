@@ -181,6 +181,7 @@ Het dossier van de eigen klus opent de zzp'er op E8 Dossierdetail. Een zzp'er di
 | H6 | Agenda koppelen: de agendalink, en met Planning een adres per eigen agenda | `/instellingen/agenda-koppeling` | CORE-V2 |
 | H7 | Gegevens en privacy: kopie opvragen, account verwijderen | `/instellingen/privacy` | Voorstel |
 | H8 | Onze rollen: de rollen van het bedrijf met hun eisen, en de voorbeeldrollen | `/instellingen/rollen` | Besluit 17-12 |
+| H8 een rol | Een rol van het bedrijf: naam, certificaten en de elf vragen, dezelfde pagina als E11 | `/instellingen/rollen/:rolId` en `/instellingen/rollen/nieuw` | O.48, 31-12 |
 
 ## I. Systeempagina's
 

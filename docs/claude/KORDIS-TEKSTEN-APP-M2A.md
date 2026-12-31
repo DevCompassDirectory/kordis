@@ -347,56 +347,73 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 
 ### De rol (E11)
 
+Een pagina voor een rol op een project en voor een rol in Onze rollen (O.48). Alles gaat in een keer mee met Opslaan.
+
 | Sleutel | Tekst |
 |---|---|
 | `role.title.new` | Nieuwe rol |
-| `role.take.where` | {period} · {country} |
-| `role.summary.headcount_one` | {count} persoon |
-| `role.summary.headcount_other` | {count} mensen |
-| `role.edit.title` | De rol wijzigen |
+| `role.sub_one` | Rol van {org} · op {count} project |
+| `role.sub_other` | Rol van {org} · op {count} projecten |
+| `role.sub.newProject` | Een rol voor {project}, en daarna in Onze rollen |
+| `role.sub.newProjectOnly` | Een rol voor {project} |
+| `role.sub.newSettings` | Een rol van {org} |
+| `role.card` | De rol |
 | `role.name` | Naam |
-| `role.name.hint` | Zoals jullie hem noemen. |
-| `role.headcount` | Aantal mensen |
-| `role.headcount.hint` | Het grootste aantal dat je op een dag nodig hebt. Verschilt het werk per deel, zoals opbouw en show, maak dan voor elk deel een rol met een eigen periode. |
-| `role.period` | Periode |
-| `role.period.error` | De periode van de rol valt buiten die van het project. |
-| `role.country` | Werkland |
-| `role.certificates` | Vereiste certificaten |
-| `role.certificates.hint` | Kies wat jullie voor deze rol vragen. Kordis zegt niet welk certificaat bij welk werk hoort. |
+| `role.name.placeholder` | Bijvoorbeeld Podiumbouwer |
+| `role.name.locked` | Er zijn mensen uitgenodigd. De naam staat in hun uitnodiging en blijft zoals hij is. |
+| `role.perShift` | Per shift |
+| `role.perShift.tip` | Hoeveel mensen in deze rol een nieuwe shift op dit project vraagt. Per shift stel je het bij in Opzet. |
+| `role.certificates` | Certificaten die de rol vraagt |
+| `role.certificates.count_one` | {count} certificaat |
+| `role.certificates.count_other` | {count} certificaten |
+| `role.certificates.none` | Deze rol vraagt geen certificaat. |
+| `role.certificates.noneNew` | Nog geen certificaat. Kies hieronder wat de rol vraagt, of laat het leeg. |
+| `role.certificates.add` | Toevoegen |
+| `role.certificates.more_one` | Nog {count} certificaat |
+| `role.certificates.more_other` | Nog {count} certificaten |
+| `role.certificates.remove` | {name} weghalen |
 | `role.certificates.other` | Anders |
 | `role.certificates.otherName` | Naam van het certificaat |
 | `role.certificates.legal` | Wat de wet hierover zegt |
+| `role.certificates.locked` | Er zijn mensen uitgenodigd. Een certificaat toevoegen kan; wie in de rol staat, krijgt een bericht. Weghalen kan niet meer. |
+| `role.questions` | De elf vragen |
+| `role.questions.tip` | De antwoorden van de rol komen in het dossier van iedereen in deze rol. Je loopt ze per persoon na bij het afronden; wijkt het af, dan zeg je waarom. |
+| `role.questions.progress` | {count} van 11 beantwoord |
+| `role.questions.review` | {count} na te lopen |
+| `role.questions.none` | Nog geen antwoord |
+| `role.questions.toReview` | Na te lopen |
+| `role.questions.reviewHint` | Kwam mee van een eerder project. Kies wat hier past, ook als het al klopt. |
+| `role.questions.answer` | Beantwoorden |
+| `role.questions.change` | Wijzigen |
+| `role.questions.close` | Sluiten |
+| `role.questions.note` | Toelichting toevoegen |
+| `role.questions.terms` | Deze vraag gaat over de afspraak. Beantwoord hem zoals het bij deze rol meestal gaat. Je bekijkt hem per persoon opnieuw. |
+| `role.questions.foot` | Vraag 12 en 13 gaan over de persoon zelf. Die beantwoord je per persoon, bij het afronden van zijn dossier. |
+| `role.projects` | Komende projecten |
+| `role.projects.places_one` | {count} plek |
+| `role.projects.places_other` | {count} plekken |
+| `role.projects.shifts_one` | {count} shift |
+| `role.projects.shifts_other` | {count} shifts |
+| `role.projects.line` | {places} in {shifts} |
+| `role.projects.none` | Deze rol staat de komende tijd op geen project. |
+| `role.projects.noneNew` | Na opslaan staat de rol op {project}. |
+| `role.projects.noneSettings` | Nog op geen project. Op een project zet je hem met Rol toevoegen. |
+| `role.note` | Wijzig je een antwoord, dan geldt het voor dossiers die nog niet vastgelegd zijn. Vastgelegde dossiers blijven zoals ze zijn. |
+| `role.bar.noName` | Geef de rol een naam |
+| `role.bar.review_one` | {count} vraag na te lopen |
+| `role.bar.review_other` | {count} vragen na te lopen |
+| `role.bar.progress` | {count} van 11 |
+| `role.bar.open_one` | nog {count} vraag |
+| `role.bar.open_other` | nog {count} vragen |
+| `role.bar.ready` | Klaar om op te slaan |
 | `role.save` | Rol opslaan |
-| `role.saved` | De rol is opgeslagen. Je kunt nu mensen uitnodigen. |
-| `role.keep` | Bewaren als rol van ons bedrijf |
-| `role.keep.hint` | De naam en de eisen staan daarna klaar voor een volgend project. De antwoorden gaan mee als voorstel. |
-| `role.kept` | De rol staat bij Onze rollen. |
+| `role.save.count` | Opslaan ({count}) |
+| `role.saved` | {name} is opgeslagen. Nieuwe dossiers krijgen de antwoorden zoals ze nu staan. |
+| `role.created.project` | {name} staat bij Rollen van {project}, en bij je rollen. |
+| `role.created.projectOnly` | {name} staat bij Rollen van {project}. |
+| `role.created.settings` | {name} staat bij je rollen. |
 | `role.nameTaken` | Bij Onze rollen staat al een rol met deze naam. Geef deze rol een andere naam. |
-| `role.outsideProject` | De periode van de rol valt buiten die van het project. |
-| `role.hire` | Persoon inhuren voor deze rol |
-| `role.back` | Terug naar Opzet |
-| `role.part2` | De elf vragen over het werk |
-| `role.part2.lead` | Deze antwoorden gaan over hoe het werk in deze rol op dit project loopt. Je bevestigt ze later per persoon. |
-| `role.part2.terms` | Deze vraag gaat over de afspraak. Beantwoord hem zoals het bij deze rol meestal gaat. Je bekijkt hem per persoon opnieuw. |
-| `role.part2.proposal` | Deze antwoorden komen van een eerdere rol. Loop ze na voor dit project. |
-| `role.part2.confirm` | Dit klopt voor dit project |
-| `role.part2.proposed` | Voorstel van een eerdere rol |
-| `role.part2.done` | De elf vragen zijn beantwoord. |
-| `role.part2.review` | Antwoorden bekijken |
-| `role.part2.close` | Antwoorden sluiten |
-| `role.part2.confirmAll` | Alles klopt voor dit project |
-| `role.part2.confirmAll.hint` | Je bevestigt de antwoorden in een keer. Klopt er een niet, kies dan Wijzigen bij die vraag. |
-| `role.part2.confirmAll.done` | De antwoorden gelden nu voor dit project. |
-| `role.part2.overview` | Naar het overzicht |
-| `role.part2.unanswered` | Nog niet beantwoord |
-| `role.part2.proposedShort` | Voorstel |
-| `role.locked.title` | Er zijn mensen uitgenodigd |
-| `role.locked.body` | De naam, de periode en de eisen staan in hun uitnodiging en zijn niet meer te wijzigen. Een eis toevoegen kan wel. |
-| `role.addRequirement` | Eis toevoegen |
-| `role.addRequirement.title` | Een vereist certificaat toevoegen |
-| `role.addRequirement.body` | Iedereen in deze rol krijgt een bericht. Tot ze het certificaat hebben, staat het bij hen als ontbrekend. Wie al een vastgelegd dossier heeft, houdt daarin de eisen van toen. |
-| `role.addRequirement.done` | De eis is toegevoegd. {count} mensen hebben een bericht gekregen. |
-| `role.addRequirement.exists` | Deze eis staat al bij de rol. |
+| `role.lockedNow` | Er zijn intussen mensen uitgenodigd. De naam en de certificaten die er stonden, blijven zoals ze zijn. Laad de rol opnieuw. |
 | `role.answersChanged` | De nieuwe antwoorden gelden voor wie nog niet is afgerond. {count} dossiers houden de antwoorden van toen. |
 
 De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronden.
@@ -408,14 +425,14 @@ De teksten van een vraag zelf (`QuestionCard`) staan in deel 2d, bij het afronde
 | `ownRoles.title` | Onze rollen |
 | `ownRoles.lead` | De rollen die jullie steeds opnieuw gebruiken. Een rol die hier staat, zet je met een klik op een nieuw project. |
 | `ownRoles.add` | Rol toevoegen |
-| `ownRoles.edit` | Rol wijzigen |
-| `ownRoles.saved` | De rol is opgeslagen. |
 | `ownRoles.archived` | De rol is gearchiveerd. |
 | `ownRoles.row.answers.none` | Nog geen antwoorden |
 | `ownRoles.row.used_one` | Gebruikt op {count} project |
 | `ownRoles.row.used_other` | Gebruikt op {count} projecten |
 | `ownRoles.row.answers` | Met antwoorden als voorstel |
-| `ownRoles.edit.note` | De wijziging geldt voor projecten waar de rol hierna op komt. Op {count} projecten blijft de oude versie staan. |
+| `ownRoles.edit.note_one` | De wijziging geldt voor projecten waar de rol hierna op komt. Op {count} project blijft de oude versie staan. |
+| `ownRoles.edit.note_other` | De wijziging geldt voor projecten waar de rol hierna op komt. Op {count} projecten blijft de oude versie staan. |
+| `ownRoles.edit.noteNone` | De wijziging geldt voor projecten waar de rol hierna op komt. |
 | `ownRoles.archive` | Archiveren |
 | `ownRoles.archive.body` | De rol is niet meer te kiezen. Projecten waar hij op staat, houden hem. |
 | `ownRoles.examples.title` | Voorbeeldrollen |

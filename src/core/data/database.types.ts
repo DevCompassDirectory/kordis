@@ -6713,6 +6713,66 @@ export type Database = {
         }
         Relationships: []
       }
+      work_role_answers: {
+        Row: {
+          answered_at: string
+          answered_by: string
+          id: string
+          note: string | null
+          question_id: string
+          value: string
+          work_role_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          answered_at?: string
+          answered_by: string
+          id?: string
+          note?: string | null
+          question_id: string
+          value: string
+          work_role_id: string
+        }
+        Update: {
+          answered_at?: string
+          answered_by?: string
+          id?: string
+          note?: string | null
+          question_id?: string
+          value?: string
+          work_role_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_role_answers_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_role_answers_answered_by_fkey"
+            columns: ["answered_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_role_answers_question_id_fkey"
+            columns: ["question_id"]
+            isOneToOne: false
+            referencedRelation: "checklist_questions"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "work_role_answers_work_role_id_fkey"
+            columns: ["work_role_id"]
+            isOneToOne: false
+            referencedRelation: "work_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       work_role_certificates: {
         Row: {
           custom_name: string | null
@@ -8144,10 +8204,12 @@ export type Database = {
       }
       create_project_role: {
         Args: {
+          p_answers?: Json
           p_certificates?: Json
           p_country?: string
           p_ends?: string
           p_headcount?: number
+          p_listed?: boolean
           p_name?: string
           p_org: string
           p_project: string
@@ -9100,7 +9162,6 @@ export type Database = {
         Args: { p_actor: string; p_assignment: string }
         Returns: Json
       }
-      keep_work_role: { Args: { p_role: string }; Returns: string }
       kordis_admin_check: { Args: { p_actor: string }; Returns: boolean }
       lapse_replacements: { Args: Record<PropertyKey, never>; Returns: number }
       leave_project_documents: {
@@ -9840,6 +9901,8 @@ export type Database = {
           name: string
           project_id: string
           starts_on: string
+          used_on: number
+          work_role_id: string
           work_role_listed: boolean
         }[]
       }
@@ -10223,6 +10286,10 @@ export type Database = {
         }[]
       }
       role_answered_at: { Args: { p_role: string }; Returns: string }
+      role_answers_valid: {
+        Args: { p_answers: Json; p_version: string }
+        Returns: boolean
+      }
       role_booking_reason: {
         Args: { p_booking: string; p_role: string }
         Returns: string
@@ -10236,6 +10303,23 @@ export type Database = {
       }
       role_certificates_valid: { Args: { p: Json }; Returns: boolean }
       role_others: { Args: { p_except: string; p_role: string }; Returns: Json }
+      role_questions: {
+        Args: { p_org: string }
+        Returns: {
+          help: string
+          hints: string[]
+          id: string
+          last_checked_at: string
+          options: Json
+          question: string
+          review_at_completion: boolean
+          sort_order: number
+          source_note: string
+          source_url: string
+          version: string
+          viewpoint_name: string
+        }[]
+      }
       run_reminders: { Args: Record<PropertyKey, never>; Returns: Json }
       same_moment: { Args: { a: string; b: string }; Returns: boolean }
       save_booking_draft: {
@@ -10311,13 +10395,11 @@ export type Database = {
       }
       save_project_role: {
         Args: {
+          p_answers?: Json
           p_certificates?: Json
-          p_country: string
-          p_ends: string
           p_headcount: number
           p_name: string
           p_role: string
-          p_starts: string
         }
         Returns: string
       }
@@ -10349,6 +10431,7 @@ export type Database = {
       }
       save_work_role: {
         Args: {
+          p_answers?: Json
           p_certificates: Json
           p_name: string
           p_org: string
@@ -10849,9 +10932,25 @@ export type Database = {
         Returns: Record<string, unknown>
       }
       work_role_certificates_json: { Args: { p_role: string }; Returns: Json }
+      work_role_projects: {
+        Args: { p_work_role: string }
+        Returns: {
+          city: string
+          client_confirmed_at: string
+          ends_on: string
+          location_name: string
+          name: string
+          places: number
+          planning_confirmed_at: string
+          project_id: string
+          shifts: number
+          starts_on: string
+        }[]
+      }
       work_roles_overview: {
         Args: { p_org: string }
         Returns: {
+          answers: Json
           certificates: Json
           example_key: string
           has_answers: boolean

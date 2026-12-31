@@ -11,7 +11,6 @@ import ProjectRoleNewPage from "~/modules/projects/pages/ProjectRoleNewPage";
 import ProjectRolePage from "~/modules/projects/pages/ProjectRolePage";
 import ProjectRolesTab from "~/modules/projects/pages/ProjectRolesTab";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
-import { pickOption } from "~/test/pickOption";
 
 const user = { id: "u1", email: "sanne@podiumbouw.nl" };
 const project = {
@@ -98,6 +97,8 @@ const detail = (extra: Record<string, unknown> = {}) => ({
   locked_dossiers: 0,
   work_role_listed: false,
   from_example: false,
+  work_role_id: "w1",
+  used_on: 3,
   ...extra,
 });
 const question = (
@@ -176,9 +177,22 @@ function open(
       create_project_role: "r9",
       save_project_role: "ok",
       remove_project_role: "ok",
-      add_role_requirement: [{ outcome: "ok", notified: 2 }],
       answer_role_question: "ok",
-      keep_work_role: "ok",
+      role_questions: [question("q1", 1), question("q2", 2, { review_at_completion: true }), question("q3", 3)],
+      work_role_projects: [
+        {
+          project_id: "p1",
+          name: "Festival Noord",
+          starts_on: "2099-06-10",
+          ends_on: "2099-06-14",
+          location_name: "Stadspark",
+          city: "Groningen",
+          client_confirmed_at: "2099-01-01T10:00:00Z",
+          planning_confirmed_at: null,
+          places: 8,
+          shifts: 2,
+        },
+      ],
       ...rpc,
     },
   });
@@ -187,14 +201,12 @@ function open(
       {
         Component: AppLayout,
         children: [
+          { path: "/projecten/:id/rollen/nieuw", Component: ProjectRoleNewPage },
+          { path: "/projecten/:id/rollen/:roleId", Component: ProjectRolePage },
           {
             path: "/projecten/:id",
             Component: ProjectPage,
-            children: [
-              { path: "rollen", Component: ProjectRolesTab },
-              { path: "rollen/nieuw", Component: ProjectRoleNewPage },
-              { path: "rollen/:roleId", Component: ProjectRolePage },
-            ],
+            children: [{ path: "rollen", Component: ProjectRolesTab }],
           },
         ],
       },
@@ -305,263 +317,133 @@ describe("E4.6 Rollen", () => {
   });
 });
 
-describe("E11 Nieuwe rol", () => {
-  it("asks a name and a period within the project; then saves with the requirements and opens the role", async () => {
+describe("E11 Een nieuwe rol (O.48)", () => {
+  it("starts with question 1 open; a name is enough to save, with the answers and the certificates, then back to Opzet", async () => {
     const page = open("/projecten/p1/rollen/nieuw");
-    await page.user.click(
-      await screen.findByRole("button", { name: "Rol toevoegen" }),
-    );
-    expect(screen.getByText("Vul dit in.")).toBeTruthy();
+    expect(await screen.findByText("Een rol voor Festival Noord, en daarna in Onze rollen")).toBeTruthy();
+    expect(document.querySelector('[data-question="1"]')?.hasAttribute("data-open")).toBe(true);
+    const save = screen.getByRole("button", { name: "Rol opslaan" }) as HTMLButtonElement;
+    expect(save.disabled).toBe(true);
+    expect(screen.getByText("Geef de rol een naam")).toBeTruthy();
     await page.user.type(screen.getByLabelText("Naam"), "Ploegleider");
-    const to = screen.getByLabelText("Laatste dag");
-    // The fields stand on two equal columns, so their right edges line up (rule 12): the number and the
-    // country as wide as the first day, never over the whole card.
-    const days = screen.getByLabelText("Eerste dag").closest(".grid")!;
-    expect(days.className).toContain("sm:grid-cols-2");
-    expect(days.contains(to)).toBe(true);
-    expect(
-      screen.getByLabelText("Werkland").closest(".grid")?.className,
-    ).toContain("sm:grid-cols-2");
-    expect(
-      screen
-        .getByLabelText("Aantal mensen")
-        .closest('[class~="sm:w-[calc(50%-0.5rem)]"]'),
-    ).toBeTruthy();
-    await page.user.clear(to);
-    await page.user.type(to, "2099-06-20");
-    await page.user.click(
-      screen.getByRole("button", { name: "Rol toevoegen" }),
-    );
-    expect(
-      screen.getByText(
-        "De periode van de rol valt buiten die van het project.",
-      ),
-    ).toBeTruthy();
-    await page.user.clear(to);
-    await page.user.type(to, "2099-06-12");
-    await page.user.click(screen.getByRole("checkbox", { name: "VCA Basis" }));
-    await page.user.type(
-      screen.getByLabelText("Naam van het certificaat"),
-      "Eigen pas",
-    );
+    expect(save.disabled).toBe(false);
+    expect(screen.getByText("0 van 11")).toBeTruthy();
+    // A choice closes the question and opens the next one without an answer.
+    await page.user.click(screen.getByRole("radio", { name: "Situatie B1" }));
+    expect(document.querySelector('[data-question="2"]')?.hasAttribute("data-open")).toBe(true);
+    expect(document.querySelector('[data-question="1"]')?.textContent).toContain("Situatie B1");
+    // The terms questions say they are looked at again per person.
+    expect(screen.getByText(/Deze vraag gaat over de afspraak/)).toBeTruthy();
+    expect(screen.getByText("1 van 11")).toBeTruthy();
+    await page.user.click(screen.getByRole("button", { name: "VCA Basis" }));
     await page.user.click(screen.getByRole("button", { name: "Anders" }));
-    expect(screen.getByRole("checkbox", { name: "Eigen pas" })).toBeTruthy();
-    expect(
-      screen.getByText(/Wat de wet hierover zegt: Een werkgever moet zorgen/),
-    ).toBeTruthy();
-    await page.user.click(
-      screen.getByRole("button", { name: "Rol toevoegen" }),
-    );
-    await waitFor(() =>
-      expect(page.router.state.location.pathname).toBe(
-        "/projecten/p1/rollen/r9",
-      ),
-    );
-    expect(
-      page.calls.find((c) => c.name === "create_project_role")?.args,
-    ).toMatchObject({
+    await page.user.type(screen.getByLabelText("Naam van het certificaat"), "Eigen pas");
+    await page.user.click(screen.getByRole("button", { name: "Toevoegen" }));
+    expect(within(document.querySelector("[data-certificates]") as HTMLElement).getByText("Eigen pas")).toBeTruthy();
+    await page.user.click(save);
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/rollen"));
+    expect(page.calls.find((c) => c.name === "create_project_role")?.args).toMatchObject({
       p_source: "new",
       p_name: "Ploegleider",
       p_headcount: 1,
-      p_starts: "2099-06-10",
-      p_ends: "2099-06-12",
-      p_country: "NL",
+      p_listed: true,
       p_certificates: [
         { type_key: "vca_basic", custom_name: null },
         { type_key: "other", custom_name: "Eigen pas" },
       ],
+      p_answers: [{ question_id: "q1", value: "b", note: null }],
     });
+    expect(await screen.findByText("Ploegleider staat bij Rollen van Festival Noord, en bij je rollen.")).toBeTruthy();
+  });
+
+  it("a name that stands in Onze rollen already is said under the name, and nothing goes", async () => {
+    const taken = Object.assign(new Error("name_taken"), { code: "23505" });
+    const page = open("/projecten/p1/rollen/nieuw", { rpc: { create_project_role: taken } });
+    await page.user.type(await screen.findByLabelText("Naam"), "Rigger");
+    await page.user.click(screen.getByRole("button", { name: "Rol opslaan" }));
+    expect(await screen.findByText(/Bij Onze rollen staat al een rol met deze naam/)).toBeTruthy();
+    expect(page.router.state.location.pathname).toBe("/projecten/p1/rollen/nieuw");
+  });
+
+  it("a project lead makes a role for this project only", async () => {
+    const page = open("/projecten/p1/rollen/nieuw", { role: "project_lead" });
+    expect(await screen.findByText("Een rol voor Festival Noord")).toBeTruthy();
+    await page.user.type(screen.getByLabelText("Naam"), "Runner");
+    await page.user.click(screen.getByRole("button", { name: "Rol opslaan" }));
+    await waitFor(() => expect(page.calls.find((c) => c.name === "create_project_role")?.args).toMatchObject({ p_listed: false }));
   });
 });
 
-describe("E11 De rol", () => {
-  it("Klaar wanneer (BOUWPLAN 2.3): after inviting, name, period, country and requirements are fixed; adding a requirement can", async () => {
+describe("E11 De rol (O.48)", () => {
+  it("is one page: De rol, the certificates, the questions and Komende projecten; nothing changed, nothing to save", async () => {
+    open("/projecten/p1/rollen/r1");
+    expect(await screen.findByRole("heading", { level: 1, name: "Rigger" })).toBeTruthy();
+    expect(screen.getByText("Rol van Podiumbouw Noord · op 3 projecten")).toBeTruthy();
+    expect((screen.getByLabelText("Naam") as HTMLInputElement).value).toBe("Rigger");
+    expect(screen.getByText("Nog niets veranderd")).toBeTruthy();
+    expect((screen.getByRole("button", { name: "Opslaan" }) as HTMLButtonElement).disabled).toBe(true);
+    const projects = document.querySelector("[data-role-projects]") as HTMLElement;
+    expect(within(projects).getByText("8 plekken in 2 shifts")).toBeTruthy();
+    expect(within(projects).getByRole("link").getAttribute("href")).toBe("/projecten/p1");
+    // No period, no country, no way to hire here: that is Opzet and Uitvragen.
+    expect(screen.queryByLabelText("Eerste dag")).toBeNull();
+    expect(screen.queryByText("Persoon inhuren voor deze rol")).toBeNull();
+  });
+
+  it("a proposal from an earlier project counts once it is chosen, also with the same answer; Opslaan sends everything at once", async () => {
+    const page = open("/projecten/p1/rollen/r1");
+    await screen.findByText("Vraag over het werk 2");
+    const second = document.querySelector('[data-question="2"]') as HTMLElement;
+    expect(within(second).getByText("Na te lopen")).toBeTruthy();
+    expect(screen.getByText("1 na te lopen")).toBeTruthy();
+    await page.user.click(within(second).getByRole("button", { name: "Wijzigen" }));
+    await page.user.click(screen.getByRole("radio", { name: "Situatie B2" }));
+    expect(within(second).queryByText("Na te lopen")).toBeNull();
+    const perShift = screen.getByLabelText("Per shift");
+    // The field keeps at least 1, so the number is chosen and typed over.
+    await page.user.tripleClick(perShift);
+    await page.user.keyboard("6");
+    expect(screen.getByText("2 wijzigingen")).toBeTruthy();
+    await page.user.click(screen.getByRole("button", { name: "Opslaan (2)" }));
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p1/rollen"));
+    expect(page.calls.find((c) => c.name === "save_project_role")?.args).toMatchObject({
+      p_role: "r1",
+      p_name: "Rigger",
+      p_headcount: 6,
+      p_certificates: [{ type_key: "vca_basic", custom_name: null }],
+      p_answers: [{ question_id: "q2", value: "b", note: null }],
+    });
+    expect(page.calls.some((c) => c.name === "answer_role_question")).toBe(false);
+  });
+
+  it("once people are invited the name stays and a certificate that stood keeps no ×; adding one can", async () => {
     const page = open("/projecten/p1/rollen/r1", {
       rpc: { project_role_detail: [detail({ has_invites: true, invited: 2 })] },
     });
-    expect(await screen.findByText("Er zijn mensen uitgenodigd")).toBeTruthy();
-    // Wijzigen asks only the number now.
-    await page.user.click(
-      within(
-        document.querySelector("[data-role-summary]") as HTMLElement,
-      ).getByRole("button", { name: "Wijzigen" }),
-    );
-    const edit = screen.getByRole("dialog");
-    expect(within(edit).getByLabelText("Aantal mensen")).toBeTruthy();
-    expect(within(edit).queryByLabelText("Naam")).toBeNull();
-    expect(within(edit).queryByLabelText("Laatste dag")).toBeNull();
-    expect(edit.querySelector("[data-certificate-picker]")).toBeNull();
-    await page.user.click(
-      within(edit).getByRole("button", { name: "Annuleren" }),
-    );
-    await page.user.click(
-      screen.getByRole("button", { name: "Eis toevoegen" }),
-    );
-    const dialog = screen.getByRole("dialog");
-    await pickOption(page.user, 
-      within(dialog).getByLabelText("Vereiste certificaten"),
-      "Heftruck",
-    );
-    await page.user.click(
-      within(dialog).getByRole("button", { name: "Eis toevoegen" }),
-    );
-    expect(
-      await screen.findByText(
-        "De eis is toegevoegd. 2 mensen hebben een bericht gekregen.",
-      ),
-    ).toBeTruthy();
-    expect(
-      page.calls.find((c) => c.name === "add_role_requirement")?.args,
-    ).toMatchObject({ p_role: "r1", p_type: "forklift" });
-  });
-
-  it("after inviting the number can change; saving leaves the requirements as they are", async () => {
-    const page = open("/projecten/p1/rollen/r1", {
-      rpc: { project_role_detail: [detail({ has_invites: true })] },
-    });
-    await screen.findByText("Er zijn mensen uitgenodigd");
-    await page.user.click(
-      within(
-        document.querySelector("[data-role-summary]") as HTMLElement,
-      ).getByRole("button", { name: "Wijzigen" }),
-    );
-    const number = within(screen.getByRole("dialog")).getByLabelText(
-      "Aantal mensen",
-    );
-    await page.user.clear(number);
-    await page.user.type(number, "6");
-    await page.user.click(screen.getByRole("button", { name: "Rol opslaan" }));
+    expect(await screen.findByText(/De naam staat in hun uitnodiging/)).toBeTruthy();
+    expect((screen.getByLabelText("Naam") as HTMLInputElement).readOnly).toBe(true);
+    expect(screen.queryByRole("button", { name: "VCA Basis weghalen" })).toBeNull();
+    await page.user.click(screen.getByRole("button", { name: "Heftruck" }));
+    expect(screen.getByRole("button", { name: "Heftruck weghalen" })).toBeTruthy();
+    expect(screen.getByText(/Een werkgever moet zorgen/)).toBeTruthy();
+    await page.user.click(screen.getByRole("button", { name: "Opslaan (1)" }));
     await waitFor(() =>
-      expect(
-        page.calls.find((c) => c.name === "save_project_role")?.args,
-      ).toMatchObject({ p_headcount: 6, p_certificates: null }),
-    );
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-  });
-
-  it("the role is an overview: the card with Wijzigen, and the way on to hiring for this role", async () => {
-    open("/projecten/p1/rollen/r1");
-    expect(await screen.findByRole("heading", { name: "Rigger" })).toBeTruthy();
-    expect(screen.queryByLabelText("Naam")).toBeNull();
-    expect(screen.getByText("4 mensen")).toBeTruthy();
-    expect(
-      screen.getByText("11-06-2099 tot en met 13-06-2099 · Nederland"),
-    ).toBeTruthy();
-    expect(
-      screen
-        .getByRole("link", { name: "Persoon inhuren voor deze rol" })
-        .getAttribute("href"),
-    ).toBe("/projecten/p1/inhuren?rol=r1");
-  });
-
-  it("answers from an earlier role: an overview, Alles klopt confirms them all, Wijzigen opens one question", async () => {
-    const page = open("/projecten/p1/rollen/r1");
-    const overview = await waitFor(() => {
-      const found = document.querySelector("[data-questions-overview]");
-      if (!found) throw new Error("no overview yet");
-      return found as HTMLElement;
-    });
-    expect(within(overview).getAllByRole("listitem")).toHaveLength(2);
-    expect(within(overview).getByText("Nog niet beantwoord")).toBeTruthy();
-    expect(within(overview).getByText("Voorstel")).toBeTruthy();
-    expect(document.body.textContent).not.toMatch(
-      /direction|zelfstandig|loondienst/i,
-    );
-    await page.user.click(
-      screen.getByRole("button", { name: "Alles klopt voor dit project" }),
-    );
-    await waitFor(() =>
-      expect(
-        page.calls.filter((c) => c.name === "answer_role_question").at(-1)
-          ?.args,
-      ).toMatchObject({ p_question: "q2", p_value: "b" }),
-    );
-    expect(
-      page.calls.filter((c) => c.name === "answer_role_question"),
-    ).toHaveLength(1);
-    expect(within(overview).queryByText("Voorstel")).toBeNull();
-    // Question 1 is still open: Wijzigen shows it on its own screen.
-    await page.user.click(
-      within(overview).getAllByRole("button", { name: "Wijzigen" })[0]!,
-    );
-    expect(screen.getByText("Vraag 1 van 2")).toBeTruthy();
-    await page.user.click(screen.getByLabelText("Situatie C1"));
-    await waitFor(() =>
-      expect(
-        page.calls.filter((c) => c.name === "answer_role_question").at(-1)
-          ?.args,
-      ).toMatchObject({ p_question: "q1", p_value: "c" }),
-    );
-    // The last answer folds the questions away; the button opens the overview again.
-    expect(
-      await screen.findByText("De elf vragen zijn beantwoord."),
-    ).toBeTruthy();
-    expect(screen.queryByText("Vraag 1 van 2")).toBeNull();
-    await page.user.click(
-      screen.getByRole("button", { name: "Antwoorden bekijken" }),
-    );
-    expect(document.querySelector("[data-questions-overview]")).toBeTruthy();
-    await page.user.click(
-      screen.getByRole("button", { name: "Antwoorden sluiten" }),
-    );
-    expect(document.querySelector("[data-questions-overview]")).toBeNull();
-  });
-
-  it("a new role without proposals: one question per screen, with the way back to the overview", async () => {
-    const page = open("/projecten/p1/rollen/r1", {
-      rpc: { project_role_detail: [detail({ answers: [] })] },
-    });
-    expect(await screen.findByText("Vraag 1 van 2")).toBeTruthy();
-    await page.user.click(
-      screen.getByRole("button", { name: "Volgende vraag" }),
-    );
-    expect(screen.getByText("Vraag 2 van 2")).toBeTruthy();
-    expect(screen.getByText(/Deze vraag gaat over de afspraak/)).toBeTruthy();
-    await page.user.click(
-      screen.getByRole("button", { name: "Naar het overzicht" }),
-    );
-    expect(document.querySelector("[data-questions-overview]")).toBeTruthy();
-  });
-
-  it("a role with all questions answered opens with the questions folded away", async () => {
-    const answers = ["q1", "q2"].map((id) => ({
-      question_id: id,
-      value: "a",
-      note: null,
-      is_proposal: false,
-    }));
-    const page = open("/projecten/p1/rollen/r1", {
-      rpc: { project_role_detail: [detail({ answers })] },
-    });
-    expect(
-      await screen.findByText("De elf vragen zijn beantwoord."),
-    ).toBeTruthy();
-    expect(screen.queryByText(/Vraag \d van 2/)).toBeNull();
-    await page.user.click(
-      screen.getByRole("button", { name: "Antwoorden bekijken" }),
-    );
-    expect(screen.getByText("Vraag 1 van 2")).toBeTruthy();
-  });
-
-  it("a planner keeps the role for the company; a name that is there already is said", async () => {
-    const page = open("/projecten/p1/rollen/r1", {
-      rpc: { keep_work_role: "name_taken" },
-    });
-    await page.user.click(
-      await screen.findByRole("button", {
-        name: "Bewaren als rol van ons bedrijf",
+      expect(page.calls.find((c) => c.name === "save_project_role")?.args).toMatchObject({
+        p_certificates: [
+          { type_key: "vca_basic", custom_name: null },
+          { type_key: "forklift", custom_name: null },
+        ],
       }),
     );
-    expect(
-      await screen.findByText(/Bij Onze rollen staat al een rol met deze naam/),
-    ).toBeTruthy();
   });
 
-  it("a project lead does not keep roles for the company", async () => {
-    open("/projecten/p1/rollen/r1", { role: "project_lead" });
-    await screen.findByText("Vraag 1 van 2");
-    expect(
-      screen.queryByRole("button", { name: "Bewaren als rol van ons bedrijf" }),
-    ).toBeNull();
+  it("when people were invited meanwhile, the page says so and stays", async () => {
+    const page = open("/projecten/p1/rollen/r1", { rpc: { save_project_role: "locked" } });
+    const name = await screen.findByLabelText("Naam");
+    await page.user.clear(name);
+    await page.user.type(name, "Rigger hoog");
+    await page.user.click(screen.getByRole("button", { name: "Opslaan (1)" }));
+    expect(await screen.findByText(/Er zijn intussen mensen uitgenodigd/)).toBeTruthy();
+    expect(page.router.state.location.pathname).toBe("/projecten/p1/rollen/r1");
   });
 });

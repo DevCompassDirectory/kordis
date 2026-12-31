@@ -461,18 +461,13 @@ export function HireForms({
 
   async function newRole(roleName: string): Promise<string | null> {
     try {
-      const id = await createRole(project.id, orgId, "new", null, {
-        name: roleName,
-        headcount: 1,
-        startsOn: project.startsOn,
-        endsOn: project.endsOn,
-        countryCode: project.countryCode,
-        certificates: [],
-      });
+      // A role named here stands on this project only; Onze rollen gets it through the role page (O.48).
+      const created = await createRole(project.id, orgId, { name: roleName, headcount: 1, certificates: [] });
+      if (created === "name_taken") throw new Error(created);
       await queryClient.invalidateQueries({
         queryKey: ["projectRoles", project.id],
       });
-      return id;
+      return created.id;
     } catch {
       toast.problem(text("common.error.generic"));
       return null;

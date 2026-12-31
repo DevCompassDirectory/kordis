@@ -22,8 +22,6 @@ const tabPath = (
     | "projectDays"
     | "projectAsk"
     | "projectTeam"
-    | "projectRoleNew"
-    | "projectRole"
     | "projectHire"
     | "projectChat",
 ) => routePath(key).slice(routePath("project").length + 1);
@@ -86,6 +84,9 @@ export default [
     route(routePath("projects"), "modules/projects/pages/ProjectsPage.tsx"),
     route(routePath("projectNew"), "modules/projects/pages/ProjectNewPage.tsx"),
     route(routePath("projectEdit"), "modules/projects/pages/ProjectEditPage.tsx"),
+    // Een rol (O.48): a page of its own with its crumb, as Project bewerken; nieuw stands before :roleId.
+    route(routePath("projectRoleNew"), "modules/projects/pages/ProjectRoleNewPage.tsx"),
+    route(routePath("projectRole"), "modules/projects/pages/ProjectRolePage.tsx"),
     route(routePath("project"), "modules/projects/pages/ProjectPage.tsx", [
       index("modules/projects/pages/ProjectIndex.tsx"),
       route(tabPath("projectRoles"), "modules/projects/pages/ProjectPlanTab.tsx"),
@@ -98,8 +99,6 @@ export default [
       ),
       route(tabPath("projectHistory"), "modules/projects/pages/ProjectHistoryTab.tsx"),
       route(tabPath("projectChat"), "modules/projects/pages/ProjectChatTab.tsx"),
-      route(tabPath("projectRoleNew"), "modules/projects/pages/ProjectRoleNewPage.tsx"),
-      route(tabPath("projectRole"), "modules/projects/pages/ProjectRolePage.tsx"),
       route(tabPath("projectHire"), "modules/projects/pages/HirePage.tsx"),
     ]),
     // Het Planbord (J5, P.15): only owner and planner; a project lead or an employee gets I2.
@@ -134,6 +133,8 @@ export default [
     route(routePath("client"), "modules/network/pages/ClientPage.tsx"),
     route(routePath("settings"), "modules/settings/pages/AccountPage.tsx"),
     route(routePath("settingsRoles"), "modules/settings/pages/RolesPage.tsx"),
+    route(routePath("settingsRoleNew"), "modules/projects/pages/WorkRolePage.tsx", { id: "work-role-new" }),
+    route(routePath("settingsRole"), "modules/projects/pages/WorkRolePage.tsx"),
     route(routePath("settingsPrivacy"), "modules/settings/pages/PrivacyPage.tsx"),
     route(routePath("settingsNotifications"), "modules/settings/pages/NotificationSettingsPage.tsx"),
     route(routePath("settingsCalendar"), "modules/settings/pages/CalendarLinkPage.tsx"),

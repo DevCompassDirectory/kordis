@@ -21,11 +21,11 @@ Van de rollen in Opzet (E4.6), of vanuit het inhuren (E6) als hij daar een nieuw
 
 **Rol toevoegen** (`/projecten/:id/rollen/nieuw`)
 
-Het formulier van deel 1, voor een nieuwe rol. Een rol die het bedrijf eerder gebruikte of een voorbeeld komt uit het venster Rol toevoegen op Opzet (E4.6 4).
+Dezelfde pagina als een bestaande rol, met lege velden en vraag 1 open. Een naam is genoeg om op te slaan; de balk onderaan noemt hoeveel vragen nog open zijn. Bij Eigenaar en Planner komt de rol daarna ook in Onze rollen, bij een projectleider alleen op dit project. Een rol die het bedrijf eerder gebruikte of een voorbeeld komt uit het venster Rol toevoegen op Opzet (E4.6 4). (O.48)
 
 **De rol, als hij er is**
 
-Een overzicht, geen formulier. Bovenaan de kaart De rol met de onderdelen van deel 1 als tekst en de knop Wijzigen. Wijzigen opent het formulier in een venster. Daaronder deel 2, en onderaan Persoon inhuren voor deze rol en Bewaren als rol van het bedrijf.
+Een pagina zoals `proef/bedrijf/rol.html` (O.48). Links de kaarten De rol (Naam en Per shift), Certificaten die de rol vraagt en De elf vragen; rechts Komende projecten van deze rol en een grijze kaart met wat een wijziging doet. Onderaan een balk die meeloopt met Annuleren en Opslaan: hij noemt wat er veranderd is, en Opslaan bewaart alles in een keer en gaat terug naar Opzet. Geen venster meer.
 
 **Deel 1: de rol**
 
@@ -35,13 +35,13 @@ Een overzicht, geen formulier. Bovenaan de kaart De rol met de onderdelen van de
 | Aantal | hoeveel mensen hij in deze rol zoekt |
 | Periode | binnen de periode van het project |
 | Werkland | staat op dat van het project. Een ander land dan Nederland zet de regels voor het buitenland aan |
-| Vereiste certificaten | gekozen uit de lijst met soorten, per groep. Of Anders, met een eigen naam |
+| Vereiste certificaten | de gekozen certificaten als labels met een kruisje. Daaronder Toevoegen: de eerste acht soorten, Nog {n} certificaten voor de rest, en Anders met een eigen naam |
 
 Bij een soort waar de wet iets over zegt, staat een korte aantekening met de bron. Geen prijs: die hoort bij de afspraak met een persoon.
 
 **Deel 2: de elf vragen over het werk**
 
-De vragen 1 tot en met 11, een per scherm, met de naam van het gezichtspunt erboven en de bron eronder. Drie antwoorden die elk een situatie beschrijven. Een toelichting kan altijd. Voorbeelden uit de sector van het bedrijf.
+De vragen 1 tot en met 11 in een lijst. Per vraag het antwoord of Nog geen antwoord, en Beantwoorden of Wijzigen. Die opent de vraag op zijn plek: drie antwoorden die elk een situatie beschrijven, een toelichting, voorbeelden uit de sector en de bron. Na een keuze sluit hij en opent de volgende open vraag (O.48).
 
 Boven de vragen een regel: deze antwoorden gaan over hoe het werk in deze rol op dit project loopt. Je bevestigt ze later per persoon.
 
@@ -54,7 +54,7 @@ Zijn de elf beantwoord, dan klappen de vragen dicht. Er staat dan dat ze beantwo
 | Handeling | Wat er gebeurt |
 |---|---|
 | De rol opslaan | deel 1 is genoeg om mensen uit te nodigen |
-| De vragen beantwoorden | elk antwoord is meteen bewaard. Verder kan later |
+| De vragen beantwoorden | op deze pagina bewaard met Opslaan, samen met de rest. Op de rol van een klus in een keten (8a) is elk antwoord meteen bewaard |
 | Bewaren als rol van het bedrijf | de naam en de eisen komen in de lijst van het bedrijf, voor een volgend project. De antwoorden gaan mee als voorstel |
 | Persoon inhuren voor deze rol | naar E6 |
 
@@ -62,7 +62,7 @@ Zijn de elf beantwoord, dan klappen de vragen dicht. Er staat dan dat ze beantwo
 
 - **Nieuw, uit een voorbeeldrol of een eerdere rol.** Naam en eisen zijn ingevuld. Bij een eerdere rol staan de antwoorden er als voorstel: hij ziet ze in een overzicht en bevestigt ze in een keer voor dit project, of wijzigt er een.
 - **Vragen open.** Uitnodigen kan. Afronden per persoon niet.
-- **Er zijn al mensen uitgenodigd.** De naam, de periode en de bestaande eisen zijn niet meer te wijzigen: de uitnodiging noemde ze. In het venster van Wijzigen staat dan alleen het aantal; op de kaart staat Eis toevoegen. Een vereist certificaat toevoegen kan wel. Iedereen in de rol krijgt dan een melding, en het telt als ontbrekend tot ze het hebben. Verwijderen of wijzigen van een eis kan niet: dat is een nieuwe rol.
+- **Er zijn al mensen uitgenodigd.** De naam, de periode en de bestaande eisen zijn niet meer te wijzigen: de uitnodiging noemde ze. De naam staat vast en de bestaande certificaten hebben geen kruisje. Een vereist certificaat toevoegen kan wel. Iedereen in de rol krijgt dan een melding, en het telt als ontbrekend tot ze het hebben. Verwijderen of wijzigen van een eis kan niet: dat is een nieuwe rol.
 - **Er zijn al dossiers afgerond.** De antwoorden wijzigen kan. Het geldt alleen voor wie nog niet is afgerond. De pagina zegt hoeveel dossiers de oude antwoorden houden.
 - **Een vraag over de afspraak** (7, 8 en 9): hij beantwoordt ze zoals het bij deze rol meestal gaat. Erbij staat dat hij ze per persoon opnieuw bekijkt.
 - **Een rol van een hoofdopdrachtnemer.** Dezelfde pagina, met zijn onderneming als degene die inhuurt.

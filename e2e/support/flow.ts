@@ -69,7 +69,8 @@ export async function createProject(page: Page, name: string, startsOn: string, 
   await page.getByRole("link", { name: t("start:empty.new.1") }).click();
   await expect(page).toHaveURL(route("projectNew"));
   await expect(page.getByRole("heading", { name: t("project:new.title"), level: 1 })).toBeVisible();
-  await page.getByLabel(t("project:name"), { exact: true }).fill(name);
+  // The form has a second Naam, for the contact on site (O.45): the first one is the name of the project.
+  await page.getByLabel(t("project:name"), { exact: true }).first().fill(name);
   await page.getByLabel(t("project:period.from"), { exact: true }).fill(startsOn);
   await page.getByLabel(t("project:period.to"), { exact: true }).fill(endsOn);
   await page.getByRole("button", { name: t("project:new.submit"), exact: true }).click();
@@ -80,38 +81,34 @@ export async function createProject(page: Page, name: string, startsOn: string, 
   return id;
 }
 
-/** On Opzet: Rol toevoegen (E11), a new role without certificates, and its eleven questions by place. */
+/** On Opzet: Rol toevoegen (E11), a new role without certificates, with its eleven questions by place. */
 export async function addRole(page: Page): Promise<void> {
-  // Rol toevoegen opens the window; a new role has its own page (E4.6 4, ARCHITECTUUR 3.186).
+  // Rol toevoegen opens the window; a new role has its own page (E4.6 4, O.48).
   await page.getByRole("button", { name: t("roles:add"), exact: true }).click();
   await page.getByRole("link", { name: t("roles:pick.new"), exact: true }).click();
   await expect(page).toHaveURL(route("projectRoleNew"));
   await page.getByLabel(t("role:name"), { exact: true }).fill(roleName);
-  // No required certificates: the picker stays empty, the period and the country come from the project.
-  await page.locator("[data-page='role-new']").getByRole("button", { name: t("roles:add"), exact: true }).click();
-  // The new role opens on its own address; /rollen/nieuw has the same form.
-  await expect(page).not.toHaveURL(route("projectRoleNew"));
-  await expect(page).toHaveURL(route("projectRole"));
-  await expect(page.getByRole("heading", { name: t("role:part2") })).toBeVisible();
-
-  await answerRoleQuestions(page);
+  // No required certificates. The questions are answered on the same page, and saved at once with the role.
+  await answerRoleQuestions(page, false);
+  await page.getByRole("button", { name: t("role:save"), exact: true }).click();
+  await expect(page).toHaveURL(route("projectRoles"));
 }
 
-/** On E11 of a role: the eleven questions one after the other, with roleAnswers, until they fold away. */
-export async function answerRoleQuestions(page: Page): Promise<void> {
-  const total = roleAnswers.length;
+/**
+ * The eleven questions of a role (O.48), with roleAnswers: a choice closes the question and opens the next one
+ * without an answer. On the job of a zzp'er (saved) each choice is saved at once; on a new role the page saves later.
+ */
+export async function answerRoleQuestions(page: Page, saved = true): Promise<void> {
   for (const [index, choice] of roleAnswers.entries()) {
-    const number = index + 1;
-    await expect(page.getByText(t("question:progress", { number, total }), { exact: true })).toBeVisible();
-    const radio = page.getByRole("radiogroup").getByRole("radio").nth(choice);
-    // After the last answer the questions fold away at once (E11 3.2): then the radio is gone.
-    if (number === total) await radio.click();
-    else {
-      await chooseSaved(radio);
-      await page.getByRole("button", { name: t("question:next"), exact: true }).click();
-    }
+    const row = page.locator(`[data-question="${index + 1}"]`);
+    // A question without an answer on the job opens with a click on its button; the first may be open already.
+    if ((await row.getAttribute("data-open")) === null) await row.getByRole("button", { name: t("role:questions.answer"), exact: true }).click();
+    const radio = row.getByRole("radiogroup").getByRole("radio").nth(choice);
+    await radio.click();
+    await expect(row).not.toHaveAttribute("data-open");
+    if (saved) await page.waitForLoadState("networkidle");
   }
-  await expect(page.getByText(t("role:part2.done"), { exact: true })).toBeVisible();
+  await expect(page.getByText(t("role:questions.progress", { count: roleAnswers.length }), { exact: true })).toBeVisible();
 }
 
 /** A step of the project (E4): Opzet, Uitvragen, Inplannen or Dossiers, by the key of its text. */
