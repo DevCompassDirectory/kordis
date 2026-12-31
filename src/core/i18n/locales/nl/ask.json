@@ -244,6 +244,7 @@
   "can.asksTerms": "vraagt andere voorwaarden",
   "can.answer": "Antwoorden",
   "party.times": "{start} tot {end}",
+  "compose.back": "Terug naar wie je vroeg",
   "compose.title": "Mensen of plekken vragen",
   "compose.lead": "Kies wie je vraagt en wat. Bij iemand die alleen zelf werkt kies je de shifts. Bij iemand met mensen kies je hoeveel mensen per shift. Wie je al vroeg, krijgt alleen wat nieuw is.",
   "compose.focus": "Voor {shift} · {role}. Je ziet wie die rol doet.",

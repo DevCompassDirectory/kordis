@@ -899,6 +899,7 @@ De pagina staat er meteen zolang het project nog geen verstuurde uitvraag heeft,
 
 | Sleutel | Tekst |
 |---|---|
+| `ask.compose.back` | Terug naar wie je vroeg |
 | `ask.compose.title` | Mensen of plekken vragen |
 | `ask.compose.lead` | Kies wie je vraagt en wat. Bij iemand die alleen zelf werkt kies je de shifts. Bij iemand met mensen kies je hoeveel mensen per shift. Wie je al vroeg, krijgt alleen wat nieuw is. |
 | `ask.compose.focus` | Voor {shift} · {role}. Je ziet wie die rol doet. |

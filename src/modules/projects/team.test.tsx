@@ -1016,6 +1016,31 @@ describe("J16 Uitvragen in the project (U.4)", () => {
     expect(await screen.findByRole("heading", { name: "Mensen of plekken vragen" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "Annuleren" }));
     expect(screen.queryByRole("heading", { name: "Mensen of plekken vragen" })).toBeNull();
+    // Back to who you asked, from the top of the asking.
+    await user.click(screen.getByRole("button", { name: /Mensen of plekken vragen/ }));
+    await user.click(await screen.findByRole("button", { name: "Terug naar wie je vroeg" }));
+    expect(screen.queryByRole("heading", { name: "Mensen of plekken vragen" })).toBeNull();
+    expect(screen.getByRole("region", { name: "Wie je vroeg" })).toBeTruthy();
+  });
+
+  it("a party whose request was withdrawn is no longer in Wie je vroeg", async () => {
+    const party = (name: string, requestId: string, state: string) => ({
+      supplierConnectionId: `sc-${requestId}`, name, requestId, state, filled: 0, total: state === "closed" ? 0 : 1,
+      unavailable: 0, remindable: false, counts: [], names: [], preferred: [],
+    });
+    open(
+      plan([shift("s1", "2099-06-10", "Opbouw")]),
+      undefined,
+      undefined,
+      {
+        project_asks: { inquiries: [askRow({ suppliers: [party("Dijkman Crew", "cr1", "new"), party("Crew Oost", "cr2", "closed")] })] },
+        ask_network: { workers: [], suppliers: [] },
+      },
+      "/projecten/p1/uitvragen",
+    );
+    const list = await screen.findByRole("region", { name: "Wie je vroeg" });
+    expect(within(list).getByText("Dijkman Crew")).toBeTruthy();
+    expect(within(list).queryByText("Crew Oost")).toBeNull();
   });
 
   it("Uitvragen without an inquiry starts in the asking, with what is open per role and the bar (O.49b)", async () => {
@@ -1024,6 +1049,7 @@ describe("J16 Uitvragen in the project (U.4)", () => {
     expect(within(screen.getByRole("region", { name: "Nog open" })).getByText(/2 plekken zonder vraag/)).toBeTruthy();
     expect(screen.getByRole("button", { name: "Versturen" })).toBeDisabled();
     expect(screen.queryByRole("button", { name: "Annuleren" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Terug naar wie je vroeg" })).toBeNull();
   });
 
   it("?uitvraag=nieuw, also on the old address /team, opens the asking in Uitvragen", async () => {

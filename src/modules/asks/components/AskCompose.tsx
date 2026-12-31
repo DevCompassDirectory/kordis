@@ -4,6 +4,7 @@
 // (focus) you see who does that role. Kordis fills nothing in by itself and ranks nobody: the list is by name.
 import "~/core/i18n/ask";
 import { useQuery } from "@tanstack/react-query";
+import { ArrowLeft } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { HelpTip } from "~/core/content/HelpTip";
 import { errorText } from "~/core/data/functionError";
@@ -12,7 +13,7 @@ import { useText } from "~/core/i18n/useText";
 import type { PageBar } from "~/core/layout";
 import { FilteredEmpty } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import { Accordion, Button, Card, cx, DateInput, ErrorState, Field, Select, Skeleton, Textarea, useToast } from "~/core/ui";
+import { Accordion, Button, Card, cx, DateInput, ErrorState, Field, focusRing, Select, Skeleton, Textarea, useToast } from "~/core/ui";
 import { inputClass } from "~/core/ui/inputStyle";
 import { defaultFeedbackBy, fetchNetwork, networkKey, parties, type Party, type Place, type ProjectAsk, sendAsk, updateAskMessage } from "~/modules/asks/asks";
 import { ComposeParty } from "~/modules/asks/components/ComposeParty";
@@ -188,6 +189,20 @@ export function AskCompose({ projectId, places: all, roles, running, draft, focu
   const [near] = focusPlaces;
   return (
     <div data-ask-compose="">
+      {onCancel && (
+        // Back to Lopend, the people you asked, without scrolling down to the bar.
+        <button
+          type="button"
+          onClick={onCancel}
+          className={cx(
+            "mb-3 inline-flex items-center gap-1.5 self-start border-0 bg-transparent p-0 text-[13px] leading-5 font-medium text-interactive hover:text-interactive-hover",
+            focusRing,
+          )}
+        >
+          <ArrowLeft aria-hidden="true" className="size-4" />
+          {text("ask.compose.back")}
+        </button>
+      )}
       <h2 className="m-0 mb-3.5 text-[18px] leading-6 font-semibold">{text("ask.compose.title")}</h2>
       <p className="m-0 mb-3.5 max-w-[760px] text-[14px] leading-[22px] text-text-secondary">{text("ask.compose.lead")}</p>
       {focus && near && (

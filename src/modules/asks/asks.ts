@@ -233,6 +233,9 @@ export async function fetchProjectAsks(projectId: string): Promise<ProjectAsk[] 
   if (!data) return null;
   return data.inquiries.map((ask) => ({
     ...ask,
+    // A party taken out of the inquiry (Uit de uitvraag halen, or every shift of his request gone) is not asked any
+    // more: like a zzp'er taken out, he leaves the list, the figures and Al gevraagd. Asking him again makes a new request.
+    suppliers: ask.suppliers.filter((s) => s.state !== "closed"),
     recipients: ask.recipients.map((r) => ({
       ...r,
       answers: (r.answers ?? []).map((a) => ({
