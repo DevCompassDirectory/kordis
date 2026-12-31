@@ -1,4 +1,4 @@
-// E4.2 Documenten (step 2.13, ARCHITECTUUR 3.74), added in Opzet and followed in Rond maken since 27-12 (3.134): documents for everyone on the project, such as a
+// E4.2 Documenten (step 2.13, ARCHITECTUUR 3.74), added in Opzet and followed in Dossiers since 27-12 (3.134): documents for everyone on the project, such as a
 // werkinstructie or a huisreglement. Ter informatie, or everyone signs: then a request per person who
 // accepted, and whoever comes later gets one by himself. Herinner, Herinner iedereen and Intrekken.
 import { useQuery } from "@tanstack/react-query";
@@ -30,7 +30,7 @@ import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 export default function ProjectDocumentsTab({
   add = true,
 }: {
-  /** Document toevoegen: in Opzet; Rond maken shows who signed (P.24). */
+  /** Document toevoegen: in Opzet; Dossiers shows who signed (P.24). */
   add?: boolean;
 } = {}) {
   const text = useText();
@@ -124,7 +124,7 @@ export default function ProjectDocumentsTab({
     );
   }
 
-  // In Rond maken only who signed: without documents there is nothing to follow, so the part stays away (P.24).
+  // In Dossiers only who signed: without documents there is nothing to follow, so the part stays away (P.24).
   if (!add && docs.data && docs.data.length === 0) return null;
 
   return (

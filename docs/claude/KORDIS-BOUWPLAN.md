@@ -456,16 +456,16 @@ Klaar wanneer: Pascal plant Festival Zuid in de nieuwe vorm. Hij maakt het proje
 | O.39 | De bovenbalk, het accountmenu en de balk zonder verbinding |
 | O.40 | De kop van een pagina |
 | O.41 | De bouwstenen van een overzicht |
-| O.41a | Popover, Table, MultiPicker en SectionNav |
+| O.41a | Vervallen: elke bouwsteen komt in de stap die hem als eerste gebruikt |
 | O.42 | De stand van een project |
+| O.46 | De projectkop en de tabs |
+| O.49a | Uitvragen, de weergave Lopend |
+| O.49b | Uitvragen, de weergave Vragen |
 | O.43 | Het Startpunt van het bedrijf |
 | O.44 | Projecten |
 | O.45 | Project aanmaken en bewerken |
-| O.46 | De projectkop en de tabs |
 | O.47 | Opzet |
 | O.48 | Een rol |
-| O.49a | Uitvragen, de weergave Lopend |
-| O.49b | Uitvragen, de weergave Vragen |
 | O.50 | Inplannen |
 | O.51 | Bevestigen los van het dossier (besluit 9) |
 | O.52 | Afmelden en vervanger, de kant van het bedrijf |

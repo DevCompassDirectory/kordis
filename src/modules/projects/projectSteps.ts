@@ -1,4 +1,4 @@
-// The four steps of a project (E4, ARCHITECTUUR 3.101, 3.134): Opzet, Uitvragen, Inplannen and Rond maken; what each
+// The four steps of a project (E4, ARCHITECTUUR 3.101, 3.134): Opzet, Uitvragen, Inplannen and Dossiers; what each
 // tile counts, what waits on you there, and where /projecten/:id opens. One place, so the head of the project, its opening and the row on Projecten (E2)
 // count the same. Waiting is only what is the reader's own: a reminder waits on someone else and does not count.
 import type { PersonStep } from "~/core/status/enums";
@@ -47,7 +47,7 @@ export const filledPlaces = (count: SlotCount) => count.filled - count.over;
 
 /**
  * Where the project opens (E4 5): Opzet while there is nothing to hire for; Uitvragen while nobody stands on a
- * place yet; then the step where something waits on you, Inplannen before Rond maken, and otherwise Inplannen.
+ * place yet; then the step where something waits on you, Inplannen before Dossiers, and otherwise Inplannen.
  */
 export function openingStep(input: {
   roles: number;

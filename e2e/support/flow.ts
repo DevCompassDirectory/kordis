@@ -114,7 +114,7 @@ export async function answerRoleQuestions(page: Page): Promise<void> {
   await expect(page.getByText(t("role:part2.done"), { exact: true })).toBeVisible();
 }
 
-/** A step of the project (E4): Opzet, Uitvragen, Inplannen or Rond maken, by the key of its text. */
+/** A step of the project (E4): Opzet, Uitvragen, Inplannen or Dossiers, by the key of its text. */
 export async function openStep(page: Page, step: "setup" | "ask" | "team" | "dossiers", key: RouteKey): Promise<void> {
   await page
     .getByRole("navigation", { name: t("project:steps.label") })
@@ -164,7 +164,7 @@ export async function fillIntake(page: Page): Promise<void> {
 }
 
 /**
- * The row of a person in Inplannen (J2) or in Rond maken (E4.1): in the list of people, not in Wat op je wacht.
+ * The row of a person in Inplannen (J2) or in Dossiers (E4.1): in the list of people, not in Wat op je wacht.
  * The list of a group holds his row, so the item without a list inside.
  */
 export function personRow(page: Page, person: Account): Locator {
@@ -173,8 +173,8 @@ export function personRow(page: Page, person: Account): Locator {
 }
 
 /**
- * Afronden (E7) of the dossier with a person, from Rond maken (P.24): the answers of the role read with one button,
- * question 12 and 13 as his intake says, then the outcome. Lands back in Rond maken: the dossier is afgerond, so he
+ * Afronden (E7) of the dossier with a person, from Dossiers (P.24): the answers of the role read with one button,
+ * question 12 and 13 as his intake says, then the outcome. Lands back in Dossiers: the dossier is afgerond, so he
  * can be confirmed. His intake must be in.
  */
 export async function completeDossier(page: Page, projectId: string, person: Account, answers: readonly number[] = [0, 0]): Promise<void> {
@@ -199,7 +199,7 @@ export async function completeDossier(page: Page, projectId: string, person: Acc
 }
 
 /**
- * From Rond maken: the planner locks the dossier of `person` (with a reason at Twijfel) and signs while locking; then
+ * From Dossiers: the planner locks the dossier of `person` (with a reason at Twijfel) and signs while locking; then
  * the zzp'er signs through the link in his mail, in a browser without a session (D3). Since 3.139 that last
  * signature confirms his places on its own. Ends on the dossier of the planner.
  */
@@ -222,7 +222,7 @@ export async function lockAndSign(page: Page, browser: Browser, projectId: strin
   await expect(dialog).toBeHidden();
   await expect(page.getByText(tPattern("dossier:locked.waiting"))).toBeVisible();
 
-  // Rond maken says what he still waits on, until he signs (3.139).
+  // Dossiers says what he still waits on, until he signs (3.139).
   await page.goto(href("projectDossiers", { id: projectId }));
   await expect(page.getByText(t("people:waiting.signature", { name: fullName(person) }), { exact: true })).toBeVisible();
 

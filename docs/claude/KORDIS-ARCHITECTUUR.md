@@ -3068,3 +3068,15 @@ Besloten door Pascal op 30-12, na een vergelijking met de concurrentie en vijf m
 - **Vast per plek** (`firm`) telt een bevestigde plek die ook bezet is, nooit meer dan nodig. `project_places` en `start_figures` geven hem; de grafiek en de komende projecten tonen Vast, Voorlopig en Nodig.
 - **De ? staat bij de projectkop en in Opzet**, niet in een rij die zelf een link of knop is. Er staat nog geen Meer in Help bij: het artikel over de stand bestaat nog niet.
 - **De grafiek op het Startpunt toont de cijfers van een week** als je erover gaat, erop tikt of er met Tab komt: de dagen, Vast, Voorlopig, Nodig, Open en Shifts (wens van Pascal). `detail` op `PairedBarChart`.
+
+### 3.180 De projectkop en de tabs in E (31-12, O.46)
+
+- **De proef is de maat** (Pascal, 31-12): elke pagina ziet eruit en werkt zoals in `docs/ontwerp/proef`. Wijkt een document af, dan geldt de proef en wordt het document aangepast.
+- **De volgorde.** Uitvragen (O.49a en O.49b) komt direct na O.46. O.41a vervalt als losse stap: elke bouwsteen komt in de stap die hem als eerste gebruikt.
+- **De gekozen tab** is een wit vlak met een rand en een paarse streep. Dat geldt voor alle `PageTabs`, dus ook voor Netwerk, Crew en Instellingen.
+- **Er staat weer een getal bij Inplannen, Dossiers en Chat**, zoals in de proef. Dit vervangt 3.138 op dat punt. Inplannen telt `open` uit `planningTotals`, hetzelfde als Open in het overzicht; Dossiers telt `dossiersWaiting`. De gegevens waren er al, dus er is geen functie `project_tab_counts`.
+- **De vierde tab heet Dossiers**, niet meer Rond maken.
+- **De periode in de kop is kort**: vr 15 tot zo 17 jan 2027. Elders blijft dd-mm-jjjj tot de stap van die pagina.
+- **Op een telefoon staat het tegeltje boven de naam**, ook bij een persoon in Netwerk, zoals in de proef.
+- **Meer** houdt Exporteer alle dossiers, Agenda koppelen en Archiveren, die de proef niet toont, want ze zijn nergens anders te vinden.
+- **`aria-current` op een diepere pagina.** `NavLink` gaf het alleen bij het exacte adres; op een rol hoorde een schermlezer niet in welke tab je was. `PageTabs` bepaalt het nu zelf.

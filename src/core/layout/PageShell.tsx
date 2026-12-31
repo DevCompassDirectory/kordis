@@ -150,7 +150,7 @@ export function PageShell({
   const actions = <ActionPair primary={primaryAction} secondary={secondaryAction} />;
   usePageTitle(pageName ?? title);
   const heading = (
-    <div className="min-w-0 flex-[1_1_16rem]">
+    <div className={cx("min-w-0", mark ? "sm:flex-[1_1_16rem]" : "flex-[1_1_16rem]")}>
       {eyebrow && <p className="m-0 mb-0.5 text-[13.5px] leading-5 text-text-muted first-letter:uppercase">{eyebrow}</p>}
       {title ? (
         <h1 className="m-0 text-[27px] leading-[1.1] font-[620] tracking-[-0.025em] [overflow-wrap:anywhere] sm:text-[34px]">{title}</h1>
@@ -185,10 +185,11 @@ export function PageShell({
                 <BackLink back={back} />
               </div>
             )}
-            <header className={cx("flex flex-wrap items-end gap-x-4 gap-y-3", tabs || notice ? "mb-4" : "mb-7")}>
+            <header className={cx("flex flex-wrap gap-x-4 gap-y-3", mark ? "items-center" : "items-end", tabs || notice ? "mb-4" : "mb-7")}>
               {mark ? (
-                // The mark stands before the whole block, so the subtitle starts under the title, not under the mark.
-                <div className="flex min-w-0 flex-[1_1_16rem] items-center gap-x-3">
+                // The mark stands before the whole block, so the subtitle starts under the title, not under the mark;
+                // on a phone above it, so the name gets the whole width (O.46).
+                <div className="flex min-w-0 flex-[1_1_16rem] flex-col items-start gap-3 sm:flex-row sm:items-center">
                   <span className="flex flex-none">{mark}</span>
                   {heading}
                 </div>

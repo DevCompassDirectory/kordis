@@ -575,7 +575,7 @@ describe("de stand op een plek", () => {
   });
 });
 
-describe("Rond maken: Planning bevestigen (P.24)", () => {
+describe("Dossiers: Planning bevestigen (P.24)", () => {
   it("the overview beside the dossiers; who waits on a dossier is named, the rest is confirmed through confirm-planning", async () => {
     const calls = functions(() => ({
       ok: true,
@@ -648,7 +648,7 @@ describe("Rond maken: Planning bevestigen (P.24)", () => {
   });
 });
 
-describe("Rond maken: wacht op handtekening en afgemeld (R.4, 3.139)", () => {
+describe("Dossiers: wacht op handtekening en afgemeld (R.4, 3.139)", () => {
   const signing = facts({ dossier_state: "locked", agreement_state: "awaiting_signature" });
   const placed = (id: string, bookingId: string, state: string) => ({
     id, kind: "booking", roleId: "r1", state, name: "x", bookingId, memberId: null,
@@ -691,7 +691,7 @@ describe("Rond maken: wacht op handtekening en afgemeld (R.4, 3.139)", () => {
   });
 });
 
-describe("Rond maken: bevestigd, en iemand is nog niet rond (3.139)", () => {
+describe("Dossiers: bevestigd, en iemand is nog niet rond (3.139)", () => {
   const waiting = {
     id: "a2", kind: "booking", roleId: "r1", state: "accepted", name: "Sven", bookingId: "b1", memberId: null,
     startsAt: null, endsAt: null, missing: false, clash: null, waitingDossier: true, waiting: "signature",

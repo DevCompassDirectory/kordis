@@ -193,7 +193,7 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     await fillIntake(zzpPage);
   });
 
-  await test.step("A: Inplannen wijst naar Rond maken, waar hij het dossier van de zzp'er afrondt (P.24)", async () => {
+  await test.step("A: Inplannen wijst naar Dossiers, waar hij het dossier van de zzp'er afrondt (P.24)", async () => {
     await page.reload();
     await expect(page.getByText(t("team:overview.allFilled"), { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: t("team:plan.confirm.action"), exact: true }).first()).toBeVisible();
@@ -201,7 +201,7 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     await completeDossier(page, projectId, zzp);
   });
 
-  await test.step("A: de planner bevestigt de planning in Rond maken; de zzp'er is nog niet rond (3.139)", async () => {
+  await test.step("A: de planner bevestigt de planning in Dossiers; de zzp'er is nog niet rond (3.139)", async () => {
     // A new project is an option (O.42): first the client confirms.
     await page
       .getByRole("button", { name: t("project:stand.confirm"), exact: true })
@@ -223,8 +223,8 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
 
   await test.step("A: de planner heeft het project niet verlaten", async () => {
     expect(visited.length).toBeGreaterThan(0);
-    // Afronden (E7) is the page of the dossier itself, opened from Rond maken and back there.
-    // Afronden (E7) and the dossier (E8) are the pages of the dossier itself, opened from Rond maken and back there.
+    // Afronden (E7) is the page of the dossier itself, opened from Dossiers and back there.
+    // Afronden (E7) and the dossier (E8) are the pages of the dossier itself, opened from Dossiers and back there.
     const outside = visited.filter((path) => !path.startsWith(href("project", { id: projectId })) && !/^\/dossiers\/[^/]+(\/afronden)?$/.test(path));
     expect(outside).toEqual([]);
   });

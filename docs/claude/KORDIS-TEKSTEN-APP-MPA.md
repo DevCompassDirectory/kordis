@@ -60,6 +60,19 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`, `{start}`, `{end}`
 
 `project.count` blijft voor de dossiers. Bij een project met shifts staan de twee tellingen naast elkaar, zonder kleur.
 
+### De tabs van een project (31-12, O.46)
+
+De vierde tab heet Dossiers, zoals in de proef; tot 31-12 heette hij Rond maken. Bij Inplannen, Dossiers en Chat staat een getal als het groter is dan nul. De tekst is voor een schermlezer.
+
+| Sleutel | Tekst |
+|---|---|
+| `project.tab.count.open_one` | {count} open plek |
+| `project.tab.count.open_other` | {count} open plekken |
+| `project.tab.count.waiting_one` | {count} wacht op jou |
+| `project.tab.count.waiting_other` | {count} wachten op jou |
+| `project.tab.count.unread_one` | {count} ongelezen bericht |
+| `project.tab.count.unread_other` | {count} ongelezen berichten |
+
 ### De planning in vier stappen (27-12, P.24)
 
 Sinds 27-12 heeft het project vier stappen: Opzet, Uitvragen, Inplannen en Rond maken (ARCHITECTUUR 3.134). `project.steps.team` heet nu Inplannen, `project.steps.dossiers` Rond maken. Bevestigen staat in Rond maken; een zzp'er bevestig je pas als zijn dossier is afgerond. De nieuwe sleutels staan hieronder; de tekst bij de vraag van een stap staat in de tegel.
@@ -71,8 +84,8 @@ Sinds 27-12 heeft het project vier stappen: Opzet, Uitvragen, Inplannen en Rond 
 | `project.steps.next.ask` | Volgende: uitvragen |
 | `team.plan.ask` | Nog mensen nodig? Vraag ze uit bij Uitvragen. |
 | `team.plan.ask.action` | Naar Uitvragen |
-| `team.plan.confirm` | Alles ingepland? Rond de dossiers af en bevestig de planning bij Rond maken. |
-| `team.plan.confirm.action` | Naar Rond maken |
+| `team.plan.confirm` | Alles ingepland? Rond de dossiers af en bevestig de planning bij Dossiers. |
+| `team.plan.confirm.action` | Naar Dossiers |
 | `team.confirm.waitingDossier_one` | {count} persoon is nog niet rond: het dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening is hij vanzelf bevestigd. |
 | `team.confirm.waitingDossier_other` | {count} mensen zijn nog niet rond: hun dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening zijn ze vanzelf bevestigd. |
 | `team.confirm.done.waiting_one` | De planning is bevestigd. {count} persoon is bevestigd zodra het dossier is vastgelegd en getekend. |
@@ -118,7 +131,7 @@ Het project heeft sinds 25-12 drie stappen: Opzet, Inhuur en Dossiers (E4, ARCHI
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
 | `project.steps.setup` | Opzet | `project.steps.project`, `project.tab.project` |
-| `project.steps.dossiers` | Rond maken | `project.tab.people` |
+| `project.steps.dossiers` | Dossiers | `project.tab.people` |
 | `project.steps.number` | Stap {number} | |
 | `project.steps.setup.question` | Wat heb je nodig? | |
 | `project.steps.team.question` | Wie komt er? | |

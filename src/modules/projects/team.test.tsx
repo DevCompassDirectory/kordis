@@ -576,7 +576,7 @@ describe("J2 Inhuur, the tab", () => {
     });
   });
 
-  it("Herinner for new times without an answer; bevestigen is in Rond maken", async () => {
+  it("Herinner for new times without an answer; bevestigen is in Dossiers", async () => {
     const calls = functions((name) => ({
       ok: true,
       data:
@@ -615,10 +615,10 @@ describe("J2 Inhuur, the tab", () => {
     expect(calls.find((c) => c.name === "remind-booking")?.body).toEqual({
       bookingId: "b1",
     });
-    // Bevestigen is step 4 (P.24): Inplannen links to Rond maken, and asks nothing itself.
+    // Bevestigen is step 4 (P.24): Inplannen links to Dossiers, and asks nothing itself.
     expect(
       screen
-        .getByRole("link", { name: "Naar Rond maken" })
+        .getByRole("link", { name: "Naar Dossiers" })
         .getAttribute("href"),
     ).toBe("/projecten/p1/dossiers");
     expect(

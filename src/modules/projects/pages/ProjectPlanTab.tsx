@@ -85,7 +85,7 @@ export default function ProjectPlanTab() {
             <ProjectDaysTab />
           </section>
           {/* Documenten for everyone on the project belong to the set-up (P.24): upload once, before anyone comes.
-              Who signed stands in Rond maken. */}
+              Who signed stands in Dossiers. */}
           <section id="documenten-opzet" className="scroll-mt-6">
             <ProjectDocumentsTab />
           </section>

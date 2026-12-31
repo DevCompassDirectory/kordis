@@ -2,7 +2,7 @@
 // (useProjectFacts, O.40). ProjectHeader has the rest for Opzet on a small screen: the end client, the lead, and the
 // projectleider op locatie (ARCHITECTUUR 3.98).
 import "~/core/i18n/projects";
-import { formatDay } from "~/core/i18n/format";
+import { shortPeriod } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { canConfirmClient, ClientConfirmedButton } from "~/modules/projects/components/ClientConfirmedButton";
 import { useProjectPlace } from "~/modules/projects/components/ProjectRow";
@@ -15,10 +15,9 @@ export function useProjectFacts() {
   return (project: Project | null) =>
     project
       ? [
-          text("common.period", {
-            from: formatDay(project.startsOn),
-            to: formatDay(project.endsOn),
-          }),
+          project.startsOn === project.endsOn
+            ? shortPeriod(project.startsOn, project.endsOn).to
+            : text("common.periodShort", shortPeriod(project.startsOn, project.endsOn)),
           place(project),
           project.reference,
         ]

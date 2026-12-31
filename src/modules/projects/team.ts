@@ -633,7 +633,7 @@ export function waitOf(person: Pick<TeamPerson, "waiting" | "waitingDossier">): 
 }
 
 /**
- * Who signed off for all his places on the project (Afgemeld in Rond maken, R.4): a job of a zzp'er whose places
+ * Who signed off for all his places on the project (Afgemeld in Dossiers, R.4): a job of a zzp'er whose places
  * are all signed off. One signed off place among others that hold does not count.
  */
 export function signedOffJobs(planning: Planning): Set<string> {

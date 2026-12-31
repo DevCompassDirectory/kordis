@@ -131,6 +131,8 @@ De woorden zelf komen in KORDIS-TEKSTEN en in DESIGN 7.2. Voor de relatie, de va
 
 Een primitive mag `useTranslation('common')` gebruiken, voor woorden als Sluiten en optioneel.
 
+**Een korte periode** in de kop van een project komt van `shortPeriod(from, to)` in `core/i18n/format.ts` met `common.periodShort`: vr 15 tot zo 17 jan 2027 (O.46).
+
 **Een datum breekt nooit midden in.** `wholeDates(sentence: string): ReactNode[]` in `core/i18n/wholeDates.tsx` geeft een zin terug waarin elke datum als dd-mm-jjjj een eigen span heeft die niet breekt. De tekst zelf verandert niet. Elke module gebruikt hem voor een zin met een datum, zoals Getekend op 26-12-2026. Er is geen `index.ts` in `core/i18n`: de import gaat naar het bestand. Voor de dagen van een klus is er `Period` (3.5), en in een document doet `documentHtml` het zelf (7.3).
 
 ### 1.7 De drie standen zijn verplicht
@@ -295,7 +297,7 @@ De regels die hier gelden:
 - **Gestapeld begint alles onder de naam.** Met een `lead` springen de waarden en de trailing in met de breedte van de avatar plus de gap, en krijgt de trailing een eigen regel onder de waarden, zodat een knop de naam nooit tot een paar woorden per regel perst. Een lege waarde (`""`) houdt zijn kolom in het raster en valt weg uit de gestapelde regel, zonder punt en zonder gat.
 - **`stackBelow="lg"`** houdt een rij gestapeld tot 980 pixels, de lg van dit project. Dat is voor een brede lijst met vijf of zes kolommen naast het menu van 232 pixels, die tot dan maar 280 tot 700 pixels heeft. Een waarde die gestapeld anders luidt dan in een kolom, geeft beide: een span met `lg:hidden` en een met `max-lg:hidden`.
 - **Kolommen zijn delen van de ruimte** (`minmax(0,Nfr)`), met een vaste ondergrens alleen voor de naam, zodat de kolommen blijven staan welk filter er ook aan is. Een kolom op `max-content` is alleen voor een korte laatste waarde, zoals het tarief. De eerste en de laatste kolom houden ook de padding van de rij (16 pixels), en de eerste ook de avatar met zijn gap (40 pixels): een naamkolom van 13rem laat 152 pixels voor de naam.
-- **`ListGroup`** is een kop met een telling boven een deel van een lijst, en hoort in een `List`: `<List><ListGroup>rijen</ListGroup></List>`. Hij volgt de `stackBelow` van zijn lijst. Buiten een lijst zegt hij dat bij de ontwikkeling met `console.error`. Een groep die los op de pagina zou staan, is een `Card` met de titel en het aantal en een `List bare` erin. Rond maken (E4.1) groepeert per rol, de lijst van de Agenda per week, en het voorbeeld op de site. Inplannen heeft per soort een kaart.
+- **`ListGroup`** is een kop met een telling boven een deel van een lijst, en hoort in een `List`: `<List><ListGroup>rijen</ListGroup></List>`. Hij volgt de `stackBelow` van zijn lijst. Buiten een lijst zegt hij dat bij de ontwikkeling met `console.error`. Een groep die los op de pagina zou staan, is een `Card` met de titel en het aantal en een `List bare` erin. Dossiers (E4.1) groepeert per rol, de lijst van de Agenda per week, en het voorbeeld op de site. Inplannen heeft per soort een kaart.
 - **`Accordion`** (ARCHITECTUUR 3.102): een lijst waarin elk item openklapt. Dicht is het een nette regel met de naam, een regel eronder en rechts wat aandacht vraagt; open staan de gegevens en de weg verder. Voor elke lijst van dingen met meer dan twee gegevens, zoals de projecten op E2. `separate` maakt van elk item een eigen kaart, voor grote items zoals de dagen van Per dag.
 - **De aside van een `AccordionItem`.** Een kort ding blijft op elke breedte rechts op de regel van de titel: een `AccordionCount` met alleen een getal doet dat vanzelf, voor iets anders kort is er `asideInline`. Een aside met woorden, zoals 2 wachten op jou, gaat op een telefoon onder de titel, zodat hij de titel nooit perst.
 - **`flush` op een `AccordionItem`** haalt de padding van het open deel weg, voor een `List bare` met rijen van rand tot rand. Een archief onder een kaart, zoals Afgewezen en geannuleerd of Eerdere intakes, is `<Accordion separate><AccordionItem flush aside={<AccordionCount>…}>` direct onder die kaart, nooit een `Disclosure` erin. In een `Card flush` staat een `AccordionItem` in een gewone `ul`, zonder het kader van `Accordion`, zoals de negen gezichtspunten op E8.
@@ -461,7 +463,7 @@ export function Period({ days }: { days: { from: string; to: string } }): ReactN
 | `complete` | Compleet | Dossier |
 | `declined`, `cancelled` | Afgewezen, Geannuleerd | geen |
 
-- **De stand wordt op een plek afgeleid.** Het Startpunt (E1), Inplannen (J2) en Rond maken (E4.1), Mijn klussen (F3) en het voorbeeld op Home gebruiken dezelfde functie. Voor de zzp'er draait `viewer: 'worker'` de woorden om: wat voor de planner Wacht op Mark is, is voor Mark zijn eigen handeling.
+- **De stand wordt op een plek afgeleid.** Het Startpunt (E1), Inplannen (J2) en Dossiers (E4.1), Mijn klussen (F3) en het voorbeeld op Home gebruiken dezelfde functie. Voor de zzp'er draait `viewer: 'worker'` de woorden om: wat voor de planner Wacht op Mark is, is voor Mark zijn eigen handeling.
 - **Er staat nooit een uitkomst in deze regel.** Hier staat of het compleet is.
 - **Bij ontbrekende certificaten staat een teken met het aantal.** Welke het zijn, toont de pagina alleen als de persoon de klus heeft geaccepteerd of zijn paspoort deelt.
 - **Een projectleider ziet `waiting_planner`** waar een planner `you_lock` ziet.
@@ -1084,19 +1086,19 @@ interface PageShellProps {
 }
 
 interface PageTabsProps {
-  tabs: Array<{ key: string; label: string; count?: number; waiting?: { count: number; label: string }; separated?: boolean; href: string }>;
+  tabs: Array<{ key: string; label: string; count?: number; countLabel?: string; separated?: boolean; href: string }>;
   label: string;                   // de naam van de navigatie
   current?: string | null;         // de key van de tab waar je bent
   end?: ReactNode;                 // rechts op de onderlijn, zoals bij Tabs
 }
-// waiting: het roze getal van wat op jou wacht. separated: een dunne lijn voor deze tab, zoals voor Chat en Historie
+// count: een klein paars getal, niets bij nul; countLabel zegt een schermlezer wat het telt (O.46). separated: een dunne lijn voor deze tab, zoals voor Chat en Historie
 
 interface StepTabsProps {          // de stappen van het project, sinds P.24 vier (E4, P.9a, gebouwd in P.9b)
   label: string;                   // de naam van de navigatie: Stappen van dit project
   steps: Array<{
     key: string;
     number: number;
-    label: string;                 // Opzet, Uitvragen, Inplannen, Rond maken
+    label: string;                 // Opzet, Uitvragen, Inplannen, Dossiers
     question: string;              // Wat heb je nodig?
     state: string;                 // de stand in woorden: 30 van de 42 plekken bezet
     waiting?: { count: number; label: string };  // wat op jou wacht: het getal, en 2 wachten op jou; weg als het 0 is
@@ -1115,6 +1117,7 @@ interface StepTabsProps {          // de stappen van het project, sinds P.24 vie
 - **De schil bezit de `h1`**, en de titel in de tab van de browser.
 - **`notice`** is een regel bovenaan die zegt in welke toestand het geheel is, zoals ingetrokken of opgezegd. Hij staat onder de kop en boven de tabs, zodat hij bij elke tab hoort.
 - **Tabs die niet passen** schuiven opzij zonder balk; de rand waar er meer is vervaagt, en de tab waar je bent staat in beeld (D.7e, ARCHITECTUUR 3.119). `PageTabs` doet dat met `useTabOverflow` (2).
+- **De gekozen tab van `PageTabs`** is een hoekig wit vlak met een rand van 1 en een paarse streep van 2 onderaan, gewicht 600, zodat hij aansluit op de kaart eronder (O.46).
 - **Een tab is een route**, geen parameter. Het project heeft vier stappen (sinds P.24) en de tabs Chat en Historie, elk met een eigen adres (E4 6). `PageTabs` krijgt daarom adressen; de stappen gebruiken `StepTabs` (hieronder).
 
 - **`StepTabs` is nieuw (P.9a, ARCHITECTUUR 3.101),** in `core/ui`. Drie grote tegels naast elkaar, op een telefoon onder elkaar zo klein dat ze samen een regel zijn: het nummer en de naam, met het getal. Elke tegel is een link met `aria-current` op de gekozen stap. De stand en het getal zijn tekst die de pagina meegeeft; de tegel kleurt niet groen of oranje, en een stap is nooit op slot. `PageTabs` staat er rustig naast voor Chat en Historie, en later de tabs van een module.

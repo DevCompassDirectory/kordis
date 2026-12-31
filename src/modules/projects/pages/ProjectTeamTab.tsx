@@ -1,6 +1,6 @@
 // J2 Inplannen, step 3 of the project (BOUWPLAN P.9, P.24, ARCHITECTUUR 3.100, 3.101, 3.134): who comes. What
 // waits on you (a concept, a proposal about the terms, tijden to agree), the planning per day, the people per
-// person with their panel, and the overview with the way to Rond maken, where the planning is confirmed. The
+// person with their panel, and the overview with the way to Dossiers, where the planning is confirmed. The
 // planner chooses open places; Wie puts his own people on at once, or invites someone from his network with
 // Persoon inhuren as a panel. Asking the network and crew suppliers is step 2, Uitvragen: an old address with
 // ?uitvraag= goes there. A place of crew or the whole request can be withdrawn here. Of crew the company sees

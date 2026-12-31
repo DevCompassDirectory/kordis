@@ -170,6 +170,8 @@ function open(
               { path: "mensen", Component: ProjectRedirect },
               { path: "dagen", Component: ProjectRedirect },
               { path: "documenten", Component: ProjectRedirect },
+              { path: "buitenland", Component: ProjectRedirect },
+              { path: "keten", Component: ProjectRedirect },
             ],
           },
         ],
@@ -536,10 +538,11 @@ describe("E4 Het project", () => {
         .getByRole("link", { name: /Inplannen/ })
         .getAttribute("href"),
     ).toBe("/projecten/p1/team");
-    const dossiers = within(steps).getByRole("link", { name: /Rond maken/ });
+    const dossiers = within(steps).getByRole("link", { name: /Dossiers/ });
     expect(dossiers.getAttribute("aria-current")).toBe("page");
-    // The head counts nothing: each step counts at its top (E4 7).
-    expect(document.querySelector("[data-project-count]")).toBeNull();
+    // As in the proef: a number on Dossiers for what waits on you, and the period written short (O.46).
+    expect(within(dossiers).getByLabelText(/wacht(en)? op jou$/)).toBeTruthy();
+    expect(screen.getByText(/^wo 10 tot zo 14 jun 2099 · /)).toBeTruthy();
   });
 
   it("the old addresses open the right step: /mensen Dossiers, /documenten its part, /dagen Opzet at Dagen en shifts", async () => {
@@ -559,6 +562,12 @@ describe("E4 Het project", () => {
     );
     expect(documents.router.state.location.hash).toBe("#documenten");
     document.body.innerHTML = "";
+    for (const part of ["buitenland", "keten"]) {
+      const old = open(`/projecten/p1/${part}`);
+      await waitFor(() => expect(old.router.state.location.pathname).toBe("/projecten/p1/dossiers"));
+      expect(old.router.state.location.hash).toBe(`#${part}`);
+      document.body.innerHTML = "";
+    }
     const page = open("/projecten/p2/dagen");
     await waitFor(() =>
       expect(page.router.state.location.pathname).toBe("/projecten/p2/rollen"),

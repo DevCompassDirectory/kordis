@@ -14,7 +14,7 @@ Alle gesprekken bij elkaar, zodat niemand hoeft te zoeken waar een vraag stond. 
 | Soort | Wie | Waar het ook staat |
 |---|---|---|
 | De chat van een project | iedereen op het project (J4) | de tab Chat naast de stappen van het project, voor het bedrijf |
-| Berichten bij een klus | het bedrijf en de zzp'er van die klus (KE-20), zoals ze nu al bestaan | het paneel van de persoon in Inplannen (J2), Rond maken (E4.1) en Klusdetail (F4) |
+| Berichten bij een klus | het bedrijf en de zzp'er van die klus (KE-20), zoals ze nu al bestaan | het paneel van de persoon in Inplannen (J2), Dossiers (E4.1) en Klusdetail (F4) |
 | Een gesprek met een persoon | het bedrijf en iemand uit zijn netwerk, of twee collega's van hetzelfde bedrijf | alleen hier. Je begint het bij de persoon (E12, F9, J6) of met Nieuw bericht |
 | Een gesprek tussen twee bedrijven | een bedrijf en zijn crew-leverancier, met een relatie in J10 | alleen hier. Je begint het bij een aanvraag (J12) of met Nieuw bericht |
 

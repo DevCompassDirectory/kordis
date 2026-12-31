@@ -1,5 +1,5 @@
 import type { ReactNode } from "react";
-import { NavLink, useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { Badge, cx, focusRing } from "~/core/ui";
 import { useTabOverflow } from "~/core/ui/Tabs";
 
@@ -8,9 +8,10 @@ export interface PageTabsProps {
   tabs: Array<{
     key: string;
     label: string;
+    /** A number in a small purple dot; nothing at zero. */
     count?: number;
-    /** What waits for you on this tab. Shows as a pink dot with this name for a screen reader. */
-    waiting?: { count: number; label: string };
+    /** What the number means, for a screen reader, such as 6 open plekken. */
+    countLabel?: string;
     /** A thin line before this tab, between two groups such as the steps and Chat (D.7). */
     separated?: boolean;
     href: string;
@@ -22,7 +23,7 @@ export interface PageTabsProps {
   end?: ReactNode;
 }
 
-/** The tabs under the title of a page: links, the current one marked. */
+/** The tabs under the title of a page: links, the current one a white block with a purple line (O.46). */
 export function PageTabs({ tabs, label, current, end }: PageTabsProps) {
   const { pathname } = useLocation();
   // When the tabs do not fit, they scroll sideways and the edge that has more fades out, so a tab is never
@@ -37,49 +38,32 @@ export function PageTabs({ tabs, label, current, end }: PageTabsProps) {
         ref={navRef}
         aria-label={label}
         className={cx(
-          "relative flex min-w-0 flex-1 gap-5 overflow-x-auto overflow-y-hidden [scrollbar-width:none]",
+          "relative flex min-w-0 flex-1 gap-1.5 overflow-x-auto overflow-y-hidden [scrollbar-width:none]",
           fade,
         )}
       >
-        {tabs.map((tab) => (
-          <span key={tab.key} className="flex flex-none items-stretch gap-5">
-            {tab.separated && (
-              <span aria-hidden="true" className="my-3 w-px bg-border-subtle" />
-            )}
-            <NavLink
-              to={tab.href}
-              end
-              aria-current={
-                current === undefined
-                  ? undefined
-                  : current === tab.key
-                    ? "page"
-                    : false
-              }
-              className={({ isActive: exact }) => {
-                const isActive =
-                  current === undefined ? exact : current === tab.key;
-                return cx(
-                  "flex items-center gap-1.5 border-b-2 py-2.5 text-[14px] leading-5 whitespace-nowrap no-underline",
+        {tabs.map((tab) => {
+          const isActive = current === undefined ? pathname.replace(/\/$/, "") === tab.href : current === tab.key;
+          return (
+            <span key={tab.key} className="flex flex-none items-stretch gap-1.5">
+              {tab.separated && <span aria-hidden="true" className="mx-1.5 my-2.5 w-px bg-border-subtle" />}
+              <Link
+                to={tab.href}
+                aria-current={isActive ? "page" : undefined}
+                className={cx(
+                  "flex items-center gap-1.5 border border-b-2 px-2.5 py-[7px] text-[14.5px] leading-[21px] whitespace-nowrap no-underline",
                   isActive
-                    ? "border-interactive font-medium text-text-primary"
-                    : "border-transparent text-text-secondary hover:text-text-primary",
+                    ? "border-border-subtle border-b-interactive bg-surface font-semibold text-text-primary"
+                    : "rounded-t-md border-transparent text-text-secondary hover:bg-surface-sunken hover:text-text-primary",
                   focusRing,
-                );
-              }}
-            >
-              {tab.label}
-              {typeof tab.count === "number" && (
-                <span className="text-[12px] text-text-muted tabular-nums">
-                  {tab.count}
-                </span>
-              )}
-              {tab.waiting && (
-                <Badge count={tab.waiting.count} label={tab.waiting.label} />
-              )}
-            </NavLink>
-          </span>
-        ))}
+                )}
+              >
+                {tab.label}
+                <Badge count={tab.count ?? 0} label={tab.countLabel} />
+              </Link>
+            </span>
+          );
+        })}
       </nav>
       {end && (
         <div className="flex flex-none items-center gap-2 pl-4">{end}</div>

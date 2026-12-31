@@ -4,6 +4,7 @@ import {
   dayOfWeek,
   formatList,
   formatShortDay,
+  shortPeriod,
   weekdayName,
   formatDay,
   formatMomentDate,
@@ -50,6 +51,14 @@ describe("formatMoney whole", () => {
     expect(formatMoney(3950, { whole: true }).replace(/\s/g, " ")).toBe(
       "€ 39,50",
     );
+  });
+});
+
+describe("shortPeriod", () => {
+  it("names the month and the year of the first day only where they differ", () => {
+    expect(shortPeriod("2027-01-15", "2027-01-17")).toEqual({ from: "vr 15", to: "zo 17 jan 2027" });
+    expect(shortPeriod("2027-01-30", "2027-02-02")).toEqual({ from: "za 30 jan", to: "di 2 feb 2027" });
+    expect(shortPeriod("2026-12-31", "2027-01-01")).toEqual({ from: "do 31 dec 2026", to: "vr 1 jan 2027" });
   });
 });
 

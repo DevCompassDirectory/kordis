@@ -110,6 +110,17 @@ export function formatShortDay(day: string): string {
     .replace(/\./g, "");
 }
 
+/**
+ * The two ends of a period for a head, as short as they can be: vr 15 and zo 17 jan 2027. The first day names its
+ * month and year only where they differ from the last day.
+ */
+export function shortPeriod(from: string, to: string): { from: string; to: string } {
+  const end = `${formatShortDay(to)} ${to.slice(0, 4)}`;
+  if (from.slice(0, 4) !== to.slice(0, 4)) return { from: `${formatShortDay(from)} ${from.slice(0, 4)}`, to: end };
+  const start = formatShortDay(from);
+  return { from: from.slice(0, 7) === to.slice(0, 7) ? start.split(" ").slice(0, 2).join(" ") : start, to: end };
+}
+
 /** Names in a sentence: maandag en dinsdag, or maandag, dinsdag en vrijdag. */
 export function formatList(items: string[]): string {
   return new Intl.ListFormat("nl-NL", { type: "conjunction" }).format(items);

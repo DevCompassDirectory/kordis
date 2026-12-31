@@ -3,7 +3,7 @@
 // who waits on a message (Laten weten). Under it Planning bevestigen, with a line that says what is
 // still open; once confirmed the day of it, and after a change Opnieuw bevestigen with the line that something
 // changed right under it (rule 10). Too many, too few and clashes per day and role stand on the days themselves.
-// Kordis judges nothing: words and purple, never green or orange. Since P.24 the button stands in Rond maken, with
+// Kordis judges nothing: words and purple, never green or orange. Since P.24 the button stands in Dossiers, with
 // how many wait on an afgerond dossier; Inplannen shows the way there instead (ARCHITECTUUR 3.134).
 import type { ReactNode } from "react";
 import { formatMomentDate } from "~/core/i18n/format";
@@ -15,7 +15,7 @@ import { placeBreakdown } from "~/modules/projects/team";
 export interface TeamOverviewProps {
   planning: Planning;
   canEdit: boolean;
-  /** Planning bevestigen, in Rond maken. Without it the overview shows the way to Rond maken (confirmHref). */
+  /** Planning bevestigen, in Dossiers. Without it the overview shows the way to Dossiers (confirmHref). */
   onConfirm?: () => void;
   confirmHref?: string;
   /** The project is an option (O.42): this stands in the place of Planning bevestigen. */

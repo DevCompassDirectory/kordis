@@ -1,10 +1,10 @@
-# E4.1 Projectdetail, stap Rond maken
+# E4.1 Projectdetail, stap Dossiers
 
 | | |
 |---|---|
 | Route | `/projecten/:id/dossiers`. `/projecten/:id/mensen` opent deze stap ook |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
-| Fase | M2, als de tab Mensen (2.8). Sinds 25-12 stap 3 van het project, Dossiers (ARCHITECTUUR 3.101), gebouwd in P.9b. Sinds 27-12 stap 4, Rond maken, met het overzicht en Planning bevestigen (J3) erbij (P.24, ARCHITECTUUR 3.134) |
+| Fase | M2, als de tab Mensen (2.8). Sinds 25-12 stap 3 van het project, Dossiers (ARCHITECTUUR 3.101), gebouwd in P.9b. Sinds 27-12 stap 4 (tot 31-12 onder de naam Rond maken, O.46), met het overzicht en Planning bevestigen (J3) erbij (P.24, ARCHITECTUUR 3.134) |
 | Flows | KE-3, KE-4, KE-5, KE-6, KE-15, KE-16 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De indeling van het project staat in E4.
@@ -17,7 +17,7 @@ Hier wordt de belofte van Kordis waar: per persoon een status en een knop. Of ie
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van de stap Rond maken van het project (E4), en met Naar Rond maken uit het overzicht van Inplannen (J2). Van een melding of een mail over een dossier, een handtekening, een document of het buitenland. Na Afronden per persoon (E9) komt de planner hier terug. Van hier naar Afronden (E9) en naar het dossier (E8).
+Van de stap Dossiers van het project (E4), en met Naar Dossiers uit het overzicht van Inplannen (J2). Van een melding of een mail over een dossier, een handtekening, een document of het buitenland. Na Afronden per persoon (E9) komt de planner hier terug. Van hier naar Afronden (E9) en naar het dossier (E8).
 
 ## 3. Wat erop staat
 

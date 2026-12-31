@@ -86,6 +86,7 @@ Tussen accolades staat wat de app invult: `{name}`, `{date}`.
 | `common.since` | sinds {date} |
 | `common.until` | tot {date} |
 | `common.period` | {from} tot en met {to} |
+| `common.periodShort` | {from} tot {to} |
 | `common.filter.all` | Alle |
 | `common.filter.from` | Van |
 | `common.filter.to` | Tot en met |

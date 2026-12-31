@@ -25,6 +25,8 @@ export interface DropdownProps {
   items: DropdownItem[];
   /** Which edge of the button the menu lines up with. End is for a menu at the end of a row. */
   align?: "start" | "end";
+  /** The height of the button: 36, or 30 beside a pill in the head of a project. */
+  size?: "md" | "sm";
   /** Stretch over the width it is in, such as the switcher at the top of the rail. */
   block?: boolean;
   /** Instead of the look of a secondary button: for a trigger that brings its own frame. */
@@ -42,6 +44,7 @@ export function Dropdown({
   trigger,
   items,
   align = "start",
+  size = "md",
   block = false,
   buttonClassName,
   header,
@@ -174,7 +177,10 @@ export function Dropdown({
         onKeyDown={onButtonKey}
         className={cx(
           buttonClassName ??
-            "inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-md border border-border-default bg-surface px-3.5 text-[13px] font-strong hover:border-text-muted hover:bg-surface-sunken",
+            cx(
+              "inline-flex cursor-pointer items-center gap-1.5 rounded-md border border-border-default bg-surface font-strong hover:border-text-muted hover:bg-surface-sunken",
+              size === "sm" ? "h-[30px] px-[11px] text-[12px]" : "h-9 px-3.5 text-[13px]",
+            ),
           block && "w-full",
           focusRing,
         )}

@@ -108,5 +108,6 @@
   "crumb": "Waar je bent",
   "form.unchanged": "Nog niets veranderd",
   "form.changes_one": "{count} wijziging",
-  "form.changes_other": "{count} wijzigingen"
+  "form.changes_other": "{count} wijzigingen",
+  "periodShort": "{from} tot {to}"
 }

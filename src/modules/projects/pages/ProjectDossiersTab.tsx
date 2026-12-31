@@ -1,4 +1,4 @@
-// E4.1 Rond maken, step 4 of the project (ARCHITECTUUR 3.101, 3.134): is it arranged? On top what waits on you,
+// E4.1 Dossiers, step 4 of the project (ARCHITECTUUR 3.101, 3.134): is it arranged? On top what waits on you,
 // Afronden and Vastleggen; then everyone who accepted, per role, with where his dossier stands and the one next
 // action; beside it the overview with Planning bevestigen (J3): who is ready is confirmed, a zzp'er once his
 // dossier is afgerond. Then the parts for everyone: Documenten, and Buitenland and Keten when they apply. Who has

@@ -4,18 +4,18 @@
 |---|---|
 | Route | `/projecten/:id/team` (Inplannen). Uitvragen, op `/projecten/:id/uitvragen`, staat sinds 27-12 in J16 |
 | Voor wie | eigenaar, planner en de projectleider van dit project. Akkoord geven op een ja alleen eigenaar en planner (7) |
-| Fase | MP, Planning in de kern. Nieuw. J3 (planningsoverzicht en bevestigen) en J7 (afmeldingen en vervanging) zijn onderdelen van deze stap. Sinds 25-12 ook de klus per persoon, die eerst in Mensen stond (ARCHITECTUUR 3.101), gebouwd in P.9b. Sinds 27-12 in twee stappen: Uitvragen en Inplannen. J3 staat sindsdien in Rond maken (E4.1) (P.24, ARCHITECTUUR 3.134). Sinds 27-12 (ontwerp Uitvragen, ARCHITECTUUR 3.135) is Inplannen per plek. Sinds U.9e staat wie uit Uitvragen terugkwam onder Kan bij de plek, en kiest de planner wie erop komt |
+| Fase | MP, Planning in de kern. Nieuw. J3 (planningsoverzicht en bevestigen) en J7 (afmeldingen en vervanging) zijn onderdelen van deze stap. Sinds 25-12 ook de klus per persoon, die eerst in Mensen stond (ARCHITECTUUR 3.101), gebouwd in P.9b. Sinds 27-12 in twee stappen: Uitvragen en Inplannen. J3 staat sindsdien in Dossiers (E4.1) (P.24, ARCHITECTUUR 3.134). Sinds 27-12 (ontwerp Uitvragen, ARCHITECTUUR 3.135) is Inplannen per plek. Sinds U.9e staat wie uit Uitvragen terugkwam onder Kan bij de plek, en kiest de planner wie erop komt |
 | Flows | PL-1, PL-2, PL-3, PL-4, PL-5, PL-6, PL-11, KE-3, KE-15, KE-20, KE-24 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De indeling van het project staat in E4. Het ontwerp van Uitvragen en het akkoord staat in `docs/superpowers/specs/2026-12-27-uitvragen-design.md`.
 
-Inplannen is stap 3 van het project, na Opzet en Uitvragen en voor Rond maken (E4, ARCHITECTUUR 3.101, 3.134). Tot 24-12 heette de tab Team (3.98), tot 27-12 Inhuur. De naam van het bestand, de route en de naamruimte `team` blijven.
+Inplannen is stap 3 van het project, na Opzet en Uitvragen en voor Dossiers (E4, ARCHITECTUUR 3.101, 3.134). Tot 24-12 heette de tab Team (3.98), tot 27-12 Inhuur. De naam van het bestand, de route en de naamruimte `team` blijven.
 
 Uitvragen is stap 2 van het project, sinds 27-12 (P.24). Wat er staat, staat sinds het ontwerp Uitvragen (27-12, ARCHITECTUUR 3.135) in J16. Tot dan stonden Uitvraag en Crew aanvragen hier, eerst als tabs in het paneel Wie en daarna in sectie 10 van dit document. Dit document gaat over Inplannen.
 
 ## 1. Functie
 
-Stap 3 van het project: wie komt er? Mensen op de shifts zetten en zien wat nog open is. Alles wat de planner daarvoor nodig heeft, zit in deze stap: zijn eigen mensen, zijn netwerk, wie uit Uitvragen kan (Kan), de tegenvoorstellen en de afmeldingen. En per persoon of hij komt: het akkoord op een ja, de uitnodiging, het antwoord, zijn klus en annuleren. Hij hoeft het project niet uit. Mensen uitvragen gebeurt in de stap ervoor, Uitvragen (J16). De planning bevestigen gebeurt in de stap erna, Rond maken (E4.1).
+Stap 3 van het project: wie komt er? Mensen op de shifts zetten en zien wat nog open is. Alles wat de planner daarvoor nodig heeft, zit in deze stap: zijn eigen mensen, zijn netwerk, wie uit Uitvragen kan (Kan), de tegenvoorstellen en de afmeldingen. En per persoon of hij komt: het akkoord op een ja, de uitnodiging, het antwoord, zijn klus en annuleren. Hij hoeft het project niet uit. Mensen uitvragen gebeurt in de stap ervoor, Uitvragen (J16). De planning bevestigen gebeurt in de stap erna, Dossiers (E4.1).
 
 Een ja van een zzp'er in een uitvraag is zijn akkoord, op zijn eigen voorwaarden. Daarom is Inplannen voor wie uit Uitvragen terugkwam alleen nog akkoord geven: per plek, of voor een keuze in een keer. Na het akkoord is de klus er en is hij geaccepteerd. Er komt geen tweede ronde.
 
@@ -23,12 +23,12 @@ Dit is de puzzel die de planner nu in een spreadsheet legt. Inplannen maakt hem 
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van de stap Inplannen van het project (E4), en met Naar Inplannen uit Uitvragen (J16). Van het Planbord (J5), met de shift waar het om gaat al gekozen. Van een melding: een ja die bijna vervalt, een tegenvoorstel, een afmelding, een klus die werd geaccepteerd of afgewezen. Antwoorden op een uitvraag en namen van een leverancier komen binnen in Uitvragen (J16); wie ja zei of wie een leverancier noemde, staat daarna hier op de plek. Vanuit hier opent Persoon inhuren (E6) als paneel. Wie accepteert of wie een akkoord krijgt, krijgt een dossier: dat volg je in Rond maken (E4.1). Naar Rond maken staat in Overzicht.
+Van de stap Inplannen van het project (E4), en met Naar Inplannen uit Uitvragen (J16). Van het Planbord (J5), met de shift waar het om gaat al gekozen. Van een melding: een ja die bijna vervalt, een tegenvoorstel, een afmelding, een klus die werd geaccepteerd of afgewezen. Antwoorden op een uitvraag en namen van een leverancier komen binnen in Uitvragen (J16); wie ja zei of wie een leverancier noemde, staat daarna hier op de plek. Vanuit hier opent Persoon inhuren (E6) als paneel. Wie accepteert of wie een akkoord krijgt, krijgt een dossier: dat volg je in Dossiers (E4.1). Naar Dossiers staat in Overzicht.
 
 ## 3. Wat erop staat
 
 1. **De stappen van het project** (E4). Inplannen is de gekozen stap.
-2. **De telling** staat rechts in Overzicht (J3): groot het aantal bezette plekken van het totaal, een balk, en daaronder Geaccepteerd, Via leveranciers, Gevraagd en Open. Zo telt het volgens de standen hieronder. Of de planning is bevestigd, en wanneer, staat in Overzicht, niet bovenaan de pagina (D.7b, herzien 26-12). Sinds 27-12 staat onder de telling geen Planning bevestigen meer, maar de regel Alles ingepland? Rond de dossiers af en bevestig de planning bij Rond maken, met de knop Naar Rond maken (P.24).
+2. **De telling** staat rechts in Overzicht (J3): groot het aantal bezette plekken van het totaal, een balk, en daaronder Geaccepteerd, Via leveranciers, Gevraagd en Open. Zo telt het volgens de standen hieronder. Of de planning is bevestigd, en wanneer, staat in Overzicht, niet bovenaan de pagina (D.7b, herzien 26-12). Sinds 27-12 staat onder de telling geen Planning bevestigen meer, maar de regel Alles ingepland? Rond de dossiers af en bevestig de planning bij Dossiers, met de knop Naar Dossiers (P.24).
 3. **Wat op je wacht.** Alleen als er iets is, bovenaan, met per regel de knop:
 
 | Regel | Knop |
@@ -95,7 +95,7 @@ Elke groep is een kaart met zijn naam en het aantal in de kop, en de mensen als 
 
 | Wie | Wat er staat | Handelingen |
 |---|---|---|
-| Een zzp'er | de stand van zijn klus in woorden | Herinner bij een uitnodiging zonder antwoord, Bericht sturen, Annuleren, en Naar Rond maken als hij heeft geaccepteerd. Bij een concept alleen Verder |
+| Een zzp'er | de stand van zijn klus in woorden | Herinner bij een uitnodiging zonder antwoord, Bericht sturen, Annuleren, en Naar Dossiers als hij heeft geaccepteerd. Bij een concept alleen Verder |
 | Een medewerker | geen klus en geen dossier | per shift Leegmaken |
 | Crew van een leverancier | alleen of een vereist certificaat ontbreekt (PL-2) | Plek intrekken |
 
@@ -103,16 +103,16 @@ Elke groep is een kaart met zijn naam en het aantal in de kop, en de mensen als 
 
 **Persoon inhuren zonder shifts** staat ook als rustige link onder de planning, voor iemand die de hele periode komt, zoals een productieleider.
 
-5. **Overzicht** (J3), rechts. Hoeveel van de plekken bezet zijn, en hoe: Geaccepteerd, Via leveranciers, Gevraagd en Open. Voor eigenaar en planner sinds U.9e ook Kunnen, wachten op jouw keuze (hoeveel mensen kunnen op een open plek) en Wachten op bericht (wie kan op een shift die vol is), als het speelt. Daaronder Naar Rond maken, met de regel Alles ingepland? Rond de dossiers af en bevestig de planning bij Rond maken. Te veel, te weinig en een botsing staan sinds D.7b bij de dag en de rol zelf, niet meer in een lijst per dag.
+5. **Overzicht** (J3), rechts. Hoeveel van de plekken bezet zijn, en hoe: Geaccepteerd, Via leveranciers, Gevraagd en Open. Voor eigenaar en planner sinds U.9e ook Kunnen, wachten op jouw keuze (hoeveel mensen kunnen op een open plek) en Wachten op bericht (wie kan op een shift die vol is), als het speelt. Daaronder Naar Dossiers, met de regel Alles ingepland? Rond de dossiers af en bevestig de planning bij Dossiers. Te veel, te weinig en een botsing staan sinds D.7b bij de dag en de rol zelf, niet meer in een lijst per dag.
 
-**Planningsoverzicht en bevestigen (J3) staat sinds 27-12 in Rond maken (E4.1, P.24).** Daar staat hetzelfde overzicht met Planning bevestigen en een regel wat nog open is. Eigen medewerkers en crew van een leverancier zijn meteen bevestigd. Een zzp'er pas als zijn dossier is afgerond: een dossier met een uitkomst, een concept met een uitkomst of vastgelegd. Vastleggen en tekenen mogen later komen. Wie een zzp'er meenam (keten), zodra het dossier van die zzp'er is afgerond. Wie wacht, staat in het overzicht en in het venster als {count} persoon wacht op een afgerond dossier, en op zijn plek als Wacht op dossier. Na het bevestigen zegt de melding hoeveel er nog wachten. Later opnieuw bevestigen bevestigt hen. Is de planning al bevestigd, dan staat onder Opnieuw bevestigen dat er sinds het bevestigen iets is veranderd, en op welke dag hij is bevestigd. Het venster heet dan ook Opnieuw bevestigen.
+**Planningsoverzicht en bevestigen (J3) staat sinds 27-12 in Dossiers (E4.1, P.24).** Daar staat hetzelfde overzicht met Planning bevestigen en een regel wat nog open is. Eigen medewerkers en crew van een leverancier zijn meteen bevestigd. Een zzp'er pas als zijn dossier is afgerond: een dossier met een uitkomst, een concept met een uitkomst of vastgelegd. Vastleggen en tekenen mogen later komen. Wie een zzp'er meenam (keten), zodra het dossier van die zzp'er is afgerond. Wie wacht, staat in het overzicht en in het venster als {count} persoon wacht op een afgerond dossier, en op zijn plek als Wacht op dossier. Na het bevestigen zegt de melding hoeveel er nog wachten. Later opnieuw bevestigen bevestigt hen. Is de planning al bevestigd, dan staat onder Opnieuw bevestigen dat er sinds het bevestigen iets is veranderd, en op welke dag hij is bevestigd. Het venster heet dan ook Opnieuw bevestigen.
 
 ## 4. Wat je er kunt doen
 
 **Kiezen en akkoord geven.** Onder Kan vink je aan wie erop komt, tot het aantal open plekken, en geef je met de balk onderaan Akkoord geven. Een venster noemt wie je koos en op welke dag en shift, met Akkoord geven op {n} plekken. Alleen eigenaar en planner. Akkoord gaat per zzp'er via `assign-inquiry` en per naam van een leverancier via `choose-crew-name`. Na het akkoord:
 
 - is er een klus, meteen geaccepteerd, met de shifts waarop hij akkoord kreeg en de voorwaarden uit zijn antwoord. Per persoon en project een klus (ARCHITECTUUR 3.104): later meer akkoord op hetzelfde project gaat op dezelfde klus;
-- staat hij op de plek als Geaccepteerd, en begint zijn dossier in Rond maken (E4.1). Hij hoeft niets meer te doen; hij krijgt een melding en de shifts staan in zijn agenda;
+- staat hij op de plek als Geaccepteerd, en begint zijn dossier in Dossiers (E4.1). Hij hoeft niets meer te doen; hij krijgt een melding en de shifts staan in zijn agenda;
 - blijft wie er verder ja zei op een shift en rol die nu vol is, staan onder Kan met Zei ja · wacht op bericht van jou. Kordis stuurt hem niet vanzelf Dit keer niet: dat doe je met Laten weten (U.9b);
 - krijgt bij een naam de leverancier bericht dat je hem koos, in de app, zonder mail;
 - telt het gratis dossier, zoals nu bij versturen. Een ja of een concept telt niet mee.
@@ -153,7 +153,7 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 | Persoon inhuren zonder shifts | naar Persoon inhuren (E6) als pagina, zonder shifts. Na het versturen terug naar Inplannen |
 | Plek intrekken | bij een plek van crew, of een plek die op Aangevraagd staat. Na een bevestiging. De leverancier krijgt een melding. Iemand in dienst van de leverancier gaat er vanzelf af; staat er een zzp'er op, dan haalt de leverancier de shift van zijn klus (J12). De plek is daarna open. Een hele uitvraag stoppen is Sluiten in Uitvragen (J16 3) |
 | Een rol per shift kiezen | heeft iemand meer rollen op het project, dan kiest de planner per shift welke rol het is. De prijs blijft die van de klus (PL-1) |
-| Planning bevestigen | sinds 27-12 in Rond maken (E4.1). Wie klaar is, krijgt een melding dat zijn shifts vaststaan. De shifts staan in zijn agenda als Bevestigd (F4 10). Een zzp'er pas als zijn dossier is afgerond (5). Bevestigen kan opnieuw na een wijziging |
+| Planning bevestigen | sinds 27-12 in Dossiers (E4.1). Wie klaar is, krijgt een melding dat zijn shifts vaststaan. De shifts staan in zijn agenda als Bevestigd (F4 10). Een zzp'er pas als zijn dossier is afgerond (5). Bevestigen kan opnieuw na een wijziging |
 | Herinner | aan wie nog niet antwoordde op een uitnodiging of een gewijzigde shift. Aan wie nog niet antwoordde op een uitvraag: in Uitvragen (J16 3) |
 
 ## 5. Standen
@@ -167,8 +167,8 @@ In de tabs Eigen mensen en Netwerk staat per persoon wat de planner nodig heeft 
 - **Deze plek is al bezet.** Een andere planner gaf net akkoord. De plek toont wie er nu staat.
 - **De gratis dossiers zijn op.** Wie kan, blijft onder Kan staan; Akkoord geven zegt `common.error.cannotHire.freeUsed` (4). Eigen mensen inplannen kan wel.
 - **De zzp'er heeft zich teruggetrokken.** Hij staat onder Afgewezen en geannuleerd, met zijn bericht. Zijn plekken zijn weer open.
-- **Alles bezet.** De telling zegt het. Naar Rond maken in Overzicht brengt je naar Planning bevestigen.
-- **Wacht op dossier.** Een zzp'er die accepteerde of akkoord kreeg, maar wiens dossier nog niet is afgerond. Op zijn plek staat Wacht op dossier. Planning bevestigen in Rond maken bevestigt hem nog niet; opnieuw bevestigen na het afronden wel.
+- **Alles bezet.** De telling zegt het. Naar Dossiers in Overzicht brengt je naar Planning bevestigen.
+- **Wacht op dossier.** Een zzp'er die accepteerde of akkoord kreeg, maar wiens dossier nog niet is afgerond. Op zijn plek staat Wacht op dossier. Planning bevestigen in Dossiers bevestigt hem nog niet; opnieuw bevestigen na het afronden wel.
 - **Overboeking.** Op een shift staan meer mensen dan er nodig zijn, bijvoorbeeld na minder nodig in Dagen. Het overzicht zegt bij welke shift, en de planner kiest wie blijft. Wie niet blijft, krijgt de shift eraf met een melding. Kordis kiest niet. Een akkoord maakt geen overboeking: op een volle plek geeft het Deze plek is al bezet.
 - **Een botsing.** Een teken bij de naam en in het overzicht. Inplannen kan; de planner beslist.
 - **Iemand zonder account**, uitgenodigd op e-mailadres. Zijn beschikbaarheid is onbekend tot hij accepteert.
@@ -197,7 +197,7 @@ Sinds het ontwerp Uitvragen (27-12, ARCHITECTUUR 3.135) komt Kan uit het nieuwe 
 | Kiezen en Akkoord geven, Dit keer niet, Laten weten | ja | ja | nee, hij ziet Wacht op akkoord van de planner. Akkoord geven vraagt dat je de voorwaarden ziet |
 | Plek intrekken bij crew | ja | ja | nee. Hij ziet de namen op de plekken, zonder prijs |
 | Tegenvoorstel, vervanging, plek leegmaken | ja | ja | ja |
-| Planning bevestigen, in Rond maken | ja | ja | ja |
+| Planning bevestigen, in Dossiers | ja | ja | ja |
 | Herinner, Bericht sturen, Annuleren | ja | ja | ja |
 
 Wat je in Uitvragen mag, staat in J16 7. Een medewerker ziet deze stap niet.
@@ -208,7 +208,7 @@ Wat je in Uitvragen mag, staat in J16 7. Een medewerker ziet deze stap niet.
 - **Een ja is een akkoord.** Een zzp'er die ja zegt in een uitvraag, zegt ja op zijn eigen voorwaarden. Na het akkoord van de planner is de klus er en is hij geaccepteerd. Er komt geen tweede ronde met dezelfde dagen en tijden.
 - **Eigen personeel heeft geen dossier.** Een medewerker is in dienst; inplannen is geen inhuren.
 - **Eigen mensen is iedereen van het bedrijf behalve crew**, ook de eigenaar, de planner en de projectleider. Je kunt jezelf inplannen (0100, ARCHITECTUUR 3.132).
-- **De uitkomst van een dossier staat hier niet.** Ook de stand van het dossier niet: alleen wat de plek is en wat de klus is, in woorden. Het dossier staat in Rond maken (E4.1); het paneel van een persoon linkt ernaar.
+- **De uitkomst van een dossier staat hier niet.** Ook de stand van het dossier niet: alleen wat de plek is en wat de klus is, in woorden. Het dossier staat in Dossiers (E4.1); het paneel van een persoon linkt ernaar.
 - **Inhuren kan op een plek: hier.** Ook iemand zonder shifts (E4 4).
 - **Een botsing zegt van buiten het eigen bedrijf nooit waarom.** Niet welk project van een ander, niet wat er in iemands eigen agenda staat. Alleen dat hij op die tijd niet kan of al ergens staat. Staat hij op een ander project van het eigen bedrijf, dan noemt Inplannen dat project, zoals het Planbord (J5).
 - **Een zzp'er beslist zelf.** Uitnodigen is vragen: hij accepteert per shift of wijst af. In een uitvraag zegt hij per shift ja of nee. Alleen eigen mensen plant de planner direct in.
@@ -219,7 +219,7 @@ Wat je in Uitvragen mag, staat in J16 7. Een medewerker ziet deze stap niet.
 
 **Via een zzp'er (P.23).** Wie een zzp'er meeneemt, staat op diens plek als Zzp'er, via {naam} (`team.person.via`). Hij telt mee bij begroot tegenover gepland en bij Planning bevestigen, vult een open plek of laat een overboeking zien, en het bedrijf kan hem van elke shift halen, ook van zijn laatste.
 
-**De planning in vier stappen (P.24, 27-12).** Inhuur heet Inplannen. Uitvraag en Crew aanvragen gingen uit het paneel Wie naar de nieuwe stap Uitvragen (toen sectie 10 van dit document, nu J16), met wat daar terugkomt. Planning bevestigen ging naar Rond maken (E4.1), en bevestigt een zzp'er pas als zijn dossier is afgerond (ARCHITECTUUR 3.134). Plek intrekken bij crew blijft in Inplannen.
+**De planning in vier stappen (P.24, 27-12).** Inhuur heet Inplannen. Uitvraag en Crew aanvragen gingen uit het paneel Wie naar de nieuwe stap Uitvragen (toen sectie 10 van dit document, nu J16), met wat daar terugkomt. Planning bevestigen ging naar Dossiers (E4.1), en bevestigt een zzp'er pas als zijn dossier is afgerond (ARCHITECTUUR 3.134). Plek intrekken bij crew blijft in Inplannen.
 
 **Ontwerp Uitvragen (27-12, ARCHITECTUUR 3.135).** Een uitvraag gaat in een keer aan zzp'ers en leveranciers, in Uitvragen (J16). Sectie 10 van dit document is daarin opgegaan. Inplannen is per plek: wie ja zei, staat voorlopig op de plek met zijn voorwaarden en zijn laatste dag, en de planner geeft akkoord per plek of voor een keuze. Wie niet gekozen is, krijgt Dit keer niet. Namen van een leverancier staan direct op de plek, met Terugsturen (sinds U.9e onder Kan, zie hieronder). Bekijk antwoorden (E15), Bekijk namen, het paneel Crew aanvragen en Aanvraag intrekken vervallen hier. Andere projecten erbij (KE-23) vervalt. Nog niet gebouwd: stap U.7.
 
@@ -235,4 +235,4 @@ Wat je in Uitvragen mag, staat in J16 7. Een medewerker ziet deze stap niet.
 
 ## Klaar wanneer
 
-Een planner geeft in Inplannen akkoord op wie in Uitvragen ja zei, per plek of in een keer, vult de rest met eigen mensen en mensen uit zijn netwerk, handelt een afmelding af en bevestigt de planning in Rond maken, zonder het project uit te gaan. Wie wil weten of iemand komt, vindt het in Inplannen; wie wil weten of zijn dossier rond is, vindt het in Rond maken.
+Een planner geeft in Inplannen akkoord op wie in Uitvragen ja zei, per plek of in een keer, vult de rest met eigen mensen en mensen uit zijn netwerk, handelt een afmelding af en bevestigt de planning in Dossiers, zonder het project uit te gaan. Wie wil weten of iemand komt, vindt het in Inplannen; wie wil weten of zijn dossier rond is, vindt het in Dossiers.

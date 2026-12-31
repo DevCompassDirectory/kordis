@@ -1,4 +1,4 @@
-// Opdrachtgever heeft bevestigd (O.42): an option becomes Voorlopig. One handling, on Opzet and in Rond maken. Only for
+// Opdrachtgever heeft bevestigd (O.42): an option becomes Voorlopig. One handling, on Opzet and in Dossiers. Only for
 // owner and planner, and only while the project is an option; otherwise it is not there.
 import { useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";

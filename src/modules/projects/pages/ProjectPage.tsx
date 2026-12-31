@@ -1,5 +1,5 @@
 // E4 Het project (ARCHITECTUUR 3.101, 3.134): the head with the facts, then four steps, 1 Opzet, 2 Uitvragen,
-// 3 Inplannen and 4 Rond maken, each with what waits on you there. Beside them the quiet tabs:
+// 3 Inplannen and 4 Dossiers, each with what waits on you there. Beside them the quiet tabs:
 // Chat for whoever opens the project (owner, planner, project lead; P.14), Historie for owner and planner. On a phone
 // they stand under the steps as links (E4 8). A project that does not exist, or that you may
 // not see, is one answer: I1. The primary action belongs to the step you are on (E4 4). The menu has Exporteer
@@ -22,7 +22,7 @@ import { Button, ConfirmDialog, Dropdown, ErrorState, InlineNotice, Modal, Skele
 import { initials } from "~/modules/projects/components/ProjectRow";
 import { ProjectHeader, useProjectFacts } from "~/modules/projects/components/ProjectHeader";
 import { planningTotals } from "~/modules/projects/planning";
-import type { ProjectStep } from "~/modules/projects/projectSteps";
+import { type ProjectStep, stepFigures } from "~/modules/projects/projectSteps";
 import { usePlanning } from "~/modules/projects/usePlanning";
 import { useProjectRoles } from "~/modules/projects/useRoles";
 import { exportProject, type Project, fetchDeleteEnabled, setArchived } from "~/modules/projects/projects";
@@ -81,8 +81,10 @@ export default function ProjectPage() {
   const totals = planning.data ? planningTotals(planning.data) : null;
   const roleCount = roles.data?.length ?? null;
   const tab = location.pathname.split("/")[3] ?? null;
-  // The four steps are the first tabs, Chat and Historie after a thin line (D.7, E4 2 and 3). No number by a
-  // step: what waits on you stands in Wat op je wacht of that step (Pascal, 27-12).
+  // The four steps are the first tabs, Chat and Historie after a thin line (D.7, E4 2 and 3). As in the proef,
+  // Inplannen counts the open places and Dossiers what waits on you (O.46); an archived project counts nothing.
+  const openPlaces = p && !p.archivedAt && totals ? totals.count.open : 0;
+  const waiting = p && !p.archivedAt ? stepFigures(p.people).dossiersWaiting : 0;
   const stepTabs = p
     ? [
         {
@@ -99,11 +101,15 @@ export default function ProjectPage() {
           key: "team",
           label: text("project.steps.team"),
           href: href("projectTeam", { id: p.id }),
+          count: openPlaces,
+          countLabel: text("project.tab.count.open", { count: openPlaces }),
         },
         {
           key: "dossiers",
           label: text("project.steps.dossiers"),
           href: href("projectDossiers", { id: p.id }),
+          count: waiting,
+          countLabel: text("project.tab.count.waiting", { count: waiting }),
         },
       ]
     : [];
@@ -114,7 +120,8 @@ export default function ProjectPage() {
           separated: true,
           label: text("project.tab.chat"),
           href: href("projectChat", { id: p.id }),
-          ...(chatUnread > 0 ? { count: chatUnread } : {}),
+          count: chatUnread,
+          countLabel: text("project.tab.count.unread", { count: chatUnread }),
         },
         ...(canHistory
           ? [
@@ -176,6 +183,7 @@ export default function ProjectPage() {
   const menu = p ? (
     <Dropdown
       align="end"
+      size="sm"
       trigger={text("common.more")}
       items={
         p.archivedAt
