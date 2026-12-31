@@ -10538,6 +10538,31 @@ export type Database = {
       start_dossier: { Args: { target_booking: string }; Returns: string }
       start_figures: { Args: { p_org: string }; Returns: Json }
       start_items: { Args: { p_group: string; p_org: string }; Returns: Json }
+      start_names: {
+        Args: { p_actor: string; p_org: string }
+        Returns: {
+          day: string
+          person: string
+          project_id: string
+          recipient_id: string
+          supplier_org_id: string
+          valid_until: string
+        }[]
+      }
+      start_overview: { Args: { p_org: string }; Returns: Json }
+      start_places: {
+        Args: { p_actor: string; p_org: string }
+        Returns: {
+          day: string
+          firm: number
+          needed: number
+          placed: number
+          project_id: string
+          role_id: string
+          shift_id: string
+        }[]
+      }
+      start_tasks: { Args: { p_group: string; p_org: string }; Returns: Json }
       submit_country_item: {
         Args: { p_file_path?: string; p_item: string; p_reference?: string }
         Returns: Json

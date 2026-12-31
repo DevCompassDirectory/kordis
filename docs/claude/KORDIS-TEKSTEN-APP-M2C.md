@@ -203,45 +203,168 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 
 ## 5. Startpunt (E1)
 
+Zoals `docs/ontwerp/proef/bedrijf/startpunt.html` (O.43, ARCHITECTUUR 3.188). Nergens een prijs of een uitkomst.
+
 | Sleutel | Tekst |
 |---|---|
 | `start.create` | Project aanmaken |
-| `start.group.you` | Wacht op jou |
-| `start.group.sign` | Te tekenen |
-| `start.group.expiring` | Loopt af |
-| `start.group.others` | Wacht op een ander |
-| `start.group.week` | Deze week |
-| `start.row.complete` | Dossier van {name} afronden, {projectName} |
-| `start.row.lock` | Dossier van {name} vastleggen, {projectName} |
-| `start.row.lock.lead` | Dossier van {name} ligt bij een planner om vast te leggen |
-| `start.row.proposal` | {name} stelt andere afspraken voor |
-| `start.row.assign_one` | Een antwoord om toe te wijzen in {inquiryName} |
-| `start.row.assign_other` | {count} antwoorden om toe te wijzen in {inquiryName} |
-| `start.row.sign` | {document} tekenen |
-| `start.row.certificate` | {certificate} van {name} verloopt op {date} |
-| `start.row.intake` | De intake van {name} verloopt op {date} |
-| `start.row.abroad` | {item} voor {name}: indienen voor {date} |
-| `start.row.inquiryDue` | De termijn van {inquiryName} loopt {when} af |
-| `start.row.noAnswer` | {name} heeft nog niet geantwoord, sinds {date} |
-| `start.row.noSignature` | {name} heeft nog niet getekend, sinds {date} |
-| `start.row.project` | {projectName} begint {when}. {complete} van de {total} dossiers compleet. |
+| `start.hello.morning` | Goedemorgen, {name}. |
+| `start.hello.afternoon` | Goedemiddag, {name}. |
+| `start.hello.evening` | Goedenavond, {name}. |
+| `start.employee` | Hier staat wat jij moet tekenen. |
 | `start.empty.new.title` | Zo begin je |
 | `start.empty.new.1` | Maak een project. |
-| `start.empty.new.2` | Zet erin welke rollen je nodig hebt. |
-| `start.empty.new.3` | Nodig iemand uit. |
+| `start.empty.new.2` | Zet de dagen, shifts en rollen erin. |
+| `start.empty.new.3` | Nodig je netwerk uit. |
 | `start.empty.new.alt` | Of begin bij je netwerk: nodig eerst iemand uit om kennis te maken. |
-| `start.empty.done` | Er wacht niets op je. |
-| `start.group.failed` | Dit deel kon niet worden geladen. |
-
-### Bij het bouwen erbij (2.17)
-
-| Sleutel | Tekst |
-|---|---|
 | `start.when.today` | vandaag |
 | `start.when.tomorrow` | morgen |
 | `start.when.days` | over {count} dagen |
+| `start.first` | eerste shift {day} |
+| `start.first.soon` | Eerste shift {when} |
+| `start.first.past` | De eerste shift is geweest |
+
+### De band
+
+| Sleutel | Tekst |
+|---|---|
+| `start.banner.open_one` | {projectName} heeft nog {count} open plek. |
+| `start.banner.open_other` | {projectName} heeft nog {count} open plekken. |
+| `start.banner.first` | De eerste shift is {day}. |
+| `start.banner.names_one` | Er staat {count} naam klaar om te kiezen. |
+| `start.banner.names_other` | Er staan {count} namen klaar om uit te kiezen. |
+| `start.banner.action` | Naar Inplannen |
+
+### Wat op je wacht
+
+De knop zegt wat je doet en opent het meteen.
+
+| Sleutel | Tekst |
+|---|---|
+| `start.waiting.title` | Wat op je wacht |
+| `start.waiting.tip` | Wat jij nu kunt doen, met een knop die het meteen opent. Is het gedaan, dan verdwijnt de regel vanzelf. |
+| `start.waiting.filter` | Welke taken |
+| `start.waiting.filter.all` | Alles |
+| `start.waiting.all` | Alles bekijken |
+| `start.waiting.less` | Minder tonen |
+| `start.waiting.count_one` | {count} taak |
+| `start.waiting.count_other` | {count} taken |
+| `start.waiting.empty` | Hier wacht nu niets. |
+| `start.group.failed` | Dit deel kon niet worden geladen. |
+| `start.tag.plan` | Planning |
+| `start.tag.doc` | Dossier |
+| `start.tag.sign` | Tekenen |
+| `start.tag.exp` | Loopt af |
+| `start.tag.other` | Wacht op ander |
+| `start.action.choose` | Kiezen |
+| `start.action.confirm` | Bevestigen |
+| `start.action.answer` | Antwoorden |
+| `start.action.complete` | Afronden |
+| `start.action.lock` | Vastleggen |
+| `start.action.sign` | Tekenen |
+| `start.action.plan` | Inplannen |
+| `start.action.view` | Bekijken |
+| `start.action.ask` | Naar Uitvragen |
+| `start.row.choose` | Kies wie er op {projectName} komt |
+| `start.row.choose.names_one` | {count} naam om te kiezen |
+| `start.row.choose.names_other` | {count} namen om uit te kiezen |
+| `start.row.choose.supplier` | {name} stuurde er {count} |
+| `start.row.choose.suppliers` | {count} via leveranciers |
+| `start.row.confirm` | Bevestig de planning van {projectName} |
+| `start.row.confirm.filled_one` | De plek is gevuld |
+| `start.row.confirm.filled_other` | Alle {count} plekken zijn gevuld |
+| `start.row.confirm.firm_one` | bevestigen maakt hem vast |
+| `start.row.confirm.firm_other` | bevestigen maakt ze vast |
+| `start.row.otherTerms` | {name} wil andere voorwaarden voor deze uitvraag |
+| `start.row.otherTerms.note` | Anders dan de vaste afspraak |
+| `start.row.proposal` | {name} stelt andere afspraken voor |
+| `start.row.complete` | Rond het dossier met {name} af |
+| `start.row.lock` | Leg het dossier met {name} vast |
+| `start.row.lock.note` | Afgerond, nog niet vastgelegd |
+| `start.row.sign` | Teken {document} |
+| `start.row.sign.confirmation` | Teken de opdrachtbevestiging van {name} |
+| `start.row.sign.standing` | Teken de vaste afspraak met {name} |
 | `start.row.agreement` | {name} stelt een andere vaste afspraak voor |
-| `start.employee` | Hier staat wat jij moet tekenen. |
+| `start.row.hold` | De ja van {name} geldt tot {date} |
+| `start.row.hold.tip` | Tot en met die dag geldt de ja op deze shifts. Zet je {name} voor die tijd op een plek, dan staat dat vast in je planning. Daarna is {name} weer vrij voor ander werk. |
+| `start.row.hold.left` | Loopt {when} af |
+| `start.row.hold.days` | ja op {days} |
+| `start.row.hold.many` | ja op {count} dagen |
+| `start.row.certificate` | {certificate} van {name} verloopt op {date} |
+| `start.row.intake` | De intake van {name} verloopt op {date} |
+| `start.row.abroad` | {item} voor {name}: indienen voor {date} |
+| `start.row.waitDocs_one` | Het dossier met {name} wacht op een document |
+| `start.row.waitDocs_other` | Het dossier met {name} wacht op {missing} van {count} documenten |
+| `start.row.noSignature` | {name} heeft nog niet getekend, sinds {date} |
+| `start.row.asked_one` | {count} persoon gevraagd voor {projectName} |
+| `start.row.asked_other` | {count} mensen gevraagd voor {projectName} |
+| `start.row.asked.mixed` | {people} en {suppliers} gevraagd voor {projectName} |
+| `start.row.asked.suppliers_one` | {count} leverancier gevraagd voor {projectName} |
+| `start.row.asked.suppliers_other` | {count} leveranciers gevraagd voor {projectName} |
+| `start.row.asked.people_one` | {count} persoon |
+| `start.row.asked.people_other` | {count} mensen |
+| `start.row.asked.supplierCount_one` | {count} leverancier |
+| `start.row.asked.supplierCount_other` | {count} leveranciers |
+| `start.row.asked.none` | Nog geen antwoord |
+| `start.row.asked.some_one` | {count} heeft nog niet geantwoord |
+| `start.row.asked.some_other` | {count} hebben nog niet geantwoord |
+| `start.row.asked.open_one` | {count} plek open |
+| `start.row.asked.open_other` | {count} plekken open |
+
+### De cijfers
+
+| Sleutel | Tekst |
+|---|---|
+| `start.stat.label` | Cijfers |
+| `start.stat.running` | Lopende projecten |
+| `start.stat.running.options` | waarvan {count} nog een optie |
+| `start.stat.running.none` | lopend en komend |
+| `start.stat.open` | Open plekken |
+| `start.stat.open.note_one` | op {count} project, komende 30 dagen |
+| `start.stat.open.note_other` | op {count} projecten, komende 30 dagen |
+| `start.stat.open.none` | komende 30 dagen |
+| `start.stat.dossiers` | Dossiers nog niet rond |
+| `start.stat.dossiers.tip` | Van iedereen met wie je direct werkt en die op een project staat. Rond is vastgelegd. Een dossier moet rond zijn voor de eerste shift van die persoon. |
+| `start.stat.dossiers.mine_one` | {count} ligt bij jou |
+| `start.stat.dossiers.mine_other` | {count} liggen bij jou |
+| `start.stat.dossiers.others` | liggen bij een ander |
+| `start.stat.dossiers.none` | alles is rond |
+| `start.stat.sign` | Te ondertekenen |
+| `start.stat.sign.note` | wacht op jouw handtekening |
+| `start.stat.sign.none` | er wacht niets |
+
+### Bezetting, Komende projecten en Recent
+
+| Sleutel | Tekst |
+|---|---|
+| `start.chart.title` | Bezetting |
+| `start.chart.tip` | Per week de plekken op al je projecten. Vast: bevestigd. Voorlopig: ingepland, nog niet bevestigd. Nodig: alle plekken samen. Projecten die een optie zijn, tellen mee. |
+| `start.chart.period` | Welke periode |
+| `start.chart.period.6` | Komende 6 weken |
+| `start.chart.period.13` | Komende 3 maanden |
+| `start.chart.firm` | Vast |
+| `start.chart.tentative` | Voorlopig |
+| `start.chart.needed` | Nodig |
+| `start.chart.places` | Plekken |
+| `start.chart.open` | Open |
+| `start.chart.bar` | {from} tot en met {to}: {needed} plekken, {firm} vast, {tentative} voorlopig, {open} open |
+| `start.chart.empty` | Er staan nog geen shifts in deze periode. |
+| `start.upcoming.title` | Komende projecten |
+| `start.upcoming.tip` | Optie: je opdrachtgever heeft het project nog niet bevestigd. Voorlopig: de planning is nog niet bevestigd. Vast: de planning is bevestigd. |
+| `start.upcoming.show` | Wat de balk toont |
+| `start.upcoming.show.places` | Plekken gevuld |
+| `start.upcoming.show.dossiers` | Dossiers rond |
+| `start.upcoming.places` | {filled} van de {total} plekken bezet, waarvan {firm} vast |
+| `start.upcoming.dossiers` | {done} van de {total} dossiers rond |
+| `start.upcoming.noShifts` | Nog geen shifts |
+| `start.upcoming.noDossiers` | Nog geen dossiers |
+| `start.upcoming.all` | Alle projecten |
+| `start.upcoming.count_one` | {count} lopend en komend |
+| `start.upcoming.count_other` | {count} lopend en komend |
+| `start.upcoming.empty` | Er zijn geen lopende of komende projecten. |
+| `start.recent.title` | Recent |
+| `start.recent.all` | Alle meldingen |
+| `start.recent.empty` | Hier komt te staan wat er gebeurde. |
 
 ### Na een uitnodiging (O.32)
 
@@ -253,66 +376,6 @@ Een keer, als iemand net een uitnodiging accepteerde (D1).
 | `start.tip.calendar.body` | Dan ziet je planner wanneer je al bezet bent, en staan je shifts in je eigen agenda. |
 | `start.tip.calendar.action` | Agenda koppelen |
 | `start.tip.calendar.later` | Later |
-
-### Het Startpunt met cijfers (D.7c)
-
-Zoals `docs/ontwerp/proef-startpunt.html` (ARCHITECTUUR 3.118). Nergens een prijs of een uitkomst.
-
-| Sleutel | Tekst |
-|---|---|
-| `start.hello.morning` | Goedemorgen, {name}. |
-| `start.hello.afternoon` | Goedemiddag, {name}. |
-| `start.hello.evening` | Goedenavond, {name}. |
-| `start.banner.open_one` | {projectName} heeft nog {count} open plek. |
-| `start.banner.open_other` | {projectName} heeft nog {count} open plekken. |
-| `start.banner.body` | Vraag je netwerk of een leverancier, zonder het project te verlaten. |
-| `start.banner.action` | Naar Inplannen |
-| `start.stat.label` | Cijfers |
-| `start.stat.running` | Lopende projecten |
-| `start.stat.running.note` | waarvan {count} deze week |
-| `start.stat.running.none` | geen begint deze week |
-| `start.stat.open` | Open plekken |
-| `start.stat.open.note_one` | op {count} project, komende 30 dagen |
-| `start.stat.open.note_other` | op {count} projecten, komende 30 dagen |
-| `start.stat.open.none` | komende 30 dagen |
-| `start.stat.dossiers` | Dossiers niet compleet |
-| `start.stat.dossiers.note` | van {total} dossiers |
-| `start.stat.sign` | Te ondertekenen |
-| `start.stat.sign.note` | wacht op jouw handtekening |
-| `start.chart.title` | Bezetting |
-| `start.chart.period` | Komende 6 weken |
-| `start.chart.filled` | Bezet |
-| `start.chart.firm` | Vast |
-| `start.chart.tentative` | Voorlopig |
-| `start.chart.needed` | Nodig |
-| `start.chart.week` | wk {week} |
-| `start.chart.bar` | Week {week}: {filled} van de {needed} plekken bezet, waarvan {firm} vast |
-| `start.chart.detail` | Week {week} |
-| `start.chart.shifts` | Shifts |
-| `start.chart.open` | Open |
-| `start.chart.crew` | Via leveranciers |
-| `start.chart.empty` | Er staan nog geen shifts in de komende zes weken. |
-| `start.waiting.title` | Wat op je wacht |
-| `start.waiting.filter` | Welke taken |
-| `start.waiting.filter.all` | Alles |
-| `start.waiting.all` | Alles bekijken |
-| `start.waiting.less` | Minder tonen |
-| `start.waiting.count_one` | {count} taak |
-| `start.waiting.count_other` | {count} taken |
-| `start.tag.you` | Jij |
-| `start.tag.sign` | Tekenen |
-| `start.tag.expiring` | Loopt af |
-| `start.tag.others` | Wacht op ander |
-| `start.upcoming.title` | Komende projecten |
-| `start.upcoming.places` | {filled} van de {total} plekken bezet, waarvan {firm} vast |
-| `start.upcoming.noShifts` | Nog geen shifts |
-| `start.upcoming.all` | Alle projecten |
-| `start.upcoming.count_one` | {count} lopend en komend |
-| `start.upcoming.count_other` | {count} lopend en komend |
-| `start.upcoming.empty` | Er zijn geen lopende of komende projecten. |
-| `start.recent.title` | Recent |
-| `start.recent.all` | Alle meldingen |
-| `start.recent.empty` | Hier komt te staan wat er gebeurde. |
 
 ---
 

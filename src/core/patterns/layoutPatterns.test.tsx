@@ -11,6 +11,12 @@ import { StatCard, StatRow } from "./overview/StatCard";
 import { SettingsBlock } from "./settings/SettingsBlock";
 
 describe("StatCard and StatRow", () => {
+  it("with a ? the label is the link, and the ? stands beside it", () => {
+    renderUi(<StatCard label="Dossiers" value="4" href="/dossiers" tip={<button type="button">?</button>} />);
+    expect(screen.getByRole("link", { name: "Dossiers" }).getAttribute("href")).toBe("/dossiers");
+    expect(screen.getByRole("button").closest("a")).toBeNull();
+  });
+
   it("shows the label and the number, two by two and four on a laptop, and links when it has an address", () => {
     const { container } = renderUi(
       <StatRow>

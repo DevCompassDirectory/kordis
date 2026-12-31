@@ -397,7 +397,7 @@ Het besluit:
 | `network_overview` | het netwerk: de stand van de afspraak, delen, de laatste klus | 2.4 |
 | `inquiry_overview` en `inquiry_matrix` | de uitvragen en het raster van antwoorden | 2.14 |
 | `dossier_overview` | het overzicht van dossiers met filters | 2.17 |
-| `start_items` | het Startpunt, een groep per aanroep | 2.17 |
+| `start_items` | het Startpunt, een groep per aanroep | 2.17; vanaf O.43 `start_tasks` en `start_overview` (3.188) |
 | `project_history` | de historie van een project, per vijftig | 2.17 |
 
 De telling van ontbrekende certificaten in `project_people` volgt de regel uit E4.1: welk certificaat ontbreekt, staat er alleen bij wie heeft geaccepteerd of zijn paspoort deelt.
@@ -3166,3 +3166,22 @@ Besloten door Pascal op 31-12: eerst alle publieke pagina's, dan bedrijf, dan zz
 - **Teksten die alleen de server leest, blijven.** De pdf van een dossier, Je gegevens en de agenda-feed lezen `dossier.*`, `privacy.copy.pdf.*` en `calendar.feed.*`. Een zoekopdracht in `src` alleen ziet dat niet.
 - **De lijst staat op `/_dev/paginas`**, alleen in `npm run dev`: per groep elke pagina met zijn stand en links naar de laptop, de site en de proef. De beheerder van Kordis ziet hem op de laptop in de zijbalk, boven Beheer.
 - **Instellingen staat niet meer in de zijbalk**, alleen in het menu onder je naam. Dit gaat voor op O.38.
+
+### 3.188 Het Startpunt in E (31-12, O.43, migratie 0126)
+
+Besloten door Pascal op 31-12, aan de hand van `proef/bedrijf/startpunt.html`.
+
+- **De volgorde:** band, Wat op je wacht, vier cijfers, Bezetting naast Komende projecten, Recent.
+- **Elke regel zegt wat je doet, met een knop die het opent.** Vijf groepen: Planning, Dossier, Tekenen, Loopt af en Wacht op ander (`plan`, `doc`, `sign`, `exp`, `other`). Eerst acht regels, dan Alles bekijken. Herinneren staat op de pagina achter de regel, niet meer in de lijst.
+- **Weg:** de groep Deze week, de uitvragen van voor 0102 en een uitnodiging zonder antwoord. Een voorstel op een losse klus (E6) blijft, bij Planning, zolang die weg bestaat.
+- **Wie wat ziet:** een projectleider alleen zijn eigen projecten, zonder kiezen, antwoorden op voorwaarden en vastleggen. Een medewerker alleen wat hij tekent.
+- **Kiezen telt mensen, niet plekken**, en alleen namen voor een plek die nog open is. Een ja met andere voorwaarden telt pas mee na een antwoord.
+- **Planning bevestigen staat er pas** als alles gevuld is en de opdrachtgever bevestigde. Wie op zijn dossier wacht telt niet, want bevestigen verandert voor hem niets (0109).
+- **Een ja die afloopt** staat er de laatste drie dagen, en alleen als de plek nog open is.
+- **Rood alleen als de eerste shift voorbij is.** Binnen twee weken staat hij in vet. Nergens een prijs of een uitkomst; de proef is daarop aangepast.
+- **Een dossier is rond als het is vastgelegd.** Dat tellen het cijfer en Komende projecten allebei.
+- **`start_overview` geeft altijd dertien weken.** De pagina toont er zes of dertien, zonder opnieuw te vragen.
+- **`start_places` en `start_names`** zijn hulpfuncties zonder rechten voor de browser: de plekken, en de namen die klaarstaan.
+- **Een `StatCard` met een ? en een link** heeft de link op de naam, uitgerekt over de kaart: een knop staat nooit in een link.
+- **Wie opnieuw is gevraagd, wacht weer (0127).** Verschuift of vervalt een shift, dan vervalt het antwoord (0124). Wacht op antwoord telt iemand zolang een komende shift geen geldend antwoord van hem heeft, zoals de melding van 0124.
+- **Nieuwe namen, de oude blijven staan:** `start_tasks` en `start_overview` naast `start_items` (0058) en `start_figures` (0087). De app op de laptop gebruikt het project zelf; zo kan 0126 erin zonder dat de live site verandert, en ziet Pascal het nieuwe Startpunt met echte gegevens voordat het live gaat. De oude twee gaan weg in een migratie na het live zetten van de app.

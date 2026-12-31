@@ -1,29 +1,33 @@
-// The figures of the Startpunt (E1, D.7c), as docs/ontwerp/proef-startpunt.html: a banner for the place that
-// asks for attention first, four numbers, Bezetting per week, and Komende projecten. All from start_figures,
-// in the same count as Inhuur. A number counts, it never judges: purple and the accents, never green or orange.
-// Nowhere a price or an outcome.
+// The figures of the Startpunt (E1, O.43), as docs/ontwerp/proef/bedrijf/startpunt.html: a band for the project that
+// asks for attention first, four numbers, Bezetting per week, and Komende projecten. All from start_overview, in the
+// same count as Inplannen. A number counts, it never judges: purple, never green or orange. Nowhere a price or an outcome.
 import { CalendarRange, FileSignature, FolderOpen, Users } from "lucide-react";
+import { useState } from "react";
 import { Link } from "react-router";
-import { addDays, formatDay, formatShortDay } from "~/core/i18n/format";
+import { HelpTip } from "~/core/content/HelpTip";
+import { addDays, formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { Band, FillTrack, PairedBarChart, ProjectStand, StatCard, StatRow } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import { Avatar, Button, cx, focusRing } from "~/core/ui";
+import { Button, cx, focusRing, Select } from "~/core/ui";
+import { initials } from "~/core/ui/Avatar";
+import { StartCard } from "~/modules/start/components/StartCard";
 import { type StartFigures, weekTotals } from "~/modules/start/start";
 
-/** De plek die het eerst aandacht vraagt: het project met open plekken waarvan de eerste shift het dichtst bij is. */
-export function StartBanner({ figures }: { figures: StartFigures }) {
+/** The project with open places whose first shift comes first: to the names that wait there, or else to asking. */
+export function StartBanner({ figures: { urgent } }: { figures: StartFigures }) {
   const text = useText();
-  if (!figures.urgent) return null;
-  const title = text("start.banner.open", { projectName: figures.urgent.name, count: figures.urgent.open });
+  if (!urgent) return null;
+  const title = text("start.banner.open", { projectName: urgent.name, count: urgent.open });
+  const first = text("start.banner.first", { day: formatShortDay(urgent.firstDay) });
   return (
     <section data-start-banner="" aria-label={title}>
       <Band
         title={title}
-        body={text("start.banner.body")}
+        body={urgent.names > 0 ? `${first} ${text("start.banner.names", { count: urgent.names })}` : first}
         action={
-          <Button variant="primary" href={href("projectTeam", { id: figures.urgent.projectId })}>
-            {text("start.banner.action")}
+          <Button variant="primary" href={href(urgent.names > 0 ? "projectTeam" : "projectAsk", { id: urgent.projectId })}>
+            {text(urgent.names > 0 ? "start.banner.action" : "start.action.ask")}
           </Button>
         }
       />
@@ -31,38 +35,46 @@ export function StartBanner({ figures }: { figures: StartFigures }) {
   );
 }
 
-export function StartStats({ figures, toSign }: { figures: StartFigures; toSign: number | null }) {
+export function StartStats({ figures: f, toSign }: { figures: StartFigures; toSign: number }) {
   const text = useText();
+  const dossiers =
+    f.dossiersOpen === 0
+      ? text("start.stat.dossiers.none")
+      : [
+          f.dossiersMine > 0 ? text("start.stat.dossiers.mine", { count: f.dossiersMine }) : text("start.stat.dossiers.others"),
+          f.dossiersFirstDay && text("start.first", { day: formatShortDay(f.dossiersFirstDay) }),
+        ]
+          .filter(Boolean)
+          .join(", ");
   return (
     <div aria-label={text("start.stat.label")} role="group">
       <StatRow>
         <StatCard
           label={text("start.stat.running")}
-          value={String(figures.running)}
-          note={figures.thisWeek > 0 ? text("start.stat.running.note", { count: figures.thisWeek }) : text("start.stat.running.none")}
+          value={String(f.running)}
+          note={f.runningOptions > 0 ? text("start.stat.running.options", { count: f.runningOptions }) : text("start.stat.running.none")}
           icon={<FolderOpen />}
           href={href("projects")}
         />
         <StatCard
           label={text("start.stat.open")}
-          value={String(figures.openPlaces)}
-          note={figures.openProjects > 0 ? text("start.stat.open.note", { count: figures.openProjects }) : text("start.stat.open.none")}
+          value={String(f.openPlaces)}
+          note={f.openProjects > 0 ? text("start.stat.open.note", { count: f.openProjects }) : text("start.stat.open.none")}
           icon={<Users />}
-          href={figures.urgent ? href("projectTeam", { id: figures.urgent.projectId }) : undefined}
+          href={href("planBoard")}
         />
         <StatCard
           label={text("start.stat.dossiers")}
-          value={String(figures.dossiersOpen)}
-          note={text("start.stat.dossiers.note", {
-            total: figures.dossiersTotal,
-          })}
+          tip={<HelpTip text={text("start.stat.dossiers.tip")} article="project-dossiers" />}
+          value={String(f.dossiersOpen)}
+          note={dossiers}
           icon={<CalendarRange />}
           href={href("dossiers")}
         />
         <StatCard
           label={text("start.stat.sign")}
-          value={String(toSign ?? 0)}
-          note={text("start.stat.sign.note")}
+          value={String(toSign)}
+          note={text(toSign > 0 ? "start.stat.sign.note" : "start.stat.sign.none")}
           icon={<FileSignature />}
           href={href("signing")}
         />
@@ -71,24 +83,29 @@ export function StartStats({ figures, toSign }: { figures: StartFigures; toSign:
   );
 }
 
-const card = "flex min-w-0 flex-col overflow-hidden rounded-[14px] border border-border-subtle bg-surface-raised";
-const head = "flex min-h-12 items-center gap-3 border-b border-border-subtle px-4 py-2";
-const title = "m-0 min-w-0 flex-1 truncate text-[14px] leading-5 font-semibold";
-
 export function StartOccupancy({ figures }: { figures: StartFigures }) {
   const text = useText();
-  const totals = weekTotals(figures);
-  const empty = figures.weeks.every((w) => w.needed === 0);
+  const [period, setPeriod] = useState("6");
+  const weeks = figures.weeks.slice(0, Number(period));
+  const totals = weekTotals(weeks);
   return (
-    <section aria-labelledby="start-occupancy" data-start-occupancy="" className={card}>
-      <header className={head}>
-        <h2 id="start-occupancy" className={title}>
-          {text("start.chart.title")}
-        </h2>
-        <span className="flex-none text-[12px] text-text-muted">{text("start.chart.period")}</span>
-      </header>
+    <StartCard
+      name="occupancy"
+      title={text("start.chart.title")}
+      tip={<HelpTip text={text("start.chart.tip")} article="planbord" />}
+      action={
+        <Select
+          name="start-period"
+          size="sm"
+          label={text("start.chart.period")}
+          value={period}
+          onChange={setPeriod}
+          options={(["6", "13"] as const).map((value) => ({ value, label: text(`start.chart.period.${value}` as const) }))}
+        />
+      }
+    >
       <div className="flex flex-col gap-4 p-4">
-        {empty ? (
+        {totals.places === 0 ? (
           <p className="m-0 text-[14px] leading-5 text-text-secondary">{text("start.chart.empty")}</p>
         ) : (
           <PairedBarChart
@@ -96,114 +113,123 @@ export function StartOccupancy({ figures }: { figures: StartFigures }) {
             firstLabel={text("start.chart.firm")}
             tentativeLabel={text("start.chart.tentative")}
             secondLabel={text("start.chart.needed")}
-            groups={figures.weeks.map((w) => ({
-              key: w.startsOn,
-              label: text("start.chart.week", { week: w.week }),
-              first: w.firm,
-              tentative: w.filled - w.firm,
-              second: w.needed,
-              title: text("start.chart.bar", {
-                week: w.week,
-                filled: w.filled,
-                firm: w.firm,
-                needed: w.needed,
-              }),
-              detail: {
-                title: text("start.chart.detail", { week: w.week }),
-                note: text("common.period", { from: formatShortDay(w.startsOn), to: formatShortDay(addDays(w.startsOn, 6)) }),
-                rows: [
-                  { label: text("start.chart.firm"), value: w.firm },
-                  { label: text("start.chart.tentative"), value: w.filled - w.firm },
-                  { label: text("start.chart.needed"), value: w.needed },
-                  { label: text("start.chart.open"), value: w.open },
-                  { label: text("start.chart.shifts"), value: w.shifts },
-                ],
-              },
-            }))}
+            groups={weeks.map((w) => {
+              const from = formatShortDay(w.startsOn);
+              const to = formatShortDay(addDays(w.startsOn, 6));
+              const week = weekTotals([w]);
+              return {
+                key: w.startsOn,
+                // 11 jan: every label is a Monday.
+                label: from.split(" ").slice(1).join(" "),
+                first: week.firm,
+                tentative: week.tentative,
+                second: week.places,
+                title: text("start.chart.bar", { from, to, needed: week.places, firm: week.firm, tentative: week.tentative, open: week.open }),
+                detail: {
+                  title: text("common.period", { from, to }),
+                  rows: [
+                    { label: text("start.chart.places"), value: week.places },
+                    { label: text("start.chart.firm"), value: week.firm },
+                    { label: text("start.chart.tentative"), value: week.tentative },
+                    { label: text("start.chart.open"), value: week.open },
+                  ],
+                },
+              };
+            })}
           />
         )}
-        <dl className="m-0 grid grid-cols-2 gap-3 border-t border-border-subtle pt-3 sm:grid-cols-[repeat(3,minmax(0,1fr))_auto]">
-          {(
-            [
-              ["shifts", text("start.chart.shifts"), totals.shifts],
-              ["filled", text("start.chart.filled"), totals.filled],
-              ["open", text("start.chart.open"), totals.open],
-              ["crew", text("start.chart.crew"), totals.crew],
-            ] as const
-          ).map(([key, label, value]) => (
+        <dl className="m-0 grid grid-cols-4 gap-3 border-t border-border-subtle pt-3">
+          {(["places", "firm", "tentative", "open"] as const).map((key) => (
             <div key={key} data-occupancy={key} className="min-w-0">
-              <dt className="truncate text-[12px] leading-4 text-text-secondary">{label}</dt>
-              <dd className="m-0 text-[17px] leading-6 font-semibold tabular-nums">{value}</dd>
+              <dt className="text-[12px] leading-4 text-text-secondary">{text(`start.chart.${key}` as const)}</dt>
+              <dd className="m-0 text-[17px] leading-6 font-semibold tabular-nums">{totals[key]}</dd>
             </div>
           ))}
         </dl>
       </div>
-    </section>
+    </StartCard>
   );
 }
 
 export function StartUpcoming({ figures }: { figures: StartFigures }) {
   const text = useText();
+  const [show, setShow] = useState("places");
   return (
-    <section aria-labelledby="start-upcoming" data-start-upcoming="" className={card}>
-      <header className={head}>
-        <h2 id="start-upcoming" className={title}>
-          {text("start.upcoming.title")}
-        </h2>
-      </header>
+    <StartCard
+      name="upcoming"
+      title={text("start.upcoming.title")}
+      tip={<HelpTip text={text("start.upcoming.tip")} article="woordenlijst" />}
+      action={
+        <Select
+          name="start-show"
+          size="sm"
+          label={text("start.upcoming.show")}
+          value={show}
+          onChange={setShow}
+          options={(["places", "dossiers"] as const).map((value) => ({ value, label: text(`start.upcoming.show.${value}` as const) }))}
+        />
+      }
+      footer={
+        <>
+          <Link
+            to={href("projects")}
+            className={cx("rounded-sm text-[13px] font-medium text-interactive no-underline hover:text-interactive-hover", focusRing)}
+          >
+            {text("start.upcoming.all")}
+          </Link>
+          <span className="text-[12px] text-text-muted tabular-nums">{text("start.upcoming.count", { count: figures.running })}</span>
+        </>
+      }
+    >
       {figures.upcoming.length === 0 ? (
         <p className="m-0 px-4 py-4 text-[14px] leading-5 text-text-secondary">{text("start.upcoming.empty")}</p>
       ) : (
         <ul className="m-0 list-none p-0">
           {figures.upcoming.map((p) => {
-            const when =
-              p.startsOn === p.endsOn
-                ? formatDay(p.startsOn)
-                : text("common.period", {
-                    from: formatDay(p.startsOn),
-                    to: formatDay(p.endsOn),
-                  });
+            const [from, to] = [formatShortDay(p.startsOn), formatShortDay(p.endsOn)];
+            const when = p.startsOn === p.endsOn ? from : text("common.period", { from, to });
+            const bar =
+              show === "dossiers"
+                ? { firm: p.dossiersDone, total: p.dossiersTotal, label: text("start.upcoming.dossiers", { done: p.dossiersDone, total: p.dossiersTotal }) }
+                : {
+                    firm: p.firm,
+                    tentative: p.filled - p.firm,
+                    total: p.total,
+                    label: text("start.upcoming.places", { filled: p.filled, total: p.total, firm: p.firm }),
+                  };
             return (
-              <li key={p.projectId} data-upcoming={p.projectId} className="border-b border-border-subtle last:border-b-0">
+              <li key={p.projectId} data-upcoming={p.projectId} className="@container border-b border-border-subtle last:border-b-0">
                 <Link
-                  to={href("project", { id: p.projectId })}
-                  className={cx(
-                    "grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 px-4 py-2.5 text-text-primary no-underline hover:bg-surface-sunken",
-                    focusRing,
-                  )}
+                  to={href("projectRoles", { id: p.projectId })}
+                  className={cx("flex flex-wrap items-center gap-x-3 gap-y-2 px-4 py-2.5 text-text-primary no-underline hover:bg-surface-sunken", focusRing)}
                 >
-                  <Avatar name={p.name} size="sm" />
-                  <span className="flex min-w-0 flex-col">
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span className="truncate text-[14px] leading-5 font-medium">{p.name}</span>
-                      <ProjectStand {...p} />
-                    </span>
+                  <span
+                    aria-hidden="true"
+                    className="grid size-[26px] flex-none place-items-center rounded-[7px] bg-interactive text-[10px] font-semibold text-on-interactive"
+                  >
+                    {initials(p.name)}
+                  </span>
+                  {/* In a narrow card the name keeps the first line for itself, the stand and the bar go below it. */}
+                  <span className="flex min-w-0 flex-[1_1_calc(100%-3rem)] flex-col @md:flex-1">
+                    <span className="truncate text-[14px] leading-5 font-medium">{p.name}</span>
                     <span className="truncate text-[12px] leading-4 text-text-secondary">{[when, p.city].filter(Boolean).join(" · ")}</span>
                   </span>
-                  {p.total > 0 ? (
-                    <span className="w-24 sm:w-36">
-                      <FillTrack
-                        firm={p.firm}
-                        tentative={p.filled - p.firm}
-                        total={p.total}
-                        label={text("start.upcoming.places", { filled: p.filled, total: p.total, firm: p.firm })}
-                      />
-                    </span>
-                  ) : (
-                    <span className="text-[12px] text-text-muted">{text("start.upcoming.noShifts")}</span>
-                  )}
+                  <span className="ml-[38px] flex-none @md:ml-0">
+                    <ProjectStand {...p} />
+                  </span>
+                  <span className="ml-auto w-[152px] flex-none text-right">
+                    {bar.total > 0 ? (
+                      <FillTrack {...bar} />
+                    ) : (
+                      <span className="text-[12px] text-text-muted">{text(show === "dossiers" ? "start.upcoming.noDossiers" : "start.upcoming.noShifts")}</span>
+                    )}
+                  </span>
                 </Link>
               </li>
             );
           })}
         </ul>
       )}
-      <footer className="mt-auto flex items-center justify-between gap-3 border-t border-border-subtle px-4 py-2.5">
-        <Link to={href("projects")} className={cx("rounded-sm text-[13px] font-medium text-interactive no-underline hover:text-interactive-hover", focusRing)}>
-          {text("start.upcoming.all")}
-        </Link>
-        <span className="text-[12px] text-text-muted tabular-nums">{text("start.upcoming.count", { count: figures.running })}</span>
-      </footer>
-    </section>
+    </StartCard>
   );
 }

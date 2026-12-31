@@ -6,7 +6,7 @@ export interface StatCardProps {
   label: string;
   /** The number, already formatted. A number counts, it never judges (DESIGN 4.4, 11.2). */
   value: string;
-  /** A ? after the label (an InfoTip or HelpTip from the module). Not together with href. */
+  /** A ? after the label (an InfoTip or HelpTip from the module). With href the ? stays its own button above the link. */
   tip?: ReactNode;
   /** A short line under the number, such as 2 deze week; or lines with a link or a small button. */
   note?: ReactNode;
@@ -29,15 +29,22 @@ export function StatCard({ label, tip, value, note, icon, href }: StatCardProps)
           </span>
         )}
         <span className={cx("min-w-0", icon ? "pt-1" : null)}>
-          {label}
-          {tip && <span className="ml-1.5 inline-flex align-middle">{tip}</span>}
+          {/* With a ? the link is the label, stretched over the card: a button never stands inside a link. */}
+          {href && tip ? (
+            <Link to={href} className={cx("text-inherit no-underline after:absolute after:inset-0 after:rounded-[14px]", focusRing)}>
+              {label}
+            </Link>
+          ) : (
+            label
+          )}
+          {tip && <span className="relative z-10 ml-1.5 inline-flex align-middle">{tip}</span>}
         </span>
       </div>
       <p className="m-0 mt-3.5 mb-1 text-[clamp(22px,2.1vw,30px)] leading-[1.1] font-[620] tracking-[-0.025em] whitespace-nowrap tabular-nums">{value}</p>
       <div className="text-[13px] leading-[18px] text-text-muted">{note}</div>
     </>
   );
-  if (href) {
+  if (href && !tip) {
     return (
       <Link to={href} data-stat="" className={cx(frame, "hover:border-border-strong", focusRing)}>
         {body}
@@ -45,7 +52,7 @@ export function StatCard({ label, tip, value, note, icon, href }: StatCardProps)
     );
   }
   return (
-    <div data-stat="" className={frame}>
+    <div data-stat="" className={cx(frame, href && "relative hover:border-border-strong")}>
       {body}
     </div>
   );

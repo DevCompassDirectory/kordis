@@ -1,322 +1,260 @@
-// One line of the Startpunt (E1 3): a sentence that says what is to be done, and the way to the page where it
-// is done. A line that waits for someone else has Herinner, at most once a day per person (E1 4). Never an
-// outcome and never a price.
-import { type ReactNode, useState } from "react";
-import { Link } from "react-router";
-import { formatDay, formatMomentDate } from "~/core/i18n/format";
+// One row of Wat op je wacht (E1 3, O.43): what is to be done, a line that says more, the label of its group and a
+// button with a verb that opens it. Never an outcome and never a price.
+import { Fragment, type ReactNode, useState } from "react";
+import { HelpTip } from "~/core/content/HelpTip";
+import { formatList, formatShortDay, today as dayOf } from "~/core/i18n/format";
 import type { TextFunction } from "~/core/i18n/useText";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";
-import { Button, cx, focusRing, ListRow, useToast } from "~/core/ui";
-import { remindBooking, useOpenDossier } from "~/modules/projects";
-import { remindSignature } from "~/modules/signing";
-import { daysFrom, type StartRow as Row } from "~/modules/start/start";
+import { Button, Pill } from "~/core/ui";
+import { useOpenDossier } from "~/modules/projects";
+import { daysFrom, type StartGroup, type StartRow as Row } from "~/modules/start/start";
 
-/** vandaag, morgen or over N dagen (E1, start.when). */
-export function whenText(
-  text: TextFunction,
-  today: string,
-  day: string,
-): string {
+/** Within two weeks the first shift stands in bold: a reminder, never a block (E1 3). */
+const SOON = 14;
+/** More days than this are counted, not named. */
+const NAMED_DAYS = 3;
+
+/** vandaag, morgen or over N dagen. */
+function whenText(text: TextFunction, today: string, day: string): string {
   const days = daysFrom(today, day);
-  return days <= 0
-    ? text("start.when.today")
-    : days === 1
-      ? text("start.when.tomorrow")
-      : text("start.when.days", { count: days });
+  return days <= 0 ? text("start.when.today") : days === 1 ? text("start.when.tomorrow") : text("start.when.days", { count: days });
 }
 
-/** The sentence of a line. */
-export function rowText(text: TextFunction, row: Row, today: string): string {
+interface RowView {
+  title: string;
+  tip?: string;
+  /** The line below, joined with a dot; what is empty is left out. */
+  facts: ReactNode[];
+  action: string;
+  /** Null only for a job without a dossier: Afronden starts it first, as on Dossiers of the project. */
+  to: string | null;
+}
+
+export function rowView(text: TextFunction, row: Row, today: string): RowView {
+  const first = (day: string) => text("start.first", { day: formatShortDay(day) });
+  /** For a dossier: it has to be done before the first shift. Red only when that day has passed (ARCHITECTUUR 3.147). */
+  const deadline = (day: string, ...rest: ReactNode[]): ReactNode[] => {
+    const days = daysFrom(today, day);
+    if (days > SOON) return [...rest, first(day)];
+    return days < 0
+      ? [
+          <strong key="first" className="font-semibold text-danger-fg">
+            {text("start.first.past")}
+          </strong>,
+          ...rest,
+        ]
+      : [
+          <strong key="first" className="font-semibold text-text-primary">
+            {text("start.first.soon", { when: whenText(text, today, day) })}
+          </strong>,
+          ...rest,
+        ];
+  };
+  const team = (id: string) => href("projectTeam", { id });
+
   switch (row.kind) {
+    case "choose":
+      return {
+        title: text("start.row.choose", { projectName: row.projectName }),
+        facts: [
+          text("start.row.choose.names", { count: row.count }),
+          row.crew > 0 &&
+            (row.supplierName
+              ? text("start.row.choose.supplier", { name: row.supplierName, count: row.crew })
+              : text("start.row.choose.suppliers", { count: row.crew })),
+          first(row.startsOn),
+        ],
+        action: text("start.action.choose"),
+        to: team(row.projectId),
+      };
+    case "confirmPlanning":
+      return {
+        title: text("start.row.confirm", { projectName: row.projectName }),
+        facts: [text("start.row.confirm.filled", { count: row.count }), text("start.row.confirm.firm", { count: row.count }), first(row.startsOn)],
+        action: text("start.action.confirm"),
+        to: team(row.projectId),
+      };
+    case "otherTerms":
+      return {
+        title: text("start.row.otherTerms", { name: row.name }),
+        facts: [text("start.row.otherTerms.note"), row.projectName, first(row.startsOn)],
+        action: text("start.action.answer"),
+        to: `${href("projectAsk", { id: row.projectId })}?persoon=${row.recipientId}`,
+      };
+    case "proposal":
+      return {
+        title: text("start.row.proposal", { name: row.name }),
+        facts: [row.projectName, first(row.startsOn)],
+        action: text("start.action.answer"),
+        to: `${team(row.projectId)}#voorstellen`,
+      };
     case "complete":
-      return text("start.row.complete", {
-        name: row.name,
-        projectName: row.projectName,
-      });
+      return {
+        title: text("start.row.complete", { name: row.name }),
+        facts: deadline(row.startsOn, row.projectName, row.roles),
+        action: text("start.action.complete"),
+        to: row.dossierId ? href("dossierComplete", { id: row.dossierId }) : null,
+      };
     case "lock":
-      return text("start.row.lock", {
-        name: row.name,
-        projectName: row.projectName,
-      });
-    case "lock_lead":
-      return text("start.row.lock.lead", { name: row.name });
-    case "proposal":
-      return text("start.row.proposal", { name: row.name });
+      return {
+        title: text("start.row.lock", { name: row.name }),
+        facts: deadline(row.startsOn, text("start.row.lock.note"), row.projectName),
+        action: text("start.action.lock"),
+        to: href("dossier", { id: row.dossierId }),
+      };
+    case "sign":
+      return {
+        title:
+          row.name && row.documentKind === "agreement"
+            ? text("start.row.sign.confirmation", { name: row.name })
+            : row.name && row.documentKind === "standing_agreement"
+              ? text("start.row.sign.standing", { name: row.name })
+              : text("start.row.sign", { document: row.document }),
+        facts: [row.projectName],
+        action: text("start.action.sign"),
+        to: href("signingDocument", { id: row.requestId }),
+      };
     case "agreement":
-      return text("start.row.agreement", { name: row.name });
-    case "assign":
-      return text("start.row.assign", {
-        count: row.count,
-        inquiryName: row.inquiryName,
-      });
-    case "sign":
-      return text("start.row.sign", { document: row.document });
+      return {
+        title: text("start.row.agreement", { name: row.name }),
+        facts: [],
+        action: text("start.action.answer"),
+        to: href("networkPerson", { id: row.connectionId }),
+      };
+    case "holdExpiring":
+      return {
+        title: text("start.row.hold", { name: row.name, date: formatShortDay(row.date) }),
+        tip: text("start.row.hold.tip", { name: row.name }),
+        facts: [
+          text("start.row.hold.left", { when: whenText(text, today, row.date) }),
+          row.days.length > NAMED_DAYS
+            ? text("start.row.hold.many", { count: row.days.length })
+            : text("start.row.hold.days", { days: formatList(row.days.map(formatShortDay)) }),
+          row.projectName,
+        ],
+        action: text("start.action.plan"),
+        to: team(row.projectId),
+      };
     case "certificate":
-      return text("start.row.certificate", {
-        certificate: row.certificate,
-        name: row.name,
-        date: formatDay(row.date),
-      });
+      return {
+        title: text("start.row.certificate", { certificate: row.certificate, name: row.name, date: formatShortDay(row.date) }),
+        facts: [row.projectName, first(row.startsOn)],
+        action: text("start.action.view"),
+        to: href("projectDossiers", { id: row.projectId }),
+      };
     case "intake":
-      return text("start.row.intake", {
-        name: row.name,
-        date: formatDay(row.date),
-      });
+      return {
+        title: text("start.row.intake", { name: row.name, date: formatShortDay(row.date) }),
+        facts: [row.projectName, first(row.startsOn)],
+        action: text("start.action.view"),
+        to: href("projectDossiers", { id: row.projectId }),
+      };
     case "abroad":
-      return text("start.row.abroad", {
-        item: row.item,
-        name: row.name,
-        date: formatDay(row.date),
-      });
-    case "inquiryDue":
-      return text("start.row.inquiryDue", {
-        inquiryName: row.inquiryName,
-        when: whenText(text, today, row.date),
-      });
-    case "noAnswer":
-      return text("start.row.noAnswer", {
-        name: row.name,
-        date: formatMomentDate(row.since),
-      });
+      return {
+        title: text("start.row.abroad", { item: row.item, name: row.name, date: formatShortDay(row.date) }),
+        facts: [row.projectName, first(row.startsOn)],
+        action: text("start.action.view"),
+        to: `${href("projectDossiers", { id: row.projectId })}#buitenland`,
+      };
+    case "waitDocs":
+      return {
+        title: text("start.row.waitDocs", { name: row.name, missing: row.missing, count: row.total }),
+        facts: deadline(row.startsOn, row.projectName),
+        action: text("start.action.view"),
+        to: href("projectDossiers", { id: row.projectId }),
+      };
     case "noSignature":
-      return text("start.row.noSignature", {
-        name: row.name,
-        date: formatMomentDate(row.since),
-      });
-    case "project":
-      return text("start.row.project", {
-        projectName: row.projectName,
-        when: whenText(text, today, row.startsOn),
-        complete: row.complete,
-        total: row.total,
-      });
+      return {
+        title: text("start.row.noSignature", { name: row.name, date: formatShortDay(dayOf(new Date(row.since))) }),
+        facts: [row.document, row.projectName],
+        action: text("start.action.view"),
+        // A standing agreement has no project: then the document itself. Herinner is on both pages.
+        to: row.projectId ? `${href("projectDossiers", { id: row.projectId })}#documenten` : href("signingDocument", { id: row.requestId }),
+      };
+    case "askNoAnswer": {
+      const asked = row.people + row.suppliers;
+      const title =
+        row.suppliers === 0
+          ? text("start.row.asked", { projectName: row.projectName, count: row.people })
+          : row.people === 0
+            ? text("start.row.asked.suppliers", { projectName: row.projectName, count: row.suppliers })
+            : text("start.row.asked.mixed", {
+                projectName: row.projectName,
+                people: text("start.row.asked.people", { count: row.people }),
+                suppliers: text("start.row.asked.supplierCount", { count: row.suppliers }),
+              });
+      return {
+        title,
+        facts: [
+          row.waiting === asked ? text("start.row.asked.none") : text("start.row.asked.some", { count: row.waiting }),
+          text("start.row.asked.open", { count: row.open }),
+          first(row.startsOn),
+        ],
+        action: text("start.action.ask"),
+        to: href("projectAsk", { id: row.projectId }),
+      };
+    }
   }
 }
 
-/**
- * Where a line goes: the page of the action. Null only for a job to complete that has no dossier yet: then
- * Afronden starts it first, as on the tab Mensen.
- */
-export function rowHref(row: Row): string | null {
-  switch (row.kind) {
-    case "complete":
-      return row.dossierId
-        ? href("dossierComplete", { id: row.dossierId })
-        : null;
-    case "lock":
-    case "lock_lead":
-      return href("dossier", { id: row.dossierId });
-    case "proposal":
-      // Where the company answers a proposal of the worker: the proposals in Inhuur (J2 3).
-      return `${href("projectTeam", { id: row.projectId })}#voorstellen`;
-    case "agreement":
-      return href("networkPerson", { id: row.connectionId });
-    case "assign":
-    case "inquiryDue":
-      return href("inquiry", { id: row.inquiryId });
-    case "sign":
-      return href("signingDocument", { id: row.requestId });
-    case "noAnswer":
-      return href("projectTeam", { id: row.projectId });
-    case "certificate":
-    case "intake":
-      return href("projectDossiers", { id: row.projectId });
-    case "abroad":
-      return `${href("projectDossiers", { id: row.projectId })}#buitenland`;
-    case "noSignature":
-      // A standing agreement has no project: then the document itself, where Herinner is too.
-      return row.projectId
-        ? `${href("projectDossiers", { id: row.projectId })}#documenten`
-        : href("signingDocument", { id: row.requestId });
-    case "project":
-      return href("project", { id: row.projectId });
-  }
-}
-
-/** The project of a line whose sentence does not name it, as a second value. */
-function rowProject(row: Row): string | null {
-  switch (row.kind) {
-    case "proposal":
-    case "lock_lead":
-    case "certificate":
-    case "intake":
-    case "abroad":
-    case "noAnswer":
-    case "sign":
-    case "noSignature":
-      return row.projectName;
-    default:
-      return null;
-  }
-}
-
-/** tag: the label of its group, when the groups stand together in Wat op je wacht (D.7c). */
-export function StartRow({
-  row,
-  today,
-  onChanged,
-  tag,
-}: {
-  row: Row;
-  today: string;
-  onChanged: () => void;
-  tag?: ReactNode;
-}) {
+export function StartRow({ row, group, today }: { row: Row; group: StartGroup; today: string }) {
   const text = useText();
-  const sentence = rowText(text, row, today);
-  const to = rowHref(row);
-  // Always two values, so the columns of a group line up; an empty one takes no room.
-  const project = rowProject(row) ?? "";
-
-  if (row.kind === "noAnswer" || row.kind === "noSignature") {
-    return (
-      <WaitingRow
-        row={row}
-        sentence={sentence}
-        to={to!}
-        project={project}
-        onChanged={onChanged}
-        tag={tag}
-      />
-    );
-  }
-  if (to === null && row.kind === "complete")
-    return (
-      <OpenRow
-        bookingId={row.bookingId}
-        sentence={sentence}
-        project={project}
-        tag={tag}
-      />
-    );
+  const view = rowView(text, row, today);
+  const facts = view.facts.filter(Boolean);
   return (
-    <ListRow
-      href={to ?? undefined}
-      primary={sentence}
-      secondary={[project, tag ?? ""]}
-      stackOnPhone
-    />
+    <li data-start-row={row.kind} className="flex flex-wrap items-center gap-x-3 gap-y-2.5 border-b border-border-subtle px-4 py-3 last:border-b-0">
+      <div className="min-w-0 flex-[1_1_100%] sm:flex-1">
+        <p className="m-0 text-[14px] leading-5 font-medium [overflow-wrap:anywhere]">
+          {view.title}
+          {view.tip && (
+            <span className="ml-1.5 inline-flex align-middle">
+              <HelpTip text={view.tip} article="vast-tot" />
+            </span>
+          )}
+        </p>
+        {facts.length > 0 && (
+          <p className="m-0 mt-0.5 text-[13px] leading-[18px] text-text-secondary [overflow-wrap:anywhere]">
+            {facts.map((fact, i) => (
+              // A fact goes to the next line as a whole, so a day never breaks in two.
+              <Fragment key={i}>
+                {i > 0 && " · "}
+                <span className="inline-block">{fact}</span>
+              </Fragment>
+            ))}
+          </p>
+        )}
+      </div>
+      <span data-tag={group}>
+        <Pill tone={group === "exp" || group === "other" ? "neutral" : "brand"}>{text(`start.tag.${group}` as const)}</Pill>
+      </span>
+      <span className="ml-auto grid min-w-[118px] sm:ml-0">
+        {view.to === null && row.kind === "complete" ? (
+          <StartDossier bookingId={row.bookingId} label={view.action} />
+        ) : (
+          <Button size="sm" href={view.to ?? undefined}>
+            {view.action}
+          </Button>
+        )}
+      </span>
+    </li>
   );
 }
 
 /** Afronden of a job without a dossier: it is started first (useOpenDossier), then E9 opens. */
-function OpenRow({
-  bookingId,
-  sentence,
-  project,
-  tag,
-}: {
-  bookingId: string;
-  sentence: string;
-  project: string;
-  tag?: ReactNode;
-}) {
-  const text = useText();
+function StartDossier({ bookingId, label }: { bookingId: string; label: string }) {
   const open = useOpenDossier();
   const [busy, setBusy] = useState(false);
   return (
-    <ListRow
-      primary={sentence}
-      secondary={[project, tag ?? ""]}
-      stackOnPhone
-      trailing={
-        <Button
-          size="sm"
-          loading={busy}
-          onClick={() => {
-            setBusy(true);
-            void open(bookingId, "complete").finally(() => setBusy(false));
-          }}
-        >
-          {text("status.step.action.you_complete")}
-        </Button>
-      }
-    />
-  );
-}
-
-/** A line that waits for someone else: the sentence leads to the job, Herinner stands next to it (E1 4). */
-function WaitingRow({
-  row,
-  sentence,
-  to,
-  project,
-  onChanged,
-  tag,
-}: {
-  row: Extract<Row, { kind: "noAnswer" | "noSignature" }>;
-  sentence: string;
-  to: string;
-  project: string;
-  onChanged: () => void;
-  tag?: ReactNode;
-}) {
-  const text = useText();
-  const toast = useToast();
-  const [busy, setBusy] = useState(false);
-  const [reminded, setReminded] = useState(false);
-  const remindedToday = row.kind === "noAnswer" && row.remindedToday;
-  const canRemind = row.canRemind && !remindedToday && !reminded;
-
-  async function remind() {
-    setBusy(true);
-    const result =
-      row.kind === "noAnswer"
-        ? await remindBooking(row.bookingId)
-        : await remindSignature(row.requestId);
-    setBusy(false);
-    if (result.ok) {
-      setReminded(true);
-      toast.confirm(text("status.step.reminded"));
-      onChanged();
-    } else if (
-      (result.error.code === "rate_limited" &&
-        result.error.reason === "today") ||
-      (result.error.code === "conflict" && result.error.reason === "recent")
-    ) {
-      // This person had a reminder today: remind-booking says rate_limited with reason today, remind-signature
-      // conflict with reason recent. Without that reason it is something else, such as signed in the meantime.
-      setReminded(true);
-      toast.confirm(text("status.step.remindLimit"));
-    } else if (result.error.code === "rate_limited") {
-      // Too many reminders in an hour, by you: about you, not about this person.
-      toast.problem(
-        text("common.error.tooMany", { minutes: result.error.minutes ?? 60 }),
-      );
-    } else if (result.error.code === "conflict") {
-      // The request no longer waits, for instance it was signed: the row goes once the group is read again.
-      onChanged();
-    } else {
-      toast.problem(text("common.state.failed.title"));
-    }
-  }
-
-  return (
-    <ListRow
-      primary={
-        <Link
-          to={to}
-          className={cx(
-            "rounded-sm text-inherit no-underline hover:underline",
-            focusRing,
-          )}
-        >
-          {sentence}
-        </Link>
-      }
-      secondary={[
-        project,
-        remindedToday ? text("status.step.remindLimit") : (tag ?? ""),
-      ]}
-      stackOnPhone
-      trailing={
-        canRemind ? (
-          <Button size="sm" loading={busy} onClick={() => void remind()}>
-            {text("status.step.action.invited")}
-          </Button>
-        ) : undefined
-      }
-    />
+    <Button
+      size="sm"
+      loading={busy}
+      onClick={() => {
+        setBusy(true);
+        void open(bookingId, "complete").finally(() => setBusy(false));
+      }}
+    >
+      {label}
+    </Button>
   );
 }

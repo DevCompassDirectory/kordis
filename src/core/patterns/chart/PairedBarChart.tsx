@@ -3,9 +3,9 @@ import { cx, focusRing } from "~/core/ui";
 
 // Two bars per group, such as bezet against nodig per week (COMPONENTS 4, first used by E1 in D.7c). Drawn
 // with the tokens and without a package: the first bar in the colour of the buttons, the second in lila, light
-// lines behind, the labels in the muted text. Works in light and dark. Never green or orange. Each group gets a
-// Planned but not confirmed is striped, on top of the first bar (O.41).
-// name for a screen reader, and the bars have a title for the mouse.
+// lines behind, the labels in the muted text. Works in light and dark. Never green or orange. Planned but not
+// confirmed is striped, on top of the first bar (O.41). Each group gets a name for a screen reader, and the bars
+// have a title for the mouse.
 export interface PairedBarChartProps {
   groups: Array<{
     key: string;
@@ -26,6 +26,9 @@ export interface PairedBarChartProps {
   label: string;
 }
 
+/** More groups than this: every second label, so they never run into each other. */
+const LABELS = 8;
+
 function niceMax(value: number): number {
   if (value <= 4) return 4;
   const step = 10 ** Math.floor(Math.log10(value));
@@ -37,6 +40,7 @@ export function PairedBarChart({ groups, firstLabel, tentativeLabel, secondLabel
   const max = niceMax(Math.max(0, ...groups.flatMap((g) => [g.first + (g.tentative ?? 0), g.second])));
   const ticks = [max, (max * 3) / 4, max / 2, max / 4, 0];
   const [open, setOpen] = useState<string | null>(null);
+  const crowded = groups.length > LABELS;
   const share = (v: number) => `${Math.min(100, (v / max) * 100)}%`;
   return (
     <figure className="m-0 flex flex-col gap-3" data-chart="paired-bars">
@@ -69,7 +73,7 @@ export function PairedBarChart({ groups, firstLabel, tentativeLabel, secondLabel
               <span key={t} className="block h-px bg-border-subtle" />
             ))}
           </div>
-          <ul className="relative m-0 flex h-full list-none items-end justify-around gap-2 p-0">
+          <ul className={cx("relative m-0 flex h-full list-none items-end justify-around p-0", crowded ? "gap-1" : "gap-2")}>
             {groups.map((g, index) => (
               <li
                 key={g.key}
@@ -121,10 +125,10 @@ export function PairedBarChart({ groups, firstLabel, tentativeLabel, secondLabel
           </ul>
         </div>
         <span />
-        <div aria-hidden="true" className="mt-1.5 flex justify-around gap-2 text-[11px] leading-none text-text-muted">
-          {groups.map((g) => (
-            <span key={g.key} className="min-w-0 flex-1 truncate text-center">
-              {g.label}
+        <div aria-hidden="true" className={cx("mt-1.5 flex justify-around text-[11px] leading-none text-text-muted", crowded ? "gap-1" : "gap-2")}>
+          {groups.map((g, index) => (
+            <span key={g.key} className={cx("flex min-w-0 flex-1 justify-center", crowded ? "whitespace-nowrap" : "truncate")}>
+              {crowded && index % 2 === 1 ? null : g.label}
             </span>
           ))}
         </div>
