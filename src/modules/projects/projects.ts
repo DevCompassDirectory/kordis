@@ -43,6 +43,10 @@ export interface Project {
   leads: Lead[];
   /** De projectleider op locatie (ARCHITECTUUR 3.98). project_detail gives it, and the list since 0128. */
   contact: ProjectContact | null;
+  /** The address of the work site, for Kosten (0129). Only project_detail. */
+  address: string | null;
+  /** The budget for hiring in cents, for owner and planner only (0129). Only project_detail. */
+  budgetCents: number | null;
   /** One per job that was not declined or cancelled, as personStep wants it. */
   people: PersonStepInput[];
   viewer: Viewer;
@@ -93,6 +97,8 @@ interface ProjectRow {
   people: unknown;
   viewer: string;
   contact?: unknown;
+  address?: string | null;
+  budget_cents?: number | null;
   client_confirmed_at: string | null;
   planning_confirmed_at: string | null;
 }
@@ -136,6 +142,8 @@ function toProject(row: ProjectRow): Project {
       lastName: l.last_name ?? "",
     })),
     contact: contactFrom(row.contact),
+    address: row.address ?? null,
+    budgetCents: row.budget_cents ?? null,
     people: people.map((p) => stepInput(p, viewer)),
     viewer,
     places: null,
@@ -205,6 +213,9 @@ export interface ProjectValues {
   contactName: string;
   contactPhone: string;
   contactEmail: string;
+  address: string;
+  /** Only owner and planner have it in the form; null is no budget. */
+  budgetCents: number | null;
   /** The client confirmed the project: no longer an option. Only owner and planner set it. */
   confirmed: boolean;
 }
@@ -222,6 +233,8 @@ export const projectValues = (project: Project): ProjectValues => ({
   contactName: project.contact?.name ?? "",
   contactPhone: project.contact?.phone ?? "",
   contactEmail: project.contact?.email ?? "",
+  address: project.address ?? "",
+  budgetCents: project.budgetCents,
   confirmed: project.clientConfirmedAt !== null,
 });
 
@@ -231,7 +244,7 @@ const contactOf = (values: ProjectValues) => ({
   email: values.contactEmail,
 });
 
-/** `leads` only for owner and planner, who may assign them. */
+/** `leads` and the budget only for owner and planner, who may set them. */
 export async function createProject(orgId: string, values: ProjectValues, assignLeads: boolean): Promise<string> {
   const { data, error } = await client().rpc("create_project", {
     target_org: orgId,
@@ -246,56 +259,23 @@ export async function createProject(orgId: string, values: ProjectValues, assign
     leads: assignLeads ? values.leads : (null as unknown as string[]),
     contact: contactOf(values),
     p_confirmed: values.confirmed,
+    p_address: values.address,
+    p_budget: assignLeads ? (values.budgetCents as number) : (null as unknown as number),
   });
   if (error) throw error;
   return data as string;
 }
 
-/** What a duplicate needs besides the fields of the old project (0094): its first day, its roles and the days
- * with shifts, so the page counts the days that fall outside the new period. Null when he may not manage it. */
-export interface DuplicateSource {
-  startsOn: string;
-  roles: number;
-  shiftDays: string[];
-}
-
-export async function fetchDuplicateSource(id: string): Promise<DuplicateSource | null> {
-  const { data, error } = await client().rpc("project_duplicate_source", {
-    p_project: id,
-  });
-  if (error) throw error;
-  if (!data) return null;
-  const row = data as {
-    startsOn: string;
-    roles: number;
-    shiftDays: string[] | null;
-  };
-  return {
-    startsOn: row.startsOn,
-    roles: Number(row.roles) || 0,
-    shiftDays: row.shiftDays ?? [],
-  };
-}
-
-/** The days with shifts that fall outside the new period once everything shifts to the new first day (E3 10). */
-export function daysOutside(source: DuplicateSource, startsOn: string, endsOn: string): number {
-  if (!startsOn || !endsOn || endsOn < startsOn) return 0;
-  const day = (iso: string) => Date.UTC(+iso.slice(0, 4), +iso.slice(5, 7) - 1, +iso.slice(8, 10));
-  const shift = day(startsOn) - day(source.startsOn);
-  const from = day(startsOn);
-  const to = day(endsOn);
-  return source.shiftDays.filter((d) => {
-    const moved = day(d) + shift;
-    return moved < from || moved > to;
-  }).length;
-}
-
-/** A new project from an old one, in one step (0094). Names, jobs and dossiers never go along. */
+/**
+ * A new project from an old one, in one step (0094, 0129): the roles, the days with shifts moved to the new period, and
+ * with `documents` the documents. Names, jobs and dossiers never go along; with `people` those asked before stand
+ * ready in Uitvragen, without being sent anything.
+ */
 export async function duplicateProject(
   sourceId: string,
   values: ProjectValues,
   assignLeads: boolean,
-  what: { roles: boolean; days: boolean },
+  what: { documents: boolean; people: boolean },
 ): Promise<string> {
   const { data, error } = await client().rpc("duplicate_project", {
     p_source: sourceId,
@@ -309,9 +289,11 @@ export async function duplicateProject(
     client: values.clientName,
     leads: assignLeads ? values.leads : (null as unknown as string[]),
     contact: contactOf(values),
-    p_roles: what.roles,
-    p_days: what.days,
     p_confirmed: values.confirmed,
+    p_address: values.address,
+    p_budget: assignLeads ? (values.budgetCents as number) : (null as unknown as number),
+    p_documents: what.documents,
+    p_people: what.people,
   });
   if (error) throw error;
   return data as string;
@@ -333,6 +315,9 @@ export async function updateProject(id: string, values: ProjectValues, assignLea
     p_client: values.clientName,
     p_leads: assignLeads ? values.leads : (null as unknown as string[]),
     p_contact: contactOf(values),
+    p_address: values.address,
+    p_budget: values.budgetCents as number,
+    p_budget_set: assignLeads,
   });
   if (error) throw error;
   const row = (data ?? [])[0];

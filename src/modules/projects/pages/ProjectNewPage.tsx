@@ -1,10 +1,10 @@
-// E3 Project aanmaken: as few fields as possible, then straight to the roles (ARCHITECTUUR 3.62). Without
-// the right to hire, no form but the reason and the way to Modules en abonnement (E3 5). With ?van=<id> it makes a
-// new project from an old one (PL-12, E3 10): the fields filled in except the period, Wat gaat mee, and after
-// saving straight to Inhuur (ARCHITECTUUR 3.125).
+// E3 Project aanmaken, in the shape of the proef (O.45): only what is needed to begin, then straight to Opzet
+// (ARCHITECTUUR 3.62). Without the right to hire, no form but the reason and the way to Modules en abonnement (E3 5).
+// Begin met een eerder project fills the fields from that project, except the period; saving then makes the new
+// project from it, with its roles, its days with shifts moved along, and its documents (0129).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRef, useState } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { useNavigate } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { HireGate } from "~/core/auth/HireGate";
 import { useHireState } from "~/core/auth/hire";
@@ -12,30 +12,18 @@ import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
 import { href } from "~/core/routing/paths";
-import { Button, Skeleton, useToast } from "~/core/ui";
-import { DuplicateWhat, type DuplicateChoice } from "~/modules/projects/components/DuplicateWhat";
+import { Button, Card, Select, Skeleton, useToast } from "~/core/ui";
 import { ProjectForm } from "~/modules/projects/components/ProjectForm";
 import { emptyProject } from "~/modules/projects/projectSchema";
-import {
-  createProject,
-  daysOutside,
-  duplicateProject,
-  fetchDuplicateSource,
-  fetchLeadCandidates,
-  fetchProject,
-  projectValues,
-} from "~/modules/projects/projects";
+import { createProject, duplicateProject, fetchLeadCandidates, fetchProject, fetchProjects, projectValues } from "~/modules/projects/projects";
 
 export default function ProjectNewPage() {
-  const text = useText();
   const party = useActiveParty();
-  const [search] = useSearchParams();
-  const from = search.get("van");
   if (party.status !== "ready") return null;
-  return <NewProject key={from ?? "new"} party={party.party} from={from} title={text("project.new.title")} />;
+  return <NewProject party={party.party} />;
 }
 
-function NewProject({ party, from, title }: { party: Parameters<typeof useHireState>[0]; from: string | null; title: string }) {
+function NewProject({ party }: { party: Parameters<typeof useHireState>[0] }) {
   const text = useText();
   const toast = useToast();
   const navigate = useNavigate();
@@ -47,33 +35,30 @@ function NewProject({ party, from, title }: { party: Parameters<typeof useHireSt
     queryFn: () => fetchLeadCandidates(party.orgId),
     enabled: assigns,
   });
+  const projects = useQuery({
+    queryKey: ["projects", party.orgId],
+    queryFn: () => fetchProjects(party.orgId),
+  });
+  const [from, setFrom] = useState("");
   const source = useQuery({
-    queryKey: ["duplicateSource", from],
-    queryFn: async () => {
-      const [project, facts] = await Promise.all([fetchProject(from as string), fetchDuplicateSource(from as string)]);
-      return project && facts ? { project, facts } : null;
-    },
-    enabled: from !== null,
+    queryKey: ["project", from],
+    queryFn: () => fetchProject(from),
+    enabled: from !== "",
   });
-  const [what, setWhat] = useState<DuplicateChoice>({
-    roles: true,
-    days: true,
-  });
-  // A source that is gone or not his: an ordinary new project, as if there were no ?van=.
-  const copy = from !== null ? (source.data ?? null) : null;
-  const ready =
-    hire !== null && (!assigns || candidates.data !== undefined || candidates.isError) && (from === null || source.data !== undefined || source.isError);
+  // A project that is gone or not his: an ordinary new project.
+  const copy = from !== "" ? (source.data ?? null) : null;
+  const ready = hire !== null && (!assigns || candidates.data !== undefined || candidates.isError) && (from === "" || !source.isPending);
   const form = useRef<HTMLFormElement>(null);
   const [busy, setBusy] = useState(false);
-  // The handlings stand in the bar at the bottom. Without the right to hire there is
-  // no form, so no handlings: HireGate shows the button with the reason.
+  // The handlings stand in the bar at the bottom. Without the right to hire there is no form, so no handlings:
+  // HireGate shows the button with the reason.
   const withForm = ready && hire.canHire;
+  const earlier = (projects.data ?? []).filter((p) => !p.isAutoCreated);
 
   return (
     <div data-page="project-new">
       <PageShell
-        title={copy ? text("project.duplicate.title", { project: copy.project.name }) : title}
-        subtitle={copy ? text("project.duplicate.lead", { project: copy.project.name }) : undefined}
+        title={text("project.new.title")}
         primaryAction={null}
         bar={
           withForm
@@ -88,64 +73,59 @@ function NewProject({ party, from, title }: { party: Parameters<typeof useHireSt
             : undefined
         }
         width="form"
-        back={{ label: text("projects.title"), href: href("projects") }}
+        crumb={[{ label: text("projects.title"), href: href("projects") }, { label: text("project.new.title") }]}
       >
-        {!ready ? (
-          <div aria-hidden="true" className="flex flex-col gap-3">
-            <Skeleton shape="card" />
-          </div>
-        ) : !hire.canHire ? (
+        {hire !== null && !hire.canHire ? (
           <HireGate state={hire}>
             <Button variant="primary" disabled>
               {text("project.new.submit")}
             </Button>
           </HireGate>
         ) : (
-          <ProjectForm
-            ref={form}
-            initial={copy ? { ...projectValues(copy.project), startsOn: "", endsOn: "", confirmed: false } : emptyProject()}
-            candidates={assigns ? (candidates.data ?? []) : null}
-            withStand={assigns}
-            onBusyChange={setBusy}
-            periodHint={
-              copy
-                ? text("project.duplicate.period.hint", {
-                    project: copy.project.name,
-                  })
-                : undefined
-            }
-            notes={
-              copy
-                ? (values) => (
-                    <DuplicateWhat
-                      project={copy.project.name}
-                      roles={copy.facts.roles}
-                      shiftDays={copy.facts.shiftDays.length}
-                      outside={daysOutside(copy.facts, values.startsOn, values.endsOn)}
-                      value={what}
-                      onChange={setWhat}
+          <div className="flex flex-col gap-4">
+            {earlier.length > 0 && (
+              <Card>
+                <div data-start-from="" className="flex flex-col gap-3 sm:flex-row sm:items-center">
+                  <div className="min-w-0 flex-1">
+                    <p className="m-0 text-[14px] leading-[22px] font-semibold">{text("project.new.from.title")}</p>
+                    <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("project.new.from.body")}</p>
+                  </div>
+                  <div className="flex-none">
+                    <Select
+                      name="from"
+                      size="sm"
+                      label={text("project.new.from.choose")}
+                      value={from}
+                      onChange={setFrom}
+                      options={[{ value: "", label: text("project.new.from.choose") }, ...earlier.map((p) => ({ value: p.id, label: p.name }))]}
                     />
-                  )
-                : undefined
-            }
-            onSubmit={async (values) => {
-              if (copy) {
-                const id = await duplicateProject(copy.project.id, values, assigns, {
-                  roles: what.roles && copy.facts.roles > 0,
-                  days: what.days && copy.facts.shiftDays.length > 0,
-                });
-                await queryClient.invalidateQueries({ queryKey: ["projects"] });
-                toast.confirm(text("project.duplicate.done"));
-                void navigate(href("projectTeam", { id }));
-                return null;
-              }
-              const id = await createProject(party.orgId, values, assigns);
-              await queryClient.invalidateQueries({ queryKey: ["projects"] });
-              toast.confirm(text("project.new.done"));
-              void navigate(href("projectRoles", { id }));
-              return null;
-            }}
-          />
+                  </div>
+                </div>
+              </Card>
+            )}
+            {!ready ? (
+              <Skeleton shape="card" />
+            ) : (
+              <ProjectForm
+                key={copy?.id ?? "new"}
+                ref={form}
+                initial={copy ? { ...projectValues(copy), startsOn: "", endsOn: "", confirmed: false } : emptyProject()}
+                candidates={assigns ? (candidates.data ?? []) : null}
+                withStand={assigns}
+                withBudget={assigns}
+                onBusyChange={setBusy}
+                onSubmit={async (values) => {
+                  const id = copy
+                    ? await duplicateProject(copy.id, values, assigns, { documents: true, people: false })
+                    : await createProject(party.orgId, values, assigns);
+                  await queryClient.invalidateQueries({ queryKey: ["projects"] });
+                  toast.confirm(text("project.new.done"));
+                  void navigate(href("projectRoles", { id }));
+                  return null;
+                }}
+              />
+            )}
+          </div>
         )}
       </PageShell>
     </div>

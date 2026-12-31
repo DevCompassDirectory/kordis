@@ -15,7 +15,7 @@ import ProjectDossiersTab from "~/modules/projects/pages/ProjectDossiersTab";
 import ProjectRedirect from "~/modules/projects/pages/ProjectRedirect";
 import ProjectPlanTab from "~/modules/projects/pages/ProjectPlanTab";
 import ProjectsPage from "~/modules/projects/pages/ProjectsPage";
-import { daysOutside, filterProjects, type Project, projectTab, projectWait, tabCounts } from "~/modules/projects/projects";
+import { filterProjects, type Project, projectTab, projectWait, tabCounts } from "~/modules/projects/projects";
 import { openingStep, stepFigures } from "~/modules/projects/projectSteps";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 import { pickOption } from "~/test/pickOption";
@@ -366,14 +366,16 @@ describe("E3 Project aanmaken", () => {
     const page = open("/projecten/nieuw");
     await page.user.click((await screen.findAllByRole("button", { name: "Project aanmaken" }))[0]!);
     expect(screen.getAllByText("Vul dit in.").length).toBe(3);
-    await page.user.type(screen.getByLabelText("Naam"), "Opbouw hal 2");
+    await page.user.type(screen.getAllByLabelText("Naam")[0]!, "Opbouw hal 2");
     await page.user.type(screen.getByLabelText("Eerste dag"), "2099-05-10");
     await page.user.type(screen.getByLabelText("Laatste dag"), "2099-05-01");
     await page.user.click(screen.getAllByRole("button", { name: "Project aanmaken" })[0]!);
     expect(screen.getByText("De laatste dag ligt voor de eerste.")).toBeTruthy();
     await page.user.clear(screen.getByLabelText("Laatste dag"));
     await page.user.type(screen.getByLabelText("Laatste dag"), "2099-05-12");
-    await page.user.click(screen.getByRole("checkbox", { name: "Lotte Bos" }));
+    await pickOption(page.user, screen.getByLabelText(/^Projectleider/), "Lotte Bos");
+    await page.user.type(screen.getByLabelText(/Begroting voor inhuur/), "6500");
+    await page.user.type(screen.getByLabelText(/Adres/), "Hal 2, Assen");
     await page.user.click(screen.getAllByRole("button", { name: "Project aanmaken" })[0]!);
     await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p9/rollen"));
     const call = page.calls.find((c) => c.name === "create_project");
@@ -385,16 +387,39 @@ describe("E3 Project aanmaken", () => {
       ends: "2099-05-12",
       country: "NL",
       leads: ["l1"],
+      p_budget: 650000,
+      p_address: "Hal 2, Assen",
     });
+  });
+
+  it("Begin met een eerder project fills in all but the period, and makes the project from it", async () => {
+    const page = open("/projecten/nieuw", { rpc: { duplicate_project: "p9" } });
+    await pickOption(page.user, await screen.findByLabelText("Kies een project"), "Festival Noord");
+    await waitFor(() => expect((screen.getAllByLabelText("Naam")[0]! as HTMLInputElement).value).toBe("Festival Noord"));
+    expect((screen.getByLabelText("Eerste dag") as HTMLInputElement).value).toBe("");
+    await page.user.type(screen.getByLabelText("Eerste dag"), "2100-06-10");
+    await page.user.type(screen.getByLabelText("Laatste dag"), "2100-06-12");
+    await page.user.click(screen.getAllByRole("button", { name: "Project aanmaken" })[0]!);
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p9/rollen"));
+    expect(page.calls.find((c) => c.name === "duplicate_project")?.args).toMatchObject({
+      p_source: "p1",
+      project_name: "Festival Noord",
+      starts: "2100-06-10",
+      ends: "2100-06-12",
+      reference_code: "PN-12",
+      p_documents: true,
+      p_people: false,
+    });
+    expect(page.calls.some((c) => c.name === "create_project")).toBe(false);
   });
 
   it("the projectleider op locatie: a phone number that is none is refused; then it goes with the project", async () => {
     const page = open("/projecten/nieuw");
-    await page.user.type(await screen.findByLabelText("Naam"), "Opbouw hal 2");
+    await page.user.type((await screen.findAllByLabelText("Naam"))[0]!, "Opbouw hal 2");
     await page.user.type(screen.getByLabelText("Eerste dag"), "2099-05-10");
     await page.user.type(screen.getByLabelText("Laatste dag"), "2099-05-12");
     const contact = document.querySelector("[data-field=contact]") as HTMLElement;
-    await page.user.type(within(contact).getByLabelText("Naam van de projectleider"), "Mila de Groot");
+    await page.user.type(within(contact).getByLabelText("Naam"), "Mila de Groot");
     await page.user.type(within(contact).getByLabelText("Telefoon"), "bel me");
     await page.user.type(within(contact).getByLabelText("E-mail"), "mila@podium.nl");
     await page.user.click(screen.getAllByRole("button", { name: "Project aanmaken" })[0]!);
@@ -415,14 +440,15 @@ describe("E3 Project aanmaken", () => {
 
   it("a project lead does not choose leads: he becomes the lead himself", async () => {
     const page = open("/projecten/nieuw", { role: "project_lead" });
-    await screen.findByLabelText("Naam");
+    await screen.findAllByLabelText("Naam");
     expect(document.querySelector("[data-field=leads]")).toBeNull();
+    expect(screen.queryByLabelText(/Begroting voor inhuur/)).toBeNull();
     expect(page.calls.some((c) => c.name === "project_lead_candidates")).toBe(false);
   });
 
   it("the handlings stand once, in the bar at the bottom, outside the form", async () => {
     open("/projecten/nieuw");
-    await screen.findByLabelText("Naam");
+    await screen.findAllByLabelText("Naam");
     const bar = document.querySelector("[data-sticky-action]") as HTMLElement;
     expect(within(bar).getByRole("button", { name: "Project aanmaken" })).toBeTruthy();
     expect(within(bar).getByRole("link", { name: "Annuleren" }).getAttribute("href")).toBe("/projecten");
@@ -443,7 +469,7 @@ describe("E3 Project aanmaken", () => {
 
   it("leaving with filled-in fields asks first", async () => {
     const page = open("/projecten/nieuw");
-    await page.user.type(await screen.findByLabelText("Naam"), "Half");
+    await page.user.type((await screen.findAllByLabelText("Naam"))[0]!, "Half");
     await page.user.click(screen.getAllByRole("link", { name: "Annuleren" })[0]!);
     expect(await screen.findByText("Je hebt velden ingevuld die nog niet zijn opgeslagen. Wil je weggaan?")).toBeTruthy();
     await page.user.click(screen.getByRole("button", { name: "Blijven" }));
@@ -548,78 +574,28 @@ describe("E4 Het project", () => {
   });
 });
 
-describe("P.18 Een project hergebruiken (PL-12)", () => {
-  const source = {
-    startsOn: "2099-06-10",
-    roles: 1,
-    shiftDays: ["2099-06-10", "2099-06-14"],
-  };
-
-  it("counts the days that fall outside the new period once everything shifts to the new first day", () => {
-    expect(daysOutside(source, "2100-06-10", "2100-06-14")).toBe(0);
-    expect(daysOutside(source, "2100-06-10", "2100-06-12")).toBe(1);
-    expect(daysOutside(source, "", "")).toBe(0);
-  });
-
-  it("Dupliceren in the menu of the project opens Project aanmaken from that project", async () => {
-    const page = open("/projecten/p1/dossiers", {
-      rpc: { project_duplicate_source: source },
-    });
+describe("Dupliceren uit Meer (O.45)", () => {
+  it("a window with the name and a year on; the days shift along, and it goes to Opzet of the new project", async () => {
+    const page = open("/projecten/p1/dossiers", { rpc: { duplicate_project: "p9" } });
     await page.user.click(await screen.findByRole("button", { name: "Meer" }));
     await page.user.click(screen.getByRole("menuitem", { name: "Dupliceren" }));
-    await waitFor(() => expect(page.router.state.location.search).toBe("?van=p1"));
-    expect(page.router.state.location.pathname).toBe("/projecten/nieuw");
-  });
-
-  it("fills in everything but the period, says what goes along and never the names, and goes to Inhuur", async () => {
-    const page = open("/projecten/nieuw?van=p1", {
-      rpc: { project_duplicate_source: source, duplicate_project: "p9" },
-    });
-    expect(await screen.findByText("Nieuw project uit Festival Noord")).toBeTruthy();
-    expect((screen.getByLabelText("Naam") as HTMLInputElement).value).toBe("Festival Noord");
-    expect((screen.getByLabelText("Eerste dag") as HTMLInputElement).value).toBe("");
-    expect(screen.getByText("Namen, klussen en dossiers gaan nooit mee. Het nieuwe project begint met alleen open plekken.")).toBeTruthy();
-    await page.user.type(screen.getByLabelText("Eerste dag"), "2100-06-10");
-    await page.user.type(screen.getByLabelText("Laatste dag"), "2100-06-12");
-    expect(screen.getByText("1 dag valt buiten de nieuwe periode en gaat niet mee.")).toBeTruthy();
-    await page.user.click(
-      screen.getByRole("checkbox", {
-        name: "De dagen en de shifts, met hoeveel mensen je per rol nodig hebt",
-      }),
-    );
-    await page.user.click(screen.getAllByRole("button", { name: "Project aanmaken" })[0]!);
-    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p9/team"));
-    const call = page.calls.find((c) => c.name === "duplicate_project");
-    expect(call?.args).toMatchObject({
+    const dialog = await screen.findByRole("dialog");
+    expect((within(dialog).getByLabelText("Naam") as HTMLInputElement).value).toBe("Festival Noord");
+    expect(within(dialog).getByText(/^De dagen schuiven mee: /)).toBeTruthy();
+    expect(within(dialog).getByRole("checkbox", { name: "Ook de documenten meenemen" })).toBeChecked();
+    await page.user.click(within(dialog).getByRole("checkbox", { name: "Dezelfde mensen klaarzetten in Uitvragen" }));
+    await page.user.click(within(dialog).getByRole("button", { name: "Dupliceren" }));
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/projecten/p9/rollen"));
+    expect(page.calls.find((c) => c.name === "duplicate_project")?.args).toMatchObject({
       p_source: "p1",
       project_name: "Festival Noord",
-      starts: "2100-06-10",
-      ends: "2100-06-12",
-      reference_code: "PN-12",
-      p_roles: true,
-      p_days: false,
+      starts: "2100-06-09",
+      ends: "2100-06-13",
+      p_confirmed: false,
+      p_documents: true,
+      p_people: true,
     });
-    expect(page.calls.some((c) => c.name === "create_project")).toBe(false);
-  });
-
-  it("an old project without roles or shifts says so, and nothing goes along", async () => {
-    const page = open("/projecten/nieuw?van=p2", {
-      rpc: {
-        project_duplicate_source: {
-          startsOn: "2099-09-01",
-          roles: 0,
-          shiftDays: [],
-        },
-        duplicate_project: "p9",
-      },
-    });
-    expect(await screen.findByText("Beurs Zuid heeft nog geen rollen.")).toBeTruthy();
-    expect(screen.getByText("Beurs Zuid heeft nog geen shifts.")).toBeTruthy();
-    expect(screen.queryAllByRole("checkbox", { name: /De rollen/ })).toHaveLength(0);
-    await page.user.type(screen.getByLabelText("Eerste dag"), "2100-09-01");
-    await page.user.type(screen.getByLabelText("Laatste dag"), "2100-09-03");
-    await page.user.click(screen.getAllByRole("button", { name: "Project aanmaken" })[0]!);
-    await waitFor(() => expect(page.calls.find((c) => c.name === "duplicate_project")?.args).toMatchObject({ p_roles: false, p_days: false }));
+    expect(await screen.findByText("Festival Noord staat bij Projecten, in Optie.")).toBeTruthy();
   });
 });
 
@@ -645,7 +621,13 @@ describe("E5 Project bewerken", () => {
     expect(screen.getByText("Het nieuwe werkland geldt voor rollen die je hierna maakt. Bestaande rollen houden hun eigen werkland.")).toBeTruthy();
     await page.user.click(screen.getAllByRole("button", { name: "Opslaan" })[0]!);
     await waitFor(() => expect(page.router.state.location.pathname).not.toBe("/projecten/p1/bewerken"));
-    expect(page.calls.find((c) => c.name === "update_project")?.args).toMatchObject({ p_project: "p1", p_country: "DE", p_leads: ["l1"] });
+    expect(page.calls.find((c) => c.name === "update_project")?.args).toMatchObject({
+      p_project: "p1",
+      p_country: "DE",
+      p_leads: ["l1"],
+      p_budget: null,
+      p_budget_set: true,
+    });
   });
 
   it("a lead off and on again is no change, whatever the order", async () => {
@@ -653,13 +635,11 @@ describe("E5 Project bewerken", () => {
       { profile_id: "l1", first_name: "Lotte", last_name: "Bos" },
       { profile_id: "l2", first_name: "Bram", last_name: "Vos" },
     ];
-    const page = open("/projecten/p1/bewerken", {
-      rpc: { project_detail: [{ ...festival, leads: two }], project_lead_candidates: two },
-    });
-    const lotte = await screen.findByRole("checkbox", { name: "Lotte Bos" });
-    await page.user.click(lotte);
+    const page = open("/projecten/p1/bewerken", { rpc: { project_lead_candidates: two } });
+    const lead = await screen.findByLabelText(/^Projectleider/);
+    await pickOption(page.user, lead, "Bram Vos");
     expect(screen.getByText("1 wijziging")).toBeTruthy();
-    await page.user.click(lotte);
+    await pickOption(page.user, lead, "Lotte Bos");
     expect(screen.getByText("Nog niets veranderd")).toBeTruthy();
   });
 
@@ -678,7 +658,7 @@ describe("E5 Project bewerken", () => {
   it("with a confirmed planning the stand is not in the form (O.42)", async () => {
     const at = "2099-01-01T10:00:00Z";
     open("/projecten/p1/bewerken", { rpc: { project_detail: [{ ...festival, client_confirmed_at: at, planning_confirmed_at: at }] } });
-    await screen.findByLabelText("Naam");
+    await screen.findAllByLabelText("Naam");
     expect(screen.queryByRole("radio", { name: "Optie" })).toBeNull();
   });
 
@@ -687,15 +667,16 @@ describe("E5 Project bewerken", () => {
       role: "project_lead",
       rpc: { project_detail: [{ ...festival, viewer: "project_lead" }] },
     });
-    await screen.findByLabelText("Naam");
+    await screen.findAllByLabelText("Naam");
     expect(document.querySelector("[data-field=leads]")).toBeNull();
     expect(screen.queryByRole("radio", { name: "Optie" })).toBeNull();
     // Nothing changed yet: the bar says so and Opslaan is off (O.40).
     expect(screen.getByText("Nog niets veranderd")).toBeTruthy();
     expect(screen.getByRole("button", { name: "Opslaan" })).toBeDisabled();
-    await page.user.type(screen.getByLabelText("Naam"), " 2");
+    await page.user.type(screen.getAllByLabelText("Naam")[0]!, " 2");
     expect(screen.getByText("1 wijziging")).toBeTruthy();
     await page.user.click(screen.getByRole("button", { name: "Opslaan" }));
-    await waitFor(() => expect(page.calls.find((c) => c.name === "update_project")?.args).toMatchObject({ p_leads: null }));
+    expect(screen.queryByLabelText(/Begroting voor inhuur/)).toBeNull();
+    await waitFor(() => expect(page.calls.find((c) => c.name === "update_project")?.args).toMatchObject({ p_leads: null, p_budget_set: false }));
   });
 });

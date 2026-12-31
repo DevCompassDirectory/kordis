@@ -4893,6 +4893,50 @@ export type Database = {
         }
         Relationships: []
       }
+      project_budgets: {
+        Row: {
+          amount_cents: number
+          project_id: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          amount_cents: number
+          project_id: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          amount_cents?: number
+          project_id?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_budgets_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_budgets_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profile_cards"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "project_budgets_updated_by_fkey"
+            columns: ["updated_by"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       project_leads: {
         Row: {
           created_at: string
@@ -5139,6 +5183,42 @@ export type Database = {
           },
         ]
       }
+      project_site_details: {
+        Row: {
+          address: string | null
+          contact_email: string | null
+          contact_name: string | null
+          contact_phone: string | null
+          project_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          project_id: string
+          updated_at?: string
+        }
+        Update: {
+          address?: string | null
+          contact_email?: string | null
+          contact_name?: string | null
+          contact_phone?: string | null
+          project_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "project_site_details_project_id_fkey"
+            columns: ["project_id"]
+            isOneToOne: true
+            referencedRelation: "projects"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       projects: {
         Row: {
           archived_at: string | null
@@ -5146,9 +5226,6 @@ export type Database = {
           client_confirmed_at: string | null
           client_confirmed_by: string | null
           client_name: string | null
-          contact_email: string | null
-          contact_name: string | null
-          contact_phone: string | null
           country_code: string
           created_at: string
           ends_on: string
@@ -5172,9 +5249,6 @@ export type Database = {
           client_confirmed_at?: string | null
           client_confirmed_by?: string | null
           client_name?: string | null
-          contact_email?: string | null
-          contact_name?: string | null
-          contact_phone?: string | null
           country_code?: string
           created_at?: string
           ends_on: string
@@ -5195,9 +5269,6 @@ export type Database = {
           client_confirmed_at?: string | null
           client_confirmed_by?: string | null
           client_name?: string | null
-          contact_email?: string | null
-          contact_name?: string | null
-          contact_phone?: string | null
           country_code?: string
           created_at?: string
           ends_on?: string
@@ -8060,6 +8131,8 @@ export type Database = {
           ends: string
           leads?: string[]
           location?: string
+          p_address?: string
+          p_budget?: number
           p_confirmed?: boolean
           project_city?: string
           project_name: string
@@ -8527,8 +8600,12 @@ export type Database = {
           ends: string
           leads?: string[]
           location?: string
+          p_address?: string
+          p_budget?: number
           p_confirmed?: boolean
           p_days?: boolean
+          p_documents?: boolean
+          p_people?: boolean
           p_roles?: boolean
           p_source: string
           project_city?: string
@@ -9635,7 +9712,9 @@ export type Database = {
       project_detail: {
         Args: { p_project: string }
         Returns: {
+          address: string
           archived_at: string
+          budget_cents: number
           city: string
           client_confirmed_at: string
           client_name: string
@@ -9670,7 +9749,6 @@ export type Database = {
         Returns: boolean
       }
       project_documents: { Args: { p_project: string }; Returns: Json }
-      project_duplicate_source: { Args: { p_project: string }; Returns: Json }
       project_history: {
         Args: { p_before: Json; p_filters: Json; p_project: string }
         Returns: Json
@@ -10385,12 +10463,26 @@ export type Database = {
         Args: { p_archived: boolean; p_project: string }
         Returns: string
       }
+      set_project_budget: {
+        Args: { p_cents: number; p_org: string; p_project: string }
+        Returns: undefined
+      }
       set_project_client_confirmed: {
         Args: { p_confirmed: boolean; p_project: string }
         Returns: string
       }
       set_project_leads: {
         Args: { p_leads: string[]; p_project: string }
+        Returns: undefined
+      }
+      set_project_site: {
+        Args: {
+          p_address: string
+          p_email: string
+          p_name: string
+          p_phone: string
+          p_project: string
+        }
         Returns: undefined
       }
       set_viewpoint_note: {
@@ -10718,6 +10810,9 @@ export type Database = {
       }
       update_project: {
         Args: {
+          p_address?: string
+          p_budget?: number
+          p_budget_set?: boolean
           p_city?: string
           p_client?: string
           p_contact?: Json

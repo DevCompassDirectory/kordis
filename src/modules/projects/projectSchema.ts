@@ -1,5 +1,5 @@
-// The form of a project (E3, E5): seven fields, three required, and the projectleider op locatie (ARCHITECTUUR
-// 3.98), all three optional. The last day may not lie before the first. Phone and e-mail as the database checks them.
+// The form of a project (E3, E5): three fields required, the rest optional: the address and the contact op locatie
+// (ARCHITECTUUR 3.98), and for owner and planner the budget for hiring (O.45). The last day may not lie before the first. Phone and e-mail as the database checks them.
 import { z } from "zod";
 import { workCountries } from "./projects";
 
@@ -27,6 +27,8 @@ export const projectSchema = z
           v === "" || (v.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v)),
         "email",
       ),
+    address: z.string(),
+    budgetCents: z.number().int().min(0).max(10_000_000_000).nullable(),
     confirmed: z.boolean(),
   })
   .superRefine((value, ctx) => {
@@ -48,5 +50,7 @@ export const emptyProject = () => ({
   contactName: "",
   contactPhone: "",
   contactEmail: "",
+  address: "",
+  budgetCents: null as number | null,
   confirmed: false,
 });

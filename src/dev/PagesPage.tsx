@@ -76,8 +76,8 @@ const groups: PageGroup[] = [
     pages: [
       { name: "Startpunt", route: "start", state: "done", step: "O.43", proef: "bedrijf/startpunt" },
       { name: "Projecten", route: "projects", state: "done", step: "O.44", proef: "bedrijf/projecten" },
-      { name: "Project aanmaken", route: "projectNew", state: "todo", step: "O.45", proef: "bedrijf/project-aanmaken" },
-      { name: "Project bewerken", route: "projectEdit", state: "todo", step: "O.45", proef: "bedrijf/project-bewerken" },
+      { name: "Project aanmaken", route: "projectNew", state: "done", step: "O.45", proef: "bedrijf/project-aanmaken" },
+      { name: "Project bewerken", route: "projectEdit", state: "done", step: "O.45", proef: "bedrijf/project-bewerken" },
       { name: "Project, Opzet", route: "projectRoles", state: "done", step: "O.47", proef: "bedrijf/project-opzet" },
       { name: "Project, verplaatsen of laten vervallen", route: "projectRoles", state: "done", step: "O.47b", proef: "bedrijf/project-wijzigen" },
       { name: "Een rol", route: "projectRole", state: "todo", step: "O.48", proef: "bedrijf/rol" },

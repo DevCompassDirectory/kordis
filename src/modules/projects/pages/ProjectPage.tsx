@@ -28,6 +28,7 @@ import { usePlanning } from "~/modules/projects/usePlanning";
 import { useProjectRoles } from "~/modules/projects/useRoles";
 import { exportProject, type Project, fetchDeleteEnabled, setArchived } from "~/modules/projects/projects";
 import { DeleteProjectDialog } from "~/modules/projects/components/DeleteProjectDialog";
+import { DuplicateProjectDialog } from "~/modules/projects/components/DuplicateProjectDialog";
 import { projectKey, useProject } from "~/modules/projects/useProject";
 import { CalendarFeedBlock, HowToAdd, useCalendarFeedStatus } from "~/modules/settings";
 import { useProjectChatUnread } from "~/modules/messages";
@@ -57,6 +58,7 @@ export default function ProjectPage() {
   const project = useProject(id);
   const [archiving, setArchiving] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [duplicating, setDuplicating] = useState(false);
   const [exporting, setExporting] = useState(false);
   const [calendar, setCalendar] = useState(false);
   const [bar, setBar] = useState<PageBar | null>(null);
@@ -64,6 +66,7 @@ export default function ProjectPage() {
   const [phoneActions, setPhoneActions] = useState<PhoneActions | null>(null);
   const party = useActiveParty();
   const canExport = party.status === "ready" && hasPermission(party.party.role, "dossier.export");
+  const assigns = party.status === "ready" && (party.party.role === "owner" || party.party.role === "planner");
   // Historie only for owner and planner (E4.4); a project lead has no tab.
   const canHistory = party.status === "ready" && hasPermission(party.party.role, "project.history");
   // Project verwijderen: owner and planner, while the setting is on (ARCHITECTUUR 3.141).
@@ -155,11 +158,11 @@ export default function ProjectPage() {
   const primaryAction =
     p && !p.archivedAt && planning.data?.open && roleCount !== null && totals
       ? tab === "team" && totals.shifts === 0 && roleCount > 0 && mayHire
-          ? {
-              label: text("team.hireWithoutShifts"),
-              href: href("projectHire", { id: p.id }),
-            }
-          : null
+        ? {
+            label: text("team.hireWithoutShifts"),
+            href: href("projectHire", { id: p.id }),
+          }
+        : null
       : null;
 
   const refresh = async () => {
@@ -190,7 +193,7 @@ export default function ProjectPage() {
               },
               {
                 label: text("project.menu.duplicate"),
-                onSelect: () => void navigate(`${href("projectNew")}?van=${p.id}`),
+                onSelect: () => setDuplicating(true),
               },
               ...(canExport
                 ? [
@@ -218,7 +221,7 @@ export default function ProjectPage() {
               },
               {
                 label: text("project.menu.duplicate"),
-                onSelect: () => void navigate(`${href("projectNew")}?van=${p.id}`),
+                onSelect: () => setDuplicating(true),
               },
               ...(canExport
                 ? [
@@ -356,11 +359,28 @@ export default function ProjectPage() {
           }}
         />
       )}
+      {p && duplicating && <DuplicateProjectDialog open onClose={() => setDuplicating(false)} project={p} assigns={assigns} />}
       {p && canDelete && (
         <DeleteProjectDialog
           open={deleting}
           onClose={() => setDeleting(false)}
           project={{ id: p.id, name: p.name }}
+          onArchive={
+            p.archivedAt
+              ? undefined
+              : async () => {
+                  const outcome = await setArchived(p.id, true);
+                  // A job runs or waits for an answer: the window stays and the toast says why (E4 4).
+                  if (outcome === "busy") {
+                    toast.problem(text("project.archive.blocked"));
+                    return false;
+                  }
+                  if (outcome !== "ok") throw new Error(outcome);
+                  toast.confirm(text("project.archive.done"));
+                  await refresh();
+                  return true;
+                }
+          }
           onDeleted={() => {
             setDeleting(false);
             toast.confirm(text("project.delete.done", { name: p.name }));

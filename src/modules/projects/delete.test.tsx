@@ -70,6 +70,7 @@ function open(role: string, enabled = 1, answer: unknown = { ok: true, data: { p
         counts: { bookings: 3, dossiers: 2, lockedDossiers: 1, documents: 1, signatures: 2, shifts: 4, inquiries: 1, crewRequests: 0, messages: 0 },
       },
       project_overview: [],
+      set_project_archived: "ok",
     },
   });
   const router = createMemoryRouter(
@@ -103,19 +104,33 @@ describe("Project verwijderen op E4", () => {
     const { calls, user } = open("planner");
     await user.click(await screen.findByRole("button", { name: "Meer" }));
     await user.click(await screen.findByRole("menuitem", { name: "Project verwijderen" }));
+    // Archiveren is the first choice: nothing of what goes is shown yet.
+    expect(screen.getByRole("radio", { name: /^Archiveren/ })).toBeChecked();
+    expect(screen.queryByText("3 klussen")).toBeNull();
+    await user.click(screen.getByRole("radio", { name: /^Het project en alles wat eraan hangt/ }));
     expect(await screen.findByText("3 klussen")).toBeTruthy();
     expect(screen.getByText("2 dossiers, waarvan 1 vastgelegd")).toBeTruthy();
     expect(screen.getByText("2 handtekeningen")).toBeTruthy();
     expect(screen.queryByText(/crewaanvra/)).toBeNull();
-    const remove = screen.getByRole("button", { name: "Project verwijderen" });
+    const remove = screen.getByRole("button", { name: "Verwijderen" });
     expect((remove as HTMLButtonElement).disabled).toBe(true);
-    await user.type(screen.getByLabelText("Typ de naam van het project"), "Festival Noord");
+    await user.type(screen.getByLabelText("Typ Festival Noord om te bevestigen"), "Festival Noord");
     expect((remove as HTMLButtonElement).disabled).toBe(false);
     await user.click(remove);
     expect(await screen.findByText("Lijst van projecten")).toBeTruthy();
-    expect(calls.filter((c) => c.name === "delete-project")).toEqual([
-      { name: "delete-project", body: { projectId: "p1", name: "Festival Noord" } },
-    ]);
+    expect(calls.filter((c) => c.name === "delete-project")).toEqual([{ name: "delete-project", body: { projectId: "p1", name: "Festival Noord" } }]);
+  });
+
+  it("archiveren: ook dan eerst de naam, en geen delete-project", async () => {
+    const { calls, user } = open("planner");
+    await user.click(await screen.findByRole("button", { name: "Meer" }));
+    await user.click(await screen.findByRole("menuitem", { name: "Project verwijderen" }));
+    const remove = screen.getByRole("button", { name: "Verwijderen" });
+    expect((remove as HTMLButtonElement).disabled).toBe(true);
+    await user.type(screen.getByLabelText("Typ Festival Noord om te bevestigen"), "Festival Noord");
+    await user.click(remove);
+    expect(await screen.findByText("Het project staat in het archief.")).toBeTruthy();
+    expect(calls.some((c) => c.name === "delete-project")).toBe(false);
   });
 
   it("staat de instelling uit, dan staat het er niet", async () => {

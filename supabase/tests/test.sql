@@ -9752,7 +9752,6 @@ select test.id('rSF'), q.id, 'yes', 'Toelichting', test.id('O'), false
 on conflict (project_role_id, question_id) do nothing;
 set role authenticated;
 select test.as('P');
-select test.keep('n717s', project_duplicate_source(test.id('prSF')));
 -- New period starts 7 days later and is 10 days long: day 3 becomes day 10, day 20 becomes 27 and falls outside.
 select test.put('prDup', duplicate_project(test.id('prSF'), 'Cijfers 2027', current_date + 9, current_date + 18,
   'Hal 1', 'Utrecht', 'NL', null, null, null, null, true, true));
@@ -9760,17 +9759,12 @@ select test.put('prDupR', duplicate_project(test.id('prSF'), 'Alleen rollen', cu
   null, null, 'NL', null, null, null, null, true, false));
 select test.as('E');
 select test.keep('n720e', to_jsonb(test.throws($$select duplicate_project(test.id('prSF'), 'x', current_date, current_date)$$)));
-select test.keep('n720es', coalesce(project_duplicate_source(test.id('prSF')), 'null'::jsonb));
 select test.as('L');
 select test.keep('n720l', to_jsonb(test.throws($$select duplicate_project(test.id('prSF'), 'x', current_date, current_date)$$)));
 select test.keep('n720l2', to_jsonb(test.throws($$select duplicate_project(test.id('pr2'), 'Beurs 2', current_date + 60, current_date + 62)$$)));
 select test.as('X');
 select test.keep('n720x', to_jsonb(test.throws($$select duplicate_project(test.id('prSF'), 'x', current_date, current_date)$$)));
 reset role;
-select test.ok('N717 de bron geeft de eerste dag, het aantal rollen en de dagen met shifts',
-  (test.got('n717s') ->> 'startsOn')::date = current_date + 2
-  and (test.got('n717s') ->> 'roles')::int = 1
-  and test.got('n717s') -> 'shiftDays' = jsonb_build_array(current_date + 3, current_date + 20));
 select test.ok('N718 rollen, certificaten, antwoorden als voorstel, shifts en wat nodig is gaan mee, verschoven; een dag buiten de periode niet',
   (select count(*) from project_roles where project_id = test.id('prDup')) = 1
   and (select starts_on = current_date + 9 and ends_on = current_date + 18 and name = (select name from project_roles where id = test.id('rSF'))
@@ -9793,7 +9787,7 @@ select test.ok('N719 namen, klussen en de bevestiging gaan nooit mee; zonder dag
   and (select count(*) from project_roles where project_id = test.id('prDupR')) = 1
   and not exists (select 1 from shifts where project_id = test.id('prDupR')));
 select test.ok('N720 een medewerker, een projectleider van een ander project en een ander bedrijf dupliceren niet; een leider wel zijn eigen project',
-  test.got('n720e') = 'true' and test.got('n720es') = 'null'::jsonb
+  test.got('n720e') = 'true'
   and test.got('n720l') = 'true' and test.got('n720l2') = 'false'
   and test.got('n720x') = 'true');
 
@@ -12101,6 +12095,70 @@ select test.ok('N891 meer rollen in een keer komen mee met aantal, certificaten 
   and not test.got('n891c') @> '["Rigger 125"]');
 select test.ok('N892 een ander bedrijf ziet die rollen niet en voegt ze niet toe (0125)',
   test.got('n892') = '{"list": 0, "add": true, "mixed": true}');
+
+-- ------------------------------------------------------------------ O.45 begroting en werkplek (0129)
+set role authenticated;
+select test.as('P');
+select test.put('pr129', create_project(test.id('A'), 'Begroting 129', current_date + 120, current_date + 122,
+  'Hal 129', 'Arnhem', 'NL', null, null, false, array[test.id('L')],
+  '{"name": "Ilse Verhoef", "phone": "06 1234 5678", "email": "ilse@dijkman.nl"}', false, 'Hal 129, Arnhem', 650000));
+select test.keep('n893p', jsonb_build_object('rows', (select count(*) from project_budgets where project_id = test.id('pr129')),
+  'detail', (select to_jsonb(d) from project_detail(test.id('pr129')) d)));
+select test.as('O');
+select test.keep('n893o', to_jsonb((select count(*) from project_budgets where project_id = test.id('pr129'))));
+select test.as('L');
+select test.keep('n893l', jsonb_build_object('rows', (select count(*) from project_budgets where project_id = test.id('pr129')),
+  'budget', (select d.budget_cents from project_detail(test.id('pr129')) d),
+  'site', (select count(*) from project_site_details where project_id = test.id('pr129')),
+  'update', (select u.outcome from update_project(test.id('pr129'), 'Begroting 129', current_date + 120, current_date + 122,
+     'Hal 129', 'Arnhem', 'NL', null, null, null, '{"name": "Ilse Verhoef"}', 'Hal 129, Arnhem', null, true) u)));
+select test.as('E');
+select test.keep('n893e', jsonb_build_object('budget', (select count(*) from project_budgets where project_id = test.id('pr129')),
+  'site', (select count(*) from project_site_details where project_id = test.id('pr129'))));
+select test.as('X');
+select test.keep('n893x', jsonb_build_object('budget', (select count(*) from project_budgets where project_id = test.id('pr129')),
+  'site', (select count(*) from project_site_details where project_id = test.id('pr129'))));
+reset role;
+select test.ok('N893 de begroting ziet alleen een eigenaar of planner; een projectleider en een medewerker krijgen geen rij (0129)',
+  test.got('n893p') ->> 'rows' = '1' and (test.got('n893p') -> 'detail' ->> 'budget_cents')::bigint = 650000
+  and test.got('n893o') = '1'
+  and test.got('n893l') ->> 'rows' = '0' and test.got('n893l') -> 'budget' = 'null'::jsonb
+  and test.got('n893e') ->> 'budget' = '0'
+  and (select amount_cents = 650000 from project_budgets where project_id = test.id('pr129')));
+select test.ok('N894 adres en contact staan bij de werkplek; wie buiten het project staat krijgt geen rij, de projectleider wel (0129)',
+  test.got('n893x') ->> 'site' = '0' and test.got('n893x') ->> 'budget' = '0' and test.got('n893e') ->> 'site' = '0'
+  and test.got('n893l') ->> 'site' = '1' and test.got('n893l') ->> 'update' = 'ok'
+  and test.got('n893p') -> 'detail' ->> 'address' = 'Hal 129, Arnhem'
+  and test.got('n893p') -> 'detail' -> 'contact' ->> 'phone' = '06 1234 5678'
+  and (select contact_name = 'Ilse Verhoef' and contact_phone is null from project_site_details where project_id = test.id('pr129'))
+  and not exists (select 1 from information_schema.columns where table_name = 'projects' and column_name like 'contact_%'));
+
+set role authenticated;
+select test.as('P');
+select test.put('pr129d', duplicate_project(test.id('pr213'), 'Kopie 129', current_date + 140, current_date + 142,
+  null, null, 'NL', null, null, null, null, true, true, false, null, null, true, false));
+reset role;
+select test.keep('n895name', to_jsonb((select name from projects where id = test.id('pr129d'))));
+select test.keep('n895docs', to_jsonb((select count(*) from documents c join documents o on o.file_path = c.file_path
+  where c.project_id = test.id('pr129d') and o.project_id = test.id('pr213') and c.state = 'added')));
+select test.keep('n895', delete_project_as(test.id('P'), test.id('pr129d'), test.got('n895name') #>> '{}'));
+select test.ok('N895 dupliceren neemt de documenten mee zonder handtekening, en verwijderen haalt geen bestand weg dat een ander project nog gebruikt (0129)',
+  test.got('n895') ->> 'code' = 'ok'
+  and not exists (select 1 from jsonb_array_elements_text(test.got('n895') -> 'paths') x
+                   join documents d on d.file_path = x where d.project_id = test.id('pr213'))
+  and (test.got('n895docs') #>> '{}')::int > 0
+  and exists (select 1 from documents where project_id = test.id('pr213')));
+
+set role authenticated;
+select test.as('UP');
+select test.put('prU129', duplicate_project(test.id('prU'), 'Uitvraag 129', current_date + 150, current_date + 160,
+  null, null, 'NL', null, null, null, null, true, true, false, null, null, false, true));
+reset role;
+select test.ok('N896 dupliceren met dezelfde mensen zet een uitvraag klaar die nog niemand kreeg (0129)',
+  exists (select 1 from inquiries i where i.project_id = test.id('prU129') and i.state = 'draft' and i.sent_at is null)
+  and (select count(*) > 0 and bool_and(r.sent_at is null)
+         from inquiry_recipients r join inquiries i on i.id = r.inquiry_id where i.project_id = test.id('prU129'))
+  and not exists (select 1 from bookings where project_id = test.id('prU129')));
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

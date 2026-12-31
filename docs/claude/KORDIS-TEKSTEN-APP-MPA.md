@@ -1378,32 +1378,23 @@ Naamruimte `passport`. Voor wie medewerker of crewlid is, een blok per bedrijf, 
 
 ## 6. Project aanmaken en bewerken (E3, E5)
 
-Naamruimte `project`. Na opslaan opent het project op Opzet; de stappen staan in hoofdstuk 1 (`project.steps`). Bij dupliceren is de knop `project.new.submit`.
+Naamruimte `project`. Na opslaan opent het project op Opzet; de stappen staan in hoofdstuk 1 (`project.steps`).
 
-### Aanmaken (E3)
+### Dupliceren (E4, O.45)
 
-| Sleutel | Tekst | Vervangt bij de bouw |
-|---|---|---|
-| `project.period.hint.days` | De eerste en de laatste dag, met op- en afbouw erbij. Elke dag staat daarna klaar in Dagen. | `project.period.hint` |
-
-### Dupliceren (E3, PL-12)
-
-Het materiaal staat niet in Wat gaat mee: dat komt met zijn module.
+Een venster vanuit Meer op het project. De periode is zo lang als die van het oude project en begint op de eerste dag die je kiest. Wie gevraagd is en wie er staat, gaat nooit mee; met het vinkje staan de gevraagde mensen klaar in Uitvragen, zonder dat ze iets krijgen.
 
 | Sleutel | Tekst |
 |---|---|
-| `project.duplicate.title` | Nieuw project uit {project} |
-| `project.duplicate.lead` | Alles van {project} staat ingevuld, behalve de periode. Kies de nieuwe periode en wat er meegaat. |
-| `project.duplicate.period.hint` | De dagen schuiven mee: de eerste dag van {project} wordt de eerste dag van de nieuwe periode. |
-| `project.duplicate.outside_one` | {count} dag valt buiten de nieuwe periode en gaat niet mee. |
-| `project.duplicate.outside_other` | {count} dagen vallen buiten de nieuwe periode en gaan niet mee. |
-| `project.duplicate.what` | Wat gaat mee |
-| `project.duplicate.what.roles` | De rollen, met hun antwoorden op de elf vragen |
-| `project.duplicate.what.roles.none` | {project} heeft nog geen rollen. |
-| `project.duplicate.what.days` | De dagen en de shifts, met hoeveel mensen je per rol nodig hebt |
-| `project.duplicate.what.days.none` | {project} heeft nog geen shifts. |
-| `project.duplicate.never` | Namen, klussen en dossiers gaan nooit mee. Het nieuwe project begint met alleen open plekken. |
-| `project.duplicate.done` | Het project is aangemaakt. Je staat in Inplannen, met alleen open plekken. |
+| `project.duplicate.title` | {name} dupliceren |
+| `project.duplicate.body` | Je krijgt een nieuw project met dezelfde rollen, shifts en projectleider. Wie er staat en de klussen gaan niet mee. |
+| `project.duplicate.start` | Eerste dag |
+| `project.duplicate.shift` | De dagen schuiven mee: {from} tot {to}. |
+| `project.duplicate.documents` | Ook de documenten meenemen |
+| `project.duplicate.people` | Dezelfde mensen klaarzetten in Uitvragen |
+| `project.duplicate.people.tip` | Ze krijgen nog niets. Ze staan klaar, en jij verstuurt de uitvraag als het project er is. |
+| `project.duplicate.submit` | Dupliceren |
+| `project.duplicate.done` | {name} staat bij Projecten, in Optie. |
 
 ### Bewerken (E5)
 

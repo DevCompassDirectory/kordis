@@ -190,18 +190,18 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.edit.title` | Project bewerken |
 | `project.name` | Naam |
 | `project.period` | Periode |
-| `project.period.hint` | De eerste en de laatste dag, met op- en afbouw erbij. |
 | `project.period.from` | Eerste dag |
 | `project.period.to` | Laatste dag |
+| `project.period.to.hint` | Met op- en afbouw. |
 | `project.period.error` | De laatste dag ligt voor de eerste. |
 | `project.location` | Locatie |
 | `project.city` | Plaats |
+| `project.address` | Adres |
+| `project.address.tip` | Met een adres rekent Kosten de kilometers en reisuren uit vanaf het vertrekadres van iedereen. Mensen zien het adres pas als ze op het project staan. |
 | `project.country` | Werkland |
-| `project.country.hint` | Bij een ander land dan Nederland laat Kordis zien wat er geregeld moet worden. |
+| `project.country.hint` | Een ander land zet de regels voor het buitenland aan. |
 | `project.reference` | Eigen referentie |
-| `project.reference.hint` | Jullie eigen projectnummer. |
 | `project.endClient` | Eindklant |
-| `project.endClient.hint` | Alleen voor jullie zelf. |
 | `project.form.what` | Het project |
 | `project.form.where` | Waar |
 | `project.form.who` | Wie er leidt |
@@ -215,20 +215,26 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.stand.confirm` | Opdrachtgever heeft bevestigd |
 | `project.stand.confirm.done` | Het project is bevestigd door je opdrachtgever. |
 | `project.stand.confirmed` | Bevestigd door je opdrachtgever |
-| `project.stand.hint` | Bij een optie kun je al uitvragen en voorlopig inplannen. De planning bevestigen kan pas als je opdrachtgever heeft bevestigd. |
+| `project.stand.tip` | Optie: je opdrachtgever heeft nog niet ja gezegd. Je kunt al uitvragen en voorlopig inplannen; mensen zien dat het een optie is. Zet hem op Bevestigd zodra je opdrachtgever ja zegt. |
+| `project.budget` | Begroting voor inhuur |
+| `project.budget.tip` | Wat je aan zzp'ers en leveranciers wilt uitgeven, zonder btw. Kosten zet de raming uit je afspraken hiertegen af. Alleen eigenaar en planner zien dit. |
 | `project.stand.wait` | Dit project is nog een optie. Heeft je opdrachtgever bevestigd, dan kun je de planning bevestigen. |
 | `project.stand.wait.lead` | Dit project is nog een optie. Een eigenaar of planner legt vast dat de opdrachtgever heeft bevestigd. Daarna kun je de planning bevestigen. |
 | `project.leads` | Projectleider |
-| `project.leads.hint` | Een of meer collega's. Een projectleider ziet alleen de projecten waar hij leider van is. |
-| `project.contact` | Projectleider op locatie |
-| `project.contact.hint` | Wie de mensen op de dag bellen. Ze zien het pas als ze de klus hebben geaccepteerd. |
-| `project.contact.name` | Naam van de projectleider |
+| `project.leads.tip` | Een collega met toegang Projectleider. Hij ziet en doet alleen wat bij zijn eigen projecten hoort. |
+| `project.leads.none` | Geen |
+| `project.contact` | Contact op locatie |
+| `project.contact.name` | Naam |
+| `project.contact.tip` | Wie mensen op de dag bellen. Een collega of iemand buiten Kordis. Mensen zien dit pas als ze op het project staan. |
 | `project.contact.phone` | Telefoon |
 | `project.contact.email` | E-mail |
 | `project.contact.phone.error` | Vul een telefoonnummer in, bijvoorbeeld 06 1234 5678. |
 | `project.contact.email.error` | Vul een e-mailadres in, zoals naam@bedrijf.nl. |
 | `project.new.submit` | Project aanmaken |
-| `project.new.done` | Het project is aangemaakt. Voeg nu de rollen toe die je nodig hebt. |
+| `project.new.from.title` | Begin met een eerder project |
+| `project.new.from.body` | De rollen, de dagen met shifts en de documenten komen mee. De datums schuiven mee met de nieuwe periode. |
+| `project.new.from.choose` | Kies een project |
+| `project.new.done` | Het project is aangemaakt. Loop de rollen en de dagen na in Opzet. |
 | `project.edit.done` | Het project is gewijzigd. |
 | `project.edit.notify` | De mensen op het project krijgen een bericht over de nieuwe naam, locatie of periode. |
 | `project.edit.shorten` | Deze periode kan niet. Er vallen klussen buiten: {names}. Annuleer die eerst en nodig opnieuw uit. |
@@ -254,8 +260,13 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.archive.blocked` | Archiveren kan niet zolang er een klus loopt of op een antwoord wacht. |
 | `project.archive.done` | Het project staat in het archief. |
 | `project.menu.delete` | Project verwijderen |
-| `project.delete.title` | {name} verwijderen? |
-| `project.delete.body` | Het project gaat helemaal weg, met alles wat eraan hangt. Dit kan niet terug. |
+| `project.delete.title` | {name} verwijderen |
+| `project.delete.what` | Wat wil je verwijderen? |
+| `project.delete.archive` | Archiveren |
+| `project.delete.archive.body` | Het project gaat naar het archief. De dossiers en de getekende documenten blijven te lezen. |
+| `project.delete.all` | Het project en alles wat eraan hangt |
+| `project.delete.confirm` | Verwijderen |
+| `project.delete.body` | Ook de dossiers, de chat en de documenten. Dit kan alleen in de pilot, en het kan niet terug. |
 | `project.delete.counts.title` | Wat er weggaat |
 | `project.delete.count.bookings_one` | {count} klus |
 | `project.delete.count.bookings_other` | {count} klussen |
@@ -277,8 +288,7 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.delete.count.messages_other` | {count} berichten |
 | `project.delete.count.none` | Alleen het project zelf: er hangt nog niets aan. |
 | `project.delete.others` | Ook de zzp'ers en leveranciers op dit project raken hun dossier, hun documenten en hun handtekening kwijt. Er gaat geen mail uit. |
-| `project.delete.name.label` | Typ de naam van het project |
-| `project.delete.name.hint` | Zo staat hij er: {name} |
+| `project.delete.name.label` | Typ {name} om te bevestigen |
 | `project.delete.error.name` | Dit is niet de naam van het project. |
 | `project.delete.disabled` | Verwijderen staat uit. |
 | `project.delete.done` | {name} is verwijderd. |

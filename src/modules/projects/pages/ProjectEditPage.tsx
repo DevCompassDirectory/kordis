@@ -136,6 +136,7 @@ function EditForm({
       initial={projectValues(project)}
       candidates={assigns ? candidates : null}
       withStand={assigns && !project.planningConfirmedAt}
+      withBudget={assigns}
       onBusyChange={onBusyChange}
       onChanges={onChanges}
       notes={(values) => {

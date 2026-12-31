@@ -86,6 +86,8 @@ export function HireStartDialog({
           contactName: "",
           contactPhone: "",
           contactEmail: "",
+          address: "",
+          budgetCents: null,
           confirmed: false,
         },
         false,
