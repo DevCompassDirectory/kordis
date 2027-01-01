@@ -12446,6 +12446,42 @@ select test.ok('N914 een verschoven shift haalt wie voorlopig staat eraf, zonder
   and not exists (select 1 from notifications where profile_id = test.id('UZ3') and kind = 'shift_change_proposed'
                     and subject_id in (select id from shift_assignments)));
 
+-- 0135: an accepted job the planner did not make firm yet comes off without a message; once firm, only Afmelden.
+set role authenticated;
+select test.as('UP');
+select test.put('pr198', create_project(test.id('UA'), 'Geaccepteerd 198', current_date + 41, current_date + 41));
+select test.put('r198', add_project_role(test.id('pr198'), test.id('UA'), test.id('wrU')));
+reset role;
+select test.put('sh198', (save_shift(test.id('UP'), test.id('pr198'), null, current_date + 41, 'Opbouw', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('r198'), 'count', 1))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.put('inq198', (save_project_inquiry(test.id('pr198'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('sh198'), 'roleId', test.id('r198'), 'slotCount', 1)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU3'))), '[]'::jsonb) ->> 'inquiryId')::uuid);
+reset role;
+select send_project_inquiry_as(test.id('UP'), test.id('inq198'),
+  (select jsonb_object_agg(id::text, md5(id::text || '198')) from inquiry_recipients where inquiry_id = test.id('inq198')));
+select respond_to_inquiry_as(test.id('UZ3'), test.id('inq198'), (select jsonb_agg(jsonb_build_object('itemId', it.id, 'answer', 'yes',
+  'terms', test.uterms())) from inquiry_items it where it.inquiry_id = test.id('inq198')));
+select assign_inquiry_shifts_as(test.id('UP'), (select id from inquiry_recipients where inquiry_id = test.id('inq198')),
+  test.id('pr198'), (select array_agg(r.id) from inquiry_responses r join inquiry_items it on it.id = r.inquiry_item_id
+                     where it.inquiry_id = test.id('inq198')), 'assign');
+-- As it stood before 0134: his job accepted, the place not made firm.
+update bookings set state = 'accepted', terms_confirmed_at = now(), responded_at = now() where project_id = test.id('pr198');
+update shift_assignments set state = 'accepted' where shift_id = test.id('sh198');
+select test.put('bk198', (select id from bookings where project_id = test.id('pr198')));
+select test.put('a198', (select id from shift_assignments where shift_id = test.id('sh198')));
+select test.keep('n915', clear_assignment(test.id('UP'), test.id('a198'), false));
+select test.ok('N915 geaccepteerd maar niet vastgelegd gaat zonder bericht van de plek; zijn klus blijft (3.197)',
+  test.got('n915') ->> 'code' = 'ok' and jsonb_array_length(test.got('n915') -> 'notificationIds') = 0
+  and not exists (select 1 from shift_assignments where id = test.id('a198'))
+  and exists (select 1 from bookings where id = test.id('bk198') and state = 'accepted'));
+insert into shift_assignments (id, shift_id, project_role_id, kind, booking_id, state, confirmed_at)
+  values (test.id('a198'), test.id('sh198'), test.id('r198'), 'booking', test.id('bk198'), 'accepted', now());
+select test.ok('N915a vastgelegd gaat alleen met Afmelden',
+  clear_assignment(test.id('UP'), test.id('a198'), false) ->> 'code' = 'firm');
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

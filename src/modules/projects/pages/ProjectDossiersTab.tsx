@@ -281,7 +281,9 @@ function DossierPeople({
   );
   const roleName = (id: string) =>
     data.roles.find((r) => r.id === id)?.name ?? "";
-  const others = data.people.some(
+  // Invited and not answered yet: here under Uitgenodigd, with Herinner, so someone hired without shifts is
+  // somewhere too (01-01, Pascal).
+  const invited = data.people.filter(
     (p) => !p.accepted && p.step !== "cancelled" && p.step !== "declined",
   );
 
@@ -342,7 +344,7 @@ function DossierPeople({
     }));
 
   // Who is not here stands in Inhuur: a line under the people, with the way there (E4.1 3).
-  const notHere = others ? (
+  const notHere = (
     <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-5 text-text-secondary">
       {text("people.notHere")}
       <Button
@@ -353,7 +355,7 @@ function DossierPeople({
         {text("people.notHere.link")}
       </Button>
     </p>
-  ) : undefined;
+  );
 
   const gone = accepted.filter((p) => signedOff.has(p.id));
   const groups = groupByRole(
@@ -392,9 +394,9 @@ function DossierPeople({
           ) : undefined
         }
         // With nobody here yet the empty state already gives the way to Inhuur.
-        footer={groups.length > 0 || gone.length > 0 ? notHere : undefined}
+        footer={groups.length > 0 || gone.length > 0 || invited.length > 0 ? notHere : undefined}
       >
-        {groups.length === 0 && gone.length === 0 ? (
+        {groups.length === 0 && gone.length === 0 && invited.length === 0 ? (
           // The empty state stands where the people would be, with the way to Inhuur (rule 10).
           <EmptyState
             title={text("people.empty.dossiers.title")}
@@ -420,6 +422,11 @@ function DossierPeople({
                 {people.map(row)}
               </ListGroup>
             ))}
+            {invited.length > 0 && (
+              <ListGroup heading="h3" title={text("people.group.invited")} count={invited.length}>
+                {invited.map(row)}
+              </ListGroup>
+            )}
             {gone.length > 0 && (
               <ListGroup heading="h3" title={text("people.signedOff.title")} count={gone.length}>
                 {gone.map(row)}

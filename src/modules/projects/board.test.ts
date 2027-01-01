@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { CanEntry } from "~/modules/asks";
-import { boardPeople, boardPlaces, boardTally, canFirm, freePeople, pendingShown, pickable, whyNot } from "~/modules/projects/board";
+import { boardPeople, boardPlaces, boardTally, canFirm, freePeople, isFirm, pendingShown, pickable, whyNot } from "~/modules/projects/board";
 import type { TeamPerson } from "~/modules/projects/team";
 import type { Planning } from "~/modules/projects/planning";
 
@@ -45,7 +45,7 @@ const plan = {
       endsAt: "2027-01-15T16:00:00Z",
       needs: [{ roleId: "r1", count: 3 }],
       people: [
-        person("a1", "Anna Bakker"),
+        person("a1", "Anna Bakker", { state: "provisional" }),
         person("e1", "Mark Jansen", { kind: "employee", bookingId: null, memberId: "m1", state: "employee" }),
         person("s1", "Tom Smit", { state: "signed_off" }),
       ],
@@ -122,11 +122,23 @@ describe("boardPeople, pickable and whyNot", () => {
 describe("canFirm", () => {
   const as = (extra: Record<string, unknown>) => person("x", "Sven Rigging", extra) as unknown as TeamPerson;
   it("only for someone on the place who answered, and not vast yet", () => {
-    expect(canFirm(as({}))).toBe(true);
+    expect(canFirm(as({ state: "provisional" }))).toBe(true);
+    expect(canFirm(as({ kind: "employee", state: "employee" }))).toBe(true);
     expect(canFirm(as({ state: "invited" }))).toBe(false);
     expect(canFirm(as({ kind: "crew", state: "requested" }))).toBe(false);
     expect(canFirm(as({ confirmedAt: "2027-01-10T10:00:00Z" }))).toBe(false);
     expect(canFirm(as({ state: "signed_off" }))).toBe(false);
+  });
+});
+
+describe("isFirm", () => {
+  const as = (extra: Record<string, unknown>) => person("x", "Sven Rigging", extra) as unknown as TeamPerson;
+  it("is vast only when the planner made it firm; an accepted job is not vast yet", () => {
+    expect(isFirm(as({ state: "provisional" }))).toBe(false);
+    expect(isFirm(as({ kind: "employee", state: "employee" }))).toBe(false);
+    expect(isFirm(as({ state: "accepted" }))).toBe(false);
+    expect(isFirm(as({ state: "accepted", confirmedAt: "2027-01-10T10:00:00Z" }))).toBe(true);
+    expect(isFirm(as({ kind: "employee", state: "employee", confirmedAt: "2027-01-10T10:00:00Z" }))).toBe(true);
   });
 });
 

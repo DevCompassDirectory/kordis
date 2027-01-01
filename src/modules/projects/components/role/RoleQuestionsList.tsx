@@ -1,7 +1,9 @@
 // De elf vragen (O.48, E11 deel 2, .qlist in de proef): one row per question with its number, the question, the
 // answer or Nog geen antwoord, and Na te lopen when it came from an earlier project. A row opens in place with the
 // three answers, Toelichting toevoegen, the examples of the sector and the source. A choice closes the row; the page
-// then opens the next open one. It keeps nothing itself: the page holds the draft (roleDraft) and saves it.
+// then opens the next open one. A proposal opens with its answer chosen and Klopt under it; Alles klopt in the
+// head checks all proposals at once (Pascal, 01-01; was: choose the same answer again). A note on a proposal checks
+// it too. It keeps nothing itself: the page holds the draft (roleDraft) and saves it.
 import { useEffect, useRef } from "react";
 import "~/core/i18n/roles";
 import { useText } from "~/core/i18n/useText";
@@ -18,14 +20,17 @@ export interface RoleQuestionsListProps {
   open: string | null;
   onOpen: (questionId: string | null) => void;
   onChoose: (questionId: string, value: string) => void;
+  /** Alles klopt: every question Na te lopen keeps its answer and is checked. */
+  onConfirmAll: () => void;
   onNote: (questionId: string, note: string) => void;
 }
 
-export function RoleQuestionsList({ questions, answers, review, open, onOpen, onChoose, onNote }: RoleQuestionsListProps) {
+export function RoleQuestionsList({ questions, answers, review, open, onOpen, onChoose, onConfirmAll, onNote }: RoleQuestionsListProps) {
   const text = useText();
   const answered = questions.filter((q) => answers[q.id]).length;
   const toReview = questions.filter((q) => review.includes(q.id)).length;
   const openRow = useRef<HTMLLIElement>(null);
+  const head = useRef<HTMLSpanElement>(null);
 
   // The question open when the page comes up stays where it is: the page starts at the top, with Naam.
   const first = useRef(open);
@@ -41,9 +46,24 @@ export function RoleQuestionsList({ questions, answers, review, open, onOpen, on
       title={text("role.questions")}
       tip={<InfoTip text={text("role.questions.tip")} />}
       action={
-        <Pill tone={toReview > 0 ? "neutral" : "brand"}>
-          {toReview > 0 ? text("role.questions.review", { count: toReview }) : text("role.questions.progress", { count: answered })}
-        </Pill>
+        // As high as the button always, so the list does not jump when Alles klopt goes.
+        <span ref={head} tabIndex={-1} className="flex min-h-[30px] items-center gap-2 outline-none">
+          <Pill tone={toReview > 0 ? "neutral" : "brand"}>
+            {toReview > 0 ? text("role.questions.review", { count: toReview }) : text("role.questions.progress", { count: answered })}
+          </Pill>
+          {toReview > 0 && (
+            <Button
+              size="sm"
+              onClick={() => {
+                onConfirmAll();
+                // The button goes; the focus stays on the count next to it.
+                head.current?.focus();
+              }}
+            >
+              {text("role.questions.confirmAll")}
+            </Button>
+          )}
+        </span>
       }
       flush
       footer={<p className="m-0 text-[13px] leading-5 text-text-secondary">{text("role.questions.foot")}</p>}
@@ -73,7 +93,7 @@ export function RoleQuestionsList({ questions, answers, review, open, onOpen, on
                   {index + 1}
                 </span>
                 <div className="flex min-w-0 flex-col gap-0.5">
-                  <p className="m-0 text-[14px] leading-5 font-medium">{q.question}</p>
+                  <p id={`question-${q.id}`} className="m-0 text-[14px] leading-5 font-medium">{q.question}</p>
                   <p className={cx("m-0 flex flex-wrap items-center gap-2 text-[13px] leading-5", label ? "text-text-primary" : "text-text-muted")}>
                     <span>{label ?? text("role.questions.none")}</span>
                     {proposal && <Pill>{text("role.questions.toReview")}</Pill>}
@@ -91,8 +111,21 @@ export function RoleQuestionsList({ questions, answers, review, open, onOpen, on
                   {q.help && <p className="m-0 text-[13px] leading-5 text-text-secondary">{q.help}</p>}
                   {q.reviewAtCompletion && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text("role.questions.terms")}</p>}
                   <Field label={q.question} hideLabel>
-                    <ChoiceGroup name={`question-${index + 1}`} value={proposal ? null : (answer?.value ?? null)} onChange={(value) => onChoose(q.id, value)} options={q.options} />
+                    <ChoiceGroup name={`question-${index + 1}`} value={answer?.value ?? null} onChange={(value) => onChoose(q.id, value)} options={q.options} />
                   </Field>
+                  {proposal && answer && (
+                    <div>
+                      <Button size="sm" aria-describedby={`question-${q.id}`}
+                        onClick={() => {
+                          // The row closes and Klopt goes; the focus stays on the row, at Wijzigen.
+                          document.querySelector<HTMLButtonElement>(`[data-question="${index + 1}"] button[aria-expanded]`)?.focus({ preventScroll: true });
+                          onChoose(q.id, answer.value);
+                        }}
+                      >
+                        {text("role.questions.confirm")}
+                      </Button>
+                    </div>
+                  )}
                   {answer && (
                     <Disclosure summary={text("role.questions.note")} defaultOpen={answer.note.trim() !== ""}>
                       <Field label={text("role.questions.note")} hideLabel optional>

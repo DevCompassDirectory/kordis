@@ -10,7 +10,7 @@ import type { RoleAnswerInput, RoleCertificate } from "~/core/roles/workRoles";
 import { Card } from "~/core/ui";
 import type { RoleProject, RoleQuestion } from "~/modules/projects/roles";
 import { RoleCertificatesCard } from "./RoleCertificatesCard";
-import { answeredCount, changedAnswers, choose, countChanges, nextOpen, type RoleDraft, setNote } from "./roleDraft";
+import { answeredCount, changedAnswers, choose, confirmAll, countChanges, nextOpen, type RoleDraft, setNote } from "./roleDraft";
 import { RoleNameCard } from "./RoleNameCard";
 import { RoleProjects } from "./RoleProjects";
 import { RoleQuestionsList } from "./RoleQuestionsList";
@@ -120,6 +120,11 @@ export function RoleScreen(props: RoleScreenProps) {
                 const next = choose(draft, id, value);
                 setDraft(next);
                 setOpen(nextOpen(order, next, id));
+              }}
+              onConfirmAll={() => {
+                const next = confirmAll(draft);
+                setDraft(next);
+                setOpen(order.find((id) => !next.answers[id]) ?? null);
               }}
               onNote={(id, note) => setDraft((d) => setNote(d, id, note))}
             />

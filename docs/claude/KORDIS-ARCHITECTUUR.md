@@ -1751,7 +1751,7 @@ Vervangen op 31-12 door Eerder gebruikt, zie 3.184.
 | Onderwerp | Keuze |
 |---|---|
 | Overzicht | de vragen van een rol hebben drie standen: overzicht, een vraag per scherm, en dichtgeklapt. Zijn er voorstellen van een eerdere rol, dan opent de rol met het overzicht: elke vraag met zijn antwoord en Wijzigen, een voorstel met het label Voorstel |
-| Alles klopt voor dit project | bevestigt alle voorstellen in een keer, met `answer_role_question` per voorstel achter elkaar. Er komt geen nieuwe functie in de database: het is hetzelfde als elk voorstel apart bevestigen. Gaat er een mis, dan blijft wat gelukt is staan en kan opnieuw proberen de rest doen |
+| Alles klopt voor dit project | Vervangen door 3.198: de knop heet Alles klopt en staat in de kop van De elf vragen; op een project en in Onze rollen gaat het nalopen mee met Opslaan, op de klus van een zzp'er per antwoord met `answer_role_question`. Was: bevestigt alle voorstellen in een keer, met `answer_role_question` per voorstel achter elkaar. Er komt geen nieuwe functie in de database: het is hetzelfde als elk voorstel apart bevestigen. Gaat er een mis, dan blijft wat gelukt is staan en kan opnieuw proberen de rest doen |
 | Nieuwe rol | zonder voorstellen begint de rol bij de eerste open vraag, een per scherm, met Naar het overzicht |
 
 ### 3.98 De tab Project, Inhuur en de projectleider op locatie (24-12)
@@ -3297,8 +3297,18 @@ Pascal beschreef de flow van Uitvragen naar Inplannen. Dit gaat voor 3.135 (de r
 Mijn keuzes bij het bouwen (0134, O.50), waar de documenten niets zeggen:
 
 - Slepen naar Wie kan en Van deze plek halen gelden alleen zolang iemand voorlopig staat. Wie vast staat, heeft bericht gehad; die gaat er alleen af met Afmelden. De pagina zegt dat als je een vaste naam wegsleept.
+- Vast is alleen wat de planner vastlegde (01-01, Pascal). Een ja of een geaccepteerde klus is nog niet vast: de planner heeft het laatste woord. Een plek op een geaccepteerde klus die nog niet is vastgelegd, van voor 0134 of uit Inhuren, schuift dus ook zonder bericht (0135).
 - Afmelden op de laatste shift die een geaccepteerde klus nog heeft, is de klus annuleren. Dat gaat zoals altijd via zijn paneel (E4.1), met de reden.
 - Ontbreken bij Vastleggen de voorwaarden van een zzp'er, dan blijft zijn plek voorlopig. De planner hoort hoeveel.
 - Eigen personeel krijgt bij Vastleggen de melding Je bent ingepland, niet eerder.
 - Wordt een shift verplaatst, dan gaat een voorlopige plek erop stil weg, met een lege voorlopige klus. De persoon staat weer in Wie kan voor de dagen waarop zijn ja nog geldt.
 - Na Vastleggen volgt het dossier zoals voorheen: de klus vraagt de handtekeningen. Planning bevestigen wacht daar niet meer op.
+
+### 3.198 Klopt en Alles klopt bij de elf vragen (01-01, Pascal)
+
+Dit gaat voor O.48, waar nalopen alleen kon door hetzelfde antwoord opnieuw te kiezen en Alles klopt voor dit project was vervallen.
+
+- Het bedrijf beantwoordt de elf vragen een keer per rol, in Onze rollen. Zet de planner de rol op een project, dan staan de antwoorden er als Na te lopen. Hij kijkt alleen na of er voor dit project een afwijkt.
+- Een vraag Na te lopen opent met het antwoord al gekozen, met daaronder Klopt. Klopt maakt er een antwoord voor dit project van en opent de volgende vraag die nog open of na te lopen is. Een ander antwoord kiezen mag ook.
+- In de kop van De elf vragen staat Alles klopt zolang er iets na te lopen is. Die loopt alle voorstellen in een keer na met hun antwoord. Op een project en in Onze rollen telt dat als wijzigingen en gaat het pas door met Opslaan; op de klus van een zzp'er gaat elk antwoord meteen, zoals daar elke keuze.
+- In het dossier loopt de planner de vragen per persoon nog een keer na met Ik heb alles gelezen, en beantwoordt hij vraag 12 en 13 over de persoon. Dat blijft zoals het was.

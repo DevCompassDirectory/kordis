@@ -917,8 +917,13 @@ describe("O.50 Inplannen, the board", () => {
     await waitFor(() => expect(row.querySelector("[data-board-slot='pending']")).toBeNull());
   });
   it("someone dragged from a place back to Wie kan goes off it; only your own people go to another place", async () => {
-    const calls = functions(() => ({ ok: true, data: {} }));
-    const sven = (id: string) => person(id, { kind: "booking", state: "accepted", bookingId: "b1", memberId: null, name: "Sven Rigging" });
+    let answerClear = () => {};
+    const held = new Promise<void>((done) => (answerClear = done));
+    const calls = functions(async (name) => {
+      if (name === "clear-assignment") await held;
+      return { ok: true, data: {} };
+    });
+    const sven = (id: string) => person(id, { kind: "booking", state: "provisional", bookingId: "b1", memberId: null, name: "Sven Rigging" });
     open(plan([shift("s1", "2099-06-10", "Opbouw", [sven("a1")], 1), shift("s2", "2099-06-11", "Show", [sven("a2")], 2)]));
     const chip = within(await place("s1")).getByRole("button", { name: /Sven Rigging/ });
     const whoCan = document.querySelector("[data-board-whocan]") as HTMLElement;
@@ -935,6 +940,9 @@ describe("O.50 Inplannen, the board", () => {
     fireEvent.dragOver(whoCan, { dataTransfer });
     expect(whoCan.dataset.dropOff).toBe("over");
     fireEvent.drop(whoCan, { dataTransfer });
+    // Off the place at once, before the server answers.
+    expect(within(await place("s1")).queryByRole("button", { name: /Sven Rigging/ })).toBeNull();
+    answerClear();
     await waitFor(() => expect(calls.find((c) => c.name === "clear-assignment")?.body).toEqual({ assignmentIds: ["a1"], tell: false }));
     expect(document.querySelector("[data-board-whocan]")?.getAttribute("data-drop-off")).toBeNull();
   });
@@ -961,7 +969,7 @@ describe("O.50 Inplannen, the board", () => {
 
   it("Vast maken on a person goes through confirm-planning with only his places; on all his shifts when he has more", async () => {
     const calls = functions(() => ({ ok: true, data: { confirmed: 2 } }));
-    const sven = (id: string) => person(id, { kind: "booking", state: "accepted", bookingId: "b1", memberId: null, name: "Sven Rigging" });
+    const sven = (id: string) => person(id, { kind: "booking", state: "provisional", bookingId: "b1", memberId: null, name: "Sven Rigging" });
     const { user } = open(plan([shift("s1", "2099-06-10", "Opbouw", [sven("a1")], 1), shift("s2", "2099-06-11", "Show", [sven("a2")], 1)]));
     const row = await place("s1");
     await user.click(within(row).getByRole("button", { name: /Sven Rigging/ }));

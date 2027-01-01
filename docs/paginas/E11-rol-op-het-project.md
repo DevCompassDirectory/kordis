@@ -45,7 +45,7 @@ De vragen 1 tot en met 11 in een lijst. Per vraag het antwoord of Nog geen antwo
 
 Boven de vragen een regel: deze antwoorden gaan over hoe het werk in deze rol op dit project loopt. Je bevestigt ze later per persoon.
 
-Komen de antwoorden van een eerdere rol, dan staan de elf vragen eerst als overzicht: per vraag het antwoord, en bij een voorstel het label Voorstel. Alles klopt voor dit project bevestigt alle voorstellen in een keer. Klopt er een niet, dan opent Wijzigen die ene vraag. Een nieuwe rol zonder voorstellen begint bij de eerste open vraag, een per scherm, met Naar het overzicht.
+Komen de antwoorden van een eerdere rol, dan staat elke vraag met zijn antwoord en het label Na te lopen. Open je een vraag, dan staat het antwoord gekozen met daaronder Klopt; een ander antwoord kiezen mag ook. Alles klopt in de kop van De elf vragen loopt alle voorstellen in een keer na. Opslaan bewaart het (ARCHITECTUUR 3.198).
 
 Zijn de elf beantwoord, dan klappen de vragen dicht. Er staat dan dat ze beantwoord zijn, met Antwoorden bekijken om het overzicht te openen.
 

@@ -320,7 +320,7 @@ describe("E4.1 Dossiers", () => {
     expect(screen.getAllByText(/Dossier afronden|Rond het dossier van Sven de Vries af/).length).toBeGreaterThan(0);
   });
 
-  it("wie nog niet antwoordde staat niet hier, maar in Inhuur; wat op je wacht staat bovenaan", async () => {
+  it("wie nog niet antwoordde staat onder Uitgenodigd, ook zonder shifts; wat op je wacht staat bovenaan", async () => {
     open(
       list([
         person("b1", "Sven de Vries"),
@@ -333,11 +333,11 @@ describe("E4.1 Dossiers", () => {
     expect(
       within(waiting).getByText("Rond het dossier van Sven de Vries af"),
     ).toBeTruthy();
-    expect(screen.queryByText("Anna Bakker")).toBeNull();
+    expect(screen.getByRole("heading", { name: /Uitgenodigd/ })).toBeTruthy();
+    expect(screen.getByText("Anna Bakker")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Herinner" })).toBeTruthy();
     expect(
-      screen.getByText(
-        "Wie nog niet antwoordde, eigen medewerkers en crew van een leverancier zie je in Inplannen.",
-      ),
+      screen.getByText("Eigen medewerkers en crew van een leverancier zie je in Inplannen."),
     ).toBeTruthy();
     expect(
       screen
@@ -603,7 +603,7 @@ describe("Dossiers: Planning bevestigen (P.24)", () => {
           id: "a2",
           kind: "booking",
           roleId: "r1",
-          state: "accepted",
+          state: "provisional",
           name: "Sven",
           bookingId: "b1",
           memberId: null,

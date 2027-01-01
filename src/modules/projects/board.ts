@@ -12,7 +12,10 @@ export function holdsPlace(p: TeamPerson): boolean {
   return s !== null && s !== "signed_off" && s !== "open" && s !== "inquired";
 }
 
-/** Vast: the place is confirmed for him (confirm_planning, 0134). */
+/**
+ * Vast: the planner made the place firm (confirm_planning, 0134). A yes or an accepted job is not vast: the planner
+ * has the last word (3.197, 01-01, Pascal).
+ */
 export const isFirm = (p: TeamPerson) => p.confirmedAt != null;
 
 /** Vast maken kan bij wie op de plek staat en geantwoord heeft: not Uitgenodigd, Aangevraagd or Afgemeld. */

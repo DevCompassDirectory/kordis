@@ -6,6 +6,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import AppLayout from "~/app/AppLayout";
 import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
+import JobRolePage from "~/modules/projects/pages/JobRolePage";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import ProjectRoleNewPage from "~/modules/projects/pages/ProjectRoleNewPage";
 import ProjectRolePage from "~/modules/projects/pages/ProjectRolePage";
@@ -201,6 +202,7 @@ function open(
       {
         Component: AppLayout,
         children: [
+          { path: "/klussen/:id/rol/:roleId", Component: JobRolePage },
           { path: "/projecten/:id/rollen/nieuw", Component: ProjectRoleNewPage },
           { path: "/projecten/:id/rollen/:roleId", Component: ProjectRolePage },
           {
@@ -390,15 +392,18 @@ describe("E11 De rol (O.48)", () => {
     expect(screen.queryByText("Persoon inhuren voor deze rol")).toBeNull();
   });
 
-  it("a proposal from an earlier project counts once it is chosen, also with the same answer; Opslaan sends everything at once", async () => {
+  it("a proposal from an earlier project opens with its answer chosen; Klopt checks it; Opslaan sends everything at once", async () => {
     const page = open("/projecten/p1/rollen/r1");
     await screen.findByText("Vraag over het werk 2");
     const second = document.querySelector('[data-question="2"]') as HTMLElement;
     expect(within(second).getByText("Na te lopen")).toBeTruthy();
     expect(screen.getByText("1 na te lopen")).toBeTruthy();
     await page.user.click(within(second).getByRole("button", { name: "Wijzigen" }));
-    await page.user.click(screen.getByRole("radio", { name: "Situatie B2" }));
+    expect((screen.getByRole("radio", { name: "Situatie B2" }) as HTMLInputElement).checked).toBe(true);
+    await page.user.click(within(second).getByRole("button", { name: "Klopt" }));
     expect(within(second).queryByText("Na te lopen")).toBeNull();
+    // Nothing left to check: Alles klopt goes.
+    expect(screen.queryByRole("button", { name: "Alles klopt" })).toBeNull();
     const perShift = screen.getByLabelText("Per shift");
     // The field keeps at least 1, so the number is chosen and typed over.
     await page.user.tripleClick(perShift);
@@ -414,6 +419,20 @@ describe("E11 De rol (O.48)", () => {
       p_answers: [{ question_id: "q2", value: "b", note: null }],
     });
     expect(page.calls.some((c) => c.name === "answer_role_question")).toBe(false);
+  });
+
+  it("Alles klopt checks every proposal with its answer, without opening a question; Opslaan sends them", async () => {
+    const page = open("/projecten/p1/rollen/r1");
+    await screen.findByText("Vraag over het werk 2");
+    await page.user.click(screen.getByRole("button", { name: "Alles klopt" }));
+    expect(screen.queryByText("Na te lopen")).toBeNull();
+    expect(screen.getByText("1 wijziging")).toBeTruthy();
+    await page.user.click(screen.getByRole("button", { name: "Opslaan (1)" }));
+    await waitFor(() =>
+      expect(page.calls.find((c) => c.name === "save_project_role")?.args).toMatchObject({
+        p_answers: [{ question_id: "q2", value: "b", note: null }],
+      }),
+    );
   });
 
   it("once people are invited the name stays and a certificate that stood keeps no ×; adding one can", async () => {
@@ -445,5 +464,51 @@ describe("E11 De rol (O.48)", () => {
     await page.user.click(screen.getByRole("button", { name: "Opslaan (1)" }));
     expect(await screen.findByText(/Er zijn intussen mensen uitgenodigd/)).toBeTruthy();
     expect(page.router.state.location.pathname).toBe("/projecten/p1/rollen/r1");
+  });
+
+  describe("the role on a job of a zzp'er, where each answer is saved at once", () => {
+    const sent = (calls: Array<{ name: string; args: unknown }>) => calls.filter((c) => c.name === "answer_role_question").map((c) => c.args);
+
+    it("Klopt sends the proposal once, with its answer", async () => {
+      const page = open("/klussen/j1/rol/r1");
+      await screen.findByText("Vraag over het werk 2");
+      const second = document.querySelector('[data-question="2"]') as HTMLElement;
+      await page.user.click(within(second).getByRole("button", { name: "Wijzigen" }));
+      await page.user.click(within(second).getByRole("button", { name: "Klopt" }));
+      await waitFor(() => expect(sent(page.calls)).toEqual([{ p_role: "r1", p_question: "q2", p_value: "b", p_note: "" }]));
+      expect(within(second).queryByText("Na te lopen")).toBeNull();
+    });
+
+    it("a note still waiting and then Alles klopt send each answer once, the note with it", async () => {
+      const page = open("/klussen/j1/rol/r1", {
+        rpc: {
+          project_role_detail: [
+            detail({
+              answers: [
+                { question_id: "q1", value: "a", note: null, is_proposal: true },
+                { question_id: "q2", value: "b", note: null, is_proposal: true },
+              ],
+            }),
+          ],
+        },
+      });
+      await screen.findByText("Vraag over het werk 2");
+      const second = document.querySelector('[data-question="2"]') as HTMLElement;
+      await page.user.click(within(second).getByRole("button", { name: "Wijzigen" }));
+      await page.user.click(within(second).getAllByText("Toelichting toevoegen")[0]!);
+      await page.user.type(within(second).getByRole("textbox"), "Per dag");
+      // The note checked q2; q1 is still to check.
+      await page.user.click(screen.getByRole("button", { name: "Alles klopt" }));
+      await waitFor(() => expect(sent(page.calls)).toHaveLength(2));
+      await new Promise((done) => setTimeout(done, 1000));
+      expect(sent(page.calls)).toHaveLength(2);
+      expect(sent(page.calls)).toEqual(
+        expect.arrayContaining([
+          { p_role: "r1", p_question: "q2", p_value: "b", p_note: "Per dag" },
+          { p_role: "r1", p_question: "q1", p_value: "a", p_note: "" },
+        ]),
+      );
+      expect(screen.queryByText("Na te lopen")).toBeNull();
+    });
   });
 });

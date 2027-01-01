@@ -209,7 +209,7 @@ function Row({
         <div className="truncate text-[13px] leading-5 font-strong">{name}</div>
         {children}
       </div>
-      <Pill tone={on > 0 ? "brand" : "neutral"}>{text("team.board.whoCan.on", { count: on })}</Pill>
+      <Pill tone={on > 0 ? "brand" : "neutral"}>{on > 0 ? text("team.board.whoCan.on", { count: on }) : text("team.board.whoCan.none")}</Pill>
     </div>
   );
 }

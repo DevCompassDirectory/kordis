@@ -382,7 +382,9 @@ Een pagina voor een rol op een project en voor een rol in Onze rollen (O.48). Al
 | `role.questions.review` | {count} na te lopen |
 | `role.questions.none` | Nog geen antwoord |
 | `role.questions.toReview` | Na te lopen |
-| `role.questions.reviewHint` | Kwam mee van een eerder project. Kies wat hier past, ook als het al klopt. |
+| `role.questions.reviewHint` | Kwam mee van een eerder project. Klopt het hier ook? Kies Klopt, of een ander antwoord. |
+| `role.questions.confirm` | Klopt |
+| `role.questions.confirmAll` | Alles klopt |
 | `role.questions.answer` | Beantwoorden |
 | `role.questions.change` | Wijzigen |
 | `role.questions.close` | Sluiten |

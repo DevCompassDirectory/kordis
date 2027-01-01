@@ -1,6 +1,6 @@
 // What the role page keeps while you work (O.48, E11): the name, the number per shift, the certificates and the
 // answers, next to how they stood. Nothing is saved until Opslaan; then everything goes in one call. A proposal
-// (Na te lopen) counts as a change once you choose an answer for it, also the same one: then it is checked.
+// (Na te lopen) counts as a change once you check it: with Klopt, with Alles klopt, or by choosing an answer.
 import type { RoleAnswerInput, RoleCertificate } from "~/core/roles/workRoles";
 
 export interface DraftAnswer {
@@ -53,15 +53,19 @@ export function choose(draft: RoleDraft, questionId: string, value: string): Rol
   };
 }
 
+/** Alles klopt: every proposal is checked with the answer it has. */
+export const confirmAll = (draft: RoleDraft): RoleDraft => ({ ...draft, review: [] });
+
 export function setNote(draft: RoleDraft, questionId: string, note: string): RoleDraft {
   const answer = draft.answers[questionId];
   if (!answer) return draft;
-  return { ...draft, answers: { ...draft.answers, [questionId]: { ...answer, note } } };
+  // A note on a proposal checks it, as it is saved as an answer for this project anyway.
+  return { ...draft, answers: { ...draft.answers, [questionId]: { ...answer, note } }, review: draft.review.filter((id) => id !== questionId) };
 }
 
-/** The first question after this one without an answer, or else the first one without; null when all have one. */
+/** The first question after this one still open (no answer, or Na te lopen), else the first open one; null when none. */
 export function nextOpen(order: string[], draft: RoleDraft, after: string): string | null {
-  const open = (id: string) => !draft.answers[id];
+  const open = (id: string) => !draft.answers[id] || draft.review.includes(id);
   const from = order.indexOf(after);
   return order.slice(from + 1).find(open) ?? order.find(open) ?? null;
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { changedAnswers, choose, countChanges, nextOpen, type RoleDraft, setNote } from "./roleDraft";
+import { changedAnswers, choose, confirmAll, countChanges, nextOpen, type RoleDraft, setNote } from "./roleDraft";
 
 const start: RoleDraft = {
   name: "Podiumbouwer",
@@ -49,6 +49,26 @@ describe("roleDraft", () => {
     expect(changedAnswers(start, draft)).toEqual([{ questionId: "q2", value: "b", note: "Per dag" }]);
   });
 
+  it("a note on a proposal checks it", () => {
+    const draft = setNote(start, "q2", "Alleen op zaterdag");
+    expect(draft.review).toEqual([]);
+    expect(changedAnswers(start, draft)).toEqual([{ questionId: "q2", value: "b", note: "Alleen op zaterdag" }]);
+  });
+
+  it("Alles klopt checks every proposal with the answer it has", () => {
+    const draft = confirmAll(start);
+    expect(draft.review).toEqual([]);
+    expect(draft.answers).toEqual(start.answers);
+    expect(changedAnswers(start, draft)).toEqual([{ questionId: "q2", value: "b", note: "Per dag" }]);
+  });
+
+  it("opens a question Na te lopen next, like one without an answer", () => {
+    const order = ["q1", "q2", "q3"];
+    const draft = { ...start, answers: { ...start.answers, q3: { value: "a", note: "" } }, review: ["q3"] };
+    expect(nextOpen(order, draft, "q1")).toBe("q3");
+    expect(nextOpen(order, { ...draft, review: [] }, "q1")).toBeNull();
+  });
+
   it("opens the next question without an answer, and goes round to the first", () => {
     const order = ["q1", "q2", "q3", "q4"];
     const draft = { ...start, answers: { q1: { value: "a", note: "" }, q3: { value: "a", note: "" } } };
@@ -56,7 +76,7 @@ describe("roleDraft", () => {
     expect(nextOpen(order, draft, "q3")).toBe("q4");
     expect(nextOpen(order, { ...draft, answers: { ...draft.answers, q4: { value: "a", note: "" } } }, "q4")).toBe("q2");
     const all = Object.fromEntries(order.map((id) => [id, { value: "a", note: "" }]));
-    expect(nextOpen(order, { ...draft, answers: all }, "q2")).toBeNull();
+    expect(nextOpen(order, { ...draft, answers: all, review: [] }, "q2")).toBeNull();
   });
 
   it("keeps a note away from a question without an answer", () => {

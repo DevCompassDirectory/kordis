@@ -12,7 +12,7 @@ import { useText } from "~/core/i18n/useText";
 import { notFound } from "~/core/routing/notFound";
 import { href } from "~/core/routing/paths";
 import { Button, ErrorState, Skeleton, useToast } from "~/core/ui";
-import { choose, draftFrom, nextOpen, type RoleDraft, setNote } from "~/modules/projects/components/role/roleDraft";
+import { choose, confirmAll, draftFrom, nextOpen, type RoleDraft, setNote } from "~/modules/projects/components/role/roleDraft";
 import { RoleQuestionsList } from "~/modules/projects/components/role/RoleQuestionsList";
 import { answerQuestion, fetchRoleQuestions, type RoleQuestion } from "~/modules/projects/roles";
 import { roleKey, useRole } from "~/modules/projects/useRoles";
@@ -114,6 +114,14 @@ function Answers({ roleId, initial, questions }: { roleId: string; initial: Role
         setDraft(next);
         setOpen(nextOpen(order, next, questionId));
         void send(questionId, value, next.answers[questionId]?.note ?? "");
+      }}
+      onConfirmAll={() => {
+        // A note still waiting goes first. Its question is checked already (setNote), so it is not sent twice.
+        flush();
+        const checked = draft.review.filter((id) => draft.answers[id]);
+        setDraft(confirmAll(draft));
+        setOpen(null);
+        for (const id of checked) void send(id, draft.answers[id]!.value, draft.answers[id]!.note);
       }}
       onNote={(questionId, note) => {
         const next = setNote(draft, questionId, note);

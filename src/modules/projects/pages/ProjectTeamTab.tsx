@@ -46,7 +46,7 @@ import { TimesProposalDialog } from "~/modules/projects/components/team/TimesPro
 import { type BoardStaff, type Dragged, WhoCanCard } from "~/modules/projects/components/team/WhoCanCard";
 import { fetchPeople, type PeoplePerson, remindBooking } from "~/modules/projects/people";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
-import type { PlanningShift } from "~/modules/projects/planning";
+import type { Planning, PlanningShift } from "~/modules/projects/planning";
 import {
   clearAssignments,
   confirmPlanning,
@@ -99,6 +99,8 @@ export default function ProjectTeamTab() {
   // he is not on that place after all.
   const [pending, setPending] = useState<Array<PendingPlace & { before: number; savedAt?: number }>>([]);
   const pendingSeq = useRef(0);
+  // Van deze plek halen: he is off the place at once, and back under Wie kan; if it fails he is back on it.
+  const [leaving, setLeaving] = useState<ReadonlySet<string>>(new Set());
   const shownAt = planning.dataUpdatedAt;
   const onPlace = (shiftId: string, roleId: string) => {
     const shift = planning.data?.shifts.find((s) => s.id === shiftId);
@@ -210,7 +212,7 @@ export default function ProjectTeamTab() {
       </div>
     );
 
-  const plan = planning.data;
+  const plan = withoutLeaving(planning.data, leaving);
   const canEdit = plan.open && !project.archivedAt;
   const hire = href("projectHire", { id: project.id });
   const askHref = href("projectAsk", { id: project.id });
@@ -391,11 +393,20 @@ export default function ProjectTeamTab() {
     setSlot(null);
     const name = person.name ?? "";
     if (isFirm(person)) return toast.problem(text("team.board.off.firm", { name }));
-    const result = await clearAssignments([person.id], false);
-    if (!result.ok && result.error.reason === "firm") return toast.problem(text("team.board.off.firm", { name }));
-    if (!result.ok) return problem(result.error);
-    toast.confirm(text("team.board.off.done", { name }));
-    await refresh();
+    setLeaving((all) => new Set(all).add(person.id));
+    try {
+      const result = await clearAssignments([person.id], false);
+      if (!result.ok && result.error.reason === "firm") return toast.problem(text("team.board.off.firm", { name }));
+      if (!result.ok) return problem(result.error);
+      toast.confirm(text("team.board.off.done", { name }));
+      await refresh();
+    } finally {
+      setLeaving((all) => {
+        const rest = new Set(all);
+        rest.delete(person.id);
+        return rest;
+      });
+    }
   };
 
   // Dragging: a name from Wie kan, one of your own people, or one of your own people from one place to another.
@@ -978,4 +989,13 @@ export default function ProjectTeamTab() {
       {dialogs}
     </div>
   );
+}
+
+/** The planning without the places that are being taken off, so they go at once. */
+function withoutLeaving(plan: Planning, leaving: ReadonlySet<string>): Planning {
+  if (leaving.size === 0) return plan;
+  return {
+    ...plan,
+    shifts: plan.shifts.map((s) => ({ ...s, people: s.people.filter((p) => !leaving.has((p as { id: string }).id)) })),
+  };
 }

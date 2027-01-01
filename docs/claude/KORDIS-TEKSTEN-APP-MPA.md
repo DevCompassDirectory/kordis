@@ -148,11 +148,12 @@ Het project heeft sinds 25-12 drie stappen: Opzet, Inhuur en Dossiers (E4, ARCHI
 | `people.waiting.title` | Wat op je wacht | |
 | `people.waiting.complete` | Rond het dossier van {name} af | |
 | `people.waiting.lock` | Leg het dossier van {name} vast | |
-| `people.notHere` | Wie nog niet antwoordde, eigen medewerkers en crew van een leverancier zie je in Inplannen. | |
+| `people.group.invited` | Uitgenodigd | kop in Dossiers: wie nog niet antwoordde, met Herinner |
+| `people.notHere` | Eigen medewerkers en crew van een leverancier zie je in Inplannen. | |
 | `people.notHere.link` | Naar Inplannen | |
 | `people.toTeam` | Naar Inplannen | |
 | `people.empty.dossiers.title` | Nog geen dossiers | `people.empty.title` |
-| `people.empty.dossiers.body` | Een dossier begint als iemand de klus accepteert. Wie je uitnodigt, zie je in Inplannen. | `people.empty.body`, `people.empty.body.planning` |
+| `people.empty.dossiers.body` | Een dossier begint als iemand de klus accepteert. Wie je uitnodigt, staat hier tot hij antwoordt. | `people.empty.body`, `people.empty.body.planning` |
 
 De knoppen Afronden, Bekijk en leg vast, Herinner en Dossier, en de standen, zijn de bestaande van `status.step` en `people`. `people.filter.*` vervalt: de lijst is per rol, met Wat op je wacht bovenaan (E4.1 10).
 
@@ -669,7 +670,9 @@ Plekken, Wie kan, het menu van een plek en de vaste balk, uit `proef/bedrijf/pro
 | `team.board.whoCan.staff` | Eigen mensen |
 | `team.board.whoCan.yesOn` | ja op {days} |
 | `team.board.whoCan.until` | ja geldt tot {date} |
-| `team.board.whoCan.on` | Op {count} |
+| `team.board.whoCan.on_one` | Op 1 shift |
+| `team.board.whoCan.on_other` | Op {count} shifts |
+| `team.board.whoCan.none` | Nog nergens |
 | `team.board.whoCan.asking` | vraagt andere voorwaarden voor deze uitvraag |
 | `team.board.whoCan.answer` | Antwoorden |
 | `team.board.whoCan.empty` | Nog niemand zei ja. Vraag mensen in Uitvragen. |
