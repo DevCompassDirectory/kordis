@@ -21,7 +21,7 @@ import { DetailLayout, WaitingList } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
 import { Button, ConfirmDialog, ErrorState, InlineNotice, Modal, Select, Skeleton, useToast } from "~/core/ui";
 import { JobProposals } from "~/modules/jobs";
-import { approve, approveErrorText, type CanEntry, type CanYes, fetchCan, lapsingSoon, canOf, LetKnowDialog, provisionalKey } from "~/modules/asks";
+import { approve, approveErrorText, type CanEntry, type CanYes, fetchCan, lapsingSoon, canOf, LetKnowDialog, personKey, provisionalKey } from "~/modules/asks";
 import {
   boardPeople,
   boardPlaces,
@@ -309,11 +309,27 @@ export default function ProjectTeamTab() {
   const entries = (canData?.entries ?? []).filter((e) => !isAsking(e));
   const asking = (canData?.entries ?? []).filter(isAsking);
   const yesPeople = boardPeople(entries, plan);
+  // A yes waits on nothing once he stands on that shift, by this answer or another role: not for Laten weten, not
+  // for Vervalt binnenkort (0136).
+  const standsOn = new Set(yesPeople.flatMap((p) => p.places.map((pl) => `${p.key}|${pl.shiftId}`)));
+  const waitingEntries = entries.filter((e) => !e.placed && !standsOn.has(`${personKey(e)}|${e.shiftId}`));
   const free = freePeople(yesPeople);
+  // All places of one of your own people: as employee, and as zzp'er or crew by who he is (0136). He stands on a
+  // shift once, whichever way he came on it.
+  const staffProfile = new Map((staffQuery.data?.staff ?? []).map((s) => [s.memberId, s.profileId]));
   const employeesOn = (memberId: string, shiftId?: string) =>
     plan.shifts
       .filter((s) => shiftId === undefined || s.id === shiftId)
-      .reduce((n, s) => n + teamPeople(s).filter((p) => p.kind === "employee" && p.memberId === memberId).length, 0);
+      .reduce(
+        (n, s) =>
+          n +
+          teamPeople(s).filter((p) =>
+            p.kind === "employee"
+              ? p.memberId === memberId
+              : holdsPlace(p) && !!p.profileId && p.profileId === staffProfile.get(memberId),
+          ).length,
+        0,
+      );
   const staff: BoardStaff[] = (staffQuery.data?.staff ?? []).map((s) => ({
     memberId: s.memberId,
     name: s.name,
@@ -325,7 +341,10 @@ export default function ProjectTeamTab() {
     setSlot(null);
     setSigningOff({ person, ids, shift });
   };
-  // His places on this project: the same job, the same member, or this one place of crew.
+  // His places on this project: the same job, the same member, or crew with the same name from the same supplier.
+  const supplierOf = (p: TeamPerson) => (p.kind === "crew" ? (crewRequestOf(crew.data, p.id)?.supplierName ?? null) : null);
+  const sameCrew = (a: TeamPerson, b: TeamPerson) =>
+    a.kind === "crew" && b.kind === "crew" && a.name !== null && a.name === b.name && supplierOf(a) !== null && supplierOf(a) === supplierOf(b);
   const placesOf = (person: TeamPerson, which: (p: TeamPerson) => boolean) =>
     plan.shifts
       .flatMap((s) => teamPeople(s))
@@ -334,7 +353,8 @@ export default function ProjectTeamTab() {
           which(p) &&
           (p.id === person.id ||
             (person.bookingId !== null && p.bookingId === person.bookingId) ||
-            (person.kind === "employee" && p.kind === "employee" && p.memberId === person.memberId)),
+            (person.kind === "employee" && p.kind === "employee" && p.memberId === person.memberId) ||
+            sameCrew(person, p)),
       )
       .map((p) => p.id);
   const notFirmOf = (person: TeamPerson) => placesOf(person, canFirm);
@@ -593,7 +613,7 @@ export default function ProjectTeamTab() {
   for (const shift of plan.shifts)
     for (const need of shift.needs) {
       if (openPlaces(shift, need.roleId) > 0) continue;
-      const live = canOf(entries, shift.id, need.roleId).live;
+      const live = canOf(waitingEntries, shift.id, need.roleId).live;
       if (live.length > 0) waitingWordOf.set(shift.day, [...(waitingWordOf.get(shift.day) ?? []), ...live]);
     }
   const letKnowWaiting = manager
@@ -610,7 +630,7 @@ export default function ProjectTeamTab() {
         }))
     : [];
   const lapsingWaiting = manager
-    ? lapsingSoon(entries.filter((e) => openOf(e.shiftId, e.roleId) > 0)).map((l) => ({
+    ? lapsingSoon(waitingEntries.filter((e) => openOf(e.shiftId, e.roleId) > 0)).map((l) => ({
         key: `lapsing-${l.recipientId}`,
         text: l.days === 0 ? text("ask.can.lapsingToday", { name: l.name }) : text("ask.can.lapsing", { name: l.name, count: l.days }),
         action: null,
@@ -671,7 +691,7 @@ export default function ProjectTeamTab() {
           }
         />
       )}
-      {canEdit && tally.open > 0 && yesPeople.length === 0 && (
+      {canEdit && tally.open > 0 && !places.some((p) => p.open > 0 && pickable(yesPeople, p.shift.id, p.roleId).length > 0) && (
         <InlineNotice
           variant="neutral"
           title={text("team.plan.ask")}
@@ -710,7 +730,7 @@ export default function ProjectTeamTab() {
           tally={tally}
           roleNames={roleNames}
           canEdit={canEdit}
-          viaOf={(p) => (p.kind === "crew" ? (crewRequestOf(crew.data, p.id)?.supplierName ?? null) : (p.via ?? null))}
+          viaOf={(p) => (p.kind === "crew" ? supplierOf(p) : (p.via ?? null))}
           onOpen={(place, anchor) => {
             setSlot(null);
             setPick({ place, anchor });
@@ -730,9 +750,9 @@ export default function ProjectTeamTab() {
         data-board-bar=""
         className="sticky bottom-0 z-30 -mx-1 flex items-center gap-3 rounded-lg border border-border-subtle bg-surface-raised px-4 py-3 shadow-md max-sm:px-3"
       >
-        <span className="min-w-0 truncate text-[13.5px] leading-5 tabular-nums">
-          <strong className="font-strong">{text("team.board.bar", { filled: tally.filled, total: tally.total })}</strong>
-          {tally.open > 0 && <span className="text-text-secondary"> {text("team.board.bar.open", { count: tally.open })}</span>}
+        <span className="flex min-w-0 flex-wrap gap-x-1 text-[13.5px] leading-5 tabular-nums">
+          <strong className="font-strong whitespace-nowrap">{text("team.board.bar", { filled: tally.filled, total: tally.total })}</strong>
+          {tally.open > 0 && <span className="whitespace-nowrap text-text-secondary">{text("team.board.bar.open", { count: tally.open })}</span>}
         </span>
         {canEdit && (
           <span className="ml-auto shrink-0">
@@ -763,7 +783,7 @@ export default function ProjectTeamTab() {
           anchor={slot.anchor}
           notFirm={notFirmOf(slot.person).length}
           all={placesOf(slot.person, holdsPlace).length}
-          canRole={slot.person.kind !== "crew" && slot.place.shift.needs.length > 1}
+          canRole={slot.person.kind === "employee" && slot.place.shift.needs.length > 1}
           askHref={slot.person.kind === "booking" ? askHref : null}
           onOpen={(() => {
             const hired = people.data?.people.find((p) => p.id === slot.person.bookingId);

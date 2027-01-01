@@ -3303,6 +3303,7 @@ Mijn keuzes bij het bouwen (0134, O.50), waar de documenten niets zeggen:
 - Eigen personeel krijgt bij Vastleggen de melding Je bent ingepland, niet eerder.
 - Wordt een shift verplaatst, dan gaat een voorlopige plek erop stil weg, met een lege voorlopige klus. De persoon staat weer in Wie kan voor de dagen waarop zijn ja nog geldt.
 - Na Vastleggen volgt het dossier zoals voorheen: de klus vraagt de handtekeningen. Planning bevestigen wacht daar niet meer op.
+- Wie kan, zoals gebouwd (01-01, Pascal, migratie 0136): iedereen met een ja blijft staan, ook wie al ergens staat, met Op N achter de naam. Onder de naam staat een blokje per shift waarop hij ja zei of waarop hij staat: gevuld staat hij erop, open nog niet, met de shift erbij als hij op een dag twee shifts heeft. Andere tijden staan eronder. Een ja telt als geplaatst zolang zijn plek op die shift er is (slot_holds, zoals project_places telt); een afgezegde shift of een klus die weg is, is geen plek. Een ja op een shift waar hij al staat, ook voor een andere rol, wacht niet op Laten weten en vervalt niet. Crew van een leverancier heeft dezelfde keuzes als een zzp'er, ook Vast maken en Afmelden voor al zijn shifts: dat zijn de plekken met dezelfde naam van dezelfde leverancier. Rol op deze shift staat alleen bij je eigen mensen. Je eigen mensen op een plek als zzp'er of crew herken je aan wie ze zijn (het profiel), niet aan de naam.
 
 ### 3.198 Klopt en Alles klopt bij de elf vragen (01-01, Pascal)
 

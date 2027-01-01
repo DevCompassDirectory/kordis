@@ -133,9 +133,14 @@ export function whyNot(person: BoardPerson, shiftId: string, roleId: string, fro
   return "ok";
 }
 
-/** The first day one of his yeses lapses, over all his live answers. A name of a supplier does not lapse. */
+/**
+ * The first day one of his yeses lapses, over his live answers on shifts he does not stand on yet (a yes on a shift
+ * he stands on no longer lapses). A name of a supplier does not lapse.
+ */
 export function yesUntil(person: BoardPerson): string | null {
-  const days = person.entries.filter((e): e is CanYes => e.kind === "yes").map((e) => e.validUntil);
+  const days = person.entries
+    .filter((e): e is CanYes => e.kind === "yes" && !e.placed && !person.places.some((p) => p.shiftId === e.shiftId))
+    .map((e) => e.validUntil);
   return days.length ? days.sort()[0]! : null;
 }
 

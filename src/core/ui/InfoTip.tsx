@@ -146,7 +146,7 @@ export function InfoTip({ text, more, label }: InfoTipProps) {
         hidden={!open}
         data-infotip-box={side}
         style={place}
-        className="fixed z-50 block w-[270px] max-w-[calc(100vw-24px)] rounded-[10px] bg-text-primary px-3 py-2.5 text-left text-[12.5px] leading-[18px] font-normal text-text-inverse whitespace-normal shadow-md"
+        className="fixed z-50 block w-[270px] max-w-[calc(100vw-24px)] rounded-[10px] bg-text-primary px-3 py-2.5 text-left text-[12.5px] leading-[18px] font-normal tracking-normal normal-case text-text-inverse whitespace-normal shadow-md"
       >
         <span className="block">{text}</span>
         {more && (

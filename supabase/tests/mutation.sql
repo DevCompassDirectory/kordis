@@ -935,3 +935,19 @@ begin
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
 end $$;
+
+-- 0136: wie kan zegt bij een ja en bij een naam of hij op een plek staat.
+do $$
+declare
+  fixes text[][] := array[
+    ['project_provisional(uuid)', '''placed'', r.outcome is not distinct from ''assigned'',', '''placed'', false,'],
+    ['project_provisional(uuid)', 'and slot_holds(assignment_state(a2))))', 'or true))']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;

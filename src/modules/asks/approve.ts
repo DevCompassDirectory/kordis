@@ -36,6 +36,8 @@ export interface CanYes {
   lapsedOn: string | null;
   /** He asks other terms than the standing agreement: nobody can plan him before the answer in Uitvragen (0120). */
   asksTerms?: boolean;
+  /** His yes stands on a place on this shift (0136): he stays in Wie kan, and waits on nothing. */
+  placed?: boolean;
   /** Only for owner and planner. */
   terms: { source: TermsSource; values: TermsValues; note: string | null; differs: boolean } | null;
 }
@@ -54,6 +56,8 @@ export interface CanCrew {
   lapsed: false;
   /** A required certificate is missing; null when Kordis cannot tell. */
   missing: boolean | null;
+  /** The planner chose this name for the place (0136). */
+  placed?: boolean;
 }
 
 export type CanEntry = CanYes | CanCrew;
@@ -83,10 +87,11 @@ export async function fetchCan(projectId: string): Promise<CanData | null> {
     manager: raw.manager,
     entries: raw.answers.map((a): CanEntry =>
       a.kind === "crew"
-        ? { ...a, lapsed: false, missing: a.missing ?? null }
+        ? { ...a, lapsed: false, missing: a.missing ?? null, placed: a.placed === true }
         : {
             ...a,
             kind: "yes",
+            placed: a.placed === true,
             terms: a.terms
               ? { source: a.terms.source, values: fromRow(a.terms.values), note: a.terms.note ?? null, differs: a.terms.differs === true }
               : null,

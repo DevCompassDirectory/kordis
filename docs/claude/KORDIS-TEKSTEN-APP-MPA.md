@@ -663,12 +663,14 @@ Plekken, Wie kan, het menu van een plek en de vaste balk, uit `proef/bedrijf/pro
 | `team.board.free_other` | {count} met een ja staan nog nergens |
 | `team.board.free.show` | Toon ze |
 | `team.board.whoCan` | Wie kan |
-| `team.board.whoCan.help` | Iedereen die ja zei, met de shifts waarop en tot wanneer zijn ja geldt. Iemand komt alleen op een shift waar hij ja op zei. Je eigen mensen zet je op elke shift. Wie voorlopig staat, sleep je terug naar Wie kan. Wil je iemand op een andere shift, vraag het dan eerst in Uitvragen. |
+| `team.board.whoCan.help` | Iedereen die ja zei, ook wie al ergens staat. De blokjes zijn de shifts waarop hij ja zei: gevuld staat hij erop, open nog niet. Iemand komt alleen op een shift waar hij ja op zei. Je eigen mensen zet je op elke shift. Wie voorlopig staat, sleep je terug naar Wie kan. Wil je iemand op een andere shift, vraag het dan eerst in Uitvragen. |
 | `team.board.whoCan.via` | Via {supplier} |
 | `team.board.whoCan.via.help` | Je afspraken en het dossier heb je met {supplier}. {supplier} regelt het met de eigen mensen, of die nu zzp'er zijn of in dienst. Wat je hier doet, hoort {supplier}, en die laat het de mensen weten. |
 | `team.board.whoCan.self` | Zelf |
 | `team.board.whoCan.staff` | Eigen mensen |
-| `team.board.whoCan.yesOn` | ja op {days} |
+| `team.board.whoCan.day.on` | {day}, staat erop |
+| `team.board.whoCan.day.free` | {day}, nog niet ingepland |
+| `team.board.whoCan.otherTimes` | {day}: {from} tot {to} |
 | `team.board.whoCan.until` | ja geldt tot {date} |
 | `team.board.whoCan.on_one` | Op 1 shift |
 | `team.board.whoCan.on_other` | Op {count} shifts |

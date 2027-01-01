@@ -11,7 +11,7 @@ import { shiftTimeOf } from "~/core/patterns";
 import { Avatar, Button, Card, cx, InfoTip, Pill } from "~/core/ui";
 import type { CanYes } from "~/modules/asks";
 import { type BoardPerson, yesUntil } from "~/modules/projects/board";
-import type { Planning } from "~/modules/projects/planning";
+import type { Planning, PlanningShift } from "~/modules/projects/planning";
 
 export interface BoardStaff {
   memberId: string;
@@ -42,13 +42,7 @@ export function WhoCanCard({ plan, people, staff, asking, canEdit, flash, answer
   const suppliers = [...new Set(people.map((p) => p.supplier).filter((s): s is string => s !== null))].sort((a, b) => a.localeCompare(b, "nl"));
   const self = people.filter((p) => p.supplier === null);
   const shiftOf = new Map(plan.shifts.map((s) => [s.id, s]));
-  const days = (person: BoardPerson) =>
-    [...new Set(person.entries.map((e) => e.shiftId))]
-      .map((id) => shiftOf.get(id))
-      .filter((s) => s !== undefined)
-      .sort((a, b) => (a.startsAt < b.startsAt ? -1 : 1))
-      .map((s) => `${formatShortDay(s.day)} ${s.name.toLocaleLowerCase("nl")}`)
-      .join(", ");
+  const days = (person: BoardPerson) => yesDays(person, shiftOf);
   const empty = people.length === 0 && staff.length === 0 && asking.length === 0;
 
   return (
@@ -137,10 +131,40 @@ function Group({ title, tip, children }: { title: string; tip?: string; children
   );
 }
 
-function PersonRow({ person, days, canEdit, flash, onDrag }: { person: BoardPerson; days: string; canEdit: boolean; flash: boolean; onDrag: (d: Dragged | null) => void }) {
+/** One shift he said yes to: its day (with the shift when he said yes to two on one day), whether he stands on it, other times. */
+interface YesDay {
+  shiftId: string;
+  label: string;
+  on: boolean;
+  times: { from: string; to: string } | null;
+}
+
+function yesDays(person: BoardPerson, shiftOf: Map<string, PlanningShift>): YesDay[] {
+  // The shifts he said yes to, and the shifts he stands on: a block for every place, so the blocks and Op N agree.
+  const shifts = [...new Set([...person.entries.map((e) => e.shiftId), ...person.places.map((p) => p.shiftId)])]
+    .map((id) => shiftOf.get(id))
+    .filter((s) => s !== undefined)
+    .sort((a, b) => (a.startsAt < b.startsAt ? -1 : 1));
+  const perDay = new Map<string, number>();
+  for (const s of shifts) perDay.set(s.day, (perDay.get(s.day) ?? 0) + 1);
+  return shifts.map((s) => {
+    const own = person.entries.find((e): e is CanYes => e.kind === "yes" && e.shiftId === s.id && !!e.startsAt && !!e.endsAt);
+    const times =
+      own?.startsAt && own.endsAt && (own.startsAt !== s.startsAt || own.endsAt !== s.endsAt)
+        ? { from: shiftTimeOf(own.startsAt), to: shiftTimeOf(own.endsAt) }
+        : null;
+    return {
+      shiftId: s.id,
+      label: (perDay.get(s.day) ?? 0) > 1 ? `${formatShortDay(s.day)} ${s.name.toLocaleLowerCase("nl")}` : formatShortDay(s.day),
+      on: person.places.some((p) => p.shiftId === s.id),
+      times,
+    };
+  });
+}
+
+function PersonRow({ person, days, canEdit, flash, onDrag }: { person: BoardPerson; days: YesDay[]; canEdit: boolean; flash: boolean; onDrag: (d: Dragged | null) => void }) {
   const text = useText();
   const until = yesUntil(person);
-  const times = person.entries.find((e) => e.kind === "yes" && e.startsAt && e.endsAt) as CanYes | undefined;
   return (
     <Row
       name={person.name}
@@ -150,11 +174,30 @@ function PersonRow({ person, days, canEdit, flash, onDrag }: { person: BoardPers
       drag={canEdit ? text("team.board.whoCan.drag", { name: person.name }) : null}
       onDrag={(on) => onDrag(on ? { kind: "person", person } : null)}
     >
-      <div className="text-[12px] leading-4 text-text-muted">{text("team.board.whoCan.yesOn", { days })}</div>
-      {until && <div className="text-[12px] leading-4 text-text-muted">{text("team.board.whoCan.until", { date: formatShortDay(until) })}</div>}
-      {times?.startsAt && times.endsAt && (
-        <div className="text-[12px] leading-4 text-text-muted">{text("team.board.period", { from: shiftTimeOf(times.startsAt), to: shiftTimeOf(times.endsAt) })}</div>
-      )}
+      <ul data-board-yesdays="" className="m-0 mt-1 flex list-none flex-wrap gap-1 p-0">
+        {days.map((d) => (
+          <li
+            key={d.shiftId}
+            data-on={d.on ? "" : undefined}
+            aria-label={text(d.on ? "team.board.whoCan.day.on" : "team.board.whoCan.day.free", { day: d.label })}
+            title={d.label}
+            className={cx(
+              "inline-flex h-[22px] max-w-full min-w-0 items-center rounded-sm border px-1.5 text-[11.5px] leading-none",
+              d.on ? "border-interactive bg-interactive text-on-interactive" : "border-dashed border-interactive/60 bg-surface text-text-secondary",
+            )}
+          >
+            <span className="truncate">{d.label}</span>
+          </li>
+        ))}
+      </ul>
+      {days
+        .filter((d) => d.times)
+        .map((d) => (
+          <div key={d.shiftId} className="mt-1 text-[12px] leading-4 text-text-muted">
+            {text("team.board.whoCan.otherTimes", { day: d.label, from: d.times!.from, to: d.times!.to })}
+          </div>
+        ))}
+      {until && <div className="mt-1 text-[12px] leading-4 text-text-muted">{text("team.board.whoCan.until", { date: formatShortDay(until) })}</div>}
     </Row>
   );
 }
@@ -206,10 +249,12 @@ function Row({
       )}
       <Avatar name={name} size="md" />
       <div className="min-w-0 flex-1">
-        <div className="truncate text-[13px] leading-5 font-strong">{name}</div>
+        <div className="flex min-h-8 items-center gap-2">
+          <div className="min-w-0 flex-1 truncate text-[13px] leading-5 font-strong">{name}</div>
+          <Pill tone={on > 0 ? "brand" : "neutral"}>{on > 0 ? text("team.board.whoCan.on", { count: on }) : text("team.board.whoCan.none")}</Pill>
+        </div>
         {children}
       </div>
-      <Pill tone={on > 0 ? "brand" : "neutral"}>{on > 0 ? text("team.board.whoCan.on", { count: on }) : text("team.board.whoCan.none")}</Pill>
     </div>
   );
 }

@@ -27,6 +27,8 @@ export interface TeamPerson {
   name: string | null;
   bookingId: string | null;
   memberId: string | null;
+  /** The person behind the place (0136): one of your own people on a place as zzp'er or crew is known by it. */
+  profileId?: string | null;
   /** Someone a zzp'er took along (P.23): the name of that zzp'er. */
   via?: string | null;
   startsAt: string | null;

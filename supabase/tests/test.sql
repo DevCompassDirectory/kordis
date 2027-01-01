@@ -10661,11 +10661,12 @@ set role authenticated;
 select test.as('UP');
 select test.keep('n783c', project_provisional(test.id('prU7')));
 reset role;
-select test.ok('N783 een ja na zijn datum staat als vervallen met de dag; na het akkoord wacht die ja niet meer (0107)',
+select test.ok('N783 een ja na zijn datum staat als vervallen met de dag; na het akkoord blijft die ja, als geplaatst (0107, 0136)',
   (test.u7of('n783') -> 1 ->> 'lapsed')::boolean
   and test.u7of('n783') -> 1 ->> 'lapsedOn' = current_date::text
   and test.got('n783b') ->> 'code' = 'ok'
-  and not exists (select 1 from jsonb_array_elements(test.u7of('n783c')) a where a ->> 'responseId' = test.u7resp('UZ1')::text));
+  and (select (a ->> 'placed')::boolean and not (a ->> 'lapsed')::boolean
+         from jsonb_array_elements(test.u7of('n783c')) a where a ->> 'responseId' = test.u7resp('UZ1')::text));
 
 -- U.9 Een uitvraag waar je aan blijft werken, en Inplannen als kiezen uit wie kan (0108).
 -- A project of its own: two shifts, UZ1 and UZ3 asked, one place of the first shift asked from the supplier.
@@ -10768,16 +10769,50 @@ select test.ok('N787 akkoord en kiezen zetten iemand op een open plek; wie nog j
   and test.u9people('n787p', 'shU9a') = 2
   and (select count(*) = 1 from bookings where project_id = test.id('prU9')));
 
+-- Wie kan keeps who stands on a place: the placed yes and the chosen name, each with placed (0136).
+set role authenticated;
+select test.as('UP');
+select test.keep('n787k', project_provisional(test.id('prU9')));
+reset role;
+select test.ok('N787k wie kan houdt wie op een plek staat: de geplaatste ja en de gekozen naam, met placed; wie nog ja zei staat er zonder (0136)',
+  (select (a ->> 'placed')::boolean from jsonb_array_elements(test.got('n787k') -> 'answers') a
+    where a ->> 'responseId' = test.u9resp('shU9a', 'UZ1')::text)
+  and (select (a ->> 'placed')::boolean from jsonb_array_elements(test.got('n787k') -> 'answers') a
+    where a ->> 'assignmentId' = test.id('asU9')::text)
+  and (select not (a ->> 'placed')::boolean from jsonb_array_elements(test.got('n787k') -> 'answers') a
+    where a ->> 'responseId' = test.u9resp('shU9a', 'UZ3')::text));
+
+-- A placed yes whose place no longer holds (he declined that shift) is gone from wie kan, not placed (0136).
+create temp table n787x as select a.id, a.state from shift_assignments a join bookings b on b.id = a.booking_id
+ where b.project_id = test.id('prU9') and a.shift_id = test.id('shU9a');
+update shift_assignments a set state = 'declined' from n787x x where x.id = a.id;
+set role authenticated;
+select test.as('UP');
+select test.keep('n787x', project_provisional(test.id('prU9')));
+reset role;
+update shift_assignments a set state = x.state from n787x x where x.id = a.id;
+select test.ok('N787x een geplaatste ja zonder plek, omdat hij die shift afzegde, staat niet meer onder wie kan (0136)',
+  (select count(*) = 1 from n787x)
+  and not exists (select 1 from jsonb_array_elements(test.got('n787x') -> 'answers') a
+                   where a ->> 'responseId' = test.u9resp('shU9a', 'UZ1')::text));
+drop table n787x;
+
 -- The supplier takes the name back: the choice is gone, the place is open again.
 select test.keep('n788', jsonb_build_object('un', unassign_crew_slot(test.id('USO'), array[test.id('slU9')])));
 set role authenticated;
 select test.as('UP');
 select test.keep('n788p', project_planning(test.id('prU9')));
 reset role;
-select test.ok('N788 een andere of geen naam op een gekozen crew-plek is geen keuze meer: de plek is weer open (0108)',
+set role authenticated;
+select test.as('UP');
+select test.keep('n788k', project_provisional(test.id('prU9')));
+reset role;
+select test.ok('N788 een andere of geen naam op een gekozen crew-plek is geen keuze meer: de plek is weer open, ook niet meer onder wie kan (0108, 0136)',
   test.got('n788') -> 'un' ->> 'code' = 'ok'
   and (select chosen_at is null from shift_assignments where id = test.id('asU9'))
-  and test.u9people('n788p', 'shU9a') = 1);
+  and test.u9people('n788p', 'shU9a') = 1
+  and not exists (select 1 from jsonb_array_elements(test.got('n788k') -> 'answers') a
+                   where a ->> 'assignmentId' = test.id('asU9')::text));
 
 -- Aanpassen: a shift out lapses that answer only; a shift with a job cannot go; a shift back in is asked again.
 select test.keep('n789', jsonb_build_object(
