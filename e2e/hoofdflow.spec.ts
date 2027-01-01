@@ -103,7 +103,6 @@ test("de hoofdflow: van project tot twee handtekeningen", async ({ page, browser
     const since = mailSince();
     await page.getByRole("button", { name: t("hire:send.submit"), exact: true }).click();
     await expect(page).toHaveURL(route("projectTeam"));
-    await expect(personRow(page, zzp)).toBeVisible();
 
     const mail = await waitForMail(zzp.email, "job.invite", since);
     jobPath = linkIn(mail, "/klus/");

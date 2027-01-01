@@ -640,6 +640,7 @@ De kaart verschijnt bij de eerste ja. Het formulier is TermsForm met `askAnswer.
 | `askAnswer.state.times` | Jouw tijden: {start} tot {end} |
 | `askAnswer.state.times.nextDay` | Jouw tijden: {start} tot {end}, eindigt de volgende dag |
 | `askAnswer.state.no` | Je kon niet |
+| `askAnswer.state.placed` | Voorlopig ingepland bij {orgName}. Je krijgt bericht als het vast is. |
 | `askAnswer.state.approved` | Akkoord. De klus staat in je agenda. |
 | `askAnswer.state.approved.times` | Akkoord op jouw tijden. De klus staat in je agenda. |
 | `askAnswer.state.toJob` | Bekijk de klus |
@@ -710,6 +711,7 @@ Een regel op een dag is `askAnswer.list.row.day`, over meer dagen `askAnswer.lis
 | `askAnswer.list.state.partly` | Deels beantwoord |
 | `askAnswer.list.state.again` | Opnieuw antwoorden |
 | `askAnswer.list.state.waitingOrg` | Wacht op {orgName} |
+| `askAnswer.list.state.placed` | Voorlopig ingepland |
 | `askAnswer.list.state.approved_one` | Akkoord op {count} shift |
 | `askAnswer.list.state.approved_other` | Akkoord op {count} shifts |
 | `askAnswer.list.state.notThisTime` | Dit keer niet |

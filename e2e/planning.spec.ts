@@ -1,7 +1,7 @@
 // The main flow of Planning PL-1 as one test in three browsers (step P.22, ARCHITECTUUR 3.129). The planner makes a
-// project with a role and a shift for two people; in Inplannen he plans a medewerker of his own on it and invites a
-// zzp'er from his network for it, with terms; the zzp'er accepts his shift; the planner sees every place filled and
-// confirms the planning. The check of the BOUWPLAN: from the days to a confirmed planning without leaving the
+// project with a role and a shift for two people; in Inplannen he plans a medewerker of his own on it, asks a zzp'er
+// from his network in Uitvragen, the zzp'er says yes with his terms, and in Inplannen the planner puts him on the
+// other place (O.50: his yes is his consent); the planner sees every place filled and confirms the planning. The check of the BOUWPLAN: from the days to a confirmed planning without leaving the
 // project, and the shift in the agenda of whoever stands on it, as confirmed.
 //
 // The zzp'er and the medewerker are made beforehand (e2e/support/accounts.ts): making an account in the flow is
@@ -13,6 +13,7 @@ import { type Account, connect, createMember, createPlanner, createWorker, giveR
 import { removeFiles, runFolders } from "./support/cleanup.ts";
 import {
   addRole,
+  askPerson,
   completeDossier,
   createProject,
   dayFromToday,
@@ -20,12 +21,13 @@ import {
   freshContext,
   lockAndSign,
   logIn,
-  mailSince,
   openStep,
+  pickOnOpenPlace,
+  placeAsked,
   roleName,
   route,
+  sayYes,
 } from "./support/flow.ts";
-import { linkIn, waitForMail } from "./support/mailbox.ts";
 import { t } from "./support/texts.ts";
 
 const shiftName = "Opbouw";
@@ -49,24 +51,6 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   if (run) await removeFiles(await runFolders(run));
 });
-
-/** Opens the day of the shift in Inplannen (Per dag), where its places stand. */
-async function openDay(page: Page): Promise<void> {
-  // A day is an accordion (details and summary): open it only when it is shut.
-  const day = page
-    .locator("details")
-    .filter({ has: page.locator("summary [data-day]") })
-    .first();
-  if ((await day.getAttribute("open")) === null) await day.locator("summary").click();
-  await expect(day.locator("[data-shift]").first()).toBeVisible();
-}
-
-/** Per persoon in Inplannen lists whoever stands on the project; back to Per dag afterwards. */
-async function onProject(page: Page, name: string): Promise<void> {
-  await page.getByRole("tab", { name: t("team:view.person"), exact: true }).click();
-  await expect(page.locator("[data-team-people]").getByText(name).first()).toBeVisible();
-  await page.getByRole("tab", { name: t("team:view.day"), exact: true }).click();
-}
 
 /** The agenda (G1) of whoever stands on the shift: his shift on its day, as confirmed. Steps on to its month. */
 async function shiftInAgenda(page: Page, projectName: string): Promise<void> {
@@ -101,6 +85,7 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
   const endsOn = dayFromToday(22);
   let projectId = "";
   let jobPath = "";
+  let askPath = "";
   // Every address the planner comes to once the project exists: they all belong to the project (PL-1).
   const visited: string[] = [];
   const worker = await freshContext(browser);
@@ -136,51 +121,28 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
   });
 
   await test.step("A: in Inplannen plant de planner de medewerker meteen in (J2, PL-5)", async () => {
+    // Your own people stand on any place without a yes (ARCHITECTUUR 3.99).
     await openStep(page, "team", "projectTeam");
-    await openDay(page);
-    await page
-      .getByRole("button", { name: t("team:place.choose"), exact: true })
-      .first()
-      .click();
-    const who = page.getByRole("dialog");
-    await who.getByRole("tab", { name: t("team:who.tab.staff"), exact: true }).click();
-    const row = who.getByRole("listitem").filter({ hasText: member.lastName });
-    await row.getByRole("button", { name: t("team:who.staff.choose"), exact: true }).click();
-    await onProject(page, member.lastName);
+    await pickOnOpenPlace(page, member.lastName);
   });
 
-  await test.step("A: hij nodigt de zzp'er uit zijn netwerk uit voor de andere plek, met afspraken", async () => {
-    await openDay(page);
-    await page
-      .getByRole("button", { name: t("team:place.choose"), exact: true })
-      .first()
-      .click();
-    const who = page.getByRole("dialog");
-    await who.getByRole("tab", { name: t("team:who.tab.network"), exact: true }).click();
-    const row = who.getByRole("listitem").filter({ hasText: zzp.lastName });
-    await row.getByRole("button", { name: t("team:who.network.choose"), exact: true }).click();
-
-    // Persoon inhuren as a panel over Inplannen, with the chosen shift (E6, ARCHITECTUUR 3.100).
-    const hire = page.getByRole("dialog");
-    await expect(hire.getByRole("heading", { name: t("hire:title") })).toBeVisible();
-    await hire.getByRole("radio", { name: t("terms:rate.unit.hour"), exact: true }).check();
-    await hire.getByLabel(t("terms:rate.amount"), { exact: true }).fill(hourlyRate);
-    const since = mailSince();
-    await hire.getByRole("button", { name: t("hire:send.submit"), exact: true }).click();
-    await expect(hire).toBeHidden();
-    await expect(page).toHaveURL(route("projectTeam"));
-    await onProject(page, zzp.lastName);
-
-    const mail = await waitForMail(zzp.email, "job.inviteShifts", since);
-    jobPath = linkIn(mail, "/klus/");
+  await test.step("A: hij vraagt de zzp'er uit zijn netwerk in Uitvragen voor de andere plek (J16)", async () => {
+    askPath = await askPerson(page, projectId, zzp);
   });
 
-  await test.step("B: de zzp'er accepteert zijn shift (F4)", async () => {
+  await test.step("B: de zzp'er zegt ja, met zijn voorwaarden (F8)", async () => {
     await logIn(zzpPage, zzp);
+    await sayYes(zzpPage, askPath, hourlyRate);
+  });
+
+  await test.step("A: in Inplannen zet de planner de zzp'er op de plek; zijn ja was zijn akkoord", async () => {
+    jobPath = await placeAsked(page, projectId, zzp);
+  });
+
+  await test.step("B: de zzp'er ziet zijn klus, al geaccepteerd (F4)", async () => {
     await zzpPage.goto(jobPath);
     await expect(zzpPage).toHaveURL(route("job"));
     await expect(zzpPage.locator("[data-shift]").filter({ hasText: shiftName })).toBeVisible();
-    await zzpPage.getByRole("button", { name: t("job:accept"), exact: true }).click();
     await expect(zzpPage.getByRole("heading", { name: t("job:todo.title"), exact: true })).toBeVisible();
   });
 
@@ -193,11 +155,9 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     await fillIntake(zzpPage);
   });
 
-  await test.step("A: Inplannen wijst naar Dossiers, waar hij het dossier van de zzp'er afrondt (P.24)", async () => {
+  await test.step("A: in Inplannen zijn alle plekken gevuld; in Dossiers rondt hij het dossier van de zzp'er af (P.24)", async () => {
     await page.reload();
-    await expect(page.getByText(t("team:overview.allFilled"), { exact: true })).toBeVisible();
-    await expect(page.getByRole("link", { name: t("team:plan.confirm.action"), exact: true }).first()).toBeVisible();
-    await expect(page.getByRole("button", { name: t("team:confirm"), exact: true })).toHaveCount(0);
+    await expect(page.locator("[data-board-bar]").getByText(t("team:board.bar", { filled: 2, total: 2 }))).toBeVisible();
     await completeDossier(page, projectId, zzp);
   });
 
@@ -213,7 +173,7 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
       .click();
     const dialog = page.getByRole("dialog", { name: t("team:confirm.title") });
     await dialog.getByRole("button", { name: t("team:confirm.confirm"), exact: true }).click();
-    await expect(page.getByText(t("team:confirm.done.waiting_one", { count: 1 }), { exact: true })).toBeVisible();
+    await expect(page.getByText(t("team:confirm.done"), { exact: true })).toBeVisible();
     await expect(page.getByText(new RegExp(t("team:confirmed").replace("{date}", ".+")))).toBeVisible();
   });
 

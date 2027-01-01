@@ -109,6 +109,7 @@
   "slot.awaiting_times": "Wacht op akkoord over tijden",
   "slot.crew": "Crew van een leverancier",
   "slot.crew_change": "Wijziging bij de leverancier",
+  "slot.provisional": "Voorlopig",
   "slot.signed_off": "Afgemeld",
   "slot.count": "{filled} bezet, {asked} gevraagd, {open} open",
   "slot.over": "{count} te veel",

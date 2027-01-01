@@ -81,7 +81,7 @@ describe("the windows of the app on the site (B.8, O.15)", () => {
       ["example.tab.setup", project["steps.setup"]],
       ["example.tab.ask", project["steps.ask"]],
       ["example.tab.team", project["steps.team"]],
-      ["example.state.open", team["place.open"]],
+      ["example.state.open", team["board.legend.open"]],
     ];
     for (const [key, word] of same) expect(site[key], key).toBe(word);
   });

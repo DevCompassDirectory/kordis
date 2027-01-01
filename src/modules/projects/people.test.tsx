@@ -120,6 +120,30 @@ const planning = {
   shifts: [],
 };
 
+// Inplannen (O.50): someone hired stands on a place; his panel opens from the menu of that place.
+const onPlace = (state = "invited") => ({
+  ...planning,
+  shifts: [
+    {
+      id: "s1",
+      day: "2099-06-11",
+      name: "Opbouw",
+      startsAt: "2099-06-11T06:00:00Z",
+      endsAt: "2099-06-11T15:00:00Z",
+      updatedAt: "2099-06-11T00:00:00Z",
+      needs: [{ roleId: "r1", count: 1, inquired: 0 }],
+      people: [
+        { id: "a1", kind: "booking", roleId: "r1", state, name: "Sven de Vries", bookingId: "b1", memberId: null, startsAt: null, endsAt: null, missing: false, clash: null },
+      ],
+    },
+  ],
+});
+async function openPanel(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: /Sven de Vries/ }));
+  await user.click(await screen.findByRole("menuitem", { name: "Shifts en klus" }));
+  return screen.findByRole("dialog");
+}
+
 function open(
   people: unknown,
   {
@@ -237,7 +261,7 @@ describe("E4.1 Dossiers", () => {
     ).toBeTruthy();
   });
 
-  it("Inhuur: wie er gevraagd is, met de stand en de ene knop: Herinner bij een uitnodiging", async () => {
+  it("Inplannen: het paneel van wie uitgenodigd is heeft Herinner", async () => {
     const calls = functions(() => ({
       ok: true,
       data: { bookingId: "b1", kind: "reminder", mailed: true },
@@ -248,12 +272,10 @@ describe("E4.1 Dossiers", () => {
           step: facts({ booking_state: "sent" }),
         }),
       ]),
-      { at: "/projecten/p1/team" },
+      { at: "/projecten/p1/team", rpc: { project_planning: onPlace() } },
     );
-    expect(await screen.findByText("Sven de Vries")).toBeTruthy();
-    expect(screen.getByText("Uitgenodigd, sinds 01-06-2099")).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /Ingehuurd/ })).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Herinner" }));
+    const panel = await openPanel(user);
+    await user.click(within(panel).getByRole("button", { name: "Herinner" }));
     await waitFor(() =>
       expect(calls.at(-1)).toEqual({
         name: "remind-booking",
@@ -265,20 +287,19 @@ describe("E4.1 Dossiers", () => {
     ).toBeTruthy();
   });
 
-  it("vandaag al herinnerd: geen knop, wel waarom", async () => {
-    open(
+  it("vandaag al herinnerd: geen Herinner in het paneel", async () => {
+    const { user } = open(
       list([
         person("b1", "Sven de Vries", {
           step: facts({ booking_state: "sent" }),
           remindedToday: true,
         }),
       ]),
-      { at: "/projecten/p1/team" },
+      { at: "/projecten/p1/team", rpc: { project_planning: onPlace() } },
     );
-    expect(
-      await screen.findByText("Vandaag is er al een herinnering verstuurd."),
-    ).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Herinner" })).toBeNull();
+    const panel = await openPanel(user);
+    expect(within(panel).getByRole("button", { name: "Bericht sturen" })).toBeTruthy();
+    expect(within(panel).queryByRole("button", { name: "Herinner" })).toBeNull();
   });
 
   it("wie meer rollen heeft, staat een keer, onder zijn eerste rol; ontbrekende certificaten bij naam", async () => {
@@ -366,24 +387,6 @@ describe("E4.1 Dossiers", () => {
     ).toBe("#voorstellen");
   });
 
-  it("afgewezen en geannuleerd staan onderaan, met het bericht van wie zich terugtrok", async () => {
-    open(
-      list([
-        person("b1", "Sven de Vries"),
-        person("b2", "Kees Smit", {
-          step: facts({ booking_state: "cancelled" }),
-          cancelledBySide: "worker",
-          cancelReason: "Ik ben ziek",
-        }),
-      ]),
-      { at: "/projecten/p1/team" },
-    );
-    expect(await screen.findByText("Afgewezen en geannuleerd")).toBeTruthy();
-    expect(
-      screen.getByText("Kees Smit heeft zich teruggetrokken: Ik ben ziek"),
-    ).toBeTruthy();
-  });
-
   it("annuleren vraagt een reden, en kan daarna opnieuw uitnodigen", async () => {
     const calls = functions(() => ({
       ok: true,
@@ -395,18 +398,11 @@ describe("E4.1 Dossiers", () => {
           step: facts({ booking_state: "sent" }),
         }),
       ]),
-      { at: "/projecten/p1/team" },
+      { at: "/projecten/p1/team", rpc: { project_planning: onPlace() } },
     );
-    await screen.findByText("Sven de Vries");
-    await user.click(
-      within(
-        document.querySelector("[data-team-people]") as HTMLElement,
-      ).getByRole("button", { name: "Meer" }),
-    );
-    await user.click(
-      await screen.findByRole("menuitem", { name: "Annuleren" }),
-    );
-    const dialog = await screen.findByRole("dialog");
+    const panel = await openPanel(user);
+    await user.click(within(panel).getByRole("button", { name: "Annuleren" }));
+    const dialog = await screen.findByRole("dialog", { name: /annuleren/i });
     await user.click(
       within(dialog).getByRole("button", { name: "Klus annuleren" }),
     );
@@ -576,10 +572,10 @@ describe("de stand op een plek", () => {
 });
 
 describe("Dossiers: Planning bevestigen (P.24)", () => {
-  it("the overview beside the dossiers; who waits on a dossier is named, the rest is confirmed through confirm-planning", async () => {
+  it("the overview beside the dossiers; who waits on a dossier is named, and Planning bevestigen goes through confirm-planning", async () => {
     const calls = functions(() => ({
       ok: true,
-      data: { mailed: 1, waitingDossier: 1 },
+      data: { confirmed: 2, noTerms: 0, notNeeded: 0 },
     }));
     const shift = {
       id: "s1",
@@ -633,7 +629,7 @@ describe("Dossiers: Planning bevestigen (P.24)", () => {
       screen.getAllByRole("button", { name: "Planning bevestigen" })[0]!,
     );
     const dialog = await screen.findByRole("dialog");
-    expect(dialog.querySelector("[data-confirm-waiting='1']")).toBeTruthy();
+    expect(dialog.querySelector("[data-confirm-firm='2']")).toBeTruthy();
     await user.click(
       within(dialog).getByRole("button", { name: "Bevestigen" }),
     );
@@ -642,7 +638,7 @@ describe("Dossiers: Planning bevestigen (P.24)", () => {
     });
     expect(
       await screen.findByText(
-        "De planning is bevestigd. 1 persoon is bevestigd zodra het dossier is vastgelegd en getekend.",
+        "De planning is bevestigd.",
       ),
     ).toBeTruthy();
   });

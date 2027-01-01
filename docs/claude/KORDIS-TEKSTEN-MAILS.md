@@ -240,6 +240,7 @@ Twee mails aan de zzp'er die D2, F4 en J2 vragen: de herinnering bij Herinner op
 |---|---|---|---|
 | `mail.shift.changedReminder` | Herinnering: {orgName} wacht op je antwoord over nieuwe tijden | Je hebt nog niet geantwoord op de nieuwe tijden van {shift} bij {projectName}. Antwoorden kan tot de shift begint. | Nieuwe tijden bekijken |
 | `mail.shift.removed` | Een shift van je klus op {projectName} is vervallen | {orgName} heeft {shift} van je klus gehaald. Je andere shifts en je afspraken blijven staan. | Klus bekijken |
+| `mail.shift.removedMany` | Shifts van je klus op {projectName} zijn vervallen | {orgName} heeft de shifts hieronder van je klus gehaald. Je andere shifts en je afspraken blijven staan. | Klus bekijken |
 
 Onder de tekst van `mail.shift.changedReminder` staan de oude en de nieuwe tijden met Was en Wordt, zoals bij `mail.shift.changed`.
 
@@ -277,6 +278,9 @@ Een medewerker krijgt geen uitnodiging en geen dossier (J6): hij staat er meteen
 | `mail.shift.planned` | Je bent ingepland op {projectName} | {orgName} heeft je ingepland op {projectName}. Je shifts staan hieronder en in je agenda. | Naar je agenda |
 | `mail.shift.changedStaff` | Nieuwe tijden voor je shift op {projectName} | {orgName} heeft een shift gewijzigd. De nieuwe tijden staan hieronder en in je agenda. | Naar je agenda |
 | `mail.shift.removedStaff` | Een shift op {projectName} is vervallen | {orgName} heeft {shift} weggehaald. Je andere shifts blijven staan. | Naar je agenda |
+| `mail.shift.removedStaffMany` | Shifts op {projectName} zijn vervallen | {orgName} heeft de shifts hieronder weggehaald. Je andere shifts blijven staan. | Naar je agenda |
+
+Meldt de planner iemand in Inplannen in een keer af voor meer shifts (3.197), dan krijgt hij een mail: `mail.shift.removedMany` of `mail.shift.removedStaffMany`, met de shifts en hun dag onder de tekst.
 
 `mail.shift.confirmed` geldt ook voor de medewerker en het crewlid.
 

@@ -1,4 +1,4 @@
-// The rules of Kan (U.9e): who can per shift and role, how many people can, how long the akkoord can, which yes lapses
+// The rules of Kan (U.9e): who can per shift and role, how many people can, which yes lapses
 // soon, why it did not go, and that akkoord and Laten weten call one function per zzp'er and one per name.
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { resetSessionForTest } from "~/core/auth/session";
@@ -10,7 +10,6 @@ import {
   canCount,
   canOf,
   type CanYes,
-  daysLeftText,
   lapsingSoon,
   letKnow,
 } from "~/modules/asks/approve";
@@ -89,13 +88,8 @@ describe("canOf", () => {
   });
 });
 
-describe("daysLeftText and lapsingSoon", () => {
+describe("lapsingSoon", () => {
   const now = new Date("2099-05-17T10:00:00Z");
-  it("counts the days up to and including the date, and the last day has its own text", () => {
-    expect(daysLeftText("2099-05-20", now)).toEqual({ key: "ask.approve.daysLeft", values: { count: 3 } });
-    expect(daysLeftText("2099-05-17", now)).toEqual({ key: "ask.approve.today" });
-  });
-
   it("names a yes that lapses within seven days once per zzp'er, with his first day; a name never", () => {
     const list = [
       yes("a", { validUntil: "2099-05-23" }),

@@ -9,7 +9,7 @@ import { mailCrewRequests } from "./crew.ts";
 import { type AskMailRow, mailAsks } from "./mail/askMails.ts";
 import { corsHeaders, type ErrorCode, type FunctionError, fail, ok, readObject, siteOrigin } from "./http.ts";
 import type { CrewRequestMailRow } from "./mail/crewMails.ts";
-import { type PlanningMailRow, planningMail } from "./mail/planningMails.ts";
+import { type PlanningMailRow, planningMail, shiftsRemovedMail } from "./mail/planningMails.ts";
 import type { Mail, SendMail } from "./mail/send.ts";
 import { type RateLimitHit, limit } from "./rateLimit.ts";
 import type { GetUser } from "./session.ts";
@@ -78,8 +78,12 @@ export function planningError(code: string, result?: PlanningResult): FunctionEr
     case "conflict":
     case "not_on_shift":
     case "option":
+    case "no_yes":
     case "exists":
+    case "firm":
       return { code: "conflict", reason: code };
+    case "cannot_hire":
+      return { code: "cannot_hire" };
     default:
       return { code: "unavailable" as ErrorCode };
   }
@@ -90,13 +94,27 @@ export async function mailPlanning(ids: string[], deps: Pick<PlanningDeps, "send
   if (ids.length === 0) return 0;
   let sent = 0;
   const rows = await deps.mailRows(ids).catch(() => [] as PlanningMailRow[]);
+  // More shifts removed for one person at once (Afmelden, 3.197): one mail with all of them.
+  const removed = new Map<string, PlanningMailRow[]>();
+  const single: PlanningMailRow[] = [];
   for (const row of rows) {
-    const mail = planningMail(origin, row);
+    if (row.kind !== "shift_removed" || !row.shift_day) {
+      single.push(row);
+      continue;
+    }
+    const key = `${row.to_email}|${row.audience}|${row.booking_id ?? row.project_id}`;
+    removed.set(key, [...(removed.get(key) ?? []), row]);
+  }
+  const batches: Array<{ mail: Mail | null; rows: PlanningMailRow[] }> = [
+    ...single.map((row) => ({ mail: planningMail(origin, row), rows: [row] })),
+    ...[...removed.values()].map((group) => ({ mail: group.length === 1 ? planningMail(origin, group[0]!) : shiftsRemovedMail(origin, group), rows: group })),
+  ];
+  for (const { mail, rows: done } of batches) {
     if (!mail) continue;
     const result = await deps.send(mail).catch(() => ({ sent: false }));
     if (result.sent) {
       sent += 1;
-      await deps.markMailed?.(row.notification_id).catch(() => undefined);
+      for (const row of done) await deps.markMailed?.(row.notification_id).catch(() => undefined);
     }
   }
   if (deps.askRows) {
@@ -121,6 +139,8 @@ export function planningHandler<S extends z.ZodType>(options: {
   answer: (result: PlanningResult) => unknown;
   /** The mails that do not come from a notification: change-schedule sends one per person (O.47b). */
   mails?: (origin: string, result: PlanningResult, input: z.infer<S>) => Mail[];
+  /** What goes after the mails and needs the database again: the documents to sign (confirm-planning). */
+  after?: (origin: string, result: PlanningResult, deps: PlanningDeps) => Promise<number>;
 }) {
   return async function handle(request: Request, deps: PlanningDeps): Promise<Response> {
     const origin = request.headers.get("origin");
@@ -166,6 +186,7 @@ export function planningHandler<S extends z.ZodType>(options: {
         const sent = await Promise.all(own.slice(i, i + 20).map((mail) => deps.send(mail).catch(() => ({ sent: false }))));
         mailed += sent.filter((s) => s.sent).length;
       }
+      if (options.after) mailed += await options.after(site, result, deps).catch(() => 0);
       return mailed;
     };
     const answer = options.answer(result) as object;

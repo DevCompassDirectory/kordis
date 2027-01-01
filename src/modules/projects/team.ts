@@ -18,12 +18,6 @@ export interface Slot {
   roleId: string;
 }
 
-export const slotKey = (s: Slot) => `${s.shiftId}|${s.roleId}`;
-export const slotFromKey = (key: string): Slot => {
-  const [shiftId = "", roleId = ""] = key.split("|");
-  return { shiftId, roleId };
-};
-
 /** Someone on a place, as project_planning gives it, with what J2 shows at his name. */
 export interface TeamPerson {
   id: string;
@@ -37,6 +31,8 @@ export interface TeamPerson {
   via?: string | null;
   startsAt: string | null;
   endsAt: string | null;
+  /** Vast: his place is confirmed (Planning bevestigen, or Vast maken per place since 0134). */
+  confirmedAt?: string | null;
   missing: boolean | null;
   /** Not confirmed until he is rond (P.24); since R.1 his dossier locked and signed by both (3.139). */
   waitingDossier?: boolean;
@@ -63,29 +59,6 @@ export function openPlaces(shift: PlanningShift, roleId: string): number {
   if (!need) return 0;
   const counted = shiftCount({ ...shift, needs: [need] });
   return counted.open;
-}
-
-/** The open places of a role on a day, one per shift: Alle open plekken van {role} op deze dag. */
-export function slotsOfRoleOnDay(
-  planning: Planning,
-  day: string,
-  roleId: string,
-): Slot[] {
-  return planning.shifts
-    .filter((s) => s.day === day && openPlaces(s, roleId) > 0)
-    .map((s) => ({ shiftId: s.id, roleId }));
-}
-
-/** The same place on all days: the shifts with the same name and an open place for the role. */
-export function slotsOnAllDays(
-  planning: Planning,
-  shiftId: string,
-  roleId: string,
-): Slot[] {
-  const name = planning.shifts.find((s) => s.id === shiftId)?.name ?? "";
-  return planning.shifts
-    .filter((s) => s.name === name && openPlaces(s, roleId) > 0)
-    .map((s) => ({ shiftId: s.id, roleId }));
 }
 
 /** Rows that wait for an answer on new times, on a shift that has not begun (J2 3, Wat op je wacht). */
@@ -216,41 +189,6 @@ export function keepAssignment(
   return callWithSession("answer-shifts", { action: "keep", assignmentId });
 }
 
-/** The people of the project as rows of the grid, by name; a person once, whatever his shifts (J2 3). */
-export interface GridRow {
-  key: string;
-  name: string;
-  cells: Map<string, Array<{ shift: PlanningShift; person: TeamPerson }>>;
-}
-
-/**
- * Crew of a supplier is a row per name within its request (J2 3, D10): the company has no other key for him, and a
- * place still on Aangevraagd has no name and no row.
- */
-export function gridRows(planning: Planning, crew?: CrewRequests): GridRow[] {
-  const rows = new Map<string, GridRow>();
-  for (const shift of planning.shifts) {
-    for (const person of teamPeople(shift)) {
-      if (personSlot(person) === null) continue;
-      if (person.kind === "crew" && person.name === null) continue;
-      const key =
-        person.kind === "crew"
-          ? `crew|${crew?.slots.find((s) => s.assignmentId === person.id)?.requestId ?? ""}|${person.name}`
-          : (person.memberId ?? person.bookingId ?? person.id);
-      const row = rows.get(key) ?? {
-        key,
-        name: person.name ?? "",
-        cells: new Map(),
-      };
-      const cell = row.cells.get(shift.day) ?? [];
-      cell.push({ shift, person });
-      row.cells.set(shift.day, cell);
-      rows.set(key, row);
-    }
-  }
-  return [...rows.values()].sort((a, b) => a.name.localeCompare(b.name, "nl"));
-}
-
 // ---------------------------------------------------------------- who can go on the places (the panel Wie)
 
 export type Availability = "can" | "busy" | "unknown";
@@ -331,17 +269,16 @@ export function planMember(
   return callWithSession("plan-member", { memberId, slots });
 }
 
-export function addBookingShifts(
-  bookingId: string,
-  slots: Slot[],
-): Promise<FunctionResult<{ added: number }>> {
-  return callWithSession("add-booking-shifts", { bookingId, slots });
-}
-
-export function clearAssignment(
-  assignmentId: string,
-): Promise<FunctionResult<Record<string, never>>> {
-  return callWithSession("clear-assignment", { assignmentId });
+/**
+ * Off one or more places, all or nothing (3.197). tell false: Van deze plek halen, only while voorlopig, without a
+ * message (a firm place answers conflict firm). tell true: Afmelden, always with a message, one mail per person.
+ * When the places are all an accepted job has left, conflict last_shift: that is cancelling the job.
+ */
+export function clearAssignments(
+  assignmentIds: string[],
+  tell = true,
+): Promise<FunctionResult<{ cleared: number }>> {
+  return callWithSession("clear-assignment", tell ? { assignmentIds } : { assignmentIds, tell });
 }
 
 export function setAssignmentRole(
@@ -351,10 +288,16 @@ export function setAssignmentRole(
   return callWithSession("set-assignment-role", { assignmentId, roleId });
 }
 
+/**
+ * Vast maken (3.197): only the places given, and only those people hear it. Without places, Planning bevestigen:
+ * everyone still voorlopig, and whoever said yes and stands nowhere hears that he is not needed. noTerms: jobs that
+ * stay voorlopig because their terms are missing.
+ */
 export function confirmPlanning(
   projectId: string,
-): Promise<FunctionResult<{ waitingDossier?: number }>> {
-  return callWithSession("confirm-planning", { projectId });
+  assignmentIds?: string[],
+): Promise<FunctionResult<{ confirmed: number; noTerms: number; notNeeded: number }>> {
+  return callWithSession("confirm-planning", assignmentIds ? { projectId, assignmentIds } : { projectId });
 }
 
 // ---------------------------------------------------------------- crew of a supplier (J2, P.13a)
@@ -362,7 +305,7 @@ export function confirmPlanning(
 // the name and whether a required certificate is missing (crew_request_names, 0071 and 0084): never whether
 // someone is employed or a zzp'er, never a price between the supplier and his people, never a dossier. A price
 // per role is only in the panel Crew aanvragen, for owner and planner (crew_agreement_price). Every write goes
-// through an edge function: request-crew, withdraw-crew-slot and withdraw-crew-request.
+// through an edge function: request-crew, and withdrawing in Uitvragen (withdraw-crew-slot, withdraw-crew-request).
 
 /** A request of the company at a supplier, as crew_request_names gives it. No price. */
 export interface CrewRequest {
@@ -505,71 +448,6 @@ export function waitingCrewChanged(
   return out;
 }
 
-/** A name of crew in Per persoon: his roles and how many shifts, and whether a required certificate is missing. */
-export interface CrewPerson {
-  key: string;
-  requestId: string;
-  name: string;
-  roleIds: string[];
-  shifts: number;
-  missing: boolean;
-  /** His places, for his panel (J2 3). */
-  assignmentIds: string[];
-}
-
-/** Crew van een leverancier in Per persoon (J2 3, D10): one group per supplier, the names by name. */
-export interface CrewGroup {
-  connectionId: string;
-  supplierName: string;
-  people: CrewPerson[];
-}
-
-export function crewGroups(crew: CrewRequests | undefined): CrewGroup[] {
-  const groups = new Map<string, CrewGroup>();
-  for (const request of crew?.requests ?? []) {
-    if (!crewRequestRuns(request)) continue;
-    const group = groups.get(request.supplierConnectionId) ?? {
-      connectionId: request.supplierConnectionId,
-      supplierName: request.supplierName,
-      people: [],
-    };
-    for (const slot of crew!.slots) {
-      if (
-        slot.requestId !== request.id ||
-        slot.name === null ||
-        slot.state === "requested"
-      )
-        continue;
-      const key = `${request.id}|${slot.name}`;
-      const found = group.people.find((p) => p.key === key);
-      if (found) {
-        found.shifts += 1;
-        found.missing ||= slot.missing;
-        found.assignmentIds.push(slot.assignmentId);
-        if (!found.roleIds.includes(slot.roleId))
-          found.roleIds.push(slot.roleId);
-      } else {
-        group.people.push({
-          key,
-          requestId: request.id,
-          name: slot.name,
-          roleIds: [slot.roleId],
-          shifts: 1,
-          missing: slot.missing,
-          assignmentIds: [slot.assignmentId],
-        });
-      }
-    }
-    groups.set(request.supplierConnectionId, group);
-  }
-  return [...groups.values()]
-    .map((g) => ({
-      ...g,
-      people: g.people.sort((a, b) => a.name.localeCompare(b.name, "nl")),
-    }))
-    .sort((a, b) => a.supplierName.localeCompare(b.supplierName, "nl"));
-}
-
 /** What a person on a place waits on before he is confirmed (3.139); waitingDossier alone is a dossier. */
 export function waitOf(person: Pick<TeamPerson, "waiting" | "waitingDossier">): "dossier" | "signature" | null {
   if (person.waiting === "dossier" || person.waiting === "signature") return person.waiting;
@@ -631,18 +509,6 @@ export function waitingDossierPeople(planning: Planning): TeamPerson[] {
   return [...seen.values()];
 }
 
-export function withdrawCrewSlot(
-  assignmentId: string,
-): Promise<FunctionResult<{ mailed: number }>> {
-  return callWithSession("withdraw-crew-slot", { assignmentId });
-}
-
-export function withdrawCrewRequest(
-  requestId: string,
-): Promise<FunctionResult<{ mailed: number }>> {
-  return callWithSession("withdraw-crew-request", { requestId });
-}
-
 export const crewRequestsKey = (projectId: string) =>
   ["crewRequests", projectId] as const;
 
@@ -682,43 +548,4 @@ export function placeBreakdown(planning: Planning): PlaceBreakdown {
     }
   }
   return { total, filled, accepted: filled - crew, crew, asked, open };
-}
-
-/** A day and a role with open places: one place per shift of that role on that day. Wie kan er nog picks from these. */
-export interface OpenDayRole {
-  day: string;
-  roleId: string;
-  slots: Slot[];
-}
-
-export function openDayRoles(planning: Planning): OpenDayRole[] {
-  const out: OpenDayRole[] = [];
-  const days = [...new Set(planning.shifts.map((s) => s.day))].sort();
-  for (const day of days) {
-    const roles = [
-      ...new Set(
-        planning.shifts
-          .filter((s) => s.day === day)
-          .flatMap((s) => s.needs.map((n) => n.roleId)),
-      ),
-    ];
-    for (const roleId of roles) {
-      const slots = slotsOfRoleOnDay(planning, day, roleId);
-      if (slots.length > 0) out.push({ day, roleId, slots });
-    }
-  }
-  return out;
-}
-
-/** Who may be asked for these places: available, and not already on them. */
-export function availableCandidates(
-  candidates: Candidates | null | undefined,
-): Array<StaffCandidate | NetworkCandidate> {
-  if (!candidates) return [];
-  return [
-    ...candidates.staff.filter((p) => p.availability === "can"),
-    ...candidates.network.filter(
-      (p) => p.availability === "can" && p.job?.state !== "accepted",
-    ),
-  ];
 }

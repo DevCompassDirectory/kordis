@@ -430,6 +430,11 @@
       "body": "{orgName} heeft {shift} van je klus gehaald. Je andere shifts en je afspraken blijven staan.",
       "button": "Klus bekijken"
     },
+    "shift.removedMany": {
+      "subject": "Shifts van je klus op {projectName} zijn vervallen",
+      "body": "{orgName} heeft de shifts hieronder van je klus gehaald. Je andere shifts en je afspraken blijven staan.",
+      "button": "Klus bekijken"
+    },
     "shift.changedStaff": {
       "subject": "Nieuwe tijden voor je shift op {projectName}",
       "body": "{orgName} heeft een shift gewijzigd. De nieuwe tijden staan hieronder en in je agenda.",
@@ -438,6 +443,11 @@
     "shift.removedStaff": {
       "subject": "Een shift op {projectName} is vervallen",
       "body": "{orgName} heeft {shift} weggehaald. Je andere shifts blijven staan.",
+      "button": "Naar je agenda"
+    },
+    "shift.removedStaffMany": {
+      "subject": "Shifts op {projectName} zijn vervallen",
+      "body": "{orgName} heeft de shifts hieronder weggehaald. Je andere shifts blijven staan.",
       "button": "Naar je agenda"
     },
     "job.inviteShifts": {

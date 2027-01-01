@@ -29,6 +29,11 @@ describe("slotCount", () => {
     expect(slotCount(4, ["employee"], 2)).toEqual({ filled: 1, asked: 2, open: 1, over: 0 });
   });
 
+  it("counts a zzp'er voorlopig on a place as filled (3.197)", () => {
+    expect(slotState({ kind: "booking", state: "provisional" })).toBe("provisional");
+    expect(slotCount(2, ["provisional"])).toEqual({ filled: 1, asked: 0, open: 1, over: 0 });
+  });
+
   it("counts Afgemeld as open", () => {
     expect(slotCount(2, ["employee", "signed_off"])).toEqual({ filled: 1, asked: 0, open: 1, over: 0 });
   });

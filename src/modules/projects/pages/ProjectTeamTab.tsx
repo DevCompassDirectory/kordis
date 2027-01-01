@@ -1,115 +1,85 @@
-// J2 Inplannen, step 3 of the project (BOUWPLAN P.9, P.24, ARCHITECTUUR 3.100, 3.101, 3.134): who comes. What
-// waits on you (a concept, a proposal about the terms, tijden to agree), the planning per day, the people per
-// person with their panel, and the overview with the way to Dossiers, where the planning is confirmed. The
-// planner chooses open places; Wie puts his own people on at once, or invites someone from his network with
-// Persoon inhuren as a panel. Asking the network and crew suppliers is step 2, Uitvragen: an old address with
-// ?uitvraag= goes there. A place of crew or the whole request can be withdrawn here. Of crew the company sees
-// only the name and whether a required certificate is missing.
+// J2 Inplannen, step 3 of the project (O.50, proef bedrijf/project-inplannen.html): Plekken per shift and role
+// with Wie kan beside it. A click on an open place offers who said yes on that shift and your own people; a name
+// can also be dragged from Wie kan. That is voorlopig: nobody hears anything, and whoever goes off a place is back
+// under Wie kan. A click on someone makes him vast, gives him another role, takes him off while voorlopig, or signs
+// him off with a message. The bar at the bottom counts and confirms the planning (ARCHITECTUUR 3.197). Who stands
+// on a place comes only from a yes on that shift, or is one of your own people (3.196). Intrekken is Uitvragen.
+// What waits on you stays on top.
 // Kordis fills nothing by itself and ranks nobody (J2 8). Archived or after the subscription ends: everything
 // readable, nothing changeable.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, useLocation, useSearchParams } from "react-router";
 import { hasPermission } from "~/core/auth/permissions";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { errorText } from "~/core/data/functionError";
 import "~/core/i18n/ask";
 import "~/core/i18n/hire";
-import { formatShortDay } from "~/core/i18n/format";
+import { formatList, formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { DetailLayout, WaitingList } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import {
-  Button,
-  ConfirmDialog,
-  ErrorState,
-  InlineNotice,
-  Modal,
-  Select,
-  Skeleton,
-  Tabs,
-  tabPanelProps,
-  Tooltip,
-  useToast,
-} from "~/core/ui";
-import { DayView } from "~/modules/projects/components/team/DayView";
-import { SelectionBar } from "~/modules/projects/components/team/SelectionBar";
-import { TeamHire } from "~/modules/projects/components/team/TeamHire";
-import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
-import { WhoCanStill } from "~/modules/projects/components/team/WhoCanStill";
-import { WhoPanel } from "~/modules/projects/components/team/WhoPanel";
+import { Button, ConfirmDialog, ErrorState, InlineNotice, Modal, Select, Skeleton, useToast } from "~/core/ui";
 import { JobProposals } from "~/modules/jobs";
+import { approve, approveErrorText, type CanEntry, type CanYes, fetchCan, lapsingSoon, canOf, LetKnowDialog, provisionalKey } from "~/modules/asks";
 import {
-  ApproveBar,
-  ApproveDialog,
-  canCount,
-  type CanEntry,
-  canKey,
-  personKey,
-  canOf,
-  fetchCan,
-  lapsingSoon,
-  LetKnowDialog,
-  provisionalKey,
-} from "~/modules/asks";
+  boardPeople,
+  boardPlaces,
+  boardTally,
+  type BoardPlace,
+  freePeople,
+  canFirm,
+  holdsPlace,
+  isFirm,
+  pendingShown,
+  pickable,
+  whyNot,
+} from "~/modules/projects/board";
 import { CancelDialog } from "~/modules/projects/components/CancelDialog";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
-import { PersonGrid } from "~/modules/projects/components/team/PersonGrid";
+import { ConfirmPlanningDialog } from "~/modules/projects/components/team/ConfirmPlanningDialog";
 import { PersonPanel } from "~/modules/projects/components/team/PersonPanel";
-import { TeamPeople } from "~/modules/projects/components/team/TeamPeople";
-import { CrewPersonPanel } from "~/modules/projects/components/team/CrewPersonPanel";
+import { PickMenu, SlotMenu } from "~/modules/projects/components/team/PlaceMenus";
+import { type PendingPlace, PlacesCard } from "~/modules/projects/components/team/PlacesCard";
+import { TeamHire } from "~/modules/projects/components/team/TeamHire";
 import { TimesProposalDialog } from "~/modules/projects/components/team/TimesProposalDialog";
-import {
-  fetchPeople,
-  type PeoplePerson,
-  remindBooking,
-} from "~/modules/projects/people";
+import { type BoardStaff, type Dragged, WhoCanCard } from "~/modules/projects/components/team/WhoCanCard";
+import { fetchPeople, type PeoplePerson, remindBooking } from "~/modules/projects/people";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
+import type { PlanningShift } from "~/modules/projects/planning";
 import {
-  planningTotals,
-  type PlanningShift,
-} from "~/modules/projects/planning";
-import {
-  addBookingShifts,
-  clearAssignment,
-  type CrewGroup,
-  type CrewPerson,
-  type CrewRequest,
+  clearAssignments,
+  confirmPlanning,
   crewRequestOf,
-  crewRequestRuns,
   crewRequestsKey,
+  decideReplacement,
+  fetchCandidates,
   fetchCrewRequests,
-  type NetworkCandidate,
-  planMember,
-  setAssignmentRole,
-  type Slot,
-  slotFromKey,
-  openPlaces,
-  slotKey,
-  type StaffCandidate,
-  type TeamPerson,
-  teamPeople,
+  fetchReplacements,
   fetchWorkerProposals,
   keepAssignment,
-  waitingNoAnswer,
-  waitingCrewChanged,
-  waitingCrewSignedOff,
-  waitingOnTimes,
-  waitingSignedOff,
-  withdrawCrewRequest,
-  withdrawCrewSlot,
-  type WorkerProposal,
-  decideReplacement,
-  fetchReplacements,
+  openPlaces,
+  planMember,
   type Replacement,
   replacementsKey,
+  setAssignmentRole,
+  type Slot,
+  type TeamPerson,
+  teamPeople,
+  waitingCrewChanged,
+  waitingCrewSignedOff,
+  waitingNoAnswer,
+  waitingOnTimes,
+  waitingSignedOff,
+  type WorkerProposal,
 } from "~/modules/projects/team";
 import { projectKey } from "~/modules/projects/useProject";
 import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
 import { useProjectRoles } from "~/modules/projects/useRoles";
 
-type View = "day" | "person";
-type Clearing = { person: TeamPerson; shift: PlanningShift; last: boolean };
+// Afmelden on the last shift of a job is cancelling the job (E4.1): that is in his panel.
+type Clearing = { person: TeamPerson; shift: PlanningShift };
+type Drag = Dragged | { kind: "move"; person: TeamPerson; from: BoardPlace };
 
 export default function ProjectTeamTab() {
   const text = useText();
@@ -121,79 +91,63 @@ export default function ProjectTeamTab() {
   const planning = usePlanning(project.id);
   const roles = useProjectRoles(project.id, orgId);
   const [params, setParams] = useSearchParams();
-  // ?shift= from the Planbord (J5 4) opens Per dag with that shift; ?persoon= from a dossier opens Per persoon.
+  // ?shift= from the Planbord (J5 4) brings that shift into view.
   const focusShift = params.get("shift");
-  const [view, setView] = useState<View>(
-    params.get("persoon") && !focusShift ? "person" : "day",
-  );
-  const [selected, setSelected] = useState<Set<string>>(new Set());
-  const [who, setWho] = useState(false);
-  const [hiring, setHiring] = useState<NetworkCandidate | null>(null);
   const [clearing, setClearing] = useState<Clearing | null>(null);
-  const [roleOf, setRoleOf] = useState<{
-    person: TeamPerson;
-    shift: PlanningShift;
-    roleId: string;
-  } | null>(null);
-  const [over, setOver] = useState<{
-    shift: PlanningShift;
-    roleId: string;
-    remove: Set<string>;
-  } | null>(null);
-  const people = useQuery({
-    queryKey: ["projectPeople", project.id],
-    queryFn: () => fetchPeople(project.id),
-  });
-  const timesProposals = useQuery({
-    queryKey: ["workerProposals", project.id],
-    queryFn: () => fetchWorkerProposals(project.id),
-  });
+  // A name stands on the place at once and goes as soon as the planning shows one more person there than before
+  // (before), so he is never on it twice. savedAt keeps it until the planning it was saved into is drawn, for when
+  // he is not on that place after all.
+  const [pending, setPending] = useState<Array<PendingPlace & { before: number; savedAt?: number }>>([]);
+  const pendingSeq = useRef(0);
+  const shownAt = planning.dataUpdatedAt;
+  const onPlace = (shiftId: string, roleId: string) => {
+    const shift = planning.data?.shifts.find((s) => s.id === shiftId);
+    return shift ? teamPeople(shift).filter((p) => p.roleId === roleId && holdsPlace(p)).length : 0;
+  };
+  const waiting = (p: PendingPlace & { before: number; savedAt?: number }) => pendingShown(p, onPlace(p.shiftId, p.roleId), shownAt);
+  const holdingNow = pending.filter(waiting);
+  const [roleOf, setRoleOf] = useState<{ person: TeamPerson; shift: PlanningShift; roleId: string } | null>(null);
+  const [over, setOver] = useState<{ shift: PlanningShift; roleId: string; remove: Set<string> } | null>(null);
+  const [pick, setPick] = useState<{ place: BoardPlace; anchor: HTMLElement } | null>(null);
+  const [slot, setSlot] = useState<{ person: TeamPerson; place: BoardPlace; anchor: HTMLElement } | null>(null);
+  const [drag, setDrag] = useState<Drag | null>(null);
+  const [flash, setFlash] = useState<Set<string>>(new Set());
+  const [confirming, setConfirming] = useState(false);
+  const people = useQuery({ queryKey: ["projectPeople", project.id], queryFn: () => fetchPeople(project.id) });
+  const timesProposals = useQuery({ queryKey: ["workerProposals", project.id], queryFn: () => fetchWorkerProposals(project.id) });
   const [viewing, setViewing] = useState<WorkerProposal | null>(null);
-  const [roleFilter, setRoleFilter] = useState<string | null>(null);
   // Crew of a supplier (P.13a): the requests of the project with only the names and the missing certificates.
-  const crew = useQuery({
-    queryKey: crewRequestsKey(project.id),
-    queryFn: () => fetchCrewRequests(project.id),
+  const crew = useQuery({ queryKey: crewRequestsKey(project.id), queryFn: () => fetchCrewRequests(project.id) });
+  // Who said yes and who a supplier named (U.9e), on no place until the planner chooses.
+  const canQuery = useQuery({ queryKey: provisionalKey(project.id), queryFn: () => fetchCan(project.id) });
+  // Your own people for every shift and role of the project: they can go on any shift (3.196).
+  const allSlots = useMemo(
+    () => (planning.data?.shifts ?? []).flatMap((s) => s.needs.map((n) => ({ shiftId: s.id, roleId: n.roleId }))),
+    [planning.data],
+  );
+  const staffQuery = useQuery({
+    queryKey: ["teamCandidates", project.id, "board"],
+    queryFn: () => fetchCandidates(project.id, allSlots),
+    enabled: allSlots.length > 0,
   });
-  // Kan (U.9e, J2 3 and 5): who said yes and who a supplier named, on no place until the planner chooses.
-  const canQuery = useQuery({
-    queryKey: provisionalKey(project.id),
-    queryFn: () => fetchCan(project.id),
-  });
-  // A replacement a zzp'er proposed when he signed off (3.139): on the open place and in Wat op je wacht.
-  const replacements = useQuery({
-    queryKey: replacementsKey(project.id),
-    queryFn: () => fetchReplacements(project.id),
-  });
+  // A replacement a zzp'er proposed when he signed off (3.139): in Wat op je wacht.
+  const replacements = useQuery({ queryKey: replacementsKey(project.id), queryFn: () => fetchReplacements(project.id) });
   const [replacing, setReplacing] = useState<{
     connectionId: string | null;
     startEmail: { email: string; name: string } | null;
     shifts: Slot[];
   } | null>(null);
   const [deciding, setDeciding] = useState<string | null>(null);
-  const [approveSel, setApproveSel] = useState<Set<string>>(new Set());
-  const [approving, setApproving] = useState<CanEntry[]>([]);
   const [telling, setTelling] = useState<{ mode: "one" | "many"; entries: CanEntry[] } | null>(null);
-  const [slotWithdraw, setSlotWithdraw] = useState<{
-    assignmentId: string;
-    request: CrewRequest;
-  } | null>(null);
-  const [crewPanel, setCrewPanel] = useState<{
-    person: CrewPerson;
-    group: CrewGroup;
-  } | null>(null);
-  const [requestWithdraw, setRequestWithdraw] = useState<CrewRequest | null>(
-    null,
-  );
-  // ?persoon= from a dossier opens his panel on Per persoon (E4.1 4); closing it takes the word off the address.
+  // Afmelden: always with a message, for one shift or all his shifts (3.197).
+  const [signingOff, setSigningOff] = useState<{ person: TeamPerson; ids: string[]; shift: PlanningShift } | null>(null);
+  // ?persoon= from a dossier opens his panel (E4.1 4); closing it takes the word off the address.
   const asked = params.get("persoon");
   const [chosen, setPanel] = useState<PeoplePerson | null>(null);
-  const panel =
-    chosen ??
-    (asked ? (people.data?.people.find((p) => p.id === asked) ?? null) : null);
+  const panel = chosen ?? (asked ? (people.data?.people.find((p) => p.id === asked) ?? null) : null);
   const closePanel = () => {
     setPanel(null);
-    if (asked) {
+    if (asked)
       setParams(
         (current) => {
           const next = new URLSearchParams(current);
@@ -202,30 +156,24 @@ export default function ProjectTeamTab() {
         },
         { replace: true },
       );
-    }
   };
   const [messaging, setMessaging] = useState<PeoplePerson | null>(null);
   const [cancelling, setCancelling] = useState<PeoplePerson | null>(null);
   const canHire =
     party.status === "ready" &&
-    hasPermission(party.party.role, "booking.create", {
-      isProjectLead: project.viewer === "project_lead",
-    });
-  // Crew aanvragen en intrekken: owner and planner. A project lead sees the request and the names, no price (E00 1).
-  const canRequestCrew =
-    party.status === "ready" &&
-    hasPermission(party.party.role, "crew_request.manage");
+    hasPermission(party.party.role, "booking.create", { isProjectLead: project.viewer === "project_lead" });
   // An inquiry is step 2 (P.24): an old address /team?uitvraag= from a mail opens it there.
   const location = useLocation();
   const inquiryAsked = params.get("uitvraag");
+  const roleNames = useMemo(() => new Map((roles.data ?? []).map((r) => [r.id, r.name])), [roles.data]);
 
-  const roleNames = useMemo(
-    () => new Map((roles.data ?? []).map((r) => [r.id, r.name])),
-    [roles.data],
-  );
+  useEffect(() => {
+    if (!focusShift || !planning.data) return;
+    document.querySelector(`[data-board-place^="${CSS.escape(focusShift)}|"]`)?.scrollIntoView({ block: "center" });
+  }, [focusShift, planning.data]);
 
   // After a change the planning comes first, so the person stands on his place at once. The rest follows at the
-  // same time, without waiting: one after the other was slow and loaded the database (3.137).
+  // same time, without waiting (3.137).
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: planningKey(project.id) });
     for (const queryKey of [
@@ -240,20 +188,13 @@ export default function ProjectTeamTab() {
     ])
       void queryClient.invalidateQueries({ queryKey });
   };
-
   const problem = (error: Parameters<typeof errorText>[0]) => {
     const t = errorText(error);
     toast.problem(text(t.key, t.values));
   };
 
-  if (inquiryAsked)
-    return (
-      <Navigate
-        replace
-        to={`${href("projectAsk", { id: project.id })}${location.search}`}
-      />
-    );
-  if (planning.isError || roles.isError) {
+  if (inquiryAsked) return <Navigate replace to={`${href("projectAsk", { id: project.id })}${location.search}`} />;
+  if (planning.isError || roles.isError)
     return (
       <ErrorState
         title={text("common.state.failed.title")}
@@ -261,20 +202,23 @@ export default function ProjectTeamTab() {
         onRetry={() => void Promise.all([planning.refetch(), roles.refetch()])}
       />
     );
-  }
-  if (!planning.data || !roles.data || !orgId) {
+  if (!planning.data || !roles.data || !orgId)
     return (
       <div aria-hidden="true" className="flex flex-col gap-3">
         <Skeleton shape="text" />
         <Skeleton shape="card" />
       </div>
     );
-  }
 
   const plan = planning.data;
   const canEdit = plan.open && !project.archivedAt;
   const hire = href("projectHire", { id: project.id });
+  const askHref = href("projectAsk", { id: project.id });
   const refreshPeople = () => void refresh();
+  const shiftById = new Map(plan.shifts.map((s) => [s.id, s]));
+  const placeOf = (shiftId: string, roleId: string) =>
+    document.querySelector(`[data-board-place="${CSS.escape(`${shiftId}|${roleId}`)}"]`);
+
   const dialogs = (
     <>
       {panel && (
@@ -296,13 +240,7 @@ export default function ProjectTeamTab() {
           onChanged={refreshPeople}
         />
       )}
-      {messaging && (
-        <MessagesDialog
-          person={messaging}
-          onClose={() => setMessaging(null)}
-          onSent={refreshPeople}
-        />
-      )}
+      {messaging && <MessagesDialog person={messaging} onClose={() => setMessaging(null)} onSent={refreshPeople} />}
       {cancelling && (
         <CancelDialog
           projectId={project.id}
@@ -316,119 +254,20 @@ export default function ProjectTeamTab() {
       )}
     </>
   );
-  const crewDialogs = (
-    <>
-      {crewPanel && crew.data && (
-        <CrewPersonPanel
-          person={crewPanel.person}
-          supplierName={crewPanel.group.supplierName}
-          planning={plan}
-          crew={crew.data}
-          roleNames={roleNames}
-          onWithdraw={(() => {
-            const request = crew.data.requests.find(
-              (r) => r.id === crewPanel.person.requestId,
-            );
-            return request &&
-              canRequestCrew &&
-              canEdit &&
-              crewRequestRuns(request)
-              ? (assignmentId: string) => {
-                  setCrewPanel(null);
-                  setSlotWithdraw({ assignmentId, request });
-                }
-              : undefined;
-          })()}
-          onClose={() => setCrewPanel(null)}
-        />
-      )}
-      {slotWithdraw && (
-        <ConfirmDialog
-          open
-          onClose={() => setSlotWithdraw(null)}
-          title={text("team.crew.cancelSlot.title")}
-          body={
-            <p className="m-0">
-              {text("team.crew.cancelSlot.body", {
-                supplier: slotWithdraw.request.supplierName,
-              })}
-            </p>
-          }
-          confirmVerb={text("team.crew.cancelSlot.confirm")}
-          variant="danger"
-          onConfirm={async () => {
-            const result = await withdrawCrewSlot(slotWithdraw.assignmentId);
-            if (!result.ok)
-              throw new Error(result.error.reason ?? result.error.code);
-            toast.confirm(text("team.crew.cancelSlot.done"));
-            await refresh();
-          }}
-        />
-      )}
-      {requestWithdraw && (
-        <ConfirmDialog
-          open
-          onClose={() => setRequestWithdraw(null)}
-          title={text("team.crew.cancelRequest.title")}
-          body={
-            <p className="m-0">
-              {text("team.crew.cancelRequest.body", {
-                supplier: requestWithdraw.supplierName,
-              })}
-            </p>
-          }
-          confirmVerb={text("team.crew.cancelRequest.confirm")}
-          variant="danger"
-          onConfirm={async () => {
-            const result = await withdrawCrewRequest(requestWithdraw.id);
-            if (!result.ok)
-              throw new Error(result.error.reason ?? result.error.code);
-            toast.confirm(text("team.crew.cancelRequest.done"));
-            await refresh();
-          }}
-        />
-      )}
-    </>
-  );
-  const teamPeopleList = people.data ? (
-    <TeamPeople
-      projectId={project.id}
-      planning={plan}
-      people={people.data}
-      roleNames={roleNames}
-      onOpen={setPanel}
-      onMessage={setMessaging}
-      onCancel={setCancelling}
-      onChanged={refreshPeople}
-      crew={crew.data}
-      onOpenCrew={(person, group) => setCrewPanel({ person, group })}
-    />
-  ) : null;
+
   // A concept and a proposal about the terms wait on you here (J2 3); a reminder waits on someone else.
   const jobWaiting = (people.data?.people ?? [])
     .filter((p) => p.step === "draft" || p.step === "proposal")
     .map((p) => ({
       key: `job-${p.id}`,
-      text: text(
-        p.step === "draft"
-          ? "team.waiting.draft"
-          : "team.waiting.termsProposal",
-        { name: p.personName },
-      ),
+      text: text(p.step === "draft" ? "team.waiting.draft" : "team.waiting.termsProposal", { name: p.personName }),
       action: (
-        <Button
-          size="sm"
-          href={p.step === "draft" ? `${hire}?concept=${p.id}` : "#voorstellen"}
-        >
-          {text(
-            p.step === "draft"
-              ? "team.waiting.draft.action"
-              : "status.step.action.proposal",
-          )}
+        <Button size="sm" href={p.step === "draft" ? `${hire}?concept=${p.id}` : "#voorstellen"}>
+          {text(p.step === "draft" ? "team.waiting.draft.action" : "status.step.action.proposal")}
         </Button>
       ),
     }));
-  if (roles.data.length === 0) {
+  if (roles.data.length === 0)
     return (
       <InlineNotice
         variant="neutral"
@@ -440,9 +279,7 @@ export default function ProjectTeamTab() {
         }
       />
     );
-  }
-  if (plan.shifts.length === 0) {
-    // Without shifts you hire for whole days (J2 3): Persoon inhuren zonder shifts is the action of the step.
+  if (plan.shifts.length === 0)
     return (
       <div data-tab="team" className="flex flex-col gap-5">
         <InlineNotice
@@ -454,80 +291,159 @@ export default function ProjectTeamTab() {
             </Button>
           }
         />
-        {canHire && canEdit && (
-          <p className="m-0 text-[14px] leading-[22px] text-text-secondary">
-            {text("team.noDays.hire")}
-          </p>
-        )}
         <WaitingList title={text("team.waiting.title")} items={jobWaiting} />
         {canHire && <JobProposals projectId={project.id} />}
-        {teamPeopleList}
         {dialogs}
       </div>
     );
-  }
 
-  const totals = planningTotals(plan);
-  const slots: Slot[] = [...selected].map(slotFromKey);
-  const toggle = (list: Slot[], on: boolean) =>
-    setSelected((current) => {
-      const next = new Set(current);
-      for (const s of list) {
-        if (on) next.add(slotKey(s));
-        else next.delete(slotKey(s));
+  // The board: places, who said yes, your own people.
+  const places = boardPlaces(plan);
+  const tally = boardTally(places);
+  const canData = canQuery.data ?? null;
+  const manager = (canData?.manager ?? false) && canEdit;
+  // Who asks other terms is not to plan before the answer in Uitvragen (0120).
+  const isAsking = (e: CanEntry): e is CanYes => e.kind === "yes" && !e.lapsed && e.asksTerms === true;
+  const entries = (canData?.entries ?? []).filter((e) => !isAsking(e));
+  const asking = (canData?.entries ?? []).filter(isAsking);
+  const yesPeople = boardPeople(entries, plan);
+  const free = freePeople(yesPeople);
+  const employeesOn = (memberId: string, shiftId?: string) =>
+    plan.shifts
+      .filter((s) => shiftId === undefined || s.id === shiftId)
+      .reduce((n, s) => n + teamPeople(s).filter((p) => p.kind === "employee" && p.memberId === memberId).length, 0);
+  const staff: BoardStaff[] = (staffQuery.data?.staff ?? []).map((s) => ({
+    memberId: s.memberId,
+    name: s.name,
+    on: employeesOn(s.memberId),
+  }));
+
+  // Afmelden: the database says when the places are all his job has left (last_shift): that is cancelling the job.
+  const signOff = (person: TeamPerson, ids: string[], shift: PlanningShift) => {
+    setSlot(null);
+    setSigningOff({ person, ids, shift });
+  };
+  // His places on this project: the same job, the same member, or this one place of crew.
+  const placesOf = (person: TeamPerson, which: (p: TeamPerson) => boolean) =>
+    plan.shifts
+      .flatMap((s) => teamPeople(s))
+      .filter(
+        (p) =>
+          which(p) &&
+          (p.id === person.id ||
+            (person.bookingId !== null && p.bookingId === person.bookingId) ||
+            (person.kind === "employee" && p.kind === "employee" && p.memberId === person.memberId)),
+      )
+      .map((p) => p.id);
+  const notFirmOf = (person: TeamPerson) => placesOf(person, canFirm);
+
+  // The name stands on the place at once, until the new planning is there or the save failed.
+  // The name stands on the place at once. `work` says whether it was placed: if not, the name goes at once.
+  const holding = async (shiftId: string, roleId: string, name: string, work: () => Promise<boolean>) => {
+    const key = `pending-${(pendingSeq.current += 1)}`;
+    setPending((all) => [...all.filter(waiting), { key, shiftId, roleId, name, before: onPlace(shiftId, roleId) }]);
+    let placed = false;
+    try {
+      placed = await work();
+    } finally {
+      const savedAt = queryClient.getQueryState(planningKey(project.id))?.dataUpdatedAt ?? 0;
+      setPending((all) => (placed ? all.map((p) => (p.key === key ? { ...p, savedAt } : p)) : all.filter((p) => p.key !== key)));
+    }
+  };
+  const placeYes = (entry: CanEntry) =>
+    holding(entry.shiftId, entry.roleId, entry.name, async () => {
+      setPick(null);
+      const outcome = await approve(project.id, [entry]);
+      const failed = outcome.failed[0];
+      if (failed) {
+        const t = approveErrorText(failed.error, failed.name);
+        toast.problem(text(t.key, t.values));
+        return false;
       }
-      return next;
+      toast.confirm(text("team.board.pick.done", { name: entry.name }));
+      await refresh();
+      return true;
     });
-
-  const doneWithSlots = async () => {
-    setWho(false);
-    setHiring(null);
-    setSelected(new Set());
+  const placeStaff = (memberId: string, name: string, place: BoardPlace) =>
+    holding(place.shift.id, place.roleId, name, async () => {
+      setPick(null);
+      const result = await planMember(memberId, [{ shiftId: place.shift.id, roleId: place.roleId }]);
+      if (!result.ok) {
+        problem(result.error);
+        return false;
+      }
+      toast.confirm(text("team.board.pick.done", { name }));
+      await refresh();
+      return true;
+    });
+  const makeFirm = async (person: TeamPerson, ids: string[]) => {
+    setSlot(null);
+    const result = await confirmPlanning(project.id, ids);
+    if (!result.ok) return problem(result.error);
+    const { confirmed, noTerms } = result.data;
+    const name = person.name ?? "";
+    if (confirmed > 0) toast.confirm(text("team.board.firm.done", { name, count: confirmed }));
+    else if (noTerms > 0) toast.problem(text("team.board.firm.noTerms", { name }));
+    await refresh();
+  };
+  // Van deze plek halen: only while voorlopig, without a message. He is back under Wie kan.
+  const takeOff = async (person: TeamPerson) => {
+    setSlot(null);
+    const name = person.name ?? "";
+    if (isFirm(person)) return toast.problem(text("team.board.off.firm", { name }));
+    const result = await clearAssignments([person.id], false);
+    if (!result.ok && result.error.reason === "firm") return toast.problem(text("team.board.off.firm", { name }));
+    if (!result.ok) return problem(result.error);
+    toast.confirm(text("team.board.off.done", { name }));
     await refresh();
   };
 
-  // Iemand kiezen and Hele netwerk: these places, and the panel Wie zet je op deze plekken (D.7b).
-  const choose = (list: Slot[]) => {
-    setSelected(new Set(list.map(slotKey)));
-    setWho(true);
+  // Dragging: a name from Wie kan, one of your own people, or one of your own people from one place to another.
+  const dropOk = (place: BoardPlace): boolean => {
+    if (!drag || place.open === 0) return false;
+    if (drag.kind === "person") return whyNot(drag.person, place.shift.id, place.roleId) === "ok";
+    if (drag.kind === "staff") return employeesOn(drag.staff.memberId, place.shift.id) === 0;
+    // Only your own people move from place to place; anyone else goes back to Wie kan.
+    return drag.person.kind === "employee" && drag.from.shift.id !== place.shift.id && employeesOn(drag.person.memberId ?? "", place.shift.id) === 0;
   };
-
-  const remind = async (person: TeamPerson) => {
-    if (!person.bookingId) return;
-    const result = await remindBooking(person.bookingId);
-    if (!result.ok && result.error.code === "rate_limited")
-      return toast.confirm(text("status.step.remindLimit"));
-    if (!result.ok) return problem(result.error);
-    toast.confirm(text("team.remind.done", { name: person.name ?? "" }));
-  };
-
-  const onStaff = async (person: StaffCandidate, list: Slot[] = slots) => {
-    const result = await planMember(person.memberId, list);
-    if (!result.ok) return problem(result.error);
-    toast.confirm(
-      text("team.who.staff.done", {
-        name: person.name,
-        count: result.data.planned,
-      }),
-    );
-    await doneWithSlots();
-  };
-
-  const onNetwork = async (person: NetworkCandidate, list: Slot[] = slots) => {
-    if (person.job?.state === "accepted") {
-      const result = await addBookingShifts(person.job.id, list);
-      if (!result.ok) return problem(result.error);
-      toast.confirm(text("team.who.network.added", { name: person.name }));
-      await doneWithSlots();
+  const onDrop = async (place: BoardPlace) => {
+    const d = drag;
+    setDrag(null);
+    if (!d) return;
+    const name = d.kind === "person" ? d.person.name : d.kind === "staff" ? d.staff.name : (d.person.name ?? "");
+    // Whoever is vast moves only by Afmelden: he has heard that he stands there.
+    if (d.kind === "move" && isFirm(d.person)) return toast.problem(text("team.board.off.firm", { name }));
+    if (!dropOk(place)) {
+      if (d.kind === "move" && d.person.kind !== "employee") return toast.problem(text("team.board.drag.back", { name }));
+      const twice =
+        d.kind === "person"
+          ? whyNot(d.person, place.shift.id, place.roleId) === "twice"
+          : employeesOn(d.kind === "staff" ? d.staff.memberId : (d.person.memberId ?? ""), place.shift.id) > 0;
+      return toast.problem(text(twice ? "team.board.drag.twice" : "team.board.drag.no", { name }));
+    }
+    if (d.kind === "person") {
+      const entry = d.person.entries.find((e) => e.shiftId === place.shift.id && e.roleId === place.roleId);
+      if (entry) await placeYes(entry);
       return;
     }
-    setSelected(new Set(list.map(slotKey)));
-    setWho(false);
-    setHiring(person);
+    if (d.kind === "staff") return placeStaff(d.staff.memberId, name, place);
+    // Moving: first on the new place, then off the old one, so he is never on neither.
+    const moving = d.person;
+    await holding(place.shift.id, place.roleId, name, async () => {
+      const result = await planMember(moving.memberId ?? "", [{ shiftId: place.shift.id, roleId: place.roleId }]);
+      if (!result.ok) {
+        problem(result.error);
+        return false;
+      }
+      const off = await clearAssignments([moving.id], false);
+      if (!off.ok) problem(off.error);
+      toast.confirm(text("team.board.pick.done", { name }));
+      await refresh();
+      return true;
+    });
   };
 
-  // Uitnodigen: the proposal is taken, then Persoon inhuren with its shifts that are still to come; someone in your
-  // network through his connection, someone new with his name and address filled in.
+  // Uitnodigen: the proposal is taken, then Persoon inhuren with its shifts that are still to come.
   const takeReplacement = async (r: Replacement) => {
     setDeciding(r.id);
     const result = await decideReplacement(r.id, "take");
@@ -539,12 +455,10 @@ export default function ProjectTeamTab() {
       return void refresh();
     }
     if (result.data.result !== "taken") return void refresh();
-    const shifts = result.data.shifts;
-    setSelected(new Set(shifts.map(slotKey)));
     setReplacing({
       connectionId: result.data.connectionId,
       startEmail: result.data.connectionId ? null : { email: result.data.email, name: result.data.name },
-      shifts,
+      shifts: result.data.shifts,
     });
     void refresh();
   };
@@ -558,6 +472,37 @@ export default function ProjectTeamTab() {
     } else toast.confirm(text("team.replacement.declined", { name: r.proposerName }));
     void refresh();
   };
+  const replacementShifts = (replacing?.shifts ?? [])
+    .map((s) => {
+      const shift = shiftById.get(s.shiftId);
+      return shift
+        ? {
+            shiftId: s.shiftId,
+            roleId: s.roleId,
+            day: shift.day,
+            name: shift.name,
+            startsAt: shift.startsAt,
+            endsAt: shift.endsAt,
+            roleName: roleNames.get(s.roleId) ?? "",
+          }
+        : null;
+    })
+    .filter((s): s is NonNullable<typeof s> => s !== null)
+    .sort((a, b) => (a.startsAt < b.startsAt ? -1 : 1));
+
+  const remindButton = (person: TeamPerson) => (
+    <Button
+      size="sm"
+      onClick={async () => {
+        const result = await remindBooking(person.bookingId!);
+        if (!result.ok && result.error.code === "rate_limited") return toast.confirm(text("status.step.remindLimit"));
+        if (!result.ok) return problem(result.error);
+        toast.confirm(text("team.remind.done", { name: person.name ?? "" }));
+      }}
+    >
+      {text("team.waiting.changed.action")}
+    </Button>
+  );
   const replacementWaiting = (replacements.data ?? []).map((r) => ({
     key: `replacement-${r.id}`,
     text: text("team.waiting.replacement", { name: r.proposerName, replacement: r.name, count: r.shifts.length }),
@@ -572,34 +517,11 @@ export default function ProjectTeamTab() {
       </div>
     ) : null,
   }));
-  const proposalsOf = (shiftId: string, roleId: string) =>
-    (replacements.data ?? [])
-      .filter((r) => r.shifts.some((s) => s.shiftId === shiftId && s.roleId === roleId))
-      .map((r) => ({ id: r.id, proposerName: r.proposerName, name: r.name, inNetwork: r.connectionId !== null }));
-
   const timesWaiting = waitingOnTimes(plan).map(({ person, shift }) => ({
     key: person.id,
-    text: text("team.waiting.changed", {
-      name: person.name ?? "",
-      shift: shift.name,
-    }),
-    action: canEdit ? (
-      <Button
-        size="sm"
-        onClick={async () => {
-          const result = await remindBooking(person.bookingId!);
-          if (!result.ok && result.error.code === "rate_limited")
-            return toast.confirm(text("status.step.remindLimit"));
-          if (!result.ok) return problem(result.error);
-          toast.confirm(text("team.remind.done", { name: person.name ?? "" }));
-        }}
-      >
-        {text("team.waiting.changed.action")}
-      </Button>
-    ) : null,
+    text: text("team.waiting.changed", { name: person.name ?? "", shift: shift.name }),
+    action: canEdit ? remindButton(person) : null,
   }));
-
-  // P.10: a proposal on days and times, a sign-off with a place open, and a changed shift that began unanswered.
   const proposalsWaiting = (timesProposals.data ?? []).map((p) => ({
     key: `times-${p.proposal.id}`,
     text: text("team.waiting.proposal", { name: p.name }),
@@ -609,31 +531,19 @@ export default function ProjectTeamTab() {
       </Button>
     ) : null,
   }));
+  // A sign-off leaves an open place: Vervanger kiezen brings that place into view.
   const signedOffWaiting = waitingSignedOff(plan).map(({ person, shift }) => ({
     key: `off-${person.id}`,
-    text: text("team.waiting.signedOff", {
-      name: person.name ?? "",
-      shift: shift.name,
-    }),
+    text: text("team.waiting.signedOff", { name: person.name ?? "", shift: shift.name }),
     action: canEdit ? (
-      <Button
-        size="sm"
-        onClick={() => {
-          setView("day");
-          toggle([{ shiftId: shift.id, roleId: person.roleId }], true);
-          setWho(true);
-        }}
-      >
+      <Button size="sm" onClick={() => placeOf(shift.id, person.roleId)?.scrollIntoView({ block: "center", behavior: "smooth" })}>
         {text("team.waiting.signedOff.action")}
       </Button>
     ) : null,
   }));
   const noAnswerWaiting = waitingNoAnswer(plan).map(({ person, shift }) => ({
     key: `late-${person.id}`,
-    text: text("team.waiting.noAnswer", {
-      name: person.name ?? "",
-      shift: shift.name,
-    }),
+    text: text("team.waiting.noAnswer", { name: person.name ?? "", shift: shift.name }),
     action: canEdit ? (
       <div className="flex flex-wrap gap-2">
         <Button
@@ -646,55 +556,28 @@ export default function ProjectTeamTab() {
         >
           {text("team.waiting.noAnswer.keep")}
         </Button>
-        <Button
-          size="sm"
-          variant="ghost"
-          onClick={() => setClearing({ person, shift, last: isLast(person) })}
-        >
+        <Button size="sm" variant="ghost" onClick={() => signOff(person, [person.id], shift)}>
           {text("team.waiting.noAnswer.clear")}
         </Button>
       </div>
     ) : null,
   }));
-
-  // P.13a: a sign-off of his crew (no button: he chooses), a changed shift he has to answer. Names wait in Uitvragen.
-  const crewSignedOffWaiting = waitingCrewSignedOff(plan, crew.data).map(
-    ({ request, shift, assignmentId }) => ({
-      key: `crew-off-${assignmentId}`,
-      text: text("team.waiting.signedOff.crew", {
-        supplier: request.supplierName,
-        shift: shift.name,
-      }),
-      action: null,
-    }),
-  );
-  // It waits on the supplier: no button and not in the count of the step (J2 3).
-  const crewChangedWaiting = waitingCrewChanged(plan, crew.data).map(
-    ({ request, shift }) => ({
-      key: `crew-changed-${request.id}-${shift.id}`,
-      text: text("team.waiting.changed", {
-        name: request.supplierName,
-        shift: shift.name,
-      }),
-      action: null,
-    }),
-  );
-
-  // U.9e: Kan per shift and role. Owner and planner tick who comes; who is left on a full line waits on Laten weten.
-  const canData = canQuery.data ?? null;
-  const manager = (canData?.manager ?? false) && canEdit;
-  // Who asks other terms is not to choose before the answer in Uitvragen (0120): he stands apart under Kan.
-  const isAsking = (e: CanEntry) => e.kind === "yes" && !e.lapsed && e.asksTerms === true;
-  const entries = (canData?.entries ?? []).filter((e) => !isAsking(e));
+  // P.13a: a sign-off of his crew (no button: he chooses), a changed shift he has to answer.
+  const crewSignedOffWaiting = waitingCrewSignedOff(plan, crew.data).map(({ request, shift, assignmentId }) => ({
+    key: `crew-off-${assignmentId}`,
+    text: text("team.waiting.signedOff.crew", { supplier: request.supplierName, shift: shift.name }),
+    action: null,
+  }));
+  const crewChangedWaiting = waitingCrewChanged(plan, crew.data).map(({ request, shift }) => ({
+    key: `crew-changed-${request.id}-${shift.id}`,
+    text: text("team.waiting.changed", { name: request.supplierName, shift: shift.name }),
+    action: null,
+  }));
+  // Who can on a full line: per day one line in Wat op je wacht, with Laten weten.
   const openOf = (shiftId: string, roleId: string) => {
-    const shift = plan.shifts.find((s) => s.id === shiftId);
+    const shift = shiftById.get(shiftId);
     return shift ? openPlaces(shift, roleId) : 0;
   };
-  const dayOf = (entry: CanEntry) => {
-    const shift = plan.shifts.find((s) => s.id === entry.shiftId);
-    return shift ? `${formatShortDay(shift.day)} · ${shift.name}` : "";
-  };
-  // Who can on a full line: per day one line in Wat op je wacht, with Laten weten.
   const waitingWordOf = new Map<string, CanEntry[]>();
   for (const shift of plan.shifts)
     for (const need of shift.needs) {
@@ -702,8 +585,6 @@ export default function ProjectTeamTab() {
       const live = canOf(entries, shift.id, need.roleId).live;
       if (live.length > 0) waitingWordOf.set(shift.day, [...(waitingWordOf.get(shift.day) ?? []), ...live]);
     }
-  const waitingWordCount = [...waitingWordOf.values()].reduce((n, list) => n + list.length, 0);
-  const canOnOpen = canCount(entries.filter((e) => openOf(e.shiftId, e.roleId) > 0));
   const letKnowWaiting = manager
     ? [...waitingWordOf.entries()]
         .sort(([a], [b]) => (a < b ? -1 : 1))
@@ -720,93 +601,24 @@ export default function ProjectTeamTab() {
   const lapsingWaiting = manager
     ? lapsingSoon(entries.filter((e) => openOf(e.shiftId, e.roleId) > 0)).map((l) => ({
         key: `lapsing-${l.recipientId}`,
-        text:
-          l.days === 0
-            ? text("ask.can.lapsingToday", { name: l.name })
-            : text("ask.can.lapsing", { name: l.name, count: l.days }),
+        text: l.days === 0 ? text("ask.can.lapsingToday", { name: l.name }) : text("ask.can.lapsing", { name: l.name, count: l.days }),
         action: null,
       }))
     : [];
-  const chosenEntries = entries.filter(
-    (e) => !e.lapsed && approveSel.has(canKey(e)) && openOf(e.shiftId, e.roleId) > 0,
-  );
-  // Ook op de andere shifts (3.138): the same person on other shifts where he can, not ticked yet, as far as
-  // places are open there. One tick then reaches every day he said yes to.
-  const alsoTargets = (entry: CanEntry): CanEntry[] => {
-    const taken = new Map<string, number>();
-    for (const e of entries) {
-      if (!e.lapsed && approveSel.has(canKey(e))) {
-        const k = `${e.shiftId}|${e.roleId}`;
-        taken.set(k, (taken.get(k) ?? 0) + 1);
-      }
-    }
-    const out: CanEntry[] = [];
-    for (const e of entries) {
-      if (e.lapsed || approveSel.has(canKey(e)) || personKey(e) !== personKey(entry)) continue;
-      const k = `${e.shiftId}|${e.roleId}`;
-      if ((taken.get(k) ?? 0) >= openOf(e.shiftId, e.roleId)) continue;
-      if (out.some((o) => o.shiftId === e.shiftId)) continue;
-      taken.set(k, (taken.get(k) ?? 0) + 1);
-      out.push(e);
-    }
-    return out;
+  const dayOf = (entry: CanEntry) => {
+    const shift = shiftById.get(entry.shiftId);
+    return shift ? `${formatShortDay(shift.day)} · ${shift.name}` : "";
   };
-  const approval = canData
-    ? {
-        entries,
-        asking: (canData.entries ?? []).filter(isAsking),
-        manager,
-        selected: approveSel,
-        onToggle: (entry: CanEntry, on: boolean) =>
-          setApproveSel((current) => {
-            const next = new Set(current);
-            if (on) next.add(canKey(entry));
-            else next.delete(canKey(entry));
-            return next;
-          }),
-        onNotThisTime: (entry: CanEntry) => setTelling({ mode: "one", entries: [entry] }),
-        onLetKnow: (list: CanEntry[]) => setTelling({ mode: "many", entries: list }),
-        alsoOf: (entry: CanEntry) => alsoTargets(entry).length,
-        onAlso: (entry: CanEntry) =>
-          setApproveSel((current) => {
-            const next = new Set(current);
-            for (const e of alsoTargets(entry)) next.add(canKey(e));
-            return next;
-          }),
-      }
-    : undefined;
 
-  const chosenShifts = slots
-    .map((s) => {
-      const shift = plan.shifts.find((x) => x.id === s.shiftId);
-      return shift
-        ? {
-            shiftId: s.shiftId,
-            roleId: s.roleId,
-            day: shift.day,
-            name: shift.name,
-            startsAt: shift.startsAt,
-            endsAt: shift.endsAt,
-            roleName: roleNames.get(s.roleId) ?? "",
-          }
-        : null;
-    })
-    .filter((s): s is NonNullable<typeof s> => s !== null)
-    .sort((a, b) => (a.startsAt < b.startsAt ? -1 : 1));
-
-  // A job loses its last shift on this project: that is cancelling the job (E4.1).
-  const isLast = (person: TeamPerson) =>
-    person.kind === "booking" &&
-    plan.shifts.filter((s) =>
-      teamPeople(s).some(
-        (p) => p.bookingId === person.bookingId && p.state !== "signed_off",
-      ),
-    ).length <= 1;
+  const showFree = () => {
+    setFlash(new Set(free.map((p) => p.key)));
+    document.querySelector("[data-board-whocan]")?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+    window.setTimeout(() => setFlash(new Set()), 1600);
+  };
+  const pickPlace = pick?.place;
 
   return (
-    <div data-tab="team" className="flex flex-col gap-5">
-      {/* The count, the day of the confirmation and a change since then stand in Overzicht on the right, by the
-          button they belong to (D.7b, rule 10). */}
+    <div data-tab="team" className="flex flex-col gap-5 pb-20">
       {project.archivedAt ? (
         <InlineNotice variant="neutral" title={text("team.archived")} />
       ) : !plan.open ? (
@@ -820,43 +632,6 @@ export default function ProjectTeamTab() {
           }
         />
       ) : null}
-      {canEdit && totals.count.open > 0 && canOnOpen > 0 && (
-        <InlineNotice
-          variant="neutral"
-          title={text("ask.can.lead", {
-            can: text("ask.can.lead.can", { count: canOnOpen }),
-            open: text("ask.can.lead.open", { count: totals.count.open }),
-          })}
-          help={
-            <Tooltip content={text("ask.can.help")} side="bottom">
-              <button
-                type="button"
-                aria-label={text("ask.can.helpLabel")}
-                className="inline-grid size-5 cursor-help place-items-center rounded-full border border-border-default bg-surface text-[11px] leading-none font-semibold text-text-secondary"
-              >
-                ?
-              </button>
-            </Tooltip>
-          }
-          action={
-            <Button size="sm" href={href("projectAsk", { id: project.id })}>
-              {text("team.plan.ask.action")}
-            </Button>
-          }
-        />
-      )}
-      {canEdit && totals.count.open > 0 && canOnOpen === 0 && (
-        <InlineNotice
-          variant="neutral"
-          title={text("team.plan.ask")}
-          action={
-            <Button size="sm" href={href("projectAsk", { id: project.id })}>
-              {text("team.plan.ask.action")}
-            </Button>
-          }
-        />
-      )}
-
       <WaitingList
         title={text("team.waiting.title")}
         items={[
@@ -873,147 +648,141 @@ export default function ProjectTeamTab() {
         ]}
       />
       {canHire && <JobProposals projectId={project.id} />}
-
-      {/* The bar of Inplannen (D.7b): the view, the role and Persoon inhuren. Above both columns, so the cards
-      left and right start at the same height (27-12). */}
-      <div className="flex flex-wrap items-center gap-2" data-team-bar="">
-        <Tabs
-          variant="segmented"
-          tabs={[
-            { key: "day", label: text("team.view.day") },
-            { key: "person", label: text("team.view.person") },
-          ]}
-          active={view}
-          onChange={(key) => setView(key as View)}
+      {canEdit && free.length > 0 && (
+        <InlineNotice
+          variant="info"
+          title={text("team.board.free", { count: free.length })}
+          body={formatList(free.map((p) => p.name))}
+          action={
+            <Button size="sm" variant="ghost" onClick={showFree}>
+              {text("team.board.free.show")}
+            </Button>
+          }
         />
-        {view === "day" && roleNames.size > 1 && (
-          <div className="w-[160px]">
-            <Select
-              name="team-role"
-              size="sm"
-              label={text("team.filter.role")}
-              value={roleFilter ?? ""}
-              onChange={(value) => setRoleFilter(value === "" ? null : value)}
-              options={[
-                { value: "", label: text("team.filter.role.all") },
-                ...[...roleNames].map(([value, label]) => ({
-                  value,
-                  label,
-                })),
-              ]}
-            />
-          </div>
-        )}
-        {canHire && canEdit && (
-          <span className="ml-auto">
-            <Button variant="primary" href={hire}>
-              {text("project.hire")}
+      )}
+      {canEdit && tally.open > 0 && yesPeople.length === 0 && (
+        <InlineNotice
+          variant="neutral"
+          title={text("team.plan.ask")}
+          action={
+            <Button size="sm" href={askHref}>
+              {text("team.plan.ask.action")}
+            </Button>
+          }
+        />
+      )}
+
+      <DetailLayout
+        wide
+        aside={
+          <WhoCanCard
+            plan={plan}
+            people={yesPeople}
+            staff={staff}
+            asking={asking}
+            canEdit={canEdit}
+            flash={flash}
+            answerHref={(recipientId) => `${askHref}?persoon=${encodeURIComponent(recipientId)}`}
+            onDrag={setDrag}
+            dropOff={drag?.kind === "move" ? (drag.person.name ?? "") : null}
+            onDropOff={() => {
+              const d = drag;
+              setDrag(null);
+              if (d?.kind === "move") void takeOff(d.person);
+            }}
+          />
+        }
+      >
+        <PlacesCard
+          places={places}
+          pending={holdingNow}
+          tally={tally}
+          roleNames={roleNames}
+          canEdit={canEdit}
+          viaOf={(p) => (p.kind === "crew" ? (crewRequestOf(crew.data, p.id)?.supplierName ?? null) : (p.via ?? null))}
+          onOpen={(place, anchor) => {
+            setSlot(null);
+            setPick({ place, anchor });
+          }}
+          onPerson={(person, place, anchor) => {
+            setPick(null);
+            setSlot({ person, place, anchor });
+          }}
+          onOver={(place) => setOver({ shift: place.shift, roleId: place.roleId, remove: new Set() })}
+          dropOk={drag ? dropOk : null}
+          onDrop={(place) => void onDrop(place)}
+          onDragPerson={(person, from) => setDrag(from ? { kind: "move", person, from } : null)}
+        />
+      </DetailLayout>
+
+      <div
+        data-board-bar=""
+        className="sticky bottom-0 z-30 -mx-1 flex items-center gap-3 rounded-lg border border-border-subtle bg-surface-raised px-4 py-3 shadow-md max-sm:px-3"
+      >
+        <span className="min-w-0 truncate text-[13.5px] leading-5 tabular-nums">
+          <strong className="font-strong">{text("team.board.bar", { filled: tally.filled, total: tally.total })}</strong>
+          {tally.open > 0 && <span className="text-text-secondary"> {text("team.board.bar.open", { count: tally.open })}</span>}
+        </span>
+        {canEdit && (
+          <span className="ml-auto shrink-0">
+            <Button variant="primary" onClick={() => setConfirming(true)}>
+              {text(plan.confirmedAt ? "team.confirm.again" : "team.confirm")}
             </Button>
           </span>
         )}
       </div>
 
-      <DetailLayout
-        wide
-        aside={
-          totals.shifts > 0 ? (
-            <div className="flex flex-col gap-4">
-              <TeamOverview
-                planning={plan}
-                canEdit={canEdit}
-                confirmHref={href("projectDossiers", { id: project.id })}
-                can={manager ? canOnOpen : 0}
-                waitingWord={manager ? waitingWordCount : 0}
-              />
-              {canEdit && (
-                <WhoCanStill
-                  focusShift={focusShift}
-                  planning={plan}
-                  projectId={project.id}
-                  roleNames={roleNames}
-                  onStaff={onStaff}
-                  onNetwork={onNetwork}
-                  onAll={choose}
-                />
-              )}
-            </div>
-          ) : undefined
-        }
-      >
-        <div className="flex flex-col gap-3">
-          <div {...tabPanelProps(view)}>
-            {view === "day" ? (
-              <DayView
-                planning={plan}
-                projectId={project.id}
-                roleNames={roleNames}
-                roleFilter={roleFilter}
-                focusShift={focusShift}
-                canEdit={canEdit}
-                selected={selected}
-                onToggle={toggle}
-                onChoose={choose}
-                onRemind={(person) => void remind(person)}
-                proposalsOf={proposalsOf}
-                onClear={(person, shift) =>
-                  setClearing({ person, shift, last: isLast(person) })
+      {pick && pickPlace && (
+        <PickMenu
+          place={pickPlace}
+          anchor={pick.anchor}
+          roleName={roleNames.get(pickPlace.roleId) ?? ""}
+          yes={pickable(yesPeople, pickPlace.shift.id, pickPlace.roleId)}
+          staff={staff.filter((s) => employeesOn(s.memberId, pickPlace.shift.id) === 0)}
+          askHref={askHref}
+          onYes={(entry) => void placeYes(entry)}
+          onStaff={(memberId, name) => void placeStaff(memberId, name, pickPlace)}
+          onClose={() => setPick(null)}
+        />
+      )}
+      {slot && (
+        <SlotMenu
+          person={slot.person}
+          place={slot.place}
+          anchor={slot.anchor}
+          notFirm={notFirmOf(slot.person).length}
+          all={placesOf(slot.person, holdsPlace).length}
+          canRole={slot.person.kind !== "crew" && slot.place.shift.needs.length > 1}
+          askHref={slot.person.kind === "booking" ? askHref : null}
+          onOpen={(() => {
+            const hired = people.data?.people.find((p) => p.id === slot.person.bookingId);
+            return hired
+              ? () => {
+                  setSlot(null);
+                  setPanel(hired);
                 }
-                onRole={(person, shift) =>
-                  setRoleOf({ person, shift, roleId: person.roleId })
-                }
-                onOver={(shift, roleId) =>
-                  setOver({ shift, roleId, remove: new Set() })
-                }
-                crewOf={(person) => {
-                  const request = crewRequestOf(crew.data, person.id);
-                  if (!request) return undefined;
-                  const may =
-                    canRequestCrew && canEdit && crewRequestRuns(request);
-                  return {
-                    supplierName: request.supplierName,
-                    onWithdraw: may
-                      ? () =>
-                          setSlotWithdraw({ assignmentId: person.id, request })
-                      : undefined,
-                    onWithdrawRequest: may
-                      ? () => setRequestWithdraw(request)
-                      : undefined,
-                  };
-                }}
-                approval={approval}
-              />
-            ) : (
-              teamPeopleList
-            )}
-          </div>
-          {manager && view === "day" && (
-            <ApproveBar
-              count={chosenEntries.length}
-              onClear={() => setApproveSel(new Set())}
-              onSubmit={() => setApproving(chosenEntries)}
-            />
-          )}
-          {canEdit && view === "day" && (
-            <SelectionBar
-              count={selected.size}
-              onClear={() => setSelected(new Set())}
-              onPlan={() => setWho(true)}
-            />
-          )}
-        </div>
-      </DetailLayout>
-      {/* The days of Per persoon are wide: under the columns, at the full width of the page (rule 7). */}
-      {view === "person" && (
-        <PersonGrid planning={plan} roleNames={roleNames} crew={crew.data} />
+              : undefined;
+          })()}
+          onFirm={() => void makeFirm(slot.person, [slot.person.id])}
+          onFirmAll={() => void makeFirm(slot.person, notFirmOf(slot.person))}
+          onRole={() => {
+            setSlot(null);
+            setRoleOf({ person: slot.person, shift: slot.place.shift, roleId: slot.person.roleId });
+          }}
+          onOff={() => void takeOff(slot.person)}
+          onSignOff={() => signOff(slot.person, [slot.person.id], slot.place.shift)}
+          onSignOffAll={() => signOff(slot.person, placesOf(slot.person, holdsPlace), slot.place.shift)}
+          onClose={() => setSlot(null)}
+        />
       )}
 
-      <WhoPanel
-        open={who}
-        projectId={project.id}
-        slots={slots}
-        onClose={() => setWho(false)}
-        onStaff={onStaff}
-        onNetwork={onNetwork}
+      <ConfirmPlanningDialog
+        project={project}
+        plan={plan}
+        notNeeded={free.map((p) => p.name)}
+        open={confirming}
+        onClose={() => setConfirming(false)}
+        onDone={refreshPeople}
       />
       {replacing && (
         <TeamHire
@@ -1022,35 +791,14 @@ export default function ProjectTeamTab() {
           orgId={orgId}
           connectionId={replacing.connectionId}
           startEmail={replacing.startEmail}
-          shifts={chosenShifts}
+          shifts={replacementShifts}
           onClose={() => setReplacing(null)}
           onSent={() => {
             setReplacing(null);
-            void doneWithSlots();
+            void refresh();
           }}
         />
       )}
-      {hiring && (
-        <TeamHire
-          open
-          projectId={project.id}
-          orgId={orgId}
-          connectionId={hiring.connectionId}
-          shifts={chosenShifts}
-          onClose={() => setHiring(null)}
-          onSent={() => void doneWithSlots()}
-        />
-      )}
-
-      <ApproveDialog
-        projectId={project.id}
-        entries={approving}
-        onClose={() => setApproving([])}
-        onDone={() => {
-          setApproveSel(new Set());
-          void refresh();
-        }}
-      />
       {telling && (
         <LetKnowDialog
           projectId={project.id}
@@ -1058,10 +806,7 @@ export default function ProjectTeamTab() {
           entries={telling.entries}
           dayOf={dayOf}
           onClose={() => setTelling(null)}
-          onDone={() => {
-            setApproveSel(new Set());
-            void refresh();
-          }}
+          onDone={() => void refresh()}
         />
       )}
       <TimesProposalDialog
@@ -1073,25 +818,18 @@ export default function ProjectTeamTab() {
           void refresh();
         }}
       />
-      {clearing?.last && (
+      {clearing && (
         <Modal
           open
           onClose={() => setClearing(null)}
-          title={text("team.clear.title", {
-            name: clearing.person.name ?? "",
-            shift: clearing.shift.name,
-          })}
+          title={text("team.clear.title", { name: clearing.person.name ?? "", shift: clearing.shift.name })}
           footer={
             <>
-              <Button onClick={() => setClearing(null)}>
-                {text("common.cancel")}
-              </Button>
+              <Button onClick={() => setClearing(null)}>{text("common.cancel")}</Button>
               <Button
                 variant="primary"
                 onClick={() => {
-                  const person = people.data?.people.find(
-                    (p) => p.id === clearing.person.bookingId,
-                  );
+                  const person = people.data?.people.find((p) => p.id === clearing.person.bookingId);
                   setClearing(null);
                   if (person) setPanel(person);
                 }}
@@ -1106,41 +844,41 @@ export default function ProjectTeamTab() {
           </p>
         </Modal>
       )}
-      {clearing && !clearing.last && (
+      {signingOff && (
         <ConfirmDialog
           open
-          onClose={() => setClearing(null)}
-          title={text("team.clear.title", {
-            name: clearing.person.name ?? "",
-            shift: clearing.shift.name,
-          })}
+          onClose={() => setSigningOff(null)}
+          title={text("team.signOff.title", { name: signingOff.person.name ?? "" })}
           body={
-            <p className="m-0">
-              {text(
-                clearing.person.kind === "employee"
-                  ? "team.clear.employee"
-                  : "team.clear.worker",
-                { name: clearing.person.name ?? "" },
+            <div className="flex flex-col gap-2">
+              <p className="m-0">{text("team.signOff.body", { name: signingOff.person.name ?? "", count: signingOff.ids.length })}</p>
+              {signingOff.person.kind === "crew" && (
+                <p className="m-0">
+                  {text("team.signOff.via", {
+                    name: signingOff.person.name ?? "",
+                    supplier: crewRequestOf(crew.data, signingOff.person.id)?.supplierName ?? "",
+                  })}
+                </p>
               )}
-            </p>
+            </div>
           }
-          confirmVerb={text("team.clear.confirm")}
+          confirmVerb={text("team.signOff.confirm")}
           variant="danger"
           onConfirm={async () => {
-            const result = await clearAssignment(clearing.person.id);
-            // The database knows best: a last shift after all is Annuleren, in the panel of the person.
+            const { person, ids, shift } = signingOff;
+            const result = await clearAssignments(ids);
             if (!result.ok && result.error.reason === "last_shift") {
-              setClearing({ ...clearing, last: true });
+              setSigningOff(null);
+              setClearing({ person, shift });
               return;
             }
-            if (!result.ok)
-              throw new Error(result.error.reason ?? result.error.code);
-            toast.confirm(text("team.clear.done"));
+            if (!result.ok) throw new Error(result.error.reason ?? result.error.code);
+            const done = result.data.cleared;
+            toast.confirm(text("team.signOff.done", { name: person.name ?? "", count: done }));
             await refresh();
           }}
         />
       )}
-
       {roleOf && (
         <Modal
           open
@@ -1148,16 +886,14 @@ export default function ProjectTeamTab() {
           title={text("team.slot.role")}
           footer={
             <>
-              <Button onClick={() => setRoleOf(null)}>
-                {text("common.cancel")}
-              </Button>
+              <Button onClick={() => setRoleOf(null)}>{text("common.cancel")}</Button>
               <Button
                 variant="primary"
                 onClick={async () => {
-                  const result = await setAssignmentRole(
-                    roleOf.person.id,
-                    roleOf.roleId,
-                  );
+                  const result = await setAssignmentRole(roleOf.person.id, roleOf.roleId);
+                  // A zzp'er goes only on a role he said yes to on this shift (0134).
+                  if (!result.ok && result.error.reason === "no_yes")
+                    return toast.problem(text("team.board.drag.no", { name: roleOf.person.name ?? "" }));
                   if (!result.ok) return problem(result.error);
                   setRoleOf(null);
                   await refresh();
@@ -1169,22 +905,17 @@ export default function ProjectTeamTab() {
           }
         >
           <div className="flex flex-col gap-4">
-            <p className="m-0">
-              {text("team.slot.role.hint", { name: roleOf.person.name ?? "" })}
-            </p>
+            <p className="m-0">{text("team.slot.role.hint", { name: roleOf.person.name ?? "" })}</p>
             <Select
               name="assignment-role"
               label={text("team.slot.role")}
               value={roleOf.roleId}
-              onChange={(roleId) =>
-                setRoleOf({ ...roleOf, roleId: roleId as string })
-              }
-              options={roles.data.map((r) => ({ value: r.id, label: r.name }))}
+              onChange={(roleId) => setRoleOf({ ...roleOf, roleId: roleId as string })}
+              options={roleOf.shift.needs.map((n) => ({ value: n.roleId, label: roleNames.get(n.roleId) ?? "" }))}
             />
           </div>
         </Modal>
       )}
-
       {over && (
         <Modal
           open
@@ -1192,19 +923,12 @@ export default function ProjectTeamTab() {
           title={text("team.over.title", { shift: over.shift.name })}
           footer={
             <>
-              <Button onClick={() => setOver(null)}>
-                {text("common.cancel")}
-              </Button>
+              <Button onClick={() => setOver(null)}>{text("common.cancel")}</Button>
               <Button
                 variant="primary"
                 onClick={async () => {
-                  for (const id of over.remove) {
-                    const result = await clearAssignment(id);
-                    if (!result.ok) {
-                      problem(result.error);
-                      break;
-                    }
-                  }
+                  const result = await clearAssignments([...over.remove]);
+                  if (!result.ok) problem(result.error);
                   setOver(null);
                   await refresh();
                 }}
@@ -1219,10 +943,8 @@ export default function ProjectTeamTab() {
               {text("team.over.body", {
                 count: Math.max(
                   0,
-                  teamPeople(over.shift).filter((p) => p.roleId === over.roleId)
-                    .length -
-                    (over.shift.needs.find((n) => n.roleId === over.roleId)
-                      ?.count ?? 0),
+                  teamPeople(over.shift).filter((p) => p.roleId === over.roleId).length -
+                    (over.shift.needs.find((n) => n.roleId === over.roleId)?.count ?? 0),
                 ),
               })}
             </p>
@@ -1230,13 +952,8 @@ export default function ProjectTeamTab() {
               {teamPeople(over.shift)
                 .filter((p) => p.roleId === over.roleId && p.kind !== "crew")
                 .map((p) => (
-                  <li
-                    key={p.id}
-                    className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2"
-                  >
-                    <span className="text-[14px] leading-5 font-medium text-text-primary">
-                      {p.name}
-                    </span>
+                  <li key={p.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 py-2">
+                    <span className="text-[14px] leading-5 font-medium text-text-primary">{p.name}</span>
                     <Select
                       name={`over-${p.id}`}
                       label={p.name ?? ""}
@@ -1258,10 +975,7 @@ export default function ProjectTeamTab() {
           </div>
         </Modal>
       )}
-
       {dialogs}
-
-      {crewDialogs}
     </div>
   );
 }

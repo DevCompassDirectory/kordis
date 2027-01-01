@@ -91,7 +91,7 @@ export function AskAnswer({ inquiry, kept, ownSets, send, onSaveFirstTerms, acti
   const payload = answersToSend(inquiry, choices, terms);
   const yesGoes = payload.some((a) => a.answer !== "no");
   const termsProblem = yesGoes && terms.kind === "none" ? (agreements.length > 1 ? "agreement" : "terms") : null;
-  const showTerms = Boolean(ownSets) && (hasYes(choices) || inquiry.items.some((it) => lineState(it) === "yes" || lineState(it) === "approved"));
+  const showTerms = Boolean(ownSets) && (hasYes(choices) || inquiry.items.some((it) => ["yes", "placed", "approved"].includes(lineState(it))));
 
   const approved = inquiry.items.filter((it) => lineState(it) === "approved").length;
   const changedLines = inquiry.items.filter((it) => lineState(it) === "changed");

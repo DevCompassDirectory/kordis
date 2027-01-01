@@ -110,11 +110,6 @@ export function canOf(entries: CanEntry[], shiftId: string, roleId: string): { l
   };
 }
 
-/** Who asks other terms on this shift and role: shown under Kan, not to choose. */
-export function askingOf(entries: CanEntry[], shiftId: string, roleId: string): CanYes[] {
-  return entries.filter((e): e is CanYes => e.kind === "yes" && !e.lapsed && e.asksTerms === true && e.shiftId === shiftId && e.roleId === roleId);
-}
-
 /** How many different people can on the project: the line at the top. */
 export function canCount(entries: CanEntry[]): number {
   return new Set(entries.filter((e) => !e.lapsed).map(personKey)).size;
@@ -122,13 +117,6 @@ export function canCount(entries: CanEntry[]): number {
 
 function daysBetween(from: string, to: string): number {
   return Math.round((Date.parse(`${to}T00:00:00Z`) - Date.parse(`${from}T00:00:00Z`)) / 86_400_000);
-}
-
-/** Nog {count} dagen om akkoord te geven, or the last day. */
-export function daysLeftText(validUntil: string, now: Date = new Date()): { key: TextKey; values?: TextValues } {
-  const left = daysBetween(today(now), validUntil);
-  if (left <= 0) return { key: "ask.approve.today" };
-  return { key: "ask.approve.daysLeft", values: { count: left } };
 }
 
 /**

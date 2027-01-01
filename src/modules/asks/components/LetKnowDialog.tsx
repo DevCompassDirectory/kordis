@@ -7,7 +7,7 @@ import "~/core/i18n/ask";
 import { useText } from "~/core/i18n/useText";
 import { Button, Checkbox, Modal, useToast } from "~/core/ui";
 import { type CanEntry, canKey, letKnow, type RunOutcome } from "~/modules/asks/approve";
-import { RunFailures } from "./ApproveBar";
+import { RunFailures } from "./RunFailures";
 
 export interface LetKnowDialogProps {
   projectId: string;

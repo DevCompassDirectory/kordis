@@ -765,12 +765,16 @@ declare
   fixes text[][] := array[
     ['set_project_client_confirmed(uuid, boolean)', 'if not is_project_admin(p_project) then', 'if false then'],
     ['set_project_client_confirmed(uuid, boolean)', 'and p.planning_confirmed_at is not null', 'and false'],
-    ['confirm_planning(uuid, uuid)', 'if p.client_confirmed_at is null then', 'if false then'],
+    ['confirm_planning(uuid, uuid, uuid[])', 'and (x.valid_until is null or x.valid_until >= current_date)', ''],
     ['project_places(uuid)', 'count(*) filter (where x.confirmed_at is not null) as firm', 'count(*) filter (where x.confirmed_at is null) as firm'],
     ['project_places(uuid)', 'where has_org_role(p_org, array[''owner'', ''planner'']::org_role[])', 'where false'],
-    ['project_places(uuid)', 'planning_confirmable(p.id, t.needed_ahead, t.placed_ahead)', 'planning_confirmable(p.id, t.total, t.filled)'],
+    ['save_shift(uuid, uuid, uuid, date, text, time, time, jsonb)', 'if a.state = ''provisional'' then', 'if false then'],
     ['project_places(uuid)', 'coalesce(t.needed_ahead - t.placed_ahead, 0)', 'coalesce(t.total - t.filled, 0)'],
-    ['planning_confirmable(uuid, bigint, bigint)', 'p.client_confirmed_at is not null', 'true']];
+    ['planning_confirmable(uuid, bigint, bigint)', 'and a.confirmed_at is null', ''],
+    ['clear_assignment(uuid, uuid, boolean)', 'if p_tell and exists (select 1 from profiles pr', 'if exists (select 1 from profiles pr'],
+    ['clear_assignment(uuid, uuid, boolean)', 'and n.created_at = now()', 'and false'],
+    ['clear_assignments(uuid, uuid[], boolean)', 'if last is not null then', 'if false then'],
+    ['clear_assignments(uuid, uuid[], boolean)', 'raise exception ''clear_assignments_stop'';', 'null;']];
   i integer;
   src text;
 begin
@@ -903,6 +907,25 @@ declare
     ['send_project_inquiry_as(uuid,uuid,jsonb)', 'set names_asked_at = now()', 'set names_asked_at = null'],
     ['send_or_merge_inquiry_as(uuid,uuid,jsonb)', 'set names_asked_at = now()', 'set names_asked_at = null'],
     ['project_asks(uuid)', 'and not (select sc2.crew_visible from supplier_connections sc2 where sc2.id = q.supplier_connection_id)', '']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+
+-- 0134: vast maken per plek, en geen plek zonder ja.
+do $$
+declare
+  fixes text[][] := array[
+    ['confirm_planning(uuid,uuid,uuid[])', 'and (p_assignments is null or sa.id = any (p_assignments));', ';'],
+    ['confirm_planning(uuid,uuid,uuid[])', 'if p_assignments is null then
+    update projects', 'if true then
+    update projects'],
+    ['set_assignment_role(uuid,uuid,uuid)', 'return jsonb_build_object(''code'', ''no_yes'');', 'null;']];
   i integer;
   src text;
 begin

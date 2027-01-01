@@ -4,12 +4,13 @@
 // shift is in his agenda as confirmed; A completes the dossier with B, locks it, and B signs.
 //
 // The three accounts are made beforehand (e2e/support/accounts.ts). A turned on hiring himself (H4).
-import { expect, type Page, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { href } from "../src/core/routing/paths.ts";
 import { type Account, connect, createPlanner, createWorker, enableHiring, type Planner, runMark } from "./support/accounts.ts";
 import { removeFiles, runFolders } from "./support/cleanup.ts";
 import {
   addRole,
+  askPerson,
   answerRoleQuestions,
   chooseSaved,
   completeDossier,
@@ -22,9 +23,11 @@ import {
   logIn,
   mailSince,
   openStep,
+  placeAsked,
   roleAnswers,
   roleName,
   route,
+  sayYes,
 } from "./support/flow.ts";
 import { linkIn, waitForMail } from "./support/mailbox.ts";
 import { t, tPattern } from "./support/texts.ts";
@@ -51,12 +54,6 @@ test.beforeAll(async () => {
 test.afterAll(async () => {
   if (run) await removeFiles(await runFolders(run));
 });
-
-async function openDay(page: Page): Promise<void> {
-  const day = page.locator("details").filter({ has: page.locator("summary [data-day]") }).first();
-  if ((await day.getAttribute("open")) === null) await day.locator("summary").click();
-  await expect(day.locator("[data-shift]").first()).toBeVisible();
-}
 
 /** The text of a key with the values the test knows filled in, the rest as a wildcard. */
 function textWith(key: string, values: Record<string, string | number>): RegExp {
@@ -91,28 +88,19 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
     await expect(form).toBeHidden();
   });
 
-  await test.step("bedrijf: zzp'er A krijgt de shift, met afspraken", async () => {
-    await openStep(page, "team", "projectTeam");
-    await openDay(page);
-    await page.getByRole("button", { name: t("team:place.choose"), exact: true }).first().click();
-    const who = page.getByRole("dialog");
-    await who.getByRole("tab", { name: t("team:who.tab.network"), exact: true }).click();
-    await who.getByRole("listitem").filter({ hasText: zzpA.lastName }).first()
-      .getByRole("button", { name: t("team:who.network.choose"), exact: true }).click();
-    const hire = page.getByRole("dialog");
-    await hire.getByRole("radio", { name: t("terms:rate.unit.hour"), exact: true }).check();
-    await hire.getByLabel(t("terms:rate.amount"), { exact: true }).fill("60");
-    const since = mailSince();
-    await hire.getByRole("button", { name: t("hire:send.submit"), exact: true }).click();
-    await expect(hire).toBeHidden();
-    jobA = linkIn(await waitForMail(zzpA.email, "job.inviteShifts", since), "/klus/");
+  await test.step("bedrijf: vraagt zzp'er A in Uitvragen; A zegt ja met zijn voorwaarden", async () => {
+    const askPath = await askPerson(page, projectId, zzpA);
+    await logIn(pageA, zzpA);
+    await sayYes(pageA, askPath, "60");
   });
 
-  await test.step("A: accepteert en neemt B mee op zijn shift", async () => {
-    await logIn(pageA, zzpA);
+  await test.step("bedrijf: zet A op de plek in Inplannen; zijn ja was zijn akkoord", async () => {
+    jobA = await placeAsked(page, projectId, zzpA);
+  });
+
+  await test.step("A: neemt B mee op zijn shift", async () => {
     await pageA.goto(jobA);
     await expect(pageA).toHaveURL(route("job"));
-    await pageA.getByRole("button", { name: t("job:accept"), exact: true }).click();
     await expect(pageA.getByRole("heading", { name: t("job:todo.title"), exact: true })).toBeVisible();
     await pageA.getByRole("link", { name: t("job:crew.add"), exact: true }).click();
     await expect(pageA).toHaveURL(route("jobCrewHire"));
@@ -154,9 +142,8 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
 
   await test.step("bedrijf: B staat op de plek via A, alle plekken bezet", async () => {
     await page.goto(href("projectTeam", { id: projectId }));
-    await openDay(page);
-    await expect(page.getByText(t("team:person.via", { name: fullName(zzpA) }), { exact: true })).toBeVisible();
-    await expect(page.getByText(t("team:overview.allFilled"), { exact: true })).toBeVisible();
+    await expect(page.locator("[data-board-place]").filter({ hasText: fullName(zzpB) }).getByText(t("team:board.slot.via", { name: fullName(zzpA) }), { exact: true })).toBeVisible();
+    await expect(page.locator("[data-board-bar]").getByText(t("team:board.bar", { filled: 2, total: 2 }))).toBeVisible();
   });
 
   await test.step("bedrijf: rondt het dossier met A af en bevestigt de planning, B wordt mee bevestigd (P.24)", async () => {
@@ -166,7 +153,7 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
     await page.getByRole("button", { name: t("team:confirm"), exact: true }).first().click();
     const dialog = page.getByRole("dialog", { name: t("team:confirm.title") });
     await dialog.getByRole("button", { name: t("team:confirm.confirm"), exact: true }).click();
-    await expect(page.getByText(t("team:confirm.done.waiting_other", { count: 2 }), { exact: true })).toBeVisible({ timeout: 60_000 });
+    await expect(page.getByText(t("team:confirm.done"), { exact: true })).toBeVisible({ timeout: 60_000 });
   });
 
   await test.step("bedrijf en A: het dossier met A wordt vastgelegd en getekend; A en B zijn daarmee bevestigd (3.139)", async () => {

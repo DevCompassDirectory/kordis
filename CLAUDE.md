@@ -42,6 +42,8 @@ Lees bij de start van een sessie `docs/claude/KORDIS-STAND.md`. Die zegt wat af 
 
 Bij tegenspraak geldt ARCHITECTUUR voor de onderwerpen die daarin staan. Daarna het nieuwste document. Zeg het als twee documenten elkaar tegenspreken, en los het op in het document.
 
+Voor vorm en werking van een pagina gaan de proef (`docs/ontwerp/proef/`) en de woorden van Pascal voor een ouder besluit. Zo'n besluit noem ik en vervang ik in het document voor het bouwen. Bij een stap die gedrag raakt, staat in de lijst voor Pascal het verhaal in een paar regels: wie doet wat, wat ziet de ander, en wie krijgt wanneer een mail of melding.
+
 `docs/archief/` bevat oude versies. Die gelden niet en hoef je niet te lezen.
 
 De documenten in dit repo zijn vanaf nu de bron. De kopie in het project op claude.ai wordt niet meer bijgewerkt.
@@ -83,7 +85,7 @@ Node 26.15.1 (`.nvmrc`). Alle versies staan vast in `package.json`, zie ARCHITEC
 | `node scripts/texts.mjs pull <voorvoegsel>...` | zet de sleutels van een stap uit de documenten over, bijvoorbeeld `pull auth` |
 | `npm run build` | bouwt naar `build/client`, met de vooraf gebouwde pagina's en `__spa-fallback.html` |
 | `npm run preview` | toont `build/client` op poort 4173, zoals de host het doet |
-| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 1151 controles. Met `-- --mutation` de tegenproef, die 279 fouten moet geven |
+| `npm run db:test` | bouwt een lege lokale PostgreSQL op uit `supabase/migrations/` en draait de 1167 controles. Met `-- --mutation` de tegenproef, die 293 fouten moet geven |
 | `npm run db:types` | schrijft `src/core/data/database.types.ts` uit het project. Na elke migratie |
 | `npm run e2e` | de hoofdflow (2.19) en die van Planning (P.22) als test in Playwright, met de app op de laptop tegen het project. Vraagt `SUPABASE_SECRET_KEY` in `.env.local`. Eerst een keer `npm run e2e:install`. Opruimen met `supabase/admin/e2e-opruimen.sql` |
 | `npx supabase db push --remote --dry-run` | laat zien welke migraties naar het project gaan. Daarna `--yes` in plaats van `--dry-run` |

@@ -22,6 +22,7 @@ const askStandKey: Record<AskStand, TextKey> = {
   partly: "askAnswer.list.state.partly",
   again: "askAnswer.list.state.again",
   waitingOrg: "askAnswer.list.state.waitingOrg",
+  placed: "askAnswer.list.state.placed",
   approved: "askAnswer.list.state.approved",
   notThisTime: "askAnswer.list.state.notThisTime",
   lapsed: "askAnswer.list.state.lapsed",

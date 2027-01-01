@@ -147,6 +147,7 @@ describe("copy-shifts", () => {
     expect(planningError("invalid")).toEqual({ code: "invalid_input" });
     // Planning bevestigen on an option (0119).
     expect(planningError("option")).toEqual({ code: "conflict", reason: "option" });
+    expect(planningError("no_yes")).toEqual({ code: "conflict", reason: "no_yes" });
     expect(planningError("something_new")).toEqual({ code: "unavailable" });
   });
 });
@@ -246,11 +247,62 @@ describe("the functions of Inhuur", () => {
   it("says when clearing is the last shift of a job, or a crew slot", async () => {
     const { deps } = setup();
     for (const reason of ["last_shift", "crew_slot"]) {
-      const res = await makeClear(async () => ({ code: reason }))(post({ assignmentId: ASSIGNMENT }), deps);
+      const res = await makeClear(async () => ({ code: reason }))(post({ assignmentIds: [ASSIGNMENT] }), deps);
       expect((await res.json()).error).toEqual({ code: "conflict", reason });
     }
-    const ok = await makeClear(async () => ({ code: "ok", notificationIds: [] }))(post({ assignmentId: ASSIGNMENT }), deps);
-    expect((await ok.json()).data).toEqual({ mailed: 0 });
+    const ok = await makeClear(async () => ({ code: "ok", notificationIds: [] }))(post({ assignmentIds: [ASSIGNMENT] }), deps);
+    expect((await ok.json()).data).toEqual({ cleared: 0, mailed: 0 });
+  });
+
+  it("Afmelden for three shifts of one job is one mail with the three shifts; every notification counts as mailed", async () => {
+    const { deps, mails, marked } = setup();
+    const gone = (id: string, day: string): PlanningMailRow => ({
+      ...row, notification_id: id, kind: "shift_removed", audience: "worker", to_email: "z@zzp.nl", booking_id: "b1", shift_day: day,
+    });
+    deps.mailRows = async () => [gone("n1", "2027-03-03"), gone("n2", "2027-03-04"), gone("n3", "2027-03-05"), { ...row, kind: "shift_removed", notification_id: "n4" }];
+    const handle = makeClear(async () => ({ code: "ok", cleared: 3, notificationIds: ["n1", "n2", "n3", "n4"] }));
+    const body = (await (await handle(post({ assignmentIds: [ASSIGNMENT, SHIFT] }), deps)).json()).data;
+    expect(body).toEqual({ cleared: 3, mailed: 2 });
+    const toZzp = mails.filter((m) => m.to === "z@zzp.nl");
+    expect(toZzp).toHaveLength(1);
+    expect(toZzp[0]!.subject).toBe("Shifts van je klus op Zomerfestival zijn vervallen");
+    expect(mails.find((m) => m.to === "e@licht.nl")?.subject).toBe("Een shift op Zomerfestival is vervallen");
+    expect([...marked].sort()).toEqual(["n1", "n2", "n3", "n4"]);
+  });
+
+  it("Van de plek halen passes tell false; a firm place says firm", async () => {
+    const { deps } = setup();
+    const calls: unknown[] = [];
+    const handle = makeClear(async (_actor, input) => {
+      calls.push(input);
+      return input.tell === false ? { code: "firm" } : { code: "ok", notificationIds: [] };
+    });
+    expect((await (await handle(post({ assignmentIds: [ASSIGNMENT], tell: false }), deps)).json()).error).toEqual({ code: "conflict", reason: "firm" });
+    expect((await handle(post({ assignmentIds: [ASSIGNMENT, SHIFT] }), deps)).status).toBe(200);
+    expect(calls).toEqual([{ assignmentIds: [ASSIGNMENT], tell: false }, { assignmentIds: [ASSIGNMENT, SHIFT] }]);
+  });
+
+  it("Vastleggen mails each new job and then the documents to sign; a job he had already gets no documents", async () => {
+    const { deps, mails } = setup();
+    const issued: string[] = [];
+    const jobs = [
+      { bookingId: "77777777-7777-4777-8777-777777777777", created: true, email: "z@zzp.nl", orgName: "Dijkman Events", projectName: "Zomerfestival",
+        shifts: [{ day: "2027-03-03", start: "09:00", end: "17:00", name: "Opbouw", nextDay: false, roleName: "Rigger" }] },
+      { bookingId: "88888888-8888-4888-8888-888888888888", created: false, email: "y@zzp.nl", orgName: "Dijkman Events", projectName: "Zomerfestival", shifts: [] },
+    ];
+    const handle = makeConfirm(async () => ({ code: "ok", confirmed: 2, noTerms: 1, notNeeded: 3, jobs, notificationIds: [] }), {
+      pendingSignatures: async (bookingId) => (bookingId === jobs[0]!.bookingId ? ["sig-1"] : ["sig-2"]),
+      issueSignature: async (requestId) => {
+        issued.push(requestId);
+        return { code: "ok", email: "z@zzp.nl", title: "Opdrachtbevestiging", orgName: "Dijkman Events" };
+      },
+      newToken: () => "link",
+    });
+    const body = (await (await handle(post({ projectId: PROJECT, assignmentIds: [ASSIGNMENT] }), deps)).json()).data;
+    expect(body).toEqual({ confirmed: 2, noTerms: 1, notNeeded: 3, mailed: 3 });
+    expect(mails.map((m) => m.to)).toEqual(["z@zzp.nl", "y@zzp.nl", "z@zzp.nl"]);
+    expect(issued).toEqual(["sig-1"]);
+    expect((await makeConfirm(async () => ({ code: "cannot_hire" }))(post({ projectId: PROJECT }), deps)).status).toBe(403);
   });
 
   it("confirms, sets a role and adds shifts to a job", async () => {

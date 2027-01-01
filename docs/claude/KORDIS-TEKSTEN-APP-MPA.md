@@ -87,9 +87,6 @@ Sinds 27-12 heeft het project vier stappen: Opzet, Uitvragen, Inplannen en Rond 
 | `team.plan.confirm.action` | Naar Dossiers |
 | `team.confirm.waitingDossier_one` | {count} persoon is nog niet rond: het dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening is hij vanzelf bevestigd. |
 | `team.confirm.waitingDossier_other` | {count} mensen zijn nog niet rond: hun dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening zijn ze vanzelf bevestigd. |
-| `team.confirm.done.waiting_one` | De planning is bevestigd. {count} persoon is bevestigd zodra het dossier is vastgelegd en getekend. |
-| `team.confirm.done.waiting_other` | De planning is bevestigd. {count} mensen zijn bevestigd zodra hun dossier is vastgelegd en getekend. |
-| `team.person.waitingDossier` | Wacht op dossier |
 
 #### Bevestigd na tekenen en een voorgedragen vervanger (R.4, ARCHITECTUUR 3.139)
 
@@ -97,12 +94,9 @@ Een zzp'er is rond als zijn dossier is vastgelegd en de opdrachtbevestiging door
 
 | Sleutel | Tekst |
 |---|---|
-| `team.person.waitingSignature` | Wacht op handtekening |
 | `people.waiting.signature` | {name} moet de opdrachtbevestiging nog tekenen |
 | `people.waiting.signature.action` | Herinneren |
 | `people.signedOff.title` | Afgemeld |
-| `team.replacement.slot` | {name} draagt {replacement} voor |
-| `team.replacement.network` | in je netwerk |
 | `team.waiting.replacement_one` | {name} draagt {replacement} voor op {count} shift |
 | `team.waiting.replacement_other` | {name} draagt {replacement} voor op {count} shifts |
 | `team.replacement.invite` | Uitnodigen |
@@ -119,7 +113,7 @@ Een zzp'er is rond als zijn dossier is vastgelegd en de opdrachtbevestiging door
 | `job.chainReplacement.lapsed` | De shifts van dit voorstel zijn begonnen. |
 | `job.chainReplacement.decided` | Over dit voorstel is al beslist. |
 
-`team.confirm.waitingDossier` en `team.confirm.done.waiting` tellen sinds R.4 iedereen die nog niet rond is: op het dossier of op de handtekening.
+`team.confirm.waitingDossier` telt sinds R.4 iedereen die nog niet rond is: op het dossier of op de handtekening.
 
 `team.ask.*` en `team.crew.more.*` vervallen in U.8: de stap Uitvragen gebruikt sinds U.1 de sleutels `ask.*` (hoofdstuk 3a).
 
@@ -170,13 +164,8 @@ De knoppen Afronden, Bekijk en leg vast, Herinner en Dossier, en de standen, zij
 | `team.waiting.draft.action` | Verder | |
 | `team.waiting.termsProposal` | {name} stelt andere afspraken voor | |
 | `team.hireWithoutShifts` | Persoon inhuren zonder shifts | `project.menu.hire` |
-| `team.noDays.hire` | Of huur iemand in voor hele dagen, zonder shifts. | |
-| `team.person.group.staff` | Eigen medewerkers | |
-| `team.person.group.hired` | Ingehuurd | |
 | `team.person.toDossiers` | Naar Dossiers | |
 | `team.person.open` | Shifts en klus | |
-| `team.person.closed` | Afgewezen en geannuleerd | |
-| `team.person.empty` | Nog niemand op dit project. | `team.grid.empty` |
 | `team.noDays.link.setup` | Naar Opzet | `team.noDays.link` |
 
 De groep crew gebruikt `people.crew.title` (Crew van {supplier}). De stand van een klus en zijn knop zijn de bestaande van `status.step` en `people`, en Annuleren is het bestaande venster (`people.cancel.*`).
@@ -206,6 +195,7 @@ Voor Inhuur (J2), het Planbord (J5), de kop van het project (E4) en een aanvraag
 | `status.slot.awaiting_times` | Wacht op akkoord over tijden | bezet |
 | `status.slot.crew` | Crew van een leverancier | bezet |
 | `status.slot.crew_change` | Wijziging bij de leverancier | bezet |
+| `status.slot.provisional` | Voorlopig | bezet |
 | `status.slot.signed_off` | Afgemeld | open |
 
 | Sleutel | Tekst |
@@ -494,15 +484,6 @@ Elke wijziging van een dag of een tijd gaat eerst langs een venster met Was en W
 |---|---|
 | `team.confirmed` | Planning bevestigd op {date} |
 | `team.confirmed.changed` | Sinds het bevestigen is er iets veranderd. |
-| `team.view.day` | Per dag |
-| `team.view.person` | Per persoon |
-| `team.plan` | Iemand inplannen |
-| `team.select.hint` | Kies de open plekken die je wilt vullen: een plek, alle plekken van een rol op een dag, of dezelfde plek op alle dagen. |
-| `team.select.role` | Alle open plekken van {role} op deze dag |
-| `team.select.allDays` | Dezelfde plek op alle dagen |
-| `team.select.count_one` | {count} plek gekozen |
-| `team.select.count_other` | {count} plekken gekozen |
-| `team.select.clear` | Keuze wissen |
 | `team.noDays` | Eerst de dagen: zet de shifts erin, dan zie je hier de open plekken. |
 | `team.noRoles` | Eerst de rollen: welke mensen heb je nodig? |
 | `team.noRoles.link` | Naar Rollen |
@@ -532,45 +513,18 @@ Elke wijziging van een dag of een tijd gaat eerst langs een venster met Was en W
 
 | Sleutel | Tekst |
 |---|---|
-| `team.slot.open` | Open plek, {role} |
 | `team.slot.role` | Rol op deze shift |
 | `team.slot.role.hint` | {name} heeft meer rollen op dit project. Kies welke het op deze shift is. De prijs blijft die van de klus. |
-| `team.slot.menu` | Meer bij deze plek |
 
 ### Het raster per persoon
 
 | Sleutel | Tekst |
 |---|---|
-| `team.grid.title` | De dagen |
-| `team.grid.person` | Wie |
-| `team.grid.double` | Staat op deze dag twee keer |
 
 ### Wie (het paneel)
 
 | Sleutel | Tekst |
 |---|---|
-| `team.who.title` | Wie zet je op deze plekken |
-| `team.who.tab.staff` | Eigen mensen |
-| `team.who.tab.network` | Netwerk |
-| `team.who.search` | Zoek op naam |
-| `team.who.filter.role` | Heeft de rol |
-| `team.who.filter.free` | Kan op deze shifts |
-| `team.who.filter.certificates` | Certificaten in orde |
-| `team.who.order` | Op naam |
-| `team.who.certificates.ok` | In orde |
-| `team.who.certificates.notShared` | Niet gedeeld |
-| `team.who.availability` | Kan hij |
-| `team.who.staff.empty` | Je hebt nog geen medewerkers. De eigenaar nodigt ze uit bij Eigen personeel in Netwerk. |
-| `team.who.staff.empty.link` | Naar Eigen personeel |
-| `team.who.staff.choose` | Inplannen |
-| `team.who.staff.note` | Een medewerker staat er meteen op, zonder uitnodiging en zonder dossier. Hij krijgt een melding en ziet de shifts in zijn agenda. |
-| `team.who.staff.done_one` | {name} staat op {count} shift. |
-| `team.who.staff.done_other` | {name} staat op {count} shifts. |
-| `team.who.network.empty` | Je netwerk is nog leeg. Nodig iemand uit met zijn e-mailadres. |
-| `team.who.network.choose` | Uitnodigen |
-| `team.who.network.note` | Je nodigt uit voor de gekozen shifts. Hij zegt per shift of hij komt. |
-| `team.who.network.hasJob` | Heeft al een klus op dit project. De gekozen shifts komen bij zijn klus, en hij zegt per shift of hij komt. De afspraken blijven die van zijn klus. |
-| `team.who.network.added` | De shifts staan bij de klus van {name}. Tot hij antwoordt, staan de plekken op Uitgenodigd. |
 
 Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`, zoals in de planning.
 
@@ -580,20 +534,10 @@ Bij een botsing staan `status.slot.clash.ownProject` en `status.slot.clash.busy`
 
 | Sleutel | Tekst |
 |---|---|
-| `team.crew.cancelSlot` | Plek intrekken |
-| `team.crew.cancelSlot.title` | Deze plek intrekken |
-| `team.crew.cancelSlot.body` | {supplier} krijgt een melding en de plek is daarna open. |
-| `team.crew.cancelSlot.confirm` | Plek intrekken |
-| `team.crew.cancelSlot.done` | De plek is ingetrokken. |
-| `team.crew.cancelRequest` | Aanvraag intrekken |
-| `team.crew.cancelRequest.title` | De hele aanvraag intrekken |
-| `team.crew.cancelRequest.body` | Alle plekken van deze aanvraag worden ingetrokken. {supplier} krijgt een melding en de plekken zijn daarna open. |
-| `team.crew.cancelRequest.confirm` | Aanvraag intrekken |
-| `team.crew.cancelRequest.done` | De aanvraag is ingetrokken. |
 
 `team.crew.agreement.noPrice` is voor de projectleider: hij ziet de aanvraag zonder prijs (J2 7, E00 open punt 2).
 
-Het paneel Crew aanvragen (`team.crew.*`, behalve `team.crew.cancelSlot*`, want Plek intrekken blijft in Inplannen) vervalt in U.8: crew vraag je in het paneel Uitvragen (hoofdstuk 3a), en een naam stuur je terug in Inplannen (`ask.approve.return.*`).
+Het paneel Crew aanvragen (`team.crew.*`) vervalt in U.8: crew vraag je in het paneel Uitvragen (hoofdstuk 3a), en een naam stuur je terug in Inplannen (`ask.approve.return.*`).
 
 ### Antwoorden en voorstellen
 
@@ -616,13 +560,15 @@ Het paneel Crew aanvragen (`team.crew.*`, behalve `team.crew.cancelSlot*`, want 
 
 | Sleutel | Tekst |
 |---|---|
-| `team.clear` | Plek leegmaken |
-| `team.clear.title` | De plek van {name} op {shift} leegmaken |
-| `team.clear.employee` | {name} gaat van deze shift af en krijgt een melding. |
-| `team.clear.worker` | Deze shift gaat van de klus van {name} af. Hij krijgt een melding. |
-| `team.clear.last` | Dit is de laatste shift van {name} op dit project. Leegmaken is de klus annuleren. |
-| `team.clear.confirm` | Plek leegmaken |
-| `team.clear.done` | De plek is leeggemaakt. |
+| `team.clear.title` | {name} afmelden voor {shift} |
+| `team.clear.last` | Dit is de laatste shift van {name} op dit project. Afmelden is de klus annuleren. |
+| `team.signOff.title` | {name} afmelden |
+| `team.signOff.body_one` | {name} gaat van {count} shift af en krijgt bericht dat hij daar niet nodig is. |
+| `team.signOff.body_other` | {name} gaat van {count} shifts af en krijgt bericht dat hij daar niet nodig is. |
+| `team.signOff.via` | Het bericht gaat naar {supplier}, die het {name} laat weten. |
+| `team.signOff.confirm` | Afmelden |
+| `team.signOff.done_one` | {name} is afgemeld voor {count} shift en krijgt bericht. |
+| `team.signOff.done_other` | {name} is afgemeld voor {count} shifts en krijgt bericht. |
 | `team.over.title` | Te veel mensen op {shift} |
 | `team.over.body` | Er staan meer mensen op deze shift dan je nodig hebt: {count} te veel. Kies wie blijft. Wie eraf gaat, krijgt een melding. |
 | `team.over.keep` | Blijft |
@@ -636,14 +582,21 @@ Het paneel Crew aanvragen (`team.crew.*`, behalve `team.crew.cancelSlot*`, want 
 | `team.overview.title` | Overzicht |
 | `team.confirm` | Planning bevestigen |
 | `team.confirm.title` | De planning bevestigen |
-| `team.confirm.body` | Wie klaar is, krijgt een melding dat zijn shifts vaststaan en ziet ze als Bevestigd in zijn agenda: je eigen mensen, crew via een leverancier, en een zzp'er van wie het dossier is afgerond. Wie nog wacht op zijn dossier, bevestig je daarna opnieuw. |
+| `team.confirm.body` | Iedereen die voorlopig op een plek staat, krijgt bericht dat het vast is. Wie al vast stond, krijgt geen tweede bericht. Bij een naam via een leverancier gaat het bericht naar de leverancier. |
+| `team.confirm.firm_one` | {count} plek wordt vast. |
+| `team.confirm.firm_other` | {count} plekken worden vast. |
+| `team.confirm.nothing` | Iedereen op een plek staat al vast. |
+| `team.confirm.notNeeded_one` | {count} met een ja staat nergens en hoort dat hij niet nodig is: {names}. |
+| `team.confirm.notNeeded_other` | {count} met een ja staan nergens en horen dat ze niet nodig zijn: {names}. |
+| `team.confirm.dossier` | Het dossier staat hier los van. Wie vast staat, houdt zijn plek, ook als het dossier nog niet af is. |
 | `team.confirm.open_one` | Er is nog {count} open plek. Bevestigen kan toch. |
 | `team.confirm.open_other` | Er zijn nog {count} open plekken. Bevestigen kan toch. |
 | `team.confirm.confirm` | Bevestigen |
 | `team.confirm.done` | De planning is bevestigd. |
+| `team.confirm.noTerms_one` | {count} klus staat nog voorlopig: de voorwaarden ontbreken. |
+| `team.confirm.noTerms_other` | {count} klussen staan nog voorlopig: de voorwaarden ontbreken. |
 | `team.confirm.again` | Opnieuw bevestigen |
 | `team.remind.done` | We hebben {name} een herinnering gestuurd. |
-| `team.remind` | Herinner |
 
 ### Inhuur zoals de proef (D.7b)
 
@@ -651,23 +604,6 @@ De balk boven de dagen, een dag dicht en open, een open plek, het overzicht rech
 
 | Sleutel | Tekst |
 |---|---|
-| `team.filter.role` | Rol |
-| `team.filter.role.all` | Alle rollen |
-| `team.day.places` | {filled} van de {total} plekken bezet |
-| `team.day.full` | Bezet |
-| `team.day.open` | {count} open |
-| `team.day.asked` | {count} gevraagd |
-| `team.role.needed` | {count} nodig |
-| `team.person.employee` | Eigen personeel |
-| `team.person.booking` | Zzp'er |
-| `team.person.crew` | Via {supplier} |
-| `team.person.crewState` | Via leverancier |
-| `team.person.via` | Zzp'er, via {name} |
-| `team.place.open` | Open plek |
-| `team.place.can_one` | {count} persoon in je netwerk kan deze dag |
-| `team.place.can_other` | {count} mensen in je netwerk kunnen deze dag |
-| `team.place.none` | Nog niemand in je netwerk staat op deze dag als beschikbaar |
-| `team.place.choose` | Iemand kiezen |
 | `team.overview.places` | van de {total} plekken bezet |
 | `team.overview.accepted` | Geaccepteerd |
 | `team.overview.crew` | Via leveranciers |
@@ -676,17 +612,72 @@ De balk boven de dagen, een dag dicht en open, een open plek, het overzicht rech
 | `team.overview.can` | Kunnen, wachten op jouw keuze |
 | `team.overview.waitingWord` | Wachten op bericht |
 | `team.overview.allFilled` | Alle plekken zijn bezet. |
-| `team.whoCan.title` | Wie kan er nog |
-| `team.whoCan.pick` | Dag en rol |
-| `team.whoCan.option` | {day} · {role} |
-| `team.whoCan.allDays` | Alle {count} open dagen · {role} |
 | `team.whoCan.choose` | Kiezen |
 | `team.whoCan.chooseName` | Kies {name} |
-| `team.whoCan.all` | Hele netwerk |
-| `team.whoCan.count` | {shown} van {total} |
-| `team.whoCan.empty` | Niemand in je netwerk staat op deze dag als beschikbaar. |
-| `team.whoCan.emptyAll` | Niemand in je netwerk staat op al deze dagen als beschikbaar. Kies een dag. |
-| `team.whoCan.none` | Er is geen open plek meer. |
+
+### Inplannen zoals de proef (O.50)
+
+Plekken, Wie kan, het menu van een plek en de vaste balk, uit `proef/bedrijf/project-inplannen.html`. Een plek neemt alleen iemand die ja zei op die shift en rol; je eigen mensen zet je op elke shift (ARCHITECTUUR 3.196). De oude teksten van Per dag, Per persoon, de selectiebalk, het paneel Wie zet je op deze plekken, Kan en Akkoord geven zijn hiermee vervallen. `team.whoCan.choose` en `team.whoCan.chooseName` blijven, voor Persoon inhuren.
+
+| Sleutel | Tekst |
+|---|---|
+| `team.board.lead` | Klik op een open plek en kies wie ja zei op die shift, of een van je eigen mensen. Je kunt ook een naam uit Wie kan slepen. Dat is voorlopig: je kunt schuiven zoveel je wilt. Klik op iemand op een plek om hem vast te maken. Staat alles goed, dan bevestig je de planning en is het vast voor iedereen. |
+| `team.board.places` | Plekken |
+| `team.board.tally` | {filled} gevuld · {firm} vast · {tentative} voorlopig |
+| `team.board.legend.firm` | Vast |
+| `team.board.legend.tentative` | Voorlopig |
+| `team.board.legend.open` | Open plek |
+| `team.board.legend.help` | Voorlopig kun je schuiven: niemand krijgt bericht, de persoon ziet alleen dat hij voorlopig is ingepland. Vast betekent: hij krijgt bericht en de klus staat vast in zijn agenda. Klik op iemand op een plek om hem vast te maken of af te melden. |
+| `team.board.shift` | {time} · {role} · {count} |
+| `team.board.period` | {from} tot {to} |
+| `team.board.over` | {count} te veel |
+| `team.board.slot.open` | + Open plek |
+| `team.board.slot.openLabel` | Open plek, {shift}, kies wie |
+| `team.board.slot.firm` | Vast |
+| `team.board.slot.tentative` | Voorlopig |
+| `team.board.slot.twice` | Twee keer |
+| `team.board.slot.via` | via {name} |
+| `team.board.pick.title` | {day} · {shift} |
+| `team.board.pick.sub` | {role} · wie ja zei op deze shift |
+| `team.board.pick.none` | Niemand anders zei ja op deze shift. |
+| `team.board.pick.until` | ja geldt tot {date} |
+| `team.board.pick.staff` | Eigen mensen |
+| `team.board.pick.done` | {name} staat voorlopig op deze plek. |
+| `team.board.menu.firm` | Vast maken op deze shift |
+| `team.board.menu.firmAll` | Vast maken op al zijn shifts ({count}) |
+| `team.board.menu.ask` | Andere shifts vragen in Uitvragen |
+| `team.board.menu.off` | Van deze plek halen |
+| `team.board.menu.signOff` | Afmelden voor deze shift |
+| `team.board.menu.signOffAll` | Afmelden voor al zijn shifts ({count}) |
+| `team.board.menu.state.firm` | {day} · {shift} · vast |
+| `team.board.menu.state.tentative` | {day} · {shift} · voorlopig |
+| `team.board.firm.done_one` | {name} staat vast op {count} shift en krijgt bericht. |
+| `team.board.firm.done_other` | {name} staat vast op {count} shifts en krijgt bericht. |
+| `team.board.firm.noTerms` | {name} staat nog voorlopig: de voorwaarden ontbreken. |
+| `team.board.off.done` | {name} staat niet meer op deze plek. |
+| `team.board.off.firm` | {name} staat vast. Wil je {name} eraf, kies dan Afmelden in het menu van de plek: {name} krijgt dan bericht. |
+| `team.board.drag.no` | {name} zei geen ja op deze shift. |
+| `team.board.drag.twice` | {name} staat al op deze shift. Iemand kan maar op een plek per shift. |
+| `team.board.free_one` | {count} met een ja staat nog nergens |
+| `team.board.free_other` | {count} met een ja staan nog nergens |
+| `team.board.free.show` | Toon ze |
+| `team.board.whoCan` | Wie kan |
+| `team.board.whoCan.help` | Iedereen die ja zei, met de shifts waarop en tot wanneer zijn ja geldt. Iemand komt alleen op een shift waar hij ja op zei. Je eigen mensen zet je op elke shift. Wie voorlopig staat, sleep je terug naar Wie kan. Wil je iemand op een andere shift, vraag het dan eerst in Uitvragen. |
+| `team.board.whoCan.via` | Via {supplier} |
+| `team.board.whoCan.via.help` | Je afspraken en het dossier heb je met {supplier}. {supplier} regelt het met de eigen mensen, of die nu zzp'er zijn of in dienst. Wat je hier doet, hoort {supplier}, en die laat het de mensen weten. |
+| `team.board.whoCan.self` | Zelf |
+| `team.board.whoCan.staff` | Eigen mensen |
+| `team.board.whoCan.yesOn` | ja op {days} |
+| `team.board.whoCan.until` | ja geldt tot {date} |
+| `team.board.whoCan.on` | Op {count} |
+| `team.board.whoCan.asking` | vraagt andere voorwaarden voor deze uitvraag |
+| `team.board.whoCan.answer` | Antwoorden |
+| `team.board.whoCan.empty` | Nog niemand zei ja. Vraag mensen in Uitvragen. |
+| `team.board.whoCan.drag` | Sleep {name} naar een open plek |
+| `team.board.whoCan.dropOff` | Laat los om {name} van de plek te halen |
+| `team.board.drag.back` | Alleen eigen mensen sleep je naar een andere plek. Sleep {name} naar Wie kan om {name} van de plek te halen. |
+| `team.board.bar` | {filled} van {total} gevuld |
+| `team.board.bar.open` | · {count} open |
 
 ### Mails over Inhuur
 
@@ -1051,13 +1042,6 @@ Nieuw op 27-12 (ontwerp Uitvragen, U.1), opnieuw geschreven voor U.9e. Per shift
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.can.lead` | {can}, {open}. |
-| `ask.can.lead.can_one` | {count} persoon kan |
-| `ask.can.lead.can_other` | {count} mensen kunnen |
-| `ask.can.lead.open_one` | {count} plek open |
-| `ask.can.lead.open_other` | {count} plekken open |
-| `ask.can.help` | Kies per plek wie erop komt en geef akkoord. Wie je niet kiest, laat je daarna weten. |
-| `ask.can.helpLabel` | Hoe werkt dit |
 
 Staat er niemand onder Kan en zijn er nog open plekken, dan staat er `team.plan.ask` met `team.plan.ask.action`, zoals tot nu toe.
 
@@ -1065,24 +1049,6 @@ Staat er niemand onder Kan en zijn er nog open plekken, dan staat er `team.plan.
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.can.filled` | {count} bezet |
-| `ask.can.title` | Kan |
-| `ask.can.meta` | {count} · zei ja of genoemd door een leverancier |
-| `ask.can.full` | {count} · deze shift is vol |
-| `ask.can.crew` | Genoemd door {supplier} · zonder akkoord van jou staat hij nergens op |
-| `ask.can.asksTerms` | vraagt andere voorwaarden |
-| `ask.can.answer` | Antwoorden |
-| `ask.can.waitingWord` | Zei ja · wacht op bericht van jou |
-| `ask.can.crewWaiting` | Genoemd door {supplier} · wacht op bericht van jou |
-| `ask.can.limit_one` | Je koos er {count}: er is {count} plek open. |
-| `ask.can.limit_other` | Je koos er {count}: er zijn {count} plekken open. |
-| `ask.can.also_one` | Ook op de andere shift waar {name} kan |
-| `ask.can.also_other` | Ook op de {count} andere shifts waar {name} kan |
-| `ask.can.showAll` | Toon alle {count} |
-| `ask.can.showLess` | Toon minder |
-| `ask.can.openPlaces_one` | {count} open plek |
-| `ask.can.openPlaces_other` | {count} open plekken |
-| `ask.can.openHint` | Kies hieronder wie erop komt, of kies iemand uit je team |
 
 Bij de rol staat ook `team.role.needed` ({count} nodig) en `team.day.open` ({count} open). Het menu van een regel heet `ask.recipient.menu` (Meer voor {name}).
 
@@ -1090,16 +1056,6 @@ Bij de rol staat ook `team.role.needed` ({count} nodig) en `team.day.open` ({cou
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.approve.terms.agreement` | Volgens jullie vaste afspraak |
-| `ask.approve.terms.own` | Uit zijn eigen voorwaarden |
-| `ask.approve.terms.differs` | Andere voorwaarden dan de vaste afspraak |
-| `ask.approve.times` | Kan op andere tijden: {start} tot {end} |
-| `ask.approve.daysLeft_one` | Nog {count} dag om akkoord te geven |
-| `ask.approve.daysLeft_other` | Nog {count} dagen om akkoord te geven |
-| `ask.approve.today` | Vandaag is de laatste dag om akkoord te geven |
-| `ask.approve.until` | tot en met {date} |
-| `ask.approve.lapsed` | Vervallen op {date} |
-| `ask.approve.waitingPlanner` | Wacht op akkoord van de planner |
 
 De voorwaarden zelf staan met de teksten van Mijn voorwaarden (`terms`, hoofdstuk 19). `ask.approve.waitingPlanner` staat voor de projectleider, in plaats van de voorwaarden en het vakje.
 
@@ -1107,18 +1063,6 @@ De voorwaarden zelf staan met de teksten van Mijn voorwaarden (`terms`, hoofdstu
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.approve.select` | Kies {name} op {shift} |
-| `ask.approve.bar_one` | {count} gekozen |
-| `ask.approve.bar_other` | {count} gekozen |
-| `ask.approve.bar.submit` | Akkoord geven |
-| `ask.approve.confirm.title_one` | Akkoord geven op {count} plek |
-| `ask.approve.confirm.title_other` | Akkoord geven op {count} plekken |
-| `ask.approve.confirm.body` | Voor wie je kiest, ontstaat de klus: geaccepteerd, met de voorwaarden uit zijn antwoord. Elke nieuwe klus telt als een dossier. Een naam van een leverancier komt op de plek als zijn crew. |
-| `ask.approve.confirm.note` | Wie je niet kiest, blijft onder Kan staan tot je het laat weten. |
-| `ask.approve.confirm.submit` | Akkoord geven |
-| `ask.approve.done_one` | Akkoord op {count} plek. Een zzp'er die je koos, krijgt bericht. |
-| `ask.approve.done_other` | Akkoord op {count} plekken. Een zzp'er die je koos, krijgt bericht. |
-| `ask.approve.partly` | Akkoord op {done} van {total} plekken. Bij de andere staat waarom het niet kon. |
 
 In de balk staat ook `team.select.clear`. Zijn de gratis dossiers op, dan zegt de knop `common.error.cannotHire.freeUsed`, met `common.error.cannotHire.link`; er ontstaat geen klus.
 
@@ -1137,7 +1081,6 @@ Bij `ask.approve.error.lapsed.hint` staat de link `team.plan.ask.action` (Naar U
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.approve.notThisTime` | Dit keer niet |
 | `ask.approve.notThisTime.title` | Dit keer niet voor {name} |
 | `ask.approve.notThisTime.body` | {name} krijgt een melding en een mail dat het dit keer niet doorgaat. Zijn shifts op deze plekken zijn weer vrij. |
 | `ask.approve.notThisTime.crewBody` | {supplier} krijgt een melding dat {name} dit keer niet nodig is. Deze plek vervalt in zijn aanvraag. |
@@ -1148,8 +1091,6 @@ Bij `ask.approve.error.lapsed.hint` staat de link `team.plan.ask.action` (Naar U
 
 | Sleutel | Tekst |
 |---|---|
-| `ask.letKnow.button_one` | Laten weten aan {count} |
-| `ask.letKnow.button_other` | Laten weten aan {count} |
 | `ask.letKnow.title` | Laten weten |
 | `ask.letKnow.body` | Wie je niet koos, hoort dat het dit keer niet doorgaat. Zet iemand uit als je hem nog wilt houden. |
 | `ask.letKnow.zzp` | {day} · zzp'er |

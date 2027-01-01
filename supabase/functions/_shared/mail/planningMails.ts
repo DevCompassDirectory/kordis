@@ -46,6 +46,8 @@ type PlanningKey =
   | "shift.changedStaff"
   | "shift.removed"
   | "shift.removedStaff"
+  | "shift.removedMany"
+  | "shift.removedStaffMany"
   | "shift.planned"
   | "shift.added"
   | "shift.confirmed"
@@ -101,6 +103,18 @@ function mail(key: PlanningKey, row: PlanningMailRow, url: string, rows: Array<[
     subjectTable: "notifications",
     subjectId: row.notification_id,
   };
+}
+
+/**
+ * Afmelden for more shifts at once (3.197): one mail per person with the shifts below, in place of one per shift.
+ * The rows are of one person, one kind shift_removed and one job or project.
+ */
+export function shiftsRemovedMail(origin: string, rows: PlanningMailRow[]): Mail {
+  const first = rows[0]!;
+  const worker = first.audience === "worker";
+  const url = worker && first.booking_id ? `${origin}${planningPaths.myJob}${first.booking_id}` : `${origin}${planningPaths.agenda}`;
+  const lines = rows.map((r): [string, string] => [r.shift_day ? mailDate(r.shift_day) : "", shiftRow(r.shift_name, r.start_time, r.end_time, r.next_day)]);
+  return mail(worker ? "shift.removedMany" : "shift.removedStaffMany", first, url, lines);
 }
 
 /** The mail for one notification of Planning, or null when this kind has no mail yet. */

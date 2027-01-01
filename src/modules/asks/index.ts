@@ -13,15 +13,13 @@ export {
   runFigures,
 } from "./asks";
 export type { Place, ProjectAsk } from "./asks";
-export { ApproveBar, ApproveDialog } from "./components/ApproveBar";
-export { CanList } from "./components/CanList";
+export { RunFailures } from "./components/RunFailures";
 export { LetKnowDialog } from "./components/LetKnowDialog";
 export {
-  askingOf,
+  approve,
+  approveErrorText,
   canCount,
-  canKey,
   canOf,
-  daysLeftText,
   fetchCan,
   lapsingSoon,
   personKey,

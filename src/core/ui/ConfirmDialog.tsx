@@ -20,6 +20,8 @@ export interface ConfirmDialogProps {
    * Typ Festival Zuid om te bevestigen (O.10).
    */
   confirmText?: string;
+  /** The handling stays off while something else must happen first; the body says what. */
+  disabled?: boolean;
   onConfirm: () => Promise<void>;
 }
 
@@ -35,6 +37,7 @@ export function ConfirmDialog({
   confirmVerb,
   variant = "default",
   confirmText,
+  disabled = false,
   onConfirm,
 }: ConfirmDialogProps) {
   const t = useText();
@@ -78,7 +81,7 @@ export function ConfirmDialog({
           <Button
             variant={variant === "danger" ? "danger" : "primary"}
             loading={busy}
-            disabled={!matches}
+            disabled={!matches || disabled}
             onClick={() => void confirm()}
           >
             {confirmVerb}

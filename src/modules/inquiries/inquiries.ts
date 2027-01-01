@@ -75,6 +75,8 @@ export interface Response {
   shiftChanged?: boolean;
   /** The company asks this shift again after a no or a yes that went (0132): he answers again. */
   askedAgain?: boolean;
+  /** His yes stands on a place that is still voorlopig (3.197): nobody told him, he only sees it here. */
+  placed?: boolean;
   bookingId: string | null;
   bookingState: string | null;
 }
@@ -99,6 +101,8 @@ export interface MyInquiryRow {
   to: string | null;
   answered: number;
   assigned: number;
+  /** Shifts where he stands voorlopig on a place (0134); assigned counts only the vast ones. */
+  placed?: number;
   notThisTime: number;
   open: number;
   holdUntil: string | null;

@@ -13,7 +13,6 @@ import { href } from "~/core/routing/paths";
 import {
   Button,
   Card,
-  ConfirmDialog,
   EmptyState,
   ErrorState,
   InlineNotice,
@@ -25,11 +24,10 @@ import {
 import { fetchProjectAbroad } from "~/modules/projects/abroad";
 import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
 import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
+import { ConfirmPlanningDialog } from "~/modules/projects/components/team/ConfirmPlanningDialog";
 import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
-import { planningTotals } from "~/modules/projects/planning";
 import { remindSigner } from "~/modules/projects/documents";
 import {
-  confirmPlanning,
   signedOffJobs,
   waitingDossierPeople,
 } from "~/modules/projects/team";
@@ -100,7 +98,6 @@ export default function ProjectDossiersTab() {
   const plan = planning.data ?? null;
   const canConfirm = Boolean(plan?.open && !project.archivedAt);
   const waitingDossier = plan ? waitingDossierPeople(plan).length : 0;
-  const openCount = plan ? planningTotals(plan).count.open : 0;
 
   // An old address such as /documenten arrives with its part as anchor (E4 6).
   const location = useLocation();
@@ -207,41 +204,12 @@ export default function ProjectDossiersTab() {
         />
       )}
       {plan && (
-        <ConfirmDialog
+        <ConfirmPlanningDialog
+          project={project}
+          plan={plan}
           open={confirming}
           onClose={() => setConfirming(false)}
-          title={text(
-            plan.confirmedAt ? "team.confirm.again" : "team.confirm.title",
-          )}
-          body={
-            <div className="flex flex-col gap-2">
-              <p className="m-0">{text("team.confirm.body")}</p>
-              {waitingDossier > 0 && (
-                <p className="m-0" data-confirm-waiting={waitingDossier}>
-                  {text("team.confirm.waitingDossier", {
-                    count: waitingDossier,
-                  })}
-                </p>
-              )}
-              {openCount > 0 && (
-                <p className="m-0">
-                  {text("team.confirm.open", { count: openCount })}
-                </p>
-              )}
-            </div>
-          }
-          confirmVerb={text("team.confirm.confirm")}
-          onConfirm={async () => {
-            const result = await confirmPlanning(project.id);
-            if (!result.ok) throw new Error(result.error.code);
-            const still = result.data.waitingDossier ?? 0;
-            toast.confirm(
-              still > 0
-                ? text("team.confirm.done.waiting", { count: still })
-                : text("team.confirm.done"),
-            );
-            refresh();
-          }}
+          onDone={refresh}
         />
       )}
     </div>

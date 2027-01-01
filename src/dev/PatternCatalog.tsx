@@ -285,7 +285,7 @@ export function PatternCatalog() {
 
       <Section title="StatusChip slot, ClashMark, ShiftAvailability, WaitingList en DayGrid (Inhuur)">
         <div className="flex flex-wrap gap-2">
-          {(["open", "invited", "inquired", "requested", "employee", "accepted", "awaiting_times", "crew", "crew_change", "signed_off"] as const).map(
+          {(["open", "invited", "inquired", "requested", "employee", "accepted", "awaiting_times", "crew", "crew_change", "provisional", "signed_off"] as const).map(
             (state) => (
               <StatusChip key={state} status={{ kind: "slot", state }} />
             ),

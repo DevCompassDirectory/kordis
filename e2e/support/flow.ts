@@ -160,6 +160,56 @@ export async function fillIntake(page: Page): Promise<void> {
   await expect(page).toHaveURL(route("passport"));
 }
 
+/** In Inplannen (J2, O.50) the first open place on the board: its menu lists who said yes there and your own people. */
+export async function pickOnOpenPlace(page: Page, who: string): Promise<void> {
+  await page.getByRole("button", { name: tPattern("team:board.slot.openLabel") }).first().click();
+  const menu = page.getByRole("menu");
+  await menu.getByRole("menuitem", { name: new RegExp(who) }).click();
+  await expect(menu).toBeHidden();
+  // The name stands there at once while it saves; only the real place says it is saved.
+  await expect(page.locator("[data-board-slot='pending']")).toHaveCount(0);
+  await expect(page.locator("[data-board-place]").filter({ hasText: who }).first()).toBeVisible();
+}
+
+/** Mensen vragen in Uitvragen (J16): asks one zzp'er for every open place. Returns the path of his link (D4). */
+export async function askPerson(page: Page, projectId: string, person: Account): Promise<string> {
+  await page.goto(`${href("projectAsk", { id: projectId })}?uitvraag=nieuw`);
+  await page.getByRole("checkbox", { name: t("ask:who.choose", { name: fullName(person) }), exact: true }).click();
+  const since = mailSince();
+  await page.getByRole("button", { name: t("ask:send.to", { count: 1 }), exact: true }).click();
+  await expect(page.getByText(t("ask:send.done"), { exact: true })).toBeVisible();
+  return linkIn(await waitForMail(person.email, "ask.new", since), "/uitvraag/");
+}
+
+/** His answer (F8): yes on the first line, with his first terms at an hourly rate. He is logged in. */
+export async function sayYes(page: Page, askPath: string, hourlyRate: string): Promise<void> {
+  await page.goto(askPath);
+  await expect(page).toHaveURL(route("myInquiry"));
+  await page.getByRole("radio", { name: t("askAnswer:option.yes"), exact: true }).first().click();
+  // Without Mijn voorwaarden he fills them in first; they go with his yes.
+  await page.getByLabel(t("ownTerms:set.name"), { exact: true }).fill("Standaard");
+  await page.getByRole("radio", { name: t("terms:rate.unit.hour"), exact: true }).check();
+  await page.getByLabel(t("terms:rate.amount"), { exact: true }).fill(hourlyRate);
+  await page.getByRole("button", { name: t("askAnswer:terms.none.submit"), exact: true }).click();
+  await expect(page.getByText(t("askAnswer:terms.none.done"), { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: t("askAnswer:submit"), exact: true }).click();
+  await expect(page.getByText(tPattern("askAnswer:sent"))).toBeVisible();
+}
+
+/**
+ * Puts him on the open place in Inplannen, voorlopig and without a message, then makes him vast on that shift:
+ * only then he hears it, with mail.ask.approved (3.197). Returns the path of his job (F4).
+ */
+export async function placeAsked(page: Page, projectId: string, person: Account): Promise<string> {
+  await page.goto(href("projectTeam", { id: projectId }));
+  const name = fullName(person);
+  await pickOnOpenPlace(page, name);
+  const since = mailSince();
+  await page.locator("[data-board-place]").getByRole("button", { name: new RegExp(name) }).first().click();
+  await page.getByRole("menu").getByRole("menuitem", { name: t("team:board.menu.firm"), exact: true }).click();
+  return linkIn(await waitForMail(person.email, "ask.approved", since), "/klussen/");
+}
+
 /**
  * The row of a person in Inplannen (J2) or in Dossiers (E4.1): in the list of people, not in Wat op je wacht.
  * The list of a group holds his row, so the item without a list inside.
@@ -210,8 +260,10 @@ export async function lockAndSign(page: Page, browser: Browser, projectId: strin
     await page.getByRole("radio", { name: t("dossier:doubt.proceed") }).check();
     await page.getByLabel(t("dossier:doubt.motivation"), { exact: true }).fill(`Doorgaan in de test ${run}: de werkwijze is besproken.`);
     await page.getByRole("button", { name: t("dossier:doubt.save"), exact: true }).click();
-    await expect(page.getByText(t("dossier:doubt.decided"), { exact: true })).toBeVisible();
+    // Vastleggen is open once the decision is in (dossier:doubt.blocked until then).
+    await expect(page.getByText(t("dossier:doubt.blocked"), { exact: true })).toHaveCount(0);
   }
+  await expect(lock).toBeEnabled();
   await lock.click();
   const dialog = page.getByRole("dialog", { name: t("dossier:lock.title") });
   const since = mailSince();

@@ -2527,7 +2527,7 @@ Pascal: voor de planner zijn een zzp'er, een zzp'er met crew en een crew-leveran
 | Hoe lang een ja geldt | Tot en met de dag van het antwoord plus zijn `hold_days` (F5). Zo lang houdt hij die shifts vast, ook voor anderen. Daarna vervalt de ja. De terugkoppeldag is wat het bedrijf vraagt, niet hoe lang de ja geldt. De planner ziet hoeveel dagen hij nog heeft | Pascal: zijn voorwaarden gelden, ook hoe lang hij vasthoudt |
 | Een shift die verandert | Na een antwoord en voor akkoord vervalt het antwoord op die shift, en de zzp'er wordt opnieuw gevraagd | Geen akkoord op tijden die niemand zag |
 | Ja met andere tijden | Een ja met zijn eigen begin en eind, ten hoogste 24 uur. Na akkoord gelden die tijden alleen voor zijn plek, zoals 3.127 | Zo leest alles wat een ja leest hem mee |
-| Akkoord | In Inplannen per plek of voor een keuze. Dan ontstaat de klus, meteen geaccepteerd. Wie niet gekozen is: Dit keer niet. Ten hoogste een akkoord per plek: een tweede krijgt Deze plek is al bezet | Een ronde voor beide kanten |
+| Akkoord | Vervangen door 3.197: op een plek zetten is voorlopig en verstuurt niets; de klus ontstaat bij Vastleggen. Was: In Inplannen per plek of voor een keuze. Dan ontstaat de klus, meteen geaccepteerd. Wie niet gekozen is: Dit keer niet. Ten hoogste een akkoord per plek: een tweede krijgt Deze plek is al bezet | Een ronde voor beide kanten |
 | Namen van een leverancier | Staan na zijn antwoord direct op de plek, zonder akkoord. Het bedrijf kan een naam terugsturen | Wie een aantal vroeg, hoeft niet 30 keer te klikken. Vervangen door 3.136 |
 | Crew zichtbaar | Per opdrachtgever zet de leverancier aan of zijn crew zichtbaar is (J10), standaard uit. Uit: aantallen per rol en dag. Aan: ook namen met beschikbaarheid, en een voorkeur aanwijzen. Een zzp'er in zijn crew alleen als hij zelf instemde (J13), standaard uit; iemand in dienst volgt de leverancier. Nooit contactgegevens | Pascal: de leverancier kiest. De vraag aan de jurist staat in ACTIES-PASCAL 8, punt 11 |
 | Een uitvraag en projecten | Een uitvraag hoort bij een project. Meer projecten tegelijk (KE-23) vervalt | De antwoorden en het akkoord staan in het project |
@@ -2540,7 +2540,7 @@ Pascal: voor de planner zijn een zzp'er, een zzp'er met crew en een crew-leveran
 | Een ja die verandert | Wordt een nee een ja, dan telt het vasthouden vanaf die dag. Een ja die blijft, houdt zijn datum | Hij houdt vast vanaf wanneer hij ja zei |
 | Voorwaarden bij de eerste ja | Wie nog geen voorwaarden had, bewaart ze ook als eerste set in Mijn voorwaarden. Aan te passen tot het eerste akkoord | Hij hoeft ze maar een keer in te vullen |
 | De link van de zzp'er | Werkt tot de laatste shift van de uitvraag voorbij is | Zoals D0 6 |
-| Intrekken bij crew | Plek intrekken blijft in Inplannen, met een nieuwe functie. De hele aanvraag intrekken vervalt: Sluiten in Uitvragen doet dat | Een plek is wat de planner wil terugnemen |
+| Intrekken bij crew | Vervangen door 3.197: intrekken gebeurt alleen in Uitvragen, niet in Inplannen. Was: Plek intrekken blijft in Inplannen, met een nieuwe functie. De hele aanvraag intrekken vervalt: Sluiten in Uitvragen doet dat | Een plek is wat de planner wil terugnemen |
 | Alle voorkeuren bevestigen | Iemand in dienst gaat meteen; voor elke zzp'er opent Persoon inhuren na elkaar | Een zzp'er krijgt zijn eigen klus, zoals nu |
 | Delen uitzetten | Zichtbaarheid of instemming uitzetten laat een voorkeur in een lopende uitvraag staan. Uit de crew gaan of de relatie beëindigen zet instemming uit | Geen verrassing middenin een uitvraag |
 | Een crew-zzp'er terugsturen | De plek is weer open voor de leverancier; de shift blijft op de klus van de zzp'er tot de leverancier hem eraf haalt, zoals bij Bekijk plek | Zijn klus is van de leverancier. Vervangen door 3.136 |
@@ -3265,3 +3265,40 @@ Bij een partij met mensen die zijn crew niet zichtbaar maakt, ziet de planner in
 - Wie je vroeg zegt `Je vroeg om de namen te delen.` Zodra de crew zichtbaar is, verdwijnen die regel en de melding vanzelf: `namesAsked` is `names_asked_at` gezet en de crew niet zichtbaar. Er is geen nieuwe functie; de vijf bestaande zijn aangepast.
 - De pagina's van de leverancier krijgen later hun vorm; dit is alleen de vraag (Pascal, 31-12).
 
+### 3.196 Inplannen zoals de proef (31-12, migratie 0134, Pascal)
+
+Inplannen (`ProjectTeamTab.tsx`) heeft de vorm van `project-inplannen.html`: links Plekken per shift, rechts Wie kan, onderaan de vaste balk met Planning bevestigen (O.50, besloten door Pascal, 31-12).
+
+- Een open plek opent een menu met wie ja zei op die shift, de namen die een leverancier gaf (`via {supplier}`) en de eigen mensen. Wie andere afspraken vraagt of wiens ja vervallen is, staat er niet in. Wie andere afspraken vraagt, heeft in Wie kan een link Antwoorden naar Uitvragen.
+- Eigen mensen kun je inplannen zonder ja (3.99): `plan-member` blijft zoals het was. Dit vervangt de zin Geen plek zonder ja voor `plan_member` in de rij O.50 van het OMBOUWPLAN. Een zzp'er naar een andere rol verplaatsen kan alleen naar een rol waar hij op die shift ja op zei: `set_assignment_role` geeft dan `no_yes`.
+- Een plek met iemand opent een menu: Vast maken op deze shift, Vast maken op al zijn shifts, Rol wijzigen, Van de plek halen, en bij een zzp'er Shifts en klus, dat zijn paneel opent. `confirm_planning` neemt daarvoor een lijst plekken (`p_assignments`); alleen die worden vast en het project houdt zijn stand tot de hele planning bevestigd is. Een zzp'er wacht nog op zijn dossier tot O.51.
+- Kies je iemand voor een open plek of sleep je hem erheen, dan staat de naam meteen op de plek, gestippeld met Voorlopig, terwijl het opslaan en het opnieuw lezen van de planning lopen (1 tot 2 seconden). De naam gaat weg zodra de pagina de nieuwe planning toont, of meteen als het opslaan niet lukt. Vast maken staat alleen bij wie op de plek staat en geantwoord heeft (niet bij Uitgenodigd of Aangevraagd). Iedereen op een plek sleep je terug naar Wie kan: Wie kan krijgt een gestippelde rand met Laat los om {naam} van de plek te halen, en loslaten doet hetzelfde als Van de plek halen. Alleen eigen mensen sleep je naar een andere plek; bij een ander zegt een melding dat het via Wie kan gaat. De uitleg van het bord staat achter de ? bij Plekken; confirm-planning mag 300 keer per uur, omdat Vast maken nu per plek gaat.
+- Een planner die zichzelf als eigen medewerker inplant, eraf haalt of vast maakt, krijgt daar geen melding van (`plan_member`, `clear_assignment`, `confirm_planning` laten `p_actor` weg; N913). Doet een ander het, dan wel.
+- Staat iemand met een ja nog nergens, dan staat bovenaan een melding met de namen en Toon ze, dat Wie kan naar hen laat springen.
+- Weg uit Inplannen: Per dag, Per persoon, de selectiebalk, het paneel Wie zet je op deze plekken, de lijst Afgewezen en geannuleerd (de reden staat in de melding en de Historie), de tekst Wacht op dossier op een plek (Dossiers toont het, en Vast maken zegt het), het voorstel van een vervanger op de open plek (het blijft in Wat op je wacht), en iemand uit het netwerk inplannen zonder ja. De edge function `add-booking-shifts` wordt door de app niet meer gebruikt; hij blijft tot OG Opruimen.
+- Niet gebouwd: de kaart Raming (komt met Kosten, O.54) en Naar een ander project. Prijzen staan niet in het menu van een plek.
+
+
+### 3.197 Inplannen is een puzzel, vastleggen verstuurt (31-12, Pascal)
+
+Pascal beschreef de flow van Uitvragen naar Inplannen. Dit gaat voor 3.135 (de rij Akkoord: niet meer de klus meteen geaccepteerd bij op de plek zetten), 3.136 voor de namen van een leverancier, en voor 3.196 waar die over berichten gaat. FLOWS PL-1 en PL-3 zijn bijgewerkt.
+
+- Uitvragen is nooit definitief. De zzp'er antwoordt zelf; de crew-leverancier vraagt eerst zijn eigen mensen en zet hun antwoord daarna door. De planner ziet de terugkoppeling in Uitvragen.
+- Inplannen is een puzzel. De planner schuift vrij met iedereen: zzp'ers, namen van een leverancier en eigen personeel, van dag naar dag en heen en terug naar Wie kan. Zolang iemand voorlopig staat, gaat er geen mail en geen melding uit, naar niemand. Een ja blijft gelden zolang de voorwaarden van de zzp'er zeggen; wie van een plek gaat, staat weer in Wie kan. Wie kan toont iedereen met een ja, ook wie al ergens staat (Op 1, Op 2).
+- Voorlopig ziet de persoon zelf wel, zonder melding: bij zijn antwoord staat voorlopig ingepland op die dagen. Schuift de planner hem weg, dan staat het daar niet meer.
+- Vastleggen per persoon: klik op de naam, Vastleggen, en kies alleen deze dag of alle dagen waarop hij staat. Ook voor eigen personeel. Alleen die persoon krijgt dan bericht; bij een zzp'er ontstaat dan de klus, geaccepteerd, en daarna zijn dossier.
+- Iedereen vastleggen: een knop die iedereen vastlegt die nog voorlopig staat. Wie al vastlag, krijgt geen tweede bericht. Tegelijk krijgt wie ja zei en nergens staat bericht dat hij dit keer niet nodig is.
+- Vastleggen mag altijd, ook als het project nog een Optie is.
+- Afmelden: zoals vastleggen, per persoon, voor deze dag of alle dagen, bij iedereen op een plek, voorlopig of vast. Altijd met bericht: hij is niet nodig op die dagen. Zijn ja op die dagen vervalt, dus hij staat daar niet meer in Wie kan. Slepen naar Wie kan blijft zonder bericht.
+- Verandert er iets aan tijden, dagen, shifts of aantallen, dan past de planner de uitvraag aan in Uitvragen, voor iedereen of per persoon, en stuurt hem opnieuw. Het rondje begint opnieuw.
+- Intrekken gebeurt alleen in Uitvragen, niet in Inplannen: geen Plek intrekken en geen Aanvraag intrekken in het menu van een plek. In Inplannen is er schuiven, Vastleggen en Afmelden.
+- Ziek of afgemeld: een vervanger zoekt de planner via Uitvragen en Inplannen. Een zzp'er of crew-leverancier kan zelf iemand voordragen (PL-3).
+
+Mijn keuzes bij het bouwen (0134, O.50), waar de documenten niets zeggen:
+
+- Slepen naar Wie kan en Van deze plek halen gelden alleen zolang iemand voorlopig staat. Wie vast staat, heeft bericht gehad; die gaat er alleen af met Afmelden. De pagina zegt dat als je een vaste naam wegsleept.
+- Afmelden op de laatste shift die een geaccepteerde klus nog heeft, is de klus annuleren. Dat gaat zoals altijd via zijn paneel (E4.1), met de reden.
+- Ontbreken bij Vastleggen de voorwaarden van een zzp'er, dan blijft zijn plek voorlopig. De planner hoort hoeveel.
+- Eigen personeel krijgt bij Vastleggen de melding Je bent ingepland, niet eerder.
+- Wordt een shift verplaatst, dan gaat een voorlopige plek erop stil weg, met een lege voorlopige klus. De persoon staat weer in Wie kan voor de dagen waarop zijn ja nog geldt.
+- Na Vastleggen volgt het dossier zoals voorheen: de klus vraagt de handtekeningen. Planning bevestigen wacht daar niet meer op.

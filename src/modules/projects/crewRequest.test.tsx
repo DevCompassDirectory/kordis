@@ -1,7 +1,7 @@
 // Crew of a supplier in Inhuur (J2, BOUWPLAN P.13a): Crew aanvragen, Bekijk namen, Plek intrekken and the group
 // Crew van een leverancier. The control of the step: per place the company sees only the name and whether a
 // required certificate is missing, never the kind of crewlid or a price; a project lead sees no price at all.
-import { render, screen, waitFor, within } from "@testing-library/react";
+import { render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { createMemoryRouter, RouterProvider } from "react-router";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,23 +14,11 @@ import ProjectTeamTab from "~/modules/projects/pages/ProjectTeamTab";
 import type { Planning } from "~/modules/projects/planning";
 import {
   type CrewRequests,
-  crewGroups,
   fetchCrewRequests,
-  gridRows,
   waitingCrewChanged,
   waitingCrewSignedOff,
 } from "~/modules/projects/team";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
-
-/** The days of Inhuur fold open (D.7b): open them all, so the places can be found. */
-async function openDays() {
-  await waitFor(() =>
-    expect(document.querySelector("[data-accordion] details")).toBeTruthy(),
-  );
-  document
-    .querySelectorAll("[data-accordion] details")
-    .forEach((d) => d.setAttribute("open", ""));
-}
 
 const project = (viewer = "manager") => ({
   id: "p1",
@@ -311,45 +299,6 @@ describe("P.13a crew in Inhuur, the sums", () => {
     );
   });
 
-  it("groups crew per supplier by name, and Bekijk namen gives a name once with its mark", async () => {
-    fakeSupabase({
-      user: { id: "u1", email: "petra@podium.nl" },
-      rpc: { crew_request_names: twoDaysNames },
-    });
-    const crew = await fetchCrewRequests("p1");
-    expect(crewGroups(crew)).toEqual([
-      {
-        connectionId: "sc1",
-        supplierName: "A Licht",
-        people: [
-          {
-            key: "q1|Kees Licht",
-            requestId: "q1",
-            name: "Kees Licht",
-            roleIds: ["r1"],
-            shifts: 2,
-            missing: false,
-            assignmentIds: ["a1", "a3"],
-          },
-          {
-            key: "q1|Mila Licht",
-            requestId: "q1",
-            name: "Mila Licht",
-            roleIds: ["r1"],
-            shifts: 1,
-            missing: true,
-            assignmentIds: ["a2"],
-          },
-        ],
-      },
-    ]);
-    // The grid: a row per name within the request; a place on Aangevraagd has no name and no row.
-    expect(gridRows(twoDays, crew).map((r) => [r.key, r.name])).toEqual([
-      ["crew|q1|Kees Licht", "Kees Licht"],
-      ["crew|q1|Mila Licht", "Mila Licht"],
-    ]);
-  });
-
   it("knows a sign-off and a changed shift that wait, and a withdrawn request waits for nothing", () => {
     const crew: CrewRequests = {
       requests: [
@@ -448,45 +397,19 @@ const askWithSupplier = (state: string, extra: Record<string, unknown> = {}) => 
 });
 
 describe("P.13a crew in Inhuur, the tab", () => {
-  it("the control: per place only the name and the missing certificate, Crew van een leverancier, never a kind or a price", async () => {
+  it("the control: per place only the name and via whom, never a kind or a price", async () => {
     const { user } = open(twoDays, { crew_request_names: twoDaysNames });
     expect((await screen.findAllByText("Kees Licht")).length).toBeGreaterThan(
       0,
     );
-    await openDays();
-    expect(screen.getAllByText("Via leverancier").length).toBeGreaterThan(0);
-    expect(
-      screen.getAllByText("Er ontbreekt een vereist certificaat").length,
-    ).toBeGreaterThan(0);
-    // The place on Aangevraagd shows the supplier until he gives a name.
+    // On the board a name of a supplier says via whom; a place still on Aangevraagd shows that (O.50).
+    expect((await screen.findAllByText("via A Licht")).length).toBeGreaterThan(0);
     expect(screen.getAllByText("Aangevraagd").length).toBeGreaterThan(0);
-    expect(
-      document.querySelector("[data-tab='team']")?.textContent,
-    ).not.toMatch(/€|Medewerker|zzp|4200/i);
-
-    await user.click(screen.getByRole("tab", { name: "Per persoon" }));
-    const group = document.querySelector(
-      "[data-crew-group='sc1']",
-    ) as HTMLElement;
-    expect(within(group).getByText("Crew van A Licht")).toBeTruthy();
-    expect(within(group).getByText("Kees Licht")).toBeTruthy();
-    expect(within(group).getByText("2 shifts")).toBeTruthy();
-    expect(group.textContent).not.toMatch(/€|Medewerker|zzp/i);
-    // His name opens his panel: his shifts and Plek intrekken, no kind and no price.
-    await user.click(within(group).getByRole("button", { name: "Kees Licht" }));
-    const panel = await screen.findByRole("dialog", { name: "Kees Licht" });
-    expect(panel.querySelectorAll("[data-crew-place]").length).toBe(2);
-    expect(
-      within(panel).getAllByRole("button", { name: "Plek intrekken" }),
-    ).toHaveLength(2);
-    expect(panel.textContent).not.toMatch(/€|Medewerker|zzp|4200/i);
-    await user.click(
-      within(panel).getAllByRole("button", { name: "Plek intrekken" })[0]!,
-    );
-    expect(
-      await screen.findByRole("dialog", { name: "Deze plek intrekken" }),
-    ).toBeTruthy();
-    await user.keyboard("{Escape}");
+    // The places say nothing of the kind of person or a price (a help text may name the kinds in general).
+    const places = [...document.querySelectorAll("[data-board-place], [data-board-whocan]")].map((e) => e.textContent).join(" ");
+    expect(places).not.toMatch(/€|Medewerker|zzp|4200/i);
+    expect(document.body.textContent).not.toMatch(/€|4200/);
+    void user;
 
     // The names stand in Uitvragen, at the row of the supplier, without a price (O.49a).
     document.body.innerHTML = "";
@@ -553,32 +476,17 @@ describe("P.13a crew in Inhuur, the tab", () => {
     expect(screen.getByRole("link", { name: "Naar Netwerk" }).getAttribute("href")).toBe("/netwerk");
   });
 
-  it("Plek intrekken on a place of crew, after a confirmation, through withdraw-crew-slot", async () => {
-    const calls = functions(() => ({ ok: true, data: { mailed: 2 } }));
+  it("Afmelden on a place of crew tells the supplier, through clear-assignment; intrekken is not in Inplannen", async () => {
+    const calls = functions((name) => ({ ok: true, data: name === "clear-assignment" ? { cleared: 1, mailed: 1 } : {} }));
     const { user } = open(twoDays, { crew_request_names: twoDaysNames });
-    const menu = await waitFor(() => {
-      const button = document.querySelector("[data-person='a1'] button");
-      if (!button) throw new Error("no menu yet");
-      return button as HTMLElement;
-    });
-    await user.click(menu);
-    await user.click(
-      await screen.findByRole("menuitem", { name: "Plek intrekken" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Deze plek intrekken",
-    });
-    expect(
-      within(dialog).getByText(
-        "A Licht krijgt een melding en de plek is daarna open.",
-      ),
-    ).toBeTruthy();
-    await user.click(
-      within(dialog).getByRole("button", { name: "Plek intrekken" }),
-    );
-    expect(calls.find((c) => c.name === "withdraw-crew-slot")?.body).toEqual({
-      assignmentId: "a1",
-    });
-    expect(await screen.findByText("De plek is ingetrokken.")).toBeTruthy();
+    await user.click((await screen.findAllByRole("button", { name: /Kees Licht/ }))[0]!);
+    expect(screen.queryByRole("menuitem", { name: "Plek intrekken" })).toBeNull();
+    expect(screen.queryByRole("menuitem", { name: "Aanvraag intrekken" })).toBeNull();
+    await user.click(await screen.findByRole("menuitem", { name: "Afmelden voor deze shift" }));
+    const dialog = await screen.findByRole("dialog", { name: "Kees Licht afmelden" });
+    expect(within(dialog).getByText("Het bericht gaat naar A Licht, die het Kees Licht laat weten.")).toBeTruthy();
+    await user.click(within(dialog).getByRole("button", { name: "Afmelden" }));
+    expect(calls.find((c) => c.name === "clear-assignment")?.body).toEqual({ assignmentIds: ["a1"] });
+    expect(await screen.findByText("Kees Licht is afgemeld voor 1 shift en krijgt bericht.")).toBeTruthy();
   });
 });

@@ -133,6 +133,9 @@ function LineStand({
     lines.push(text("askAnswer.state.yes", { orgName }));
     if (own) lines.push(text(own.nextDay ? "askAnswer.state.times.nextDay" : "askAnswer.state.times", { start: own.start, end: own.end }));
     if (r?.validUntil) lines.push(text("askAnswer.state.hold", { date: formatDay(r.validUntil) }));
+  } else if (state === "placed") {
+    lines.push(text("askAnswer.state.placed", { orgName }));
+    if (own) lines.push(text(own.nextDay ? "askAnswer.state.times.nextDay" : "askAnswer.state.times", { start: own.start, end: own.end }));
   } else if (state === "no") lines.push(text("askAnswer.state.no"));
   else if (state === "approved") lines.push(text(own ? "askAnswer.state.approved.times" : "askAnswer.state.approved"));
   else if (state === "notThisTime") lines.push(text("askAnswer.state.notThisTime"));

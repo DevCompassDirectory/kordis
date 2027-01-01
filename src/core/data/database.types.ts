@@ -3564,6 +3564,7 @@ export type Database = {
           } | null
           inquiry_response_view: Json | null
           response_asked_again: boolean | null
+          response_placed: boolean | null
         }
         ComputedFields:
           | "ask_answer_shows"
@@ -3572,6 +3573,7 @@ export type Database = {
           | "inquiry_response_job"
           | "inquiry_response_view"
           | "response_asked_again"
+          | "response_placed"
         Insert: {
           answer: string
           asked_again_at?: string | null
@@ -7931,7 +7933,11 @@ export type Database = {
         Returns: Json
       }
       clear_assignment: {
-        Args: { p_actor: string; p_assignment: string }
+        Args: { p_actor: string; p_assignment: string; p_tell?: boolean }
+        Returns: Json
+      }
+      clear_assignments: {
+        Args: { p_actor: string; p_assignments: string[]; p_tell?: boolean }
         Returns: Json
       }
       clear_dossier_outcome: { Args: { p_dossier: string }; Returns: undefined }
@@ -7967,7 +7973,7 @@ export type Database = {
         Returns: string[]
       }
       confirm_planning: {
-        Args: { p_actor: string; p_project: string }
+        Args: { p_actor: string; p_assignments?: string[]; p_project: string }
         Returns: Json
       }
       confirm_role_answers: {
@@ -10259,6 +10265,15 @@ export type Database = {
         Returns: Json
       }
       response_asked_again: {
+        Args: {
+          r: Omit<
+            Database["public"]["Tables"]["inquiry_responses"]["Row"],
+            Database["public"]["Tables"]["inquiry_responses"]["ComputedFields"]
+          >
+        }
+        Returns: boolean
+      }
+      response_placed: {
         Args: {
           r: Omit<
             Database["public"]["Tables"]["inquiry_responses"]["Row"],

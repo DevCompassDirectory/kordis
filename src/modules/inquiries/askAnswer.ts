@@ -18,7 +18,7 @@ export interface ShiftChoice {
 }
 
 /** How a shift stands for him (D4 4.5). */
-export type LineState = "open" | "yes" | "no" | "approved" | "notThisTime" | "lapsed" | "changed";
+export type LineState = "open" | "yes" | "no" | "placed" | "approved" | "notThisTime" | "lapsed" | "changed";
 
 /** The terms that go along with his yes (D4 4.3). */
 export type TermsPick =
@@ -36,7 +36,7 @@ export function isProjectAsk(inquiry: Pick<MyInquiry, "projectId">): boolean {
 export function lineState(item: Pick<MyItem, "response">): LineState {
   const r = item.response;
   if (!r) return "open";
-  if (r.outcome === "assigned") return "approved";
+  if (r.outcome === "assigned") return r.placed ? "placed" : "approved";
   if (r.outcome === "not_this_time") return "notThisTime";
   if ((r.outcome as string | null) === "lapsed") return r.shiftChanged || r.askedAgain ? "changed" : "lapsed";
   return r.answer === "no" ? "no" : "yes";
@@ -126,9 +126,9 @@ export function hasYes(choices: Map<string, ShiftChoice>): boolean {
   return [...choices.values()].some((c) => c.choice === "yes" || c.choice === "times");
 }
 
-/** On a shift the company gave its akkoord: his terms hold for the job and no longer change (D4 4.4). */
+/** On a shift the company placed him or gave its akkoord: his terms hold for the job and no longer change (D4 4.4). */
 export function termsLocked(inquiry: Pick<MyInquiry, "items">): boolean {
-  return inquiry.items.some((it) => lineState(it) === "approved");
+  return inquiry.items.some((it) => lineState(it) === "approved" || lineState(it) === "placed");
 }
 
 /** The agreements that hold on every day of the inquiry; he picks one when there are more (D4 4.3). */
@@ -199,7 +199,7 @@ export function takeChoices(inquiryId: string): Map<string, ShiftChoice> | null 
 }
 
 // ------------------------------------------------------------------ F7: his list (U.5)
-export type AskStand = "waiting" | "partly" | "again" | "waitingOrg" | "approved" | "notThisTime" | "lapsed" | "no" | "closed";
+export type AskStand = "waiting" | "partly" | "again" | "waitingOrg" | "placed" | "approved" | "notThisTime" | "lapsed" | "no" | "closed";
 export type AskTab = "open" | "answered" | "done";
 
 /** How an inquiry of a project stands for him in his list (F7, 0105). */
@@ -210,6 +210,7 @@ export function askStand(row: MyInquiryRow): AskStand {
   if (row.answered < row.lines) return "partly";
   if ((row.yes ?? 0) > 0) return row.assigned > 0 ? "approved" : "waitingOrg";
   if (row.assigned > 0) return "approved";
+  if ((row.placed ?? 0) > 0) return "placed";
   if (row.notThisTime > 0) return "notThisTime";
   if ((row.lapsed ?? 0) > 0) return "lapsed";
   return "no";
@@ -218,6 +219,6 @@ export function askStand(row: MyInquiryRow): AskStand {
 export function askTab(row: MyInquiryRow): AskTab {
   const stand = askStand(row);
   if (stand === "waiting" || stand === "partly" || stand === "again") return "open";
-  if (stand === "waitingOrg" || (stand === "approved" && (row.yes ?? 0) > 0)) return "answered";
+  if (stand === "waitingOrg" || stand === "placed" || (stand === "approved" && (row.yes ?? 0) > 0)) return "answered";
   return "done";
 }

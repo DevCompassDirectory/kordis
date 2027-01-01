@@ -16,7 +16,7 @@ import { jobInviteMail } from "../_shared/mail/jobMails.ts";
 import { type PlanningMailRow, type ShiftLine, shiftRows } from "../_shared/mail/planningMails.ts";
 import { mailPlanning } from "../_shared/planning.ts";
 import type { Mail, SendMail } from "../_shared/mail/send.ts";
-import { signRequestMail } from "../_shared/mail/signMails.ts";
+import { requestSignatures } from "../_shared/signatures.ts";
 import { newToken, tokenHash } from "../_shared/token.ts";
 
 export const MAX_ASSIGNS_PER_HOUR = 120;
@@ -45,7 +45,8 @@ export interface Assigned extends DbResult {
 
 /** What assign_inquiry_shifts_as (0080) gives back: one job of one person on one project. */
 export interface AssignedShifts extends DbResult {
-  result?: "accepted" | "invited" | "draft" | "added" | "not_this_time";
+  /** placed: on a place, voorlopig; Vastleggen in Inplannen makes the job (3.197). */
+  result?: "accepted" | "invited" | "draft" | "added" | "placed" | "not_this_time";
   bookingId?: string;
   bookingState?: string;
   created?: boolean;
@@ -144,20 +145,6 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
   }
 }
 
-/** The documents of the project wait for his signature, as after Accepteren (2.13). */
-async function requestSignatures(bookingIds: string[], site: string, deps: Deps, make: () => string): Promise<void> {
-  if (!deps.pendingSignatures || !deps.issueSignature) return;
-  for (const bookingId of bookingIds) {
-    const pending = await deps.pendingSignatures(bookingId).catch(() => [] as string[]);
-    for (const requestId of pending) {
-      const link = make();
-      const issued = await deps.issueSignature(requestId, await tokenHash(link)).catch(() => null);
-      if (issued?.code !== "ok" || !issued.email) continue;
-      await deps.send(signRequestMail(site, issued.email, link, issued.orgName ?? "", issued.title ?? "")).catch(() => undefined);
-    }
-  }
-}
-
 /** Toewijzen or Dit keer niet on the yes lines of one person on one project (assign_inquiry_shifts_as, 0080). */
 async function assignShifts(
   input: ShiftAssign,
@@ -177,7 +164,7 @@ async function assignShifts(
     const shifts = done.shifts ?? [];
     const mails: Mail[] = [];
     if (done.ask) {
-      // An inquiry of a project: within his days a yes is his consent, so the job is there, accepted (J16 7).
+      // An inquiry of a project: placed is voorlopig and sends nothing; Vastleggen sends the job (3.197).
       if (to && done.result === "not_this_time") mails.push(askNotThisTimeMail(to, done.orgName ?? "", done.projectName ?? "", shifts));
       if (to && done.result === "accepted" && done.bookingId) {
         mails.push(askApprovedMail(site, to, done.bookingId, done.orgName ?? "", done.projectName ?? "", shifts));

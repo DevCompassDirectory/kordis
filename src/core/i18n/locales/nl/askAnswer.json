@@ -125,5 +125,7 @@
   "terms.other.note": "Deze voorwaarden gelden alleen voor deze uitvraag. {orgName} ziet dat ze anders zijn dan jullie vaste afspraak.",
   "message.from": "{name}, {orgName}",
   "shifts": "De shifts",
-  "partly.short": "je kunt ook een deel sturen"
+  "partly.short": "je kunt ook een deel sturen",
+  "state.placed": "Voorlopig ingepland bij {orgName}. Je krijgt bericht als het vast is.",
+  "list.state.placed": "Voorlopig ingepland"
 }

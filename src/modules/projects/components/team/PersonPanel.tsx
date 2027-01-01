@@ -1,8 +1,8 @@
 // The panel of a person in Inhuur (J2 3): under his name the company and where his job stands, once; then his shifts
-// on this project, where a shift only says what its place is when that is something else, such as Afgemeld (rule 10,
-// as CrewPersonPanel). What you can do with his job stands in the footer of the panel: Herinner while he has not
+// on this project, where a shift only says what its place is when that is something else, such as Afgemeld (rule
+// 10). What you can do with his job stands in the footer of the panel: Herinner while he has not
 // answered, Bericht sturen, Annuleren, and Naar Dossiers once he accepted. A concept only has Verder. Opens from
-// Per persoon, or with ?persoon= from a dossier (E4.1 4).
+// a dossier with ?persoon= (E4.1 4), or from Van deze plek halen on his last shift.
 import { useState } from "react";
 import { useText } from "~/core/i18n/useText";
 import { href } from "~/core/routing/paths";

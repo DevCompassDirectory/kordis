@@ -285,6 +285,15 @@ describe("F8 een uitvraag van een project", () => {
     expect(within(lineOf("l1")).getByRole("radio", { name: "Ja" })).toHaveAttribute("aria-checked", "true");
   });
 
+  it("voorlopig op een plek: hij ziet het zonder melding, kan niet aanpassen (3.197)", async () => {
+    open("/mijn-uitvragen/inq1", {
+      rpc: { my_inquiry: ask([shift("l1", { response: response("l1", { outcome: "assigned", placed: true, bookingId: "b1" }) })]) },
+    });
+    await screen.findByRole("heading", { name: "Podium Noord vraagt of je kunt" });
+    expect(within(lineOf("l1")).getByText("Voorlopig ingepland bij Podium Noord. Je krijgt bericht als het vast is.")).toBeTruthy();
+    expect(within(lineOf("l1")).queryByText("Akkoord. De klus staat in je agenda.")).toBeNull();
+    expect(within(lineOf("l1")).queryByRole("button", { name: "Antwoord aanpassen" })).toBeNull();
+  });
   it("na een gewijzigde shift is zijn ja vervallen en staat de regel weer open; een ja die op zijn datum verviel niet", async () => {
     functions(() => ({ ok: true, data: { validUntil: "2099-03-14" } }));
     open("/mijn-uitvragen/inq1", {
@@ -389,6 +398,7 @@ describe("de regels en de lijst", () => {
     expect([askStand(row({ answered: 3, yes: 2, no: 1 })), askTab(row({ answered: 3, yes: 2, no: 1 }))]).toEqual(["waitingOrg", "answered"]);
     expect([askStand(row({ answered: 3, assigned: 2, no: 1 })), askTab(row({ answered: 3, assigned: 2, no: 1 }))]).toEqual(["approved", "done"]);
     expect(askStand(row({ answered: 3, lapsed: 3 }))).toBe("lapsed");
+    expect([askStand(row({ answered: 3, placed: 1, no: 2 })), askTab(row({ answered: 3, placed: 1, no: 2 }))]).toEqual(["placed", "answered"]);
     expect([askStand(row({ state: "closed" })), askTab(row({ state: "closed" }))]).toEqual(["closed", "done"]);
   });
 

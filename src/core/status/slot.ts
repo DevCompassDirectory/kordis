@@ -5,7 +5,7 @@
 /** A place on a shift for a role. */
 export type SlotState =
   | "open" | "invited" | "inquired" | "requested"
-  | "employee" | "accepted" | "awaiting_times" | "crew" | "crew_change"
+  | "employee" | "accepted" | "awaiting_times" | "crew" | "crew_change" | "provisional"
   | "signed_off";
 
 /** A shift for whoever stands on it (D2, F4, G1). */
@@ -21,9 +21,10 @@ export interface PlanningSlot {
   state: string | null;
 }
 
-const filledStates = new Set<SlotState>(["employee", "accepted", "awaiting_times", "crew", "crew_change"]);
+// Voorlopig: a zzp'er the planner put on a place from his yes, before Vastleggen (3.197). He fills it.
+const filledStates = new Set<SlotState>(["employee", "accepted", "awaiting_times", "crew", "crew_change", "provisional"]);
 const askedStates = new Set<SlotState>(["invited", "inquired", "requested"]);
-const known = new Set<string>(["invited", "requested", "employee", "accepted", "awaiting_times", "crew", "crew_change", "signed_off"]);
+const known = new Set<string>(["invited", "requested", "employee", "accepted", "awaiting_times", "crew", "crew_change", "provisional", "signed_off"]);
 
 /** The word for a place, or null when it holds nothing (a concept, a lapsed shift, a declined shift). */
 export function slotState(slot: PlanningSlot): SlotState | null {
