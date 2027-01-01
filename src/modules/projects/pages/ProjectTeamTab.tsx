@@ -44,6 +44,8 @@ import { type PendingPlace, PlacesCard } from "~/modules/projects/components/tea
 import { TeamHire } from "~/modules/projects/components/team/TeamHire";
 import { TimesProposalDialog } from "~/modules/projects/components/team/TimesProposalDialog";
 import { type BoardStaff, type Dragged, WhoCanCard } from "~/modules/projects/components/team/WhoCanCard";
+import { CostCard } from "~/modules/projects/components/team/CostCard";
+import { costsKey } from "~/modules/projects/costs";
 import { fetchPeople, type PeoplePerson, remindBooking } from "~/modules/projects/people";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import type { Planning, PlanningShift } from "~/modules/projects/planning";
@@ -165,6 +167,7 @@ export default function ProjectTeamTab() {
   const canHire =
     party.status === "ready" &&
     hasPermission(party.party.role, "booking.create", { isProjectLead: project.viewer === "project_lead" });
+  const canCosts = party.status === "ready" && hasPermission(party.party.role, "project.costs");
   // An inquiry is step 2 (P.24): an old address /team?uitvraag= from a mail opens it there.
   const location = useLocation();
   const inquiryAsked = params.get("uitvraag");
@@ -189,6 +192,7 @@ export default function ProjectTeamTab() {
       provisionalKey(project.id),
       replacementsKey(project.id),
       ["projectAsks", project.id],
+      costsKey(project.id),
     ])
       void queryClient.invalidateQueries({ queryKey });
   };
@@ -736,6 +740,8 @@ export default function ProjectTeamTab() {
       <DetailLayout
         wide
         aside={
+          <div className="flex flex-col gap-4">
+          {canCosts && <CostCard projectId={project.id} />}
           <WhoCanCard
             plan={plan}
             people={yesPeople}
@@ -752,6 +758,7 @@ export default function ProjectTeamTab() {
               if (d?.kind === "move") void takeOff(d.person);
             }}
           />
+          </div>
         }
       >
         <PlacesCard

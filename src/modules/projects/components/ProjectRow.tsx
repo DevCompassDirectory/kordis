@@ -4,7 +4,7 @@
 // is a count: no colour per project (E2 8). The raming comes in O.54; until then Kosten says there is none yet, and only
 // owner and planner see it.
 import "~/core/i18n/projects";
-import { formatList, formatShortDay } from "~/core/i18n/format";
+import { formatList, formatMoney, formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { FillTrack, ProjectStand } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
@@ -134,7 +134,28 @@ export function ProjectRow({ project, today }: { project: Project; today: string
               .join(" · ") || null,
           ]}
         />
-        {project.viewer === "manager" && <Detail label={text("projects.row.label.cost")} value={text("projects.row.cost.none")} notes={[]} />}
+        {project.viewer === "manager" && (
+          <Detail
+            label={text("projects.row.label.cost")}
+            value={
+              !project.cost || project.cost.estimateCents === 0
+                ? text("projects.row.cost.none")
+                : project.budgetCents !== null
+                  ? text("projects.row.cost.value", { amount: formatMoney(project.cost.estimateCents), budget: formatMoney(project.budgetCents) })
+                  : text("projects.row.cost.amount", { amount: formatMoney(project.cost.estimateCents) })
+            }
+            notes={
+              project.cost && project.cost.estimateCents > 0
+                ? [
+                    project.cost.fullCents !== null
+                      ? text("projects.row.cost.full", { amount: formatMoney(Math.round(project.cost.fullCents / 100) * 100, { whole: true }) })
+                      : null,
+                    project.budgetCents === null ? text("projects.row.cost.nobudget") : null,
+                  ]
+                : []
+            }
+          />
+        )}
         <Detail
           label={text("projects.row.label.lead")}
           value={leads.length > 0 ? leads.join(", ") : text("projects.row.lead.none")}

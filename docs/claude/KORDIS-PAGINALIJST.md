@@ -132,6 +132,7 @@ Wat tijdens de pilot live gaat: A1, A2, A3, A4, A8 tot en met A13, A22 en A23, e
 | E4.4 | Historie (tab naast de stappen) | `/projecten/:id/historie` | PAGES |
 | E4.5 | Keten en onderaannemers (onderdeel van Rond maken) | `/projecten/:id/keten` | MASTERPLAN 4.5 |
 | E4.6 | Rollen (in Opzet, stap 1) | `/projecten/:id/rollen` | Besluit 17-12 |
+| E4.7 | Kosten (tab naast de stappen, eigenaar en planner) | `/projecten/:id/kosten` | O.54, ARCHITECTUUR 3.203 |
 | E5 | Project bewerken | `/projecten/:id/bewerken` | Voorstel |
 | E6 | Persoon inhuren: als pagina vervallen sinds 01-01-2027 (O.53a); de route opent Uitvragen | `/projecten/:id/inhuren` | PAGES, O.53a |
 | E7 | Dossiers, overzicht | `/dossiers` | PAGES |

@@ -23,6 +23,7 @@ const tabPath = (
     | "projectAsk"
     | "projectTeam"
     | "projectHire"
+    | "projectCosts"
     | "projectChat",
 ) => routePath(key).slice(routePath("project").length + 1);
 
@@ -97,6 +98,7 @@ export default [
       ...(["projectPeople", "projectDocuments", "projectAbroad", "projectChain", "projectDays", "projectHire"] as const).map((key) =>
         route(tabPath(key), "modules/projects/pages/ProjectRedirect.tsx", { id: `redirect-${key}` }),
       ),
+      route(tabPath("projectCosts"), "modules/projects/pages/ProjectCostsTab.tsx"),
       route(tabPath("projectHistory"), "modules/projects/pages/ProjectHistoryTab.tsx"),
       route(tabPath("projectChat"), "modules/projects/pages/ProjectChatTab.tsx"),
     ]),

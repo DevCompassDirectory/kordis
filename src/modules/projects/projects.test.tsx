@@ -343,6 +343,12 @@ describe("E2 Projecten", () => {
     expect(document.querySelector("[data-outcome]")).toBeNull();
   });
 
+  it("when the raming cannot be read, the list still shows, with no raming per project", async () => {
+    open("/projecten", { rpc: { project_cost_totals: new Error("missing") } });
+    const first = (await screen.findByText("Festival Noord")).closest("li") as HTMLElement;
+    expect(within(first).getByText("Kosten").nextElementSibling?.textContent).toBe("Nog geen raming");
+  });
+
   it("Geweest shows the past; searching for nothing gives a way back", async () => {
     const page = open("/projecten");
     await screen.findByText("Festival Noord");

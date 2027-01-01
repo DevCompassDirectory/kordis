@@ -194,7 +194,7 @@ describe("J1 Dagen", () => {
     expect(screen.queryByRole("button", { name: /Shift/ })).toBeNull();
   });
 
-  it("the tabs are the four steps, then Chat and Historie; no tab Dagen, Rollen or Mensen", async () => {
+  it("the tabs are the four steps, then Kosten, Chat and Historie; no tab Dagen, Rollen or Mensen", async () => {
     open(plan([]));
     const tabs = await screen.findByRole("navigation", {
       name: "Stappen van dit project",
@@ -203,7 +203,7 @@ describe("J1 Dagen", () => {
       within(tabs)
         .getAllByRole("link")
         .map((l) => l.textContent),
-    ).toEqual(["Opzet", "Uitvragen", "Inplannen", "Dossiers", "Chat", "Historie"]);
+    ).toEqual(["Opzet", "Uitvragen", "Inplannen", "Dossiers", "Kosten", "Chat", "Historie"]);
     expect(
       within(tabs).getByRole("link", { name: "Chat" }).getAttribute("href"),
     ).toBe("/projecten/p1/chat");

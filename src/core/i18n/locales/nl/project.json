@@ -186,5 +186,6 @@
   "duplicate.documents": "Ook de documenten meenemen",
   "duplicate.people": "Dezelfde mensen klaarzetten in Uitvragen",
   "duplicate.people.tip": "Ze krijgen nog niets. Ze staan klaar, en jij verstuurt de uitvraag als het project er is.",
-  "duplicate.submit": "Dupliceren"
+  "duplicate.submit": "Dupliceren",
+  "tab.costs": "Kosten"
 }

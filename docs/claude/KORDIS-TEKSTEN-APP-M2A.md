@@ -307,6 +307,101 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 
 ---
 
+### Kosten (E4.7)
+
+De tab Kosten, de kaart Raming voorlopig in Inplannen en het blok Kosten in Projecten (O.54). Alleen eigenaar en planner zien ze.
+
+| Sleutel | Tekst |
+|---|---|
+| `project.tab.costs` | Kosten |
+| `cost.lead` | Wat de mensen op de plekken je kosten, volgens de afspraken die je met ieder van hen hebt. Het telt mee zodra iemand voorlopig op een plek staat. Kordis rekent alleen met jouw afspraken en stelt geen prijs voor. |
+| `cost.tile.budget` | Begroting |
+| `cost.tile.budget.edit` | Wijzigen |
+| `cost.tile.budget.none` | Geen begroting ingevuld |
+| `cost.tile.now` | Voorlopig ingepland |
+| `cost.tile.now.places` | {filled} van {total} plekken |
+| `cost.tile.now.share` | {percent}% van je begroting |
+| `cost.tile.full` | Alles gevuld |
+| `cost.tile.full.value` | ca. {amount} |
+| `cost.tile.full.over` | {amount} boven je begroting |
+| `cost.tile.full.under` | {amount} onder je begroting |
+| `cost.tile.full.none` | Nog niemand met een prijs |
+| `cost.tile.full.tip_one` | Voor de open plek rekent Kordis met het gemiddelde van wie er nu op staat: {amount} per plek. Een schatting, geen afspraak. |
+| `cost.tile.full.tip_other` | Voor de {count} open plekken rekent Kordis met het gemiddelde van wie er nu op staat: {amount} per plek. Een schatting, geen afspraak. |
+| `cost.tile.full.tip.none` | Kordis rekent voor de open plekken met het gemiddelde van wie er nu op staat. Zolang niemand met een prijs op een plek staat, is er geen schatting. |
+| `cost.tile.open` | Nog open |
+| `cost.tile.open.value_one` | {count} plek |
+| `cost.tile.open.value_other` | {count} plekken |
+| `cost.tile.open.go` | Naar Inplannen |
+| `cost.people.title` | Per persoon |
+| `cost.people.vat` | bedragen zonder btw |
+| `cost.people.day` | Dag |
+| `cost.people.day.all` | Alle dagen |
+| `cost.people.export` | Exporteren |
+| `cost.people.label` | Kosten per persoon |
+| `cost.col.who` | Wie |
+| `cost.col.price` | Prijs |
+| `cost.col.price.tip` | Uit de afspraak die je met hem of haar hebt. Bij een crewleverancier de prijs per rol uit je aanvraag. Bij je eigen mensen het interne tarief, dat alleen de eigenaar ziet. |
+| `cost.col.hours` | Uren |
+| `cost.col.surcharge` | Toeslagen |
+| `cost.col.surcharge.tip` | Voor avond, nacht, weekend en feestdag, zoals in de afspraak staat. De avond telt vanaf {evening}, de nacht van {nightFrom} tot {nightUntil}. Vallen er twee op hetzelfde uur, dan telt de hoogste. |
+| `cost.col.travel` | Reis |
+| `cost.col.travel.tip` | De reiskosten rekent Kordis nog niet uit. Ze tellen hier niet mee. |
+| `cost.col.total` | Totaal |
+| `cost.kind.booking` | zzp'er |
+| `cost.kind.crew` | crew |
+| `cost.kind.employee` | medewerker |
+| `cost.shifts_one` | {count} shift |
+| `cost.shifts_other` | {count} shifts |
+| `cost.self` | zelf |
+| `cost.via` | via {name} |
+| `cost.group` | {name} en hun mensen |
+| `cost.group.crew` | crewleverancier |
+| `cost.group.chain` | zzp'er met mensen |
+| `cost.rate.hour` | {amount} per uur |
+| `cost.rate.day` | {amount} per dag |
+| `cost.rate.fixed` | {amount} vast |
+| `cost.rate.hidden` | intern tarief |
+| `cost.rate.none` | geen prijs in de afspraak |
+| `cost.rate.source.booking` | uit de afspraak |
+| `cost.rate.source.crew` | uit je aanvraag |
+| `cost.rate.source.employee` | eigen medewerker |
+| `cost.hours` | {hours} uur |
+| `cost.surcharge.none` | geen |
+| `cost.surcharge.kind.evening` | avond |
+| `cost.surcharge.kind.night` | nacht |
+| `cost.surcharge.kind.weekend` | weekend |
+| `cost.surcharge.kind.holiday` | feestdag |
+| `cost.surcharge.pct` | {kind} {percent}% |
+| `cost.surcharge.hour` | {kind} {amount} per uur |
+| `cost.surcharge.day` | {kind} {amount} per shift |
+| `cost.travel.unknown` | reis onbekend |
+| `cost.total` | Samen |
+| `cost.note.crew` | Bij een crewleverancier betaal je de prijs per rol uit je aanvraag. Wat de leverancier zijn mensen zelf betaalt, zie je niet en telt hier niet mee. |
+| `cost.note.none` | Wie geen prijs in de afspraak heeft, telt niet mee in de bedragen. |
+| `cost.parts.title` | Waar het op zit |
+| `cost.parts.hours` | Uren |
+| `cost.parts.surcharges` | Toeslagen |
+| `cost.days.title` | Per dag |
+| `cost.empty` | Nog niemand op een plek. Zodra je iemand inplant, zie je hier wat het kost. |
+| `cost.phone.hours` | {hours} uur · {amount} |
+| `cost.phone.surcharge` | {label} · {amount} |
+| `cost.phone.noSurcharge` | Geen toeslag |
+| `cost.phone.travel` | Reis onbekend |
+| `cost.export.file` | kosten-{name}.csv |
+| `cost.export.kind` | Soort |
+| `cost.export.day` | Dag |
+| `cost.export.shifts` | Shifts |
+| `cost.export.hoursAmount` | Bedrag uren |
+| `cost.card.title` | Raming voorlopig |
+| `cost.card.of` | van {amount} |
+| `cost.card.full` | Alles gevuld: ca. {amount} |
+| `cost.card.go` | Naar Kosten |
+| `projects.row.cost.value` | {amount} van {budget} |
+| `projects.row.cost.amount` | {amount} |
+| `projects.row.cost.full` | raming, alles gevuld ca. {amount} |
+| `projects.row.cost.nobudget` | geen begroting ingevuld |
+
 ## 3. Rollen
 
 ### Rollen, in Opzet (E4.6)

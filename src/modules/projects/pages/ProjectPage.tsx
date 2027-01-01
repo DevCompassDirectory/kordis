@@ -110,11 +110,15 @@ export default function ProjectPage() {
         },
       ]
     : [];
+  const canCosts = party.status === "ready" && hasPermission(party.party.role, "project.costs");
   const quietTabs = p
     ? [
+        ...(canCosts
+          ? [{ key: "costs", separated: true, label: text("project.tab.costs"), href: href("projectCosts", { id: p.id }) }]
+          : []),
         {
           key: "chat",
-          separated: true,
+          separated: !canCosts,
           label: text("project.tab.chat"),
           href: href("projectChat", { id: p.id }),
           count: chatUnread,

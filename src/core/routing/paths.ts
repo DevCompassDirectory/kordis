@@ -70,6 +70,8 @@ export const paths = {
   projectDocuments: { path: "/projecten/:id/documenten", page: "E4.2", kind: "app" },
   projectAbroad: { path: "/projecten/:id/buitenland", page: "E4.3", kind: "app" },
   projectHistory: { path: "/projecten/:id/historie", page: "E4.4", kind: "app" },
+  // Kosten (E4.7, O.54): only owner and planner.
+  projectCosts: { path: "/projecten/:id/kosten", page: "E4.7", kind: "app" },
   projectChain: { path: "/projecten/:id/keten", page: "E4.5", kind: "app" },
   projectRoles: { path: "/projecten/:id/rollen", page: "E4.6", kind: "app" },
   projectDays: { path: "/projecten/:id/dagen", page: "J1", kind: "app" },

@@ -5349,6 +5349,25 @@ export type Database = {
           },
         ]
       }
+      public_holidays: {
+        Row: {
+          country_code: string
+          day: string
+          name: string
+        }
+        ComputedFields: never
+        Insert: {
+          country_code?: string
+          day: string
+          name: string
+        }
+        Update: {
+          country_code?: string
+          day?: string
+          name?: string
+        }
+        Relationships: []
+      }
       rate_limits: {
         Row: {
           action: string
@@ -6596,8 +6615,9 @@ export type Database = {
           travel_time_own_minutes: number | null
           travel_time_paid_pct: number | null
           terms_hourly_equivalent: number | null
+          terms_surcharges: Json | null
         }
-        ComputedFields: "terms_hourly_equivalent"
+        ComputedFields: "terms_hourly_equivalent" | "terms_surcharges"
         Insert: {
           authored_by: string
           authored_by_org_id: string
@@ -8141,6 +8161,32 @@ export type Database = {
       copy_shifts: {
         Args: { p_actor: string; p_days: string[]; p_shifts: string[] }
         Returns: Json
+      }
+      cost_days: {
+        Args: { p_project: string }
+        Returns: {
+          day: string
+          group_key: string
+          group_name: string
+          hours_cents: number
+          hours_per_day: number
+          kind: string
+          kinds: string[]
+          minutes: number
+          name: string
+          person_key: string
+          priced: boolean
+          rate_cents: number
+          rate_unit: string
+          shifts: number
+          surcharge_cents: number
+          surcharges: Json
+          via: string
+        }[]
+      }
+      cost_places: {
+        Args: { p_project: string }
+        Returns: Record<string, unknown>
       }
       counter_shift_proposal: {
         Args: { p_actor: string; p_lines: Json; p_proposal: string }
@@ -9853,6 +9899,15 @@ export type Database = {
         Args: { p_contact: Json }
         Returns: Record<string, unknown>
       }
+      project_cost_totals: {
+        Args: { p_org: string }
+        Returns: {
+          estimate_cents: number
+          full_cents: number
+          project_id: string
+        }[]
+      }
+      project_costs: { Args: { p_project: string }; Returns: Json }
       project_delete_preview: { Args: { p_project: string }; Returns: Json }
       project_detail: {
         Args: { p_project: string }
@@ -11000,6 +11055,15 @@ export type Database = {
         Returns: number
       }
       terms_set_in_use: { Args: { target: string }; Returns: boolean }
+      terms_surcharges: {
+        Args: {
+          t: Omit<
+            Database["public"]["Tables"]["terms_sets"]["Row"],
+            Database["public"]["Tables"]["terms_sets"]["ComputedFields"]
+          >
+        }
+        Returns: Json
+      }
       terms_values: { Args: { target: string }; Returns: Json }
       transfer_ownership: {
         Args: { new_owner: string; target_org: string }

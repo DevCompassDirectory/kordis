@@ -3,6 +3,7 @@
 // create_project, update_project and set_project_archived only (0038_projects.sql).
 import { callWithSession } from "~/core/auth/session";
 import type { FunctionResult } from "~/core/data/callFunction";
+import { reportError } from "~/core/data/reportError";
 import { getSupabase } from "~/core/data/supabase";
 import { projectStand, type Stand } from "~/core/patterns";
 import { type PersonStepInput, type StepFacts, stepInput } from "~/core/status/personStep";
@@ -52,6 +53,8 @@ export interface Project {
   viewer: Viewer;
   /** What a row of the list shows (project_places, 0128). Only the list. */
   places: ProjectPlaces | null;
+  /** The raming of Kosten (O.54): only in Projecten, only for owner and planner; null for anyone else. */
+  cost: { estimateCents: number; fullCents: number | null } | null;
   /** Optie, Voorlopig or Vast follows from these two (projectStand, O.42). */
   clientConfirmedAt: string | null;
   planningConfirmedAt: string | null;
@@ -147,21 +150,34 @@ function toProject(row: ProjectRow): Project {
     people: people.map((p) => stepInput(p, viewer)),
     viewer,
     places: null,
+    cost: null,
     clientConfirmedAt: row.client_confirmed_at ?? null,
     planningConfirmedAt: row.planning_confirmed_at ?? null,
   };
 }
 
 export async function fetchProjects(orgId: string): Promise<Project[]> {
-  const [overview, places] = await Promise.all([client().rpc("project_overview", { p_org: orgId }), client().rpc("project_places", { p_org: orgId })]);
+  const [overview, places, costs] = await Promise.all([
+    client().rpc("project_overview", { p_org: orgId }),
+    client().rpc("project_places", { p_org: orgId }),
+    client().rpc("project_cost_totals", { p_org: orgId }),
+  ]);
   if (overview.error) throw overview.error;
   if (places.error) throw places.error;
+  // Without the raming the list still works: each row then says there is no raming yet.
+  if (costs.error) reportError(costs.error);
   const byProject = new Map((places.data ?? []).map((p) => [p.project_id, p]));
+  type CostRow = { project_id: string; estimate_cents: number; full_cents: number | null };
+  const costOf = new Map(((costs.error ? [] : (costs.data ?? [])) as CostRow[]).map((c) => [c.project_id, c]));
   return ((overview.data ?? []) as ProjectRow[]).map((row) => {
     const p = byProject.get(row.id);
     return {
       ...toProject(row),
       contact: contactFrom(p?.contact),
+      cost: (() => {
+        const c = costOf.get(row.id);
+        return c ? { estimateCents: Number(c.estimate_cents), fullCents: c.full_cents === null ? null : Number(c.full_cents) } : null;
+      })(),
       places: p
         ? {
             total: p.total,

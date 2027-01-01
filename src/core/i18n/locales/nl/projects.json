@@ -54,5 +54,9 @@
   "row.label.cost": "Kosten",
   "row.cost.none": "Nog geen raming",
   "row.lead.none": "Nog geen projectleider",
-  "search.placeholder": "Zoek project"
+  "search.placeholder": "Zoek project",
+  "row.cost.value": "{amount} van {budget}",
+  "row.cost.amount": "{amount}",
+  "row.cost.full": "raming, alles gevuld ca. {amount}",
+  "row.cost.nobudget": "geen begroting ingevuld"
 }

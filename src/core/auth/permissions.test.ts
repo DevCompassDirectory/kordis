@@ -31,6 +31,7 @@ const e00: Array<[string, PermissionKey[], boolean, boolean, Lead]> = [
   ["Het interne uurtarief van een medewerker (J6)", ["staff.rate"], true, false, "no"],
   ["Document voor iedereen laten tekenen", ["document.request_all"], true, true, "own"],
   ["Historie van een project zien", ["project.history"], true, true, "no"],
+  ["De kosten van een project zien (E4.7)", ["project.costs"], true, true, "no"],
   ["Team, onderneming, modules en abonnement", ["team.manage", "org.edit", "billing.manage"], true, false, "no"],
   // Not a row in E00: reading the details of the company (KORDIS-COMPONENTS 6.6).
   ["De gegevens van de onderneming lezen", ["org.read"], true, true, "no"],

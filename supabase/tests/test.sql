@@ -263,7 +263,7 @@ select test.svc($$update app_settings set value = '12' where key = 'fast_route_m
 select test.ok('D32 de termijn van de snelle route komt uit de instellingen', fast_route_blockers(test.id('bk1')) = '{}');
 select test.svc($$update app_settings set value = '6' where key = 'fast_route_max_gap_months'$$);
 select test.as('E');
-select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 19 and test.affected($$update app_settings set value = '1'$$) = 0);
+select test.ok('D33 iedereen leest de instellingen, niemand wijzigt ze', (select count(*) from app_settings) = 22 and test.affected($$update app_settings set value = '1'$$) = 0);
 select test.ok('D34 de reactietermijn is nooit later dan de dag voor de klus', default_response_deadline(current_date + 2) = (current_date + 2)::timestamptz and default_response_deadline(current_date + 60) > now() + interval '4 days' and default_response_deadline(current_date + 60) < now() + interval '6 days');
 
 -- ------------------------------------------------------------------ F. het dossier met twee rollen
@@ -1202,7 +1202,7 @@ reset role;
 select set_config('request.jwt.claim.aal', '', false);
 select test.ok('N69 een waarde buiten de grenzen of een bewaartermijn wordt geweigerd',
   (select low = 'out_of_range' and high = 'out_of_range' and locked = 'locked' and unknown = 'not_found' from set_b10)
-  and (select listed = 19 and editable = 12 from set_b10)
+  and (select listed = 22 and editable = 15 from set_b10)
   and (select (value #>> '{}')::integer = 365 from app_settings where key = 'retention_days_contact'));
 select test.ok('N70 elke wijziging staat in het logboek met de oude en de nieuwe waarde',
   (select changed = 'ok' and same = 'ok' from set_b10)
@@ -12819,6 +12819,169 @@ select test.ok('N928 klaargezet vanuit de ene uitvraag, ingepland vanuit de ande
 select test.ok('N929 zegt hij zelf nee, dan gaat het klaargezette dossier meteen weg (0142)', test.got('n929') = '0');
 select test.ok('N930 een beeindigde verbinding kan niet klaargezet worden (0142)',
   jsonb_array_length(test.got('n930') -> 'ready') = 0 and test.got('n930') -> 'prepare' ->> 'reason' = 'gone');
+
+-- ------------------------------------------------------------------ Kosten (O.54)
+-- Fri 4 to Sun 6 January 2030. Z1 works Fri 08-17, Sat 10-17 (own times) and Sun 18-02 at 40 euro an hour, weekend
+-- 110, evening 125, night 5 euro an hour. E3 works Fri at an internal rate of 25 euro. Z2 stands voorlopig on Sat
+-- without a price. Sat needs three: one place stays open.
+select test.put('E3', gen_random_uuid());
+insert into auth.users (id, email) values (test.id('E3'), 'E3@test.nl');
+insert into profiles (id, first_name, last_name, email, phone) values (test.id('E3'), 'E3', 'Test', 'E3@test.nl', '06-E3');
+insert into org_members (org_id, profile_id, role) values (test.id('A'), test.id('E3'), 'employee');
+select test.put('mE3', id) from org_members where profile_id = test.id('E3');
+insert into member_rates (org_id, org_member_id, rate_cents, valid_from) values (test.id('A'), test.id('mE3'), 2500, date '2029-01-01');
+set role authenticated;
+select test.as('O');
+select test.put('prK', create_project(test.id('A'), 'Kosten', date '2030-01-04', date '2030-01-06'));
+select test.put('wrK', id) from save_work_role(test.id('A'), null, 'Kostenrol', '[]');
+select test.put('rK', add_project_role(test.id('prK'), test.id('A'), test.id('wrK')));
+reset role;
+select test.put('shK1', (save_shift(test.id('P'), test.id('prK'), null, date '2030-01-04', 'Vrijdag', '08:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rK'), 'count', 2))) ->> 'shiftId')::uuid);
+select test.put('shK2', (save_shift(test.id('P'), test.id('prK'), null, date '2030-01-05', 'Zaterdag', '08:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rK'), 'count', 3))) ->> 'shiftId')::uuid);
+select test.put('shK3', (save_shift(test.id('P'), test.id('prK'), null, date '2030-01-06', 'Zondag', '18:00', '02:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rK'), 'count', 1))) ->> 'shiftId')::uuid);
+insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_unit, surcharge_weekend_pct,
+                        surcharge_evening_pct, surcharge_night_cents, surcharge_night_unit)
+  values (test.put('tsK', gen_random_uuid()), test.id('A'), test.id('O'), 4000, 'hour', 110, 125, 500, 'hour');
+insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, starts_on, ends_on, terms_set_id, state,
+                      invited_at, responded_at, terms_confirmed_at)
+  values (test.put('bK1', gen_random_uuid()), test.id('prK'), test.id('A'), test.id('Z1'), test.id('Z1org'),
+          date '2030-01-04', date '2030-01-06', test.id('tsK'), 'accepted', now(), now(), now());
+insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, starts_on, ends_on, state)
+  values (test.put('bK2', gen_random_uuid()), test.id('prK'), test.id('A'), test.id('Z2'), test.id('Z2org'),
+          date '2030-01-05', date '2030-01-05', 'draft');
+insert into shift_assignments (shift_id, project_role_id, kind, booking_id, state, starts_at, ends_at, confirmed_at) values
+  (test.id('shK1'), test.id('rK'), 'booking', test.id('bK1'), 'accepted', null, null, now()),
+  (test.id('shK2'), test.id('rK'), 'booking', test.id('bK1'), 'accepted',
+   timestamp '2030-01-05 10:00' at time zone 'Europe/Amsterdam', timestamp '2030-01-05 17:00' at time zone 'Europe/Amsterdam', now()),
+  (test.id('shK3'), test.id('rK'), 'booking', test.id('bK1'), 'accepted', null, null, now()),
+  (test.id('shK2'), test.id('rK'), 'booking', test.id('bK2'), 'provisional', null, null, null);
+insert into shift_assignments (shift_id, project_role_id, kind, org_member_id, state, confirmed_at)
+  values (test.id('shK1'), test.id('rK'), 'employee', test.id('mE3'), 'planned', now());
+insert into project_budgets (project_id, amount_cents) values (test.id('prK'), 150000);
+set role authenticated;
+select test.as('O');
+select test.keep('n931o', project_costs(test.id('prK')));
+select test.keep('n931t', (select to_jsonb(t) from project_cost_totals(test.id('A')) t where t.project_id = test.id('prK')));
+select test.as('P');
+select test.keep('n931p', project_costs(test.id('prK')));
+select test.keep('n931pt', (select to_jsonb(t) from project_cost_totals(test.id('A')) t where t.project_id = test.id('prK')));
+select test.as('L');
+select test.keep('n932l', jsonb_build_object('costs', project_costs(test.id('prK')),
+  'totals', (select count(*) from project_cost_totals(test.id('A')))));
+select test.as('E');
+select test.keep('n932e', jsonb_build_object('costs', project_costs(test.id('prK')),
+  'totals', (select count(*) from project_cost_totals(test.id('A')))));
+select test.ok('N933 de browser roept de rekenregels zelf niet aan (0143)',
+  test.throws($$select * from cost_days(test.id('prK'))$$) and test.throws($$select * from cost_places(test.id('prK'))$$));
+reset role;
+create function test.cost_person(k text, person text) returns jsonb language sql stable as $$
+  select x from jsonb_array_elements(test.got(k) -> 'people') x where x ->> 'key' = person $$;
+create function test.cost_sum(k text, person text, field text) returns bigint language sql stable as $$
+  select sum((d ->> field)::bigint) from jsonb_array_elements(test.cost_person(k, person) -> 'days') d $$;
+select test.ok('N931 Kosten rekent uren en toeslagen uit de afspraak: eigen tijden, weekend, avond, nacht, de hoogste telt (0143)',
+  test.cost_sum('n931o', 'b:' || test.id('bK1'), 'hoursCents') = 96000
+  and test.cost_sum('n931o', 'b:' || test.id('bK1'), 'surchargeCents') = 9800
+  and test.cost_sum('n931o', 'b:' || test.id('bK1'), 'minutes') = 1440
+  and (select d -> 'kinds' from jsonb_array_elements(test.cost_person('n931o', 'b:' || test.id('bK1')) -> 'days') d
+        where d ->> 'day' = '2030-01-06') = '["evening", "night"]'
+  and test.cost_sum('n931o', 'e:' || test.id('mE3'), 'hoursCents') = 22500
+  and (test.cost_person('n931o', 'b:' || test.id('bK2')) ->> 'priced')::boolean = false
+  and test.cost_sum('n931o', 'b:' || test.id('bK2'), 'hoursCents') = 0
+  and test.got('n931o') -> 'places' = '{"open": 1, "total": 6, "filled": 5}'
+  and (test.got('n931o') ->> 'averageCents')::bigint = 32075
+  and (test.got('n931o') ->> 'fullCents')::bigint = 160375
+  and (test.got('n931o') ->> 'budgetCents')::bigint = 150000
+  and (test.got('n931t') ->> 'estimate_cents')::bigint = 128300
+  and (test.got('n931t') ->> 'full_cents')::bigint = 160375
+  and not (test.got('n931t') ? 'budget_cents'));
+select test.ok('N932 alleen eigenaar en planner zien Kosten; het interne tarief alleen de eigenaar (0143)',
+  test.got('n932l') -> 'costs' = 'null' and (test.got('n932l') ->> 'totals')::int = 0
+  and test.got('n932e') -> 'costs' = 'null' and (test.got('n932e') ->> 'totals')::int = 0
+  and (test.cost_person('n931o', 'e:' || test.id('mE3')) ->> 'rateCents')::int = 2500
+  and test.cost_person('n931p', 'e:' || test.id('mE3')) -> 'rateCents' = 'null'
+  and (test.cost_person('n931p', 'e:' || test.id('mE3')) ->> 'rateHidden')::boolean
+  and test.cost_sum('n931p', 'e:' || test.id('mE3'), 'hoursCents') = 22500
+  and (test.got('n931pt') ->> 'estimate_cents')::bigint = 128300);
+-- Sat 24 to Mon 26 October 2026; the clock goes back in the night to Sunday. Z1 works Sat 22:00 to Sun 06:00 at
+-- 40 euro an hour with 5 euro an hour at night: 9 hours, 7 of them in the night. E4 has an internal rate from Mon
+-- only, and works Sat and Mon. Z2 works all three days for 100 euro fixed. SE (crew) is a rigger at 300 euro a day on
+-- Sun and a stagehand at 250 euro a day on Mon.
+select test.put('E4', gen_random_uuid());
+insert into auth.users (id, email) values (test.id('E4'), 'E4@test.nl');
+insert into profiles (id, first_name, last_name, email, phone) values (test.id('E4'), 'E4', 'Test', 'E4@test.nl', '06-E4');
+insert into org_members (org_id, profile_id, role) values (test.id('A'), test.id('E4'), 'employee');
+select test.put('mE4', id) from org_members where profile_id = test.id('E4');
+insert into member_rates (org_id, org_member_id, rate_cents, valid_from) values (test.id('A'), test.id('mE4'), 2000, date '2026-10-26');
+set role authenticated;
+select test.as('O');
+select test.put('prKX', create_project(test.id('A'), 'Kosten klok', date '2026-10-24', date '2026-10-26'));
+select test.put('wrKX', id) from save_work_role(test.id('A'), null, 'Kostenrol twee', '[]');
+select test.put('rKX1', add_project_role(test.id('prKX'), test.id('A'), test.id('wrK')));
+select test.put('rKX2', add_project_role(test.id('prKX'), test.id('A'), test.id('wrKX')));
+reset role;
+select test.put('shKX1', (save_shift(test.id('P'), test.id('prKX'), null, date '2026-10-24', 'Nacht', '22:00', '06:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rKX1'), 'count', 3))) ->> 'shiftId')::uuid);
+select test.put('shKX2', (save_shift(test.id('P'), test.id('prKX'), null, date '2026-10-25', 'Zondag', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rKX1'), 'count', 2))) ->> 'shiftId')::uuid);
+select test.put('shKX3', (save_shift(test.id('P'), test.id('prKX'), null, date '2026-10-26', 'Maandag', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('rKX1'), 'count', 2),
+                    jsonb_build_object('roleId', test.id('rKX2'), 'count', 1))) ->> 'shiftId')::uuid);
+insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_unit, surcharge_night_cents, surcharge_night_unit)
+  values (test.put('tsKX1', gen_random_uuid()), test.id('A'), test.id('O'), 4000, 'hour', 500, 'hour');
+insert into terms_sets (id, authored_by_org_id, authored_by, rate_cents, rate_unit)
+  values (test.put('tsKX2', gen_random_uuid()), test.id('A'), test.id('O'), 10000, 'fixed');
+insert into bookings (id, project_id, hiring_org_id, worker_profile_id, worker_org_id, starts_on, ends_on, terms_set_id, state,
+                      invited_at, responded_at, terms_confirmed_at) values
+  (test.put('bKX1', gen_random_uuid()), test.id('prKX'), test.id('A'), test.id('Z1'), test.id('Z1org'),
+   date '2026-10-24', date '2026-10-24', test.id('tsKX1'), 'accepted', now(), now(), now()),
+  (test.put('bKX2', gen_random_uuid()), test.id('prKX'), test.id('A'), test.id('Z2'), test.id('Z2org'),
+   date '2026-10-24', date '2026-10-26', test.id('tsKX2'), 'accepted', now(), now(), now());
+insert into shift_assignments (shift_id, project_role_id, kind, booking_id, state, confirmed_at) values
+  (test.id('shKX1'), test.id('rKX1'), 'booking', test.id('bKX1'), 'accepted', now()),
+  (test.id('shKX1'), test.id('rKX1'), 'booking', test.id('bKX2'), 'accepted', now()),
+  (test.id('shKX2'), test.id('rKX1'), 'booking', test.id('bKX2'), 'accepted', now()),
+  (test.id('shKX3'), test.id('rKX1'), 'booking', test.id('bKX2'), 'accepted', now());
+insert into shift_assignments (shift_id, project_role_id, kind, org_member_id, state, confirmed_at) values
+  (test.id('shKX1'), test.id('rKX1'), 'employee', test.id('mE4'), 'planned', now()),
+  (test.id('shKX3'), test.id('rKX1'), 'employee', test.id('mE4'), 'planned', now());
+insert into crew_requests (id, supplier_connection_id, hiring_org_id, supplier_org_id, project_id, sent_by)
+  select test.put('crKX', gen_random_uuid()), supplier_connection_id, hiring_org_id, supplier_org_id, test.id('prKX'), sent_by
+    from crew_requests where id = test.id('cr1');
+insert into crew_request_slots (id, crew_request_id, shift_id, project_role_id, state, crew_member_id, rate_cents, rate_unit, hours_per_day) values
+  (test.put('slKX1', gen_random_uuid()), test.id('crKX'), test.id('shKX2'), test.id('rKX1'), 'member', test.id('cmSE'), 30000, 'day', 8),
+  (test.put('slKX2', gen_random_uuid()), test.id('crKX'), test.id('shKX3'), test.id('rKX2'), 'member', test.id('cmSE'), 25000, 'day', 8);
+insert into shift_assignments (shift_id, project_role_id, kind, crew_request_slot_id, state, chosen_at) values
+  (test.id('shKX2'), test.id('rKX1'), 'crew', test.id('slKX1'), 'crew', now()),
+  (test.id('shKX3'), test.id('rKX2'), 'crew', test.id('slKX2'), 'crew', now());
+set time zone 'UTC';
+set role authenticated;
+select test.as('O');
+select test.keep('n935', project_costs(test.id('prKX')));
+reset role;
+reset time zone;
+create function test.cost_day(k text, person text, d date, field text) returns bigint language sql stable as $$
+  select (x ->> field)::bigint from jsonb_array_elements(test.cost_person(k, person) -> 'days') x where x ->> 'day' = d::text $$;
+select test.ok('N935 de nacht waarin de klok verspringt telt de echte uren, ook voor de toeslag (0143)',
+  test.cost_day('n935', 'b:' || test.id('bKX1'), date '2026-10-24', 'minutes') = 540
+  and test.cost_day('n935', 'b:' || test.id('bKX1'), date '2026-10-24', 'hoursCents') = 36000
+  and test.cost_day('n935', 'b:' || test.id('bKX1'), date '2026-10-24', 'surchargeCents') = 3500);
+select test.ok('N936 een dag zonder tarief telt als nul, de rest van de persoon telt gewoon (0143)',
+  test.cost_day('n935', 'e:' || test.id('mE4'), date '2026-10-24', 'hoursCents') = 0
+  and test.cost_day('n935', 'e:' || test.id('mE4'), date '2026-10-26', 'hoursCents') = 16000
+  and (test.cost_person('n935', 'e:' || test.id('mE4')) ->> 'priced')::boolean);
+select test.ok('N937 crew met twee rollen: elke dag de dagprijs van zijn rol op die dag (0143)',
+  test.cost_day('n935', 'c:' || test.id('cmSE'), date '2026-10-25', 'hoursCents') = 30000
+  and test.cost_day('n935', 'c:' || test.id('cmSE'), date '2026-10-26', 'hoursCents') = 25000);
+select test.ok('N938 een vaste prijs over drie dagen telt op tot de hele prijs, de rest op de laatste dag (0143)',
+  test.cost_sum('n935', 'b:' || test.id('bKX2'), 'hoursCents') = 10000
+  and test.cost_day('n935', 'b:' || test.id('bKX2'), date '2026-10-26', 'hoursCents') = 3334);
+select test.ok('N934 de feestdagen staan klaar: Koningsdag op zaterdag 26 april 2031 als 27 april een zondag is (0143)',
+  exists (select 1 from public_holidays where day = date '2031-04-26' and name = 'Koningsdag')
+  and exists (select 1 from public_holidays where day = date '2030-04-22' and name = 'Tweede Paasdag')
+  and (select count(*) from public_holidays) = 70);
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

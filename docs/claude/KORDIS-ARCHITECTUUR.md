@@ -3380,3 +3380,24 @@ Het verhaal. De planner ziet bij Per partij ook wie ja zei en nog nergens staat.
 | Twee dagen voor de eerste shift | Een melding en een mail (altijd) naar eigenaar en planner als er nog iets open is, een keer. Onder Hoe het staat staat een zin die dat zegt | De proef; een termijn komt altijd aan |
 | Namen | De soorten `dossier_documents_reminder` en `deadline_dossier_open` | Zoals de andere herinneringen en termijnen |
 
+### 3.203 Kosten, zonder reis (01-01, O.54, migratie 0143, Pascal)
+
+Pascal: Ja, zonder reis. De tab Kosten komt nu; de reis wordt een eigen stap, als er een dienst voor routes gekozen is.
+
+Het verhaal. Eigenaar en planner openen Kosten bij een project. Bovenaan staan vier tegels: de begroting, wat de mensen op de plekken nu kosten, wat het wordt als alle plekken gevuld zijn en hoeveel plekken nog open zijn. Daaronder per persoon de prijs uit de afspraak, de uren, de toeslagen en het totaal, met Samen eronder. Het telt mee zodra iemand voorlopig op een plek staat. Kordis rekent alleen met de afspraken en stelt geen prijs voor. Niemand krijgt een melding of mail; een projectleider en een medewerker zien de tab niet. In Inplannen staat boven Wie kan een kaartje Raming voorlopig, dat meeloopt met wat je plant, en in Projecten vult de raming het blok Kosten.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Reis | Staat als reis onbekend en telt niet mee. Een eigen stap later, als Pascal een dienst voor routes kiest (ACTIES-PASCAL) | Zonder route geen afstand, en een schatting zou een prijs voorstellen |
+| Toeslagen | Avond vanaf 18:00, nacht van 00:00 tot 06:00, in `app_settings`. Feestdagen in `public_holidays` (NL, 2026 tot en met 2032). Vallen twee toeslagen op hetzelfde stuk tijd, dan telt de hoogste; ze tellen nooit op. Een toeslag per shift telt een keer per shift, in plaats van die per uur als hij hoger is | Zo staat het in de afspraken die de zzp'er voorstelt |
+| Eigen tijden | De uren komen uit de plek, met de eigen tijden van de persoon als die er zijn. Avond en nacht gaan op de klok van Amsterdam, ook in de nacht waarin de klok verspringt | Dat is wat hij werkt |
+| Prijs per dag en vaste prijs | De prijs komt per plek, want iemand van crew kan op een andere dag een andere rol en prijs hebben. Een dagprijs telt een keer per persoon per dag, de hoogste van die dag; een vaste prijs wordt gelijk verdeeld over zijn dagen, met de rest van de centen op de laatste dag. Een dag zonder tarief telt als nul, bijvoorbeeld voor het tarief van een medewerker begint. Geen prijs op geen enkele dag: geen prijs in de afspraak, en hij telt nergens mee | Zo tellen de dagen in Per dag op tot het totaal |
+| Crew | De prijs per rol uit de aanvraag (`crew_request_slots`) en de toeslagen van de aanvraag. De mensen van de leverancier staan als groep onder hem. Een prijs per persoon komt in O.85 | Het bedrijf betaalt de leverancier, niet zijn mensen |
+| Keten | Een klus in een keten heeft geen prijs en staat onder de zzp'er met mensen | Wat een schakel zijn mensen betaalt, ziet het bedrijf niet (3.161) |
+| Dubbel | Een klus die bij een crewaanvraag hoort, telt niet nog eens | Iedereen telt een keer |
+| Eigen medewerkers | Met het tarief dat op die dag geldt (`member_rates`). Alleen de eigenaar ziet het tarief; de planner ziet intern tarief, maar de totalen tellen het mee | Het tarief van een medewerker is voor de eigenaar |
+| Alles gevuld | Wat nu staat, plus per open plek het gemiddelde van een gevulde plek | Een raming, geen belofte |
+| Boven de begroting | In de kleur van een melding (`text-alert-fg`, de kleur van `.over` in de proef), nooit groen of oranje | Groen en oranje zijn voor de uitkomst van een dossier |
+| Exporteren | Een csv uit de browser, met puntkomma, een regel per persoon per dag | Zo opent Excel hem in het Nederlands |
+| Projecten | Een eigen functie `project_cost_totals(org)`, zodat `project_overview` niet verandert. Lukt die niet, dan toont de lijst alles en staat bij Kosten Nog geen raming | Anders moest `project_detail` mee veranderen; de lijst is belangrijker dan de raming |
+| Wie | Alleen eigenaar en planner. `project_costs` geeft anderen niets; de tab staat niet in hun balk en het adres geeft I2 | Kosten zijn voor wie inhuurt |

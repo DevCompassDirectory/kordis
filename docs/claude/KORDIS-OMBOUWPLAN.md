@@ -12677,7 +12677,7 @@ Zo heeft elke pagina in `src/modules/*/pages` een stap. Blijft betekent: dezelfd
 | projects | ProjectDossiersTab | Blijft als Dossiers, per partij | O.53a |
 | projects | ProjectDocumentsTab, ProjectChainTab, ProjectAbroadTab | Op in Dossiers | O.53 |
 | projects | HirePage | Weg, de route verwijst door naar Uitvragen. CrewHirePage blijft | O.53a |
-| projects | (nieuw) ProjectCostsTab | Nieuw | O.54 |
+| projects | (nieuw) ProjectCostsTab | Nieuw, gebouwd op 01-01 met migratie 0143, zonder reis (ARCHITECTUUR 3.203) | O.54 |
 | projects | ProjectChatTab, ProjectHistoryTab | Blijft | O.55 |
 | projects | JobRolePage | Op in de klus | O.71 |
 | agenda | AgendaPage | Blijft, per partij | O.57, O.73, O.86, O.92 |

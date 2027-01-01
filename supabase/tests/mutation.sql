@@ -1141,3 +1141,73 @@ begin
   execute replace(src, a, '');
 end $$;
 
+
+-- 0143: een projectleider ziet Kosten (N932 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('project_costs(uuid)'::regprocedure);
+  a text := 'not is_project_admin(p_project)';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: project_costs does not check the role'; end if;
+  execute replace(src, a, 'not can_read_project(p_project)');
+end $$;
+
+-- 0143: de planner ziet het interne tarief (N932 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('project_costs(uuid)'::regprocedure);
+  a text := 'case when c.kind = ''employee'' and not owner then null else c.rate_cents end';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: project_costs shows the internal rate'; end if;
+  execute replace(src, a, 'c.rate_cents');
+end $$;
+
+-- 0143: toeslagen tellen op in plaats van dat de hoogste telt (N931 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('cost_days(uuid)'::regprocedure);
+  a text := 'select distinct on (pa.id, pa.a) pa.id, pa.amount, pa.k';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: cost_days does not take the highest surcharge'; end if;
+  execute replace(src, a, 'select pa.id, pa.amount, pa.k');
+end $$;
+
+-- 0143: de knippunten worden momenten in plaats van een tijd op de klok (N935 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('cost_days(uuid)'::regprocedure);
+  a text := '((pr.t0 at time zone ''Europe/Amsterdam'')::date + n.n) + make_interval(hours => h.h)';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: cost_days does not cut in local time'; end if;
+  execute replace(src, a, '(((pr.t0 at time zone ''Europe/Amsterdam'')::date + n.n) + make_interval(hours => h.h))::timestamptz');
+end $$;
+
+-- 0143: een dag zonder tarief geeft niets in plaats van nul (N936 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('cost_days(uuid)'::regprocedure);
+  a text := 'coalesce(sum(pc.hour_cost), 0)';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: cost_days does not count a day without a rate as zero'; end if;
+  execute replace(src, a, 'sum(pc.hour_cost)');
+end $$;
+
+-- 0143: een persoon houdt de dagprijs van zijn eerste dag (N937 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('cost_days(uuid)'::regprocedure);
+  a text := 'coalesce(pd.day_price, 0)';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: cost_days does not price per day'; end if;
+  execute replace(src, a, 'case when pe.ru = ''day'' then pe.rc else 0 end');
+end $$;
+
+-- 0143: een vaste prijs wordt afgerond per dag en verliest centen (N938 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('cost_days(uuid)'::regprocedure);
+  a text := 'case when f.rn = f.nd then f.price - (f.nd - 1) * floor(f.price / f.nd) else floor(f.price / f.nd) end';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: cost_days does not give the rest to the last day'; end if;
+  execute replace(src, a, 'round(f.price / f.nd)');
+end $$;

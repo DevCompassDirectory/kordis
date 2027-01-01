@@ -15,6 +15,7 @@ export const permissions = {
   "project.manage": { owner: true, planner: true, project_lead: "own" },
   "project.assign_lead": { owner: true, planner: true },
   "project.history": { owner: true, planner: true },
+  "project.costs": { owner: true, planner: true },
   "role.manage": { owner: true, planner: true, project_lead: "own" },
   "booking.create": { owner: true, planner: true, project_lead: "own" },
   "booking.cancel": { owner: true, planner: true, project_lead: "own" },

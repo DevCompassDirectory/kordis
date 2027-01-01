@@ -3,6 +3,7 @@ import "./abroad";
 import "./agreement";
 import "./planning";
 import chain from "./locales/nl/chain.json";
+import cost from "./locales/nl/cost.json";
 import days from "./locales/nl/days.json";
 import history from "./locales/nl/history.json";
 import job from "./locales/nl/job.json";
@@ -28,3 +29,5 @@ if (!i18next.hasResourceBundle("nl", "history")) i18next.addResourceBundle("nl",
 if (!i18next.hasResourceBundle("nl", "days")) i18next.addResourceBundle("nl", "days", days);
 // The tab Inhuur (P.9).
 if (!i18next.hasResourceBundle("nl", "team")) i18next.addResourceBundle("nl", "team", team);
+// The tab Kosten, the card in Inplannen and the block in Projecten (O.54).
+if (!i18next.hasResourceBundle("nl", "cost")) i18next.addResourceBundle("nl", "cost", cost);
