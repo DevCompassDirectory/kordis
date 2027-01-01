@@ -1,12 +1,14 @@
 // E4.2 Documenten in Dossiers (step 2.13, ARCHITECTUUR 3.74, 3.134): who signed the documents for everyone on the project, such as a
 // werkinstructie or a huisreglement. Ter informatie, or everyone signs: then a request per person who
 // accepted, and whoever comes later gets one by himself. Herinner, Herinner iedereen and Intrekken.
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { openDocument } from "~/core/data/openDocument";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
+import { href } from "~/core/routing/paths";
 import {
+  Button,
   Card,
   ConfirmDialog,
   EmptyState,
@@ -22,6 +24,7 @@ import {
   remindSigner,
   withdrawDocument,
 } from "~/modules/projects/documents";
+import { partiesKey } from "~/modules/projects/parties";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 
 export default function ProjectDocumentsTab() {
@@ -34,7 +37,11 @@ export default function ProjectDocumentsTab() {
   });
   const [withdrawing, setWithdrawing] = useState<ProjectDocument | null>(null);
   const [reminding, setReminding] = useState<string | null>(null);
-  const refresh = () => void docs.refetch();
+  const queryClient = useQueryClient();
+  const refresh = () => {
+    void docs.refetch();
+    void queryClient.invalidateQueries({ queryKey: partiesKey(project.id) });
+  };
 
   async function remind(signer: DocumentSigner) {
     setReminding(signer.requestId);
@@ -109,12 +116,16 @@ export default function ProjectDocumentsTab() {
         as="h2"
         region
         flush
+        // Adding one, and a new version, happen in Opzet (O.53a, the proef).
+        action={
+          <Button variant="ghost" size="sm" href={href("projectRoles", { id: project.id })}>
+            {text("people.parties.documents.toSetup")}
+          </Button>
+        }
         footer={
-          docs.data && docs.data.length > 0 ? (
-            <p className="m-0 text-[12px] leading-[18px] text-text-muted">
-              {text("projectDocs.newVersion")}
-            </p>
-          ) : undefined
+          <p className="m-0 text-[12px] leading-[18px] text-text-muted">
+            {text("people.parties.documents.add")} {text("projectDocs.newVersion")}
+          </p>
         }
       >
         {body}

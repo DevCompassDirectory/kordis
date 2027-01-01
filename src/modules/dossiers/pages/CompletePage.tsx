@@ -170,6 +170,9 @@ function CompletionBody({ completion }: { completion: Completion }) {
       await queryClient.invalidateQueries({
         queryKey: ["projectPeople", completion.projectId],
       });
+      await queryClient.invalidateQueries({
+        queryKey: ["projectParties", completion.projectId],
+      });
       void navigate(
         completion.parentBookingId
           ? href("job", { id: completion.parentBookingId })

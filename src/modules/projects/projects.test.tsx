@@ -543,7 +543,7 @@ describe("E4 Het project", () => {
     expect(await screen.findByText("Mila de Groot")).toBeTruthy();
     expect(screen.getByRole("link", { name: "mila@podium.nl" })).toBeTruthy();
     // Nothing to ask for yet: the bar says what misses, and the next step waits.
-    expect(screen.getByText("Nog geen rollen")).toBeTruthy();
+    expect(await screen.findByText("Nog geen rollen")).toBeTruthy();
     expect((screen.getByRole("button", { name: "Volgende: uitvragen" }) as HTMLButtonElement).disabled).toBe(true);
   });
 

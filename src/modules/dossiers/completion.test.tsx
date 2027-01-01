@@ -799,6 +799,8 @@ describe("E9 Afronden per persoon", () => {
     const { user, router } = open("/dossiers/d1/afronden", {
       dossier_completion: all,
       project_people: people,
+      // Dossiers reads its list per party (O.53a).
+      project_parties: { viewer: "manager", firstShiftOn: "2099-06-11", parties: [] },
     });
     // Everything is confirmed: the button works, and the count that stood under it while it waited is gone.
     const outcome = await screen.findAllByRole("button", {

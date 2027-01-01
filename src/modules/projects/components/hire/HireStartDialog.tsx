@@ -1,6 +1,6 @@
 // Inhuren from the network (E12, E6 2): choose a running project, or give the days and the place. Then
-// Kordis makes a project with a standard name (DATABASE 5.1), and E6 opens with the person chosen. For the
-// planner it is one action.
+// Kordis makes a project with a standard name (DATABASE 5.1), and Uitvragen opens with the person chosen (O.53a:
+// E6 is gone). For the planner it is one action.
 import { useQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import { useNavigate } from "react-router";
@@ -57,9 +57,7 @@ export function HireStartDialog({
   const picked = choice ?? (running.length === 0 ? NEW : null);
 
   const goTo = (projectId: string) =>
-    void navigate(
-      `${href("projectHire", { id: projectId })}?verbinding=${connectionId}`,
-    );
+    void navigate(`${href("projectAsk", { id: projectId })}?uitvraag=nieuw&verbinding=${encodeURIComponent(connectionId)}`);
 
   async function next() {
     setError(null);

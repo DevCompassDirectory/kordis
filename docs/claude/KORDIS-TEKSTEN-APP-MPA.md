@@ -90,9 +90,7 @@ Wie op een plek staat, is vast zodra de planner hem vastlegt; zijn dossier en de
 
 | Sleutel | Tekst |
 |---|---|
-| `people.waiting.signature` | {name} moet de opdrachtbevestiging nog tekenen |
 | `people.waiting.signature.action` | Herinneren |
-| `people.signedOff.title` | Afgemeld |
 | `team.waiting.replacement_one` | {name} draagt {replacement} voor op {count} shift |
 | `team.waiting.replacement_other` | {name} draagt {replacement} voor op {count} shifts |
 | `team.replacement.invite` | Uitnodigen |
@@ -128,7 +126,6 @@ Het project heeft sinds 25-12 drie stappen: Opzet, Inhuur en Dossiers (E4, ARCHI
 | `project.steps.team.hired_one` | {count} persoon ingehuurd | |
 | `project.steps.team.hired_other` | {count} mensen ingehuurd | |
 | `project.steps.team.nobody` | Nog niemand ingehuurd | `project.steps.team.empty` |
-| `project.steps.dossiers.done` | {complete} van de {total} dossiers compleet | `project.count` |
 | `project.steps.dossiers.none` | Nog geen dossiers | |
 | `project.section.people` | Mensen en hun dossier | |
 | `project.section.documents` | Documenten | `project.tab.documents` |
@@ -142,14 +139,77 @@ Het project heeft sinds 25-12 drie stappen: Opzet, Inhuur en Dossiers (E4, ARCHI
 | Sleutel | Tekst | Vervangt bij de bouw |
 |---|---|---|
 | `people.waiting.title` | Wat op je wacht | |
-| `people.waiting.complete` | Rond het dossier van {name} af | |
-| `people.waiting.lock` | Leg het dossier van {name} vast | |
-| `people.group.invited` | Uitgenodigd | kop in Dossiers: wie nog niet antwoordde, met Herinner |
-| `people.notHere` | Eigen medewerkers en crew van een leverancier zie je in Inplannen. | |
 | `people.notHere.link` | Naar Inplannen | |
-| `people.toTeam` | Naar Inplannen | |
-| `people.empty.dossiers.title` | Nog geen dossiers | `people.empty.title` |
-| `people.empty.dossiers.body` | Een dossier begint als iemand de klus accepteert. Wie je uitnodigt, staat hier tot hij antwoordt. | `people.empty.body`, `people.empty.body.planning` |
+| `people.parties.band.title` | Los van de planning. | O.53a |
+| `people.parties.band.body` | Wie op een plek staat, houdt die plek, ook als zijn dossier nog niet af is. Rond alles af voor de eerste shift op {day}. | O.53a |
+| `people.parties.band.days_one` | Nog een dag | O.53a |
+| `people.parties.band.days_other` | Nog {count} dagen | O.53a |
+| `people.parties.band.today` | Vandaag | O.53a |
+| `people.parties.task.complete` | Rond het dossier met {name} af | O.53a |
+| `people.parties.task.complete.body` | De antwoorden van de rol staan klaar. Je leest ze na en bevestigt in een keer. | O.53a |
+| `people.parties.task.lock` | Leg het dossier met {name} vast | O.53a |
+| `people.parties.task.lock.body` | Afgerond. Je legt vast en tekent in een keer; {name} krijgt het verzoek. | O.53a |
+| `people.parties.task.none` | Er wacht nu niets op jou. | O.53a |
+| `people.parties.stand.title` | Hoe het staat | O.53a |
+| `people.parties.stand.round` | Rond | O.53a |
+| `people.parties.stand.round.body` | vastgelegd en door allebei getekend | O.53a |
+| `people.parties.stand.mine` | Bij jou | O.53a |
+| `people.parties.stand.mine.body` | afronden of vastleggen | O.53a |
+| `people.parties.stand.documents` | Documenten open | O.53a |
+| `people.parties.stand.documents.body_one` | van een persoon | O.53a |
+| `people.parties.stand.documents.body_other` | van {count} mensen | O.53a |
+| `people.parties.title` | Per partij | O.53a |
+| `people.parties.sub` | met wie jij afspraken hebt | O.53a |
+| `people.parties.count` | {round} van {total} rond | O.53a |
+| `people.parties.col.who` | Wie | O.53a |
+| `people.parties.col.terms` | Afspraken | O.53a |
+| `people.parties.col.terms.tip` | Wat iemand betaald krijgt en de andere voorwaarden. Een vaste afspraak geldt altijd; je hoeft hem niet opnieuw te maken. De opdrachtbevestiging zet ze op een rij voor dit project. | O.53a |
+| `people.parties.col.documents` | Documenten | O.53a |
+| `people.parties.col.documents.tip` | Wat je van iedereen op je locatie nodig hebt, zoals de RI&E. Bij iemand met mensen gaat het via hem: hij stuurt het door, jij ziet per persoon of het getekend is. | O.53a |
+| `people.parties.col.file` | Zzp-vastlegging | O.53a |
+| `people.parties.col.file.tip` | Alleen bij een zzp'er met wie jij werkt. Je rondt af, legt vast en jullie tekenen, voor de start. Heb je het al eens gedaan, dan vraagt Kordis alleen wat er voor dit project anders is. | O.53a |
+| `people.parties.who.shifts_one` | zzp'er · een shift | O.53a |
+| `people.parties.who.shifts_other` | zzp'er · {count} shifts | O.53a |
+| `people.parties.who.none` | zzp'er · nog niet ingepland | O.53a |
+| `people.parties.who.signedOff` | zzp'er · afgemeld | O.53a |
+| `people.parties.who.people_one` | zzp'er met mensen · een persoon | O.53a |
+| `people.parties.who.people_other` | zzp'er met mensen · {count} mensen | O.53a |
+| `people.parties.terms.standing` | Vaste afspraak | O.53a |
+| `people.parties.terms.standing.body` | geldt voor dit project | O.53a |
+| `people.parties.terms.standing.people` | ook voor wie meekomt | O.53a |
+| `people.parties.terms.deviates` | met iets anders voor dit project | O.53a |
+| `people.parties.terms.own` | Afspraak voor dit project | O.53a |
+| `people.parties.terms.own.body` | alleen voor deze klus | O.53a |
+| `people.parties.docs.count` | {signed} van {total} | O.53a |
+| `people.parties.docs.none` | Geen | O.53a |
+| `people.parties.docs.none.body` | niets te tekenen | O.53a |
+| `people.parties.docs.signed` | getekend | O.53a |
+| `people.parties.docs.open` | {titles} nog niet | O.53a |
+| `people.parties.file.complete` | Jij: afronden | O.53a |
+| `people.parties.file.previous` | vorige keer op {date} | O.53a |
+| `people.parties.file.first` | de eerste keer | O.53a |
+| `people.parties.file.lock` | Afgerond | O.53a |
+| `people.parties.file.lock.body` | nog vastleggen | O.53a |
+| `people.parties.file.locked` | Vastgelegd | O.53a |
+| `people.parties.file.locked.body` | wacht op de handtekening van {name} | O.53a |
+| `people.parties.file.round` | Rond | O.53a |
+| `people.parties.file.round.body` | vastgelegd en getekend op {date} | O.53a |
+| `people.parties.file.planner` | Bij de planner | O.53a |
+| `people.parties.file.planner.body` | afronden of vastleggen | O.53a |
+| `people.parties.file.signedOff` | Afgemeld | O.53a |
+| `people.parties.file.signedOff.body` | wacht niet meer op jou | O.53a |
+| `people.parties.action.complete` | Afronden | O.53a |
+| `people.parties.action.lock` | Vastleggen | O.53a |
+| `people.parties.action.open` | Dossier | O.53a |
+| `people.parties.footer` | Eigen medewerkers en de mensen van een leverancier hebben hier geen dossier met jou. Ze staan in Inplannen. | O.53a |
+| `people.parties.empty.title` | Nog niemand met een dossier | O.53a |
+| `people.parties.empty.body` | Een dossier begint als een zzp'er ja zegt op je uitvraag. Wie nog niet antwoordde, zie je in Uitvragen. | O.53a |
+| `people.parties.empty.action` | Naar Uitvragen | O.53a |
+| `people.parties.via.title` | Via {name} | O.53a |
+| `people.parties.via.tip` | {name} is verantwoordelijk voor wie meekomt. Hun afspraken en hun zzp-vastlegging regelt {name} met hen. Jij ziet alleen of jouw documenten getekend zijn. | O.53a |
+| `people.parties.via.open` | {titles} nog niet | O.53a |
+| `people.parties.documents.toSetup` | Naar Opzet | O.53a |
+| `people.parties.documents.add` | Een document toevoegen doe je in Opzet. | O.53a |
 
 De knoppen Afronden, Bekijk en leg vast, Herinner en Dossier, en de standen, zijn de bestaande van `status.step` en `people`. `people.filter.*` vervalt: de lijst is per rol, met Wat op je wacht bovenaan (E4.1 10).
 
@@ -480,7 +540,6 @@ Elke wijziging van een dag of een tijd gaat eerst langs een venster met Was en W
 | Sleutel | Tekst |
 |---|---|
 | `team.confirmed` | Planning bevestigd op {date} |
-| `team.confirmed.changed` | Sinds het bevestigen is er iets veranderd. |
 | `team.noDays` | Eerst de dagen: zet de shifts erin, dan zie je hier de open plekken. |
 | `team.noRoles` | Eerst de rollen: welke mensen heb je nodig? |
 | `team.noRoles.link` | Naar Rollen |
@@ -576,7 +635,6 @@ Het paneel Crew aanvragen (`team.crew.*`) vervalt in U.8: crew vraag je in het p
 
 | Sleutel | Tekst |
 |---|---|
-| `team.overview.title` | Overzicht |
 | `team.confirm` | Iedereen vastleggen |
 | `team.confirm.title` | Iedereen vastleggen |
 | `team.confirm.allFirm` | Iedereen staat vast |
@@ -593,7 +651,6 @@ Het paneel Crew aanvragen (`team.crew.*`) vervalt in U.8: crew vraag je in het p
 | `team.confirm.done` | Iedereen op een plek staat vast. |
 | `team.confirm.noTerms_one` | {count} klus staat nog voorlopig: de voorwaarden ontbreken. |
 | `team.confirm.noTerms_other` | {count} klussen staan nog voorlopig: de voorwaarden ontbreken. |
-| `team.confirm.again` | Opnieuw bevestigen |
 | `team.remind.done` | We hebben {name} een herinnering gestuurd. |
 
 ### Inhuur zoals de proef (D.7b)
@@ -602,14 +659,6 @@ De balk boven de dagen, een dag dicht en open, een open plek, het overzicht rech
 
 | Sleutel | Tekst |
 |---|---|
-| `team.overview.places` | van de {total} plekken bezet |
-| `team.overview.accepted` | Geaccepteerd |
-| `team.overview.crew` | Via leveranciers |
-| `team.overview.asked` | Gevraagd |
-| `team.overview.open` | Open |
-| `team.overview.can` | Kunnen, wachten op jouw keuze |
-| `team.overview.waitingWord` | Wachten op bericht |
-| `team.overview.allFilled` | Alle plekken zijn bezet. |
 | `team.whoCan.choose` | Kiezen |
 | `team.whoCan.chooseName` | Kies {name} |
 
@@ -1393,7 +1442,6 @@ Naamruimte `people`. De shifts van iemand staan kort als `shift.days`, en openge
 
 | Sleutel | Tekst |
 |---|---|
-| `people.toTeam` | Naar Inplannen |
 | `people.crew.title` | Crew van {supplier} |
 | `people.crew.note` | Je ziet de namen en of er een vereist certificaat ontbreekt. De rest regelt {supplier} met zijn mensen. |
 | `people.crew.waiting` | {supplier} heeft nog geen namen gegeven. |

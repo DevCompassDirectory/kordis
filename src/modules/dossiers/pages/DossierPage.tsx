@@ -49,6 +49,9 @@ export default function DossierPage() {
     void queryClient.invalidateQueries({
       queryKey: ["projectPeople", projectId],
     });
+    void queryClient.invalidateQueries({
+      queryKey: ["projectParties", projectId],
+    });
   };
 
   let body;

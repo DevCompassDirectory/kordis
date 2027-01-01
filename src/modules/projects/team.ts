@@ -448,18 +448,6 @@ export function waitingCrewChanged(
   return out;
 }
 
-/**
- * Who signed off for all his places on the project (Afgemeld in Dossiers, R.4): a job of a zzp'er whose places
- * are all signed off. One signed off place among others that hold does not count.
- */
-export function signedOffJobs(planning: Planning): Set<string> {
-  const states = new Map<string, string[]>();
-  for (const shift of planning.shifts)
-    for (const person of teamPeople(shift))
-      if (person.kind === "booking" && person.bookingId)
-        states.set(person.bookingId, [...(states.get(person.bookingId) ?? []), person.state ?? ""]);
-  return new Set([...states].filter(([, list]) => list.length > 0 && list.every((s) => s === "signed_off")).map(([id]) => id));
-}
 
 /** A replacement a zzp'er proposed when he signed off (0109), as the planner reads it. */
 export interface Replacement {

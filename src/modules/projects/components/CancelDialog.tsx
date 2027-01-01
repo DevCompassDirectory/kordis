@@ -1,26 +1,24 @@
 // Annuleren (E4.1 4): a reason is required, because the zzp'er reads it. Open requests to sign lapse and a
-// locked dossier is withdrawn (cancel-booking). Afterwards a new invitation with the same facts can start.
+// locked dossier is withdrawn (cancel-booking). Opnieuw uitnodigen then opens Persoon inhuren over Inplannen with the same facts.
 import { useState } from "react";
-import { useNavigate } from "react-router";
 import { useText } from "~/core/i18n/useText";
-import { href } from "~/core/routing/paths";
 import { Button, Checkbox, Field, Modal, Textarea, useToast } from "~/core/ui";
 import { cancelBooking, type PeoplePerson } from "~/modules/projects/people";
 
 export function CancelDialog({
-  projectId,
   person,
   onClose,
   onDone,
+  onAgain,
 }: {
-  projectId: string;
   person: PeoplePerson;
   onClose: () => void;
   onDone: () => void;
+  /** Opnieuw uitnodigen: the same facts as a new invitation. */
+  onAgain: (bookingId: string) => void;
 }) {
   const text = useText();
   const toast = useToast();
-  const navigate = useNavigate();
   const [reason, setReason] = useState("");
   const [again, setAgain] = useState(false);
   const [error, setError] = useState(false);
@@ -35,10 +33,7 @@ export function CancelDialog({
     if (!result.ok) return toast.problem(text("common.state.failed.title"));
     toast.confirm(text("people.cancel.done", { name }));
     onDone();
-    if (again)
-      navigate(
-        `${href("projectHire", { id: projectId })}?opnieuw=${person.id}`,
-      );
+    if (again) onAgain(person.id);
     else onClose();
   }
 

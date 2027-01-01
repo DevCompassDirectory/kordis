@@ -1,51 +1,30 @@
-// E4.1 Dossiers, step 4 of the project (ARCHITECTUUR 3.101, 3.134): is it arranged? On top what waits on you,
-// Afronden and Vastleggen; then everyone who accepted, per role, with where his dossier stands and the one next
-// action; beside it the overview with Planning bevestigen (J3): who is ready is confirmed, a zzp'er once his
-// dossier is afgerond. Then the parts for everyone: Documenten, and Buitenland and Keten when they apply. Who has
-// not answered, employees and crew stand in Inplannen (J2). The list refreshes itself: a change of a job is a signal.
+// E4.1 Dossiers, step 4 of the project (ARCHITECTUUR 3.101, 3.201, O.53a): is it arranged? The dossier stands
+// apart from the planning: whoever is on a place keeps it, the company rounds off before the first shift. On top
+// what waits on you and how it stands; then a row per party with whom you have afspraken; then the people that
+// came along via someone, and the documents. Buitenland and Keten when they apply. Employees and crew stand in
+// Inplannen. The list refreshes itself: a change of a job is a signal.
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
+import { today } from "~/core/i18n/format";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
-import { DetailLayout, personStepColumns, WaitingList } from "~/core/patterns";
-import { href } from "~/core/routing/paths";
-import {
-  Button,
-  Card,
-  EmptyState,
-  ErrorState,
-  InlineNotice,
-  List,
-  ListGroup,
-  Skeleton,
-  useToast,
-} from "~/core/ui";
+import { Button, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
 import { fetchProjectAbroad } from "~/modules/projects/abroad";
 import { fetchProjectChain, hasChain } from "~/modules/projects/chain";
-import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
-import { ConfirmPlanningDialog } from "~/modules/projects/components/team/ConfirmPlanningDialog";
-import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
-import { remindSigner } from "~/modules/projects/documents";
-import { signedOffJobs } from "~/modules/projects/team";
-import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
-import { PersonRow } from "~/modules/projects/components/PersonRow";
-import {
-  fetchPeople,
-  groupByRole,
-  type People,
-  type PeoplePerson,
-  watchProject,
-} from "~/modules/projects/people";
+import { DossiersBand } from "~/modules/projects/components/dossiers/DossiersBand";
+import { DossiersWaiting } from "~/modules/projects/components/dossiers/DossiersWaiting";
+import { PartiesCard } from "~/modules/projects/components/dossiers/PartiesCard";
+import type { PartyAction } from "~/modules/projects/components/dossiers/partyView";
+import { ViaCard } from "~/modules/projects/components/dossiers/ViaCard";
+import { fetchProjectDocuments, remindSigner } from "~/modules/projects/documents";
+import { daysUntil, fetchParties, type Parties, partiesKey, type Party } from "~/modules/projects/parties";
+import { watchProject } from "~/modules/projects/people";
 import ProjectAbroadTab from "~/modules/projects/pages/ProjectAbroadTab";
-import ProjectChainTab, {
-  chainKey,
-} from "~/modules/projects/pages/ProjectChainTab";
+import ProjectChainTab, { chainKey } from "~/modules/projects/pages/ProjectChainTab";
 import ProjectDocumentsTab from "~/modules/projects/pages/ProjectDocumentsTab";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
-import { stepFigures } from "~/modules/projects/projectSteps";
 import { dossierSections } from "~/modules/projects/projectSteps";
-import { ClientConfirmedButton } from "~/modules/projects/components/ClientConfirmedButton";
 import { projectKey } from "~/modules/projects/useProject";
 import { useOpenDossier } from "~/modules/projects/useOpenDossier";
 
@@ -56,130 +35,89 @@ export default function ProjectDossiersTab() {
   const toast = useToast();
   const queryClient = useQueryClient();
   const { project } = useProjectOutlet();
-  const dossierCount = stepFigures(project.people).dossiers;
-  const people = useQuery({
-    queryKey: ["projectPeople", project.id],
-    queryFn: () => fetchPeople(project.id),
-  });
+  const parties = useQuery({ queryKey: partiesKey(project.id), queryFn: () => fetchParties(project.id) });
   // The same queries as the parts, so a part that does not apply is not there (E4.1 3).
-  const abroad = useQuery({
-    queryKey: ["projectAbroad", project.id],
-    queryFn: () => fetchProjectAbroad(project.id),
-  });
-  const chain = useQuery({
-    queryKey: chainKey(project.id),
-    queryFn: () => fetchProjectChain(project.id),
-  });
-  const { refetch } = people;
-  const [messaging, setMessaging] = useState<PeoplePerson | null>(null);
-  // Planning bevestigen (P.24): the overview of the places, and who waits on his dossier before he is confirmed.
-  const planning = usePlanning(project.id);
-  const [confirming, setConfirming] = useState(false);
+  const abroad = useQuery({ queryKey: ["projectAbroad", project.id], queryFn: () => fetchProjectAbroad(project.id) });
+  const chain = useQuery({ queryKey: chainKey(project.id), queryFn: () => fetchProjectChain(project.id) });
+  // The same read as the Documenten card (one request): without documents the card is not there, and Via takes the width.
+  const documents = useQuery({ queryKey: ["projectDocuments", project.id], queryFn: () => fetchProjectDocuments(project.id) });
+  const openDossier = useOpenDossier();
+  const [busy, setBusy] = useState<string | null>(null);
+  const { refetch } = parties;
 
   useEffect(
     () =>
       watchProject(project.id, () => {
         void refetch().then(() => toast.confirm(text("people.updated")));
-        void queryClient.invalidateQueries({
-          queryKey: projectKey(project.id),
-        });
+        void queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
       }),
     [project.id, refetch, toast, text, queryClient],
   );
   const refresh = () => {
     void refetch();
     void queryClient.invalidateQueries({ queryKey: projectKey(project.id) });
-    void queryClient.invalidateQueries({ queryKey: planningKey(project.id) });
     void queryClient.invalidateQueries({ queryKey: ["projects"] });
   };
-  const plan = planning.data ?? null;
-  const canConfirm = Boolean(plan?.open && !project.archivedAt);
+
+  const act = async (party: Party, kind: PartyAction) => {
+    setBusy(party.bookingId);
+    if (kind === "remind") {
+      // Wacht op handtekening (3.139): a reminder for owner and planner, at most one a day.
+      const result = party.signatureRequestId ? await remindSigner(party.signatureRequestId) : null;
+      setBusy(null);
+      if (result?.ok) toast.confirm(text("status.step.reminded"));
+      else toast.confirm(text(result?.error.code === "rate_limited" ? "status.step.remindLimit" : "common.error.generic"));
+      return;
+    }
+    await openDossier(party.bookingId, kind === "complete" ? "complete" : "dossier");
+    setBusy(null);
+  };
 
   // An old address such as /documenten arrives with its part as anchor (E4 6).
   const location = useLocation();
   const sections = useRef<HTMLDivElement>(null);
-  const ready = people.isSuccess && abroad.isSuccess && chain.isSuccess;
+  const ready = parties.isSuccess && abroad.isSuccess && chain.isSuccess;
   useEffect(() => {
     const id = location.hash.slice(1);
-    if (ready && id)
-      sections.current
-        ?.querySelector(`#${CSS.escape(id)}`)
-        ?.scrollIntoView?.({ block: "start" });
+    if (ready && id) sections.current?.querySelector(`#${CSS.escape(id)}`)?.scrollIntoView?.({ block: "start" });
   }, [ready, location.hash]);
 
-  let body;
-  if (people.isError) {
+  let body: ReactNode;
+  if (parties.isError) {
     body = (
-      <ErrorState
-        title={text("common.state.failed.title")}
-        body={text("common.state.failed.body")}
-        onRetry={refresh}
-      />
+      <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={refresh} />
     );
-  } else if (people.isPending) {
+  } else if (parties.isPending || !parties.data) {
     body = (
       <div aria-hidden="true" className="flex flex-col gap-3">
         <Skeleton shape="row" />
-        <Skeleton shape="row" />
+        <Skeleton shape="card" />
       </div>
     );
-  } else if (!people.data) {
-    body = <EmptyState title={text("common.error.notFound")} />;
   } else {
-    body = (
-      <DossierPeople
-        projectId={project.id}
-        data={people.data}
-        // The count of Dossiers stands in words at the top of its card (E4 7); the steps are tabs without counts (D.7).
-        count={
-          dossierCount.total > 0
-            ? text("project.steps.dossiers.done", {
-                complete: dossierCount.complete,
-                total: dossierCount.total,
-              })
-            : null
-        }
-        signedOff={plan ? signedOffJobs(plan) : new Set<string>()}
-        onMessage={setMessaging}
-        onChanged={refresh}
-      />
-    );
+    body = <DossiersBody projectId={project.id} data={parties.data} busy={busy} onAction={(p, k) => void act(p, k)} />;
   }
 
+  const via = (parties.data?.parties ?? []).filter((p) => p.people.length > 0);
+  const side = via.length > 0 && documents.data?.length !== 0;
   return (
-    <div data-tab="dossiers" className="flex flex-col gap-8">
-      {people.data && <CompletedNotice data={people.data} />}
-      {plan && plan.shifts.length > 0 ? (
-        <DetailLayout
-          wide
-          aside={
-            <TeamOverview
-              planning={plan}
-              canEdit={canConfirm}
-              onConfirm={() => setConfirming(true)}
-              option={
-                project.clientConfirmedAt ? undefined : (
-                  <div data-overview-option="" className="flex flex-col gap-2">
-                    <ClientConfirmedButton project={project} primary />
-                    <p className="m-0 text-center text-[12px] leading-4 text-text-secondary">
-                      {text(project.viewer === "manager" ? "project.stand.wait" : "project.stand.wait.lead")}
-                    </p>
-                  </div>
-                )
-              }
-            />
-          }
-        >
-          {body}
-        </DetailLayout>
-      ) : (
-        body
-      )}
+    <div data-tab="dossiers" className="flex flex-col gap-3.5">
+      {parties.data && <CompletedNotice parties={parties.data.parties} />}
+      {body}
       <div ref={sections} className="flex flex-col gap-8">
-        {/* Documenten is one card with its title in the header; the part keeps its anchor. */}
-        <Section id={documentsAnchor}>
-          <ProjectDocumentsTab />
-        </Section>
+        {/* Via and Documenten side by side, as the proef; either alone over the width when the other is not there. */}
+        <div className={side ? "grid grid-cols-1 gap-3.5 min-[1100px]:grid-cols-[minmax(0,1fr)_290px]" : "flex flex-col gap-3.5"}>
+          {via.length > 0 && (
+            <div className="flex flex-col gap-3.5">
+              {via.map((party) => (
+                <ViaCard key={party.bookingId} party={party} />
+              ))}
+            </div>
+          )}
+          <div id={documentsAnchor} className="scroll-mt-6">
+            <ProjectDocumentsTab />
+          </div>
+        </div>
         {abroad.data?.active && (
           <Section id={abroadAnchor} title={text("project.section.abroad")}>
             <ProjectAbroadTab />
@@ -191,271 +129,58 @@ export default function ProjectDossiersTab() {
           </Section>
         )}
       </div>
-      {messaging && (
-        <MessagesDialog
-          person={messaging}
-          onClose={() => setMessaging(null)}
-          onSent={refresh}
-        />
-      )}
-      {plan && (
-        <ConfirmPlanningDialog
-          project={project}
-          plan={plan}
-          open={confirming}
-          onClose={() => setConfirming(false)}
-          onDone={refresh}
-        />
-      )}
     </div>
   );
 }
 
-/**
- * A part of Dossiers with its anchor (E4 6). Buitenland and Keten hold more cards, so their title stands above
- * them, as the parts of Opzet (rule 5). Without a title the part is one card that names itself.
- */
-function Section({
-  id,
-  title,
-  children,
+function DossiersBody({
+  projectId,
+  data,
+  busy,
+  onAction,
 }: {
-  id: string;
-  title?: string;
-  children: ReactNode;
+  projectId: string;
+  data: Parties;
+  busy: string | null;
+  onAction: (party: Party, kind: PartyAction) => void;
 }) {
-  if (!title)
-    return (
-      <div id={id} className="scroll-mt-6">
-        {children}
-      </div>
-    );
   return (
-    <section
-      id={id}
-      aria-labelledby={`${id}-title`}
-      className="flex scroll-mt-6 flex-col gap-4"
-    >
-      <div className="flex min-h-[34px] flex-wrap items-center justify-between gap-3">
-        <h2
-          id={`${id}-title`}
-          className="m-0 text-[15px] leading-6 font-semibold"
-        >
-          {title}
-        </h2>
-      </div>
+    <>
+      <DossiersBand firstShiftOn={data.firstShiftOn} daysLeft={daysUntil(today(), data.firstShiftOn)} />
+      <DossiersWaiting parties={data.parties} busy={busy} onOpen={(p) => onAction(p, p.step === "you_complete" ? "complete" : "lock")} />
+      <PartiesCard projectId={projectId} parties={data.parties} viewer={data.viewer} busy={busy} onAction={onAction} />
+    </>
+  );
+}
+
+/** Buitenland and Keten hold more cards, so their title stands above them, as the parts of Opzet (rule 5). */
+function Section({ id, title, children }: { id: string; title: string; children: ReactNode }) {
+  return (
+    <section id={id} aria-labelledby={`${id}-title`} className="flex scroll-mt-6 flex-col gap-4">
+      <h2 id={`${id}-title`} className="m-0 text-[15px] leading-6 font-semibold">
+        {title}
+      </h2>
       {children}
     </section>
   );
 }
 
-/** Wat op je wacht and the dossiers per role (E4.1 3). Only who accepted: he comes, and has a dossier. */
-function DossierPeople({
-  projectId,
-  data,
-  count,
-  signedOff,
-  onMessage,
-  onChanged,
-}: {
-  projectId: string;
-  data: People;
-  /** Jobs whose places are all signed off: under Afgemeld, with their dossier (R.4). */
-  signedOff: Set<string>;
-  /** How many dossiers are complete, in words, on the right of the header. */
-  count: string | null;
-  onMessage: (person: PeoplePerson) => void;
-  onChanged: () => void;
-}) {
-  const text = useText();
-  const toast = useToast();
-  const openComplete = useOpenDossier();
-  const [busy, setBusy] = useState<string | null>(null);
-  const accepted = data.people.filter(
-    (p) => p.accepted && p.step !== "cancelled" && p.step !== "declined",
-  );
-  const roleName = (id: string) =>
-    data.roles.find((r) => r.id === id)?.name ?? "";
-  // Invited and not answered yet: here under Uitgenodigd, with Herinner, so someone hired without shifts is
-  // somewhere too (01-01, Pascal).
-  const invited = data.people.filter(
-    (p) => !p.accepted && p.step !== "cancelled" && p.step !== "declined",
-  );
-
-  const open = async (person: PeoplePerson, page: "complete" | "dossier") => {
-    setBusy(person.id);
-    await openComplete(person.id, page);
-    setBusy(null);
-  };
-  // A project lead locks nothing: his step there is Wacht op planner (E4.1 3).
-  const waiting = accepted
-    .filter((p) => (p.step === "you_complete" || p.step === "you_lock") && !signedOff.has(p.id))
-    .map((p) => ({
-      key: p.id,
-      text: text(
-        p.step === "you_complete"
-          ? "people.waiting.complete"
-          : "people.waiting.lock",
-        { name: p.personName },
-      ),
-      action: (
-        <Button
-          variant="secondary"
-          size="sm"
-          loading={busy === p.id}
-          onClick={() =>
-            void open(p, p.step === "you_complete" ? "complete" : "dossier")
-          }
-        >
-          {text(
-            p.step === "you_complete"
-              ? "status.step.action.you_complete"
-              : "status.step.action.you_lock",
-          )}
-        </Button>
-      ),
-    }));
-
-  // Wacht op handtekening (3.139): Herinneren for owner and planner, never for the project lead.
-  const remind = async (person: PeoplePerson) => {
-    if (!person.signatureRequestId) return;
-    setBusy(person.id);
-    const result = await remindSigner(person.signatureRequestId);
-    setBusy(null);
-    if (result.ok) return toast.confirm(text("status.step.reminded"));
-    toast.confirm(text(result.error.code === "rate_limited" ? "status.step.remindLimit" : "common.error.generic"));
-  };
-  const signing = accepted
-    .filter((p) => p.step === "awaiting_signature" && !signedOff.has(p.id))
-    .map((p) => ({
-      key: `sign-${p.id}`,
-      text: text("people.waiting.signature", { name: p.personName }),
-      action:
-        data.viewer === "manager" && p.signatureRequestId ? (
-          <Button variant="secondary" size="sm" loading={busy === p.id} onClick={() => void remind(p)}>
-            {text("people.waiting.signature.action")}
-          </Button>
-        ) : undefined,
-    }));
-
-  // Who is not here stands in Inhuur: a line under the people, with the way there (E4.1 3).
-  const notHere = (
-    <p className="m-0 flex flex-wrap items-center gap-x-3 gap-y-1 text-[13px] leading-5 text-text-secondary">
-      {text("people.notHere")}
-      <Button
-        variant="ghost"
-        size="sm"
-        href={href("projectTeam", { id: projectId })}
-      >
-        {text("people.notHere.link")}
-      </Button>
-    </p>
-  );
-
-  const gone = accepted.filter((p) => signedOff.has(p.id));
-  const groups = groupByRole(
-    accepted.filter((p) => !signedOff.has(p.id)),
-    data.roles,
-  ).filter((g) => g.people.length > 0);
-  const row = (person: PeoplePerson) => (
-    <PersonRow
-      key={person.id}
-      place="dossiers"
-      projectId={projectId}
-      person={person}
-      viewer={data.viewer}
-      roleName={roleName}
-      onMessage={() => onMessage(person)}
-      onChanged={onChanged}
-    />
-  );
-  return (
-    <div data-dossier-people="" className="flex flex-col gap-4">
-      <WaitingList title={text("people.waiting.title")} items={[...waiting, ...signing]} />
-      {/* One card, a group per role inside one list, as on Projecten (rule 4). */}
-      <Card
-        title={text("project.section.people")}
-        as="h2"
-        region
-        flush
-        action={
-          count ? (
-            <span
-              data-dossiers-count=""
-              className="text-[13px] leading-5 text-text-secondary tabular-nums"
-            >
-              {count}
-            </span>
-          ) : undefined
-        }
-        // With nobody here yet the empty state already gives the way to Inhuur.
-        footer={groups.length > 0 || gone.length > 0 || invited.length > 0 ? notHere : undefined}
-      >
-        {groups.length === 0 && gone.length === 0 && invited.length === 0 ? (
-          // The empty state stands where the people would be, with the way to Inhuur (rule 10).
-          <EmptyState
-            title={text("people.empty.dossiers.title")}
-            body={text("people.empty.dossiers.body")}
-            action={
-              <Button
-                variant="secondary"
-                href={href("projectTeam", { id: projectId })}
-              >
-                {text("people.notHere.link")}
-              </Button>
-            }
-          />
-        ) : (
-          <List bare columns={personStepColumns}>
-            {groups.map(({ role, people }) => (
-              <ListGroup
-                key={role.id}
-                heading="h3"
-                title={role.name}
-                count={people.length}
-              >
-                {people.map(row)}
-              </ListGroup>
-            ))}
-            {invited.length > 0 && (
-              <ListGroup heading="h3" title={text("people.group.invited")} count={invited.length}>
-                {invited.map(row)}
-              </ListGroup>
-            )}
-            {gone.length > 0 && (
-              <ListGroup heading="h3" title={text("people.signedOff.title")} count={gone.length}>
-                {gone.map(row)}
-              </ListGroup>
-            )}
-          </List>
-        )}
-      </Card>
-    </div>
-  );
-}
-
 /** After Bekijk de uitkomst on E9 (E9 4): the outcome is ready on the dossier, and the next person to complete. */
-function CompletedNotice({ data }: { data: People }) {
+function CompletedNotice({ parties }: { parties: Party[] }) {
   const text = useText();
   const [params] = useSearchParams();
-  const openComplete = useOpenDossier();
+  const openDossier = useOpenDossier();
   const [busy, setBusy] = useState(false);
   const finished = params.get("afgerond");
   if (!finished) return null;
-  const next = data.people.find(
-    (person) => person.step === "you_complete" && person.id !== finished,
-  );
+  const next = parties.find((p) => p.step === "you_complete" && p.bookingId !== finished);
   return (
     <InlineNotice
       variant="neutral"
       title={text("complete.done")}
       action={
         <div className="flex flex-wrap gap-2">
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => void openComplete(finished, "dossier")}
-          >
+          <Button variant="secondary" size="sm" onClick={() => void openDossier(finished, "dossier")}>
             {text("status.step.action.you_lock")}
           </Button>
           {next && (
@@ -465,10 +190,10 @@ function CompletedNotice({ data }: { data: People }) {
               loading={busy}
               onClick={() => {
                 setBusy(true);
-                void openComplete(next.id).finally(() => setBusy(false));
+                void openDossier(next.bookingId).finally(() => setBusy(false));
               }}
             >
-              {text("complete.next", { name: next.personName })}
+              {text("complete.next", { name: next.name })}
             </Button>
           )}
         </div>

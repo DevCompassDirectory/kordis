@@ -44,6 +44,8 @@ export interface AskComposeProps {
   draft: ProjectAsk | null;
   /** The open places it is about, by key: only who does those roles. */
   focus: string[];
+  /** A connection to start with, chosen as if ticked (Inhuren from the network). */
+  startWith?: string | null;
   /** Puts Annuleren and Versturen in the bar at the bottom of the page. */
   setBar?: (bar: PageBar | null) => void;
   /** Back to Lopend; left out when there is nothing to go back to. */
@@ -54,7 +56,7 @@ export interface AskComposeProps {
   onStale: () => Promise<void>;
 }
 
-export function AskCompose({ projectId, places: all, roles, running, draft, focus: start, setBar, onCancel, onDone, onStale }: AskComposeProps) {
+export function AskCompose({ projectId, places: all, roles, running, draft, focus: start, startWith = null, setBar, onCancel, onDone, onStale }: AskComposeProps) {
   const text = useText();
   const toast = useToast();
   const [focus, setFocus] = useState<string[] | null>(start.length > 0 ? start : null);
@@ -76,6 +78,14 @@ export function AskCompose({ projectId, places: all, roles, running, draft, focu
   const network = useQuery({ queryKey: networkKey(projectId, shiftIds), queryFn: () => fetchNetwork(projectId, shiftIds) });
   const list = useMemo(() => (network.data ? parties(network.data) : []), [network.data]);
   const asked = useMemo(() => askedOf(running), [running]);
+  // Inhuren from the network: that person ticked once the list is there, as if the planner did it. Set while
+  // rendering, once, so the first paint already shows him chosen.
+  const [started, setStarted] = useState(false);
+  if (!started && startWith && list.length > 0) {
+    setStarted(true);
+    const party = list.find((p) => p.worker?.connectionId === startWith || p.supplier?.supplierConnectionId === startWith);
+    if (party) setForm((f) => pick(party, places, asked, focus, f));
+  }
   const roleNames = new Map(roles.map((r) => [r.id, r.name]));
 
   const live = liveForm(form, list, places, asked);

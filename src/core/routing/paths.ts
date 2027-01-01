@@ -78,6 +78,7 @@ export const paths = {
   // The chat of a project (J4, P.14): a quiet tab beside the steps, for whoever opens the project as the company.
   projectChat: { path: "/projecten/:id/chat", page: "J4", kind: "app" },
   projectEdit: { path: "/projecten/:id/bewerken", page: "E5", kind: "app" },
+  // Persoon inhuren (E6) is gone since O.53a: the address was mailed, so it stays and opens Uitvragen.
   projectHire: { path: "/projecten/:id/inhuren", page: "E6", kind: "app" },
   dossiers: { path: "/dossiers", page: "E7", kind: "app" },
   dossier: { path: "/dossiers/:id", page: "E8", kind: "app" },

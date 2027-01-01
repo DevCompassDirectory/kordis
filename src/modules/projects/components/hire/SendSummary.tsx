@@ -1,14 +1,13 @@
 // The end of Persoon inhuren (E6 3): the summary of what goes out, what to know before sending, and the buttons,
 // with the line that the job lies fixed after sending. On a wide page it stands beside the blocks and stays in view
-// while you fill in (HireForms); in a panel and on a phone it follows the blocks. As a page on a phone the buttons
-// stand in the bar at the bottom (buttonsInBar), so they are not here a second time. A price only stands here, on
+// while you fill in (HireForms); in a panel and on a phone it follows the blocks. A price only stands here, on
 // the page of whoever hires, never in a notification or a mail.
 import type { ReactNode } from "react";
 import { formatDay, formatMoney } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { Period } from "~/core/patterns";
 import type { TermsValues } from "~/core/patterns/types";
-import { Button, Card, cx, InlineNotice } from "~/core/ui";
+import { Button, Card, InlineNotice } from "~/core/ui";
 
 export interface Summary {
   who: string | null;
@@ -31,7 +30,6 @@ export function SendSummary({
   failed,
   withShifts = false,
   withDraft = true,
-  buttonsInBar = false,
 }: {
   name: string;
   summary: Summary;
@@ -44,8 +42,6 @@ export function SendSummary({
   withShifts?: boolean;
   /** Under a crew request there is no concept to keep: the slots go along only when sending (ARCHITECTUUR 3.109). */
   withDraft?: boolean;
-  /** On a phone the page carries the buttons in its bar at the bottom (rule 3): then they are hidden here. */
-  buttonsInBar?: boolean;
 }) {
   const text = useText();
   const empty = (
@@ -130,10 +126,7 @@ export function SendSummary({
       <div className="flex flex-col gap-2">
         {/* Side by side under a form, under each other at the same width beside it and on a phone (rule 12). */}
         <div
-          className={cx(
-            "flex flex-col gap-2 sm:flex-row sm:flex-wrap @3xl:flex-col",
-            buttonsInBar && "max-sm:hidden",
-          )}
+          className="flex flex-col gap-2 sm:flex-row sm:flex-wrap @3xl:flex-col"
         >
           <Button
             variant="primary"

@@ -134,6 +134,7 @@ export default function ProjectTeamTab() {
   });
   // A replacement a zzp'er proposed when he signed off (3.139): in Wat op je wacht.
   const replacements = useQuery({ queryKey: replacementsKey(project.id), queryFn: () => fetchReplacements(project.id) });
+  const [reopening, setReopening] = useState<{ kind: "concept" | "again"; bookingId: string } | null>(null);
   const [replacing, setReplacing] = useState<{
     connectionId: string | null;
     startEmail: { email: string; name: string } | null;
@@ -169,10 +170,11 @@ export default function ProjectTeamTab() {
   const inquiryAsked = params.get("uitvraag");
   const roleNames = useMemo(() => new Map((roles.data ?? []).map((r) => [r.id, r.name])), [roles.data]);
 
+  // The board stands once the planning and the roles are there, so both are waited for.
   useEffect(() => {
-    if (!focusShift || !planning.data) return;
+    if (!focusShift || !planning.data || !roles.data) return;
     document.querySelector(`[data-board-place^="${CSS.escape(focusShift)}|"]`)?.scrollIntoView({ block: "center" });
-  }, [focusShift, planning.data]);
+  }, [focusShift, planning.data, roles.data]);
 
   // After a change the planning comes first, so the person stands on his place at once. The rest follows at the
   // same time, without waiting (3.137).
@@ -214,7 +216,6 @@ export default function ProjectTeamTab() {
 
   const plan = withoutLeaving(planning.data, leaving);
   const canEdit = plan.open && !project.archivedAt;
-  const hire = href("projectHire", { id: project.id });
   const askHref = href("projectAsk", { id: project.id });
   const refreshPeople = () => void refresh();
   const shiftById = new Map(plan.shifts.map((s) => [s.id, s]));
@@ -239,19 +240,38 @@ export default function ProjectTeamTab() {
             setCancelling(panel);
             closePanel();
           }}
+          onConcept={() => {
+            setReopening({ kind: "concept", bookingId: panel.id });
+            closePanel();
+          }}
           onChanged={refreshPeople}
         />
       )}
       {messaging && <MessagesDialog person={messaging} onClose={() => setMessaging(null)} onSent={refreshPeople} />}
+      {reopening && (
+        <TeamHire
+          open
+          projectId={project.id}
+          orgId={orgId}
+          connectionId={null}
+          shifts={[]}
+          from={reopening}
+          onClose={() => setReopening(null)}
+          onSent={() => {
+            setReopening(null);
+            void refresh();
+          }}
+        />
+      )}
       {cancelling && (
         <CancelDialog
-          projectId={project.id}
           person={cancelling}
           onClose={() => setCancelling(null)}
           onDone={() => {
             setCancelling(null);
             refreshPeople();
           }}
+          onAgain={(bookingId) => setReopening({ kind: "again", bookingId })}
         />
       )}
     </>
@@ -267,7 +287,11 @@ export default function ProjectTeamTab() {
       key: `job-${p.id}`,
       text: text(p.step === "draft" ? "team.waiting.draft" : "team.waiting.termsProposal", { name: p.personName }),
       action: (
-        <Button size="sm" href={p.step === "draft" ? `${hire}?concept=${p.id}` : "#voorstellen"}>
+        <Button
+          size="sm"
+          href={p.step === "draft" ? undefined : "#voorstellen"}
+          onClick={p.step === "draft" ? () => setReopening({ kind: "concept", bookingId: p.id }) : undefined}
+        >
           {text(p.step === "draft" ? "team.waiting.draft.action" : "status.step.action.proposal")}
         </Button>
       ),

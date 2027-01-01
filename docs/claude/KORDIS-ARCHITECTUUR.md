@@ -3342,3 +3342,20 @@ Pascal: de eerste keer Afronden stonden de elf vragen nog open, na het beantwoor
 | Stap 2 | Vraag 12 en 13 staan er meteen, elk als regel met de vraag, wat de intake zegt en de drie keuzes. Een keuze bevestigt hem | Je ziet in een keer wat er nog moet |
 | De knop | Bevestigen en uitkomst zien | Zegt wat hij doet |
 | Nog niet | Anders bij naam uit de proef | Er zijn nog geen gegevens voor |
+
+### 3.201 Dossiers per partij (01-01, O.53a, migratie 0141, Pascal)
+
+Pascal: Bouw O.53a, de tab Dossiers zoals de proef. Dit vervangt in E4.1 de lijst per rol, het overzicht Begroot tegenover gepland met Planning bevestigen (dat staat sinds 3.197 in Inplannen) en de pagina Persoon inhuren (E6).
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| De lijst | Per partij met wie het bedrijf afspraken heeft: wie een geaccepteerde klus van het bedrijf zelf heeft, geen klus onder een klus en geen crewaanvraag. Eigen medewerkers en de mensen van een leverancier staan in Inplannen | De proef; zij hebben geen dossier met het bedrijf |
+| Lezen | Een functie `project_parties`, alleen voor wie de klussen beheert, zonder uitkomst en zonder prijs (N918, N919), met alleen de documenten van het eigen bedrijf (N920). De stand komt uit `booking_step_inputs`, zoals overal | Een plek voor de stand |
+| Via {naam} | De partij zelf en wie meekomt, met hun documenten. Geen zelf, loonlijst of zzp'er bij de regels, en geen Herinner | Wie meekomt, regelt de partij zelf; een herinnering via de partij vraagt een nieuwe functie (O.53b). Tegenspraak 41 met de proef, opgelost in het voordeel van minder |
+| Afgemeld | Wie voor al zijn shifts is afgemeld, staat als afgemeld, zonder knop, en telt niet in Wat op je wacht | Zoals tot nu, onder Afgemeld |
+| Documenten | De kaart van E4.2 naast Via, met Naar Opzet. Zonder documenten geen kaart | Toevoegen gebeurt in Opzet |
+| Keten en Buitenland | Blijven als onderdeel onder de tab, als ze spelen | Er is nog geen andere plek; Pascal kiest later |
+| Persoon inhuren | De pagina is weg. `/projecten/:id/inhuren` is gemaild en opent Uitvragen, zonder de oude query. `CrewHirePage` blijft. Een concept afmaken en Opnieuw uitnodigen na annuleren openen het paneel Persoon inhuren over Inplannen, met de gegevens van die klus. Inhuren vanuit het netwerk opent Uitvragen met die persoon al gekozen (`?verbinding=`) | Uitvragen is de weg om iemand nieuw te vragen; een concept of een kopie heeft al zijn eigen gegevens |
+| Table | Een bouwsteen in `core/ui`, eerst hier gebruikt (O.41a) | De proef |
+| Later | Klaarzetten en de melding twee dagen voor de eerste shift (O.53b) | Aparte stap |
+

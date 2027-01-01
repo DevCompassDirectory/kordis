@@ -16,7 +16,7 @@ import { href } from "~/core/routing/paths";
 import { Button, ErrorState, Skeleton } from "~/core/ui";
 import { fetchCrewHireContext } from "~/modules/projects/chain";
 import { fetchBookingDraft, fetchGapMonths } from "~/modules/projects/hire";
-import { HireForms } from "~/modules/projects/pages/HirePage";
+import { HireForms } from "~/modules/projects/components/hire/HireForms";
 import {
   useCertificateTypes,
   useProjectRoles,

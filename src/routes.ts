@@ -93,13 +93,12 @@ export default [
       route(tabPath("projectAsk"), "modules/projects/pages/ProjectAskTab.tsx"),
       route(tabPath("projectTeam"), "modules/projects/pages/ProjectTeamTab.tsx"),
       route(tabPath("projectDossiers"), "modules/projects/pages/ProjectDossiersTab.tsx"),
-      // The old addresses open the right step (E4 6).
-      ...(["projectPeople", "projectDocuments", "projectAbroad", "projectChain", "projectDays"] as const).map((key) =>
+      // The old addresses open the right step (E4 6). Persoon inhuren (E6) is gone since O.53a: it opens Uitvragen.
+      ...(["projectPeople", "projectDocuments", "projectAbroad", "projectChain", "projectDays", "projectHire"] as const).map((key) =>
         route(tabPath(key), "modules/projects/pages/ProjectRedirect.tsx", { id: `redirect-${key}` }),
       ),
       route(tabPath("projectHistory"), "modules/projects/pages/ProjectHistoryTab.tsx"),
       route(tabPath("projectChat"), "modules/projects/pages/ProjectChatTab.tsx"),
-      route(tabPath("projectHire"), "modules/projects/pages/HirePage.tsx"),
     ]),
     // Het Planbord (J5, P.15): only owner and planner; a project lead or an employee gets I2.
     layout("app/guards/RequirePlanBoard.tsx", [route(routePath("planBoard"), "modules/planboard/pages/PlanBoardPage.tsx")]),

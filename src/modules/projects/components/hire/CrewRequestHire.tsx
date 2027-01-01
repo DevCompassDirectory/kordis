@@ -16,7 +16,7 @@ import {
 } from "~/modules/projects/chain";
 import type { ChosenShift } from "~/modules/projects/components/hire/ShiftsBlock";
 import { fetchGapMonths } from "~/modules/projects/hire";
-import { HireForms } from "~/modules/projects/pages/HirePage";
+import { HireForms } from "~/modules/projects/components/hire/HireForms";
 import type { ProjectRole } from "~/modules/projects/roles";
 import { useCertificateTypes } from "~/modules/projects/useRoles";
 

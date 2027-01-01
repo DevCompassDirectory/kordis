@@ -158,7 +158,7 @@ describe("what goes to whom", () => {
   });
 });
 
-function open(network: Network, places: Full[], options: { crew?: unknown; running?: ProjectAsk; focus?: string[]; onCancel?: () => void; save?: unknown } = {}) {
+function open(network: Network, places: Full[], options: { crew?: unknown; running?: ProjectAsk; focus?: string[]; onCancel?: () => void; save?: unknown; startWith?: string } = {}) {
   const posts: Array<{ name: string; body: Record<string, unknown> }> = [];
   vi.stubEnv("VITE_SUPABASE_URL", "https://proef.supabase.co");
   vi.stubEnv("VITE_SUPABASE_PUBLISHABLE_KEY", "sb_publishable_proef");
@@ -178,7 +178,7 @@ function open(network: Network, places: Full[], options: { crew?: unknown; runni
   function Page() {
     return (
       <AskCompose projectId="p1" places={places} roles={[{ id: "r1", name: "Rigger" }, { id: "r2", name: "Stagehand" }]} running={options.running ?? null}
-        draft={null} focus={options.focus ?? []} setBar={setBar} onCancel={options.onCancel} onDone={onDone} onStale={onStale} />
+        draft={null} focus={options.focus ?? []} startWith={options.startWith ?? null} setBar={setBar} onCancel={options.onCancel} onDone={onDone} onStale={onStale} />
     );
   }
   render(
@@ -210,6 +210,14 @@ describe("the page", () => {
     expect(save().p_people).toEqual([{ connectionId: "c1", skip: [] }]);
     expect(save().p_suppliers).toEqual([{ supplierConnectionId: "x", askNames: false, lines: [{ index: 0, count: 1, preferred: [] }] }]);
     expect(posts).toEqual([{ name: "send-ask", body: { inquiryId: "inq1" } }]);
+  });
+
+  it("Inhuren from the network: that person is chosen when the page opens, the others not (O.53a)", async () => {
+    open({ workers: [worker("c1", "Anna de Wit"), worker("c2", "Tom Smit")], suppliers: [supplier("x", "Crew Oost")] }, [p1, p2], { startWith: "c2" });
+    await screen.findByText("Tom Smit");
+    expect(screen.getByRole("checkbox", { name: "Kies Tom Smit" })).toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Kies Anna de Wit" })).not.toBeChecked();
+    expect(screen.getByRole("checkbox", { name: "Kies Crew Oost" })).not.toBeChecked();
   });
 
   it("fills one number for all shifts or one kind, at most what is open, and unticks who is asked for nobody", async () => {

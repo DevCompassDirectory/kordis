@@ -49,6 +49,7 @@ export function PersonPanel({
   onClose,
   onMessage,
   onCancel,
+  onConcept,
   onChanged,
 }: {
   projectId: string;
@@ -59,6 +60,8 @@ export function PersonPanel({
   onClose: () => void;
   onMessage: () => void;
   onCancel: () => void;
+  /** Concept afmaken: the concept in Persoon inhuren over Inplannen. */
+  onConcept: () => void;
   onChanged: () => void;
 }) {
   const text = useText();
@@ -100,11 +103,7 @@ export function PersonPanel({
   // other at the same width. Annuleren, which ends the job, comes last and stands apart on the left.
   const wide = "max-sm:w-full";
   const footer = draft ? (
-    <Button
-      variant="primary"
-      className={wide}
-      href={`${href("projectHire", { id: projectId })}?concept=${person.id}`}
-    >
+    <Button variant="primary" className={wide} onClick={onConcept}>
       {text("status.step.action.draft")}
     </Button>
   ) : (

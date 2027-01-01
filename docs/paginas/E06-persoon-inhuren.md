@@ -1,5 +1,7 @@
 # E6 Persoon inhuren
 
+De pagina Persoon inhuren is vervallen sinds 01-01-2027 (O.53a): een bedrijf vraagt mensen via Uitvragen. De route `/projecten/:id/inhuren` blijft en stuurt door naar Uitvragen (`/projecten/:id/uitvragen`) van hetzelfde project. Het formulier blijft als paneel in Inplannen, onder een klus en bij een crewaanvraag.
+
 | | |
 |---|---|
 | Route | `/projecten/:id/inhuren` |

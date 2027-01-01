@@ -9,7 +9,7 @@ import AppLayout from "~/app/AppLayout";
 import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import { personStep, stepInput } from "~/core/status/personStep";
-import { groupByRole, peopleFrom } from "~/modules/projects/people";
+
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import ProjectDossiersTab from "~/modules/projects/pages/ProjectDossiersTab";
 import ProjectTeamTab from "~/modules/projects/pages/ProjectTeamTab";
@@ -194,7 +194,7 @@ function open(
               { path: "team", Component: ProjectTeamTab },
             ],
           },
-          { path: "/projecten/:id/inhuren", Component: () => <p>inhuren</p> },
+          { path: "/projecten/:id/uitvragen", Component: () => <p>uitvragen</p> },
           {
             path: "/projecten/:id/rollen/:roleId",
             Component: () => <p>rol</p>,
@@ -219,49 +219,7 @@ afterEach(() => {
   sessionStorage.clear();
 });
 
-describe("E4.1 Dossiers", () => {
-  it("Jij: afronden opent het dossier van deze klus (E9)", async () => {
-    const { user, router, calls } = open(
-      list([person("b1", "Sven de Vries")]),
-      { rpc: { open_dossier: { code: "ok", dossierId: "d1" } } },
-    );
-    await user.click(
-      (await screen.findAllByRole("button", { name: "Afronden" }))[0]!,
-    );
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/dossiers/d1/afronden"),
-    );
-    expect(calls.find((c) => c.name === "open_dossier")?.args).toEqual({
-      p_booking: "b1",
-    });
-  });
-
-  it("een rol met open vragen: eerst naar die rol, met waarom", async () => {
-    const { user, router } = open(list([person("b1", "Sven de Vries")]), {
-      rpc: {
-        open_dossier: {
-          code: "role_open",
-          roleId: "r1",
-          roleName: "Rigger",
-          projectId: "p1",
-          count: 2,
-        },
-      },
-    });
-    await user.click(
-      (await screen.findAllByRole("button", { name: "Afronden" }))[0]!,
-    );
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/projecten/p1/rollen/r1"),
-    );
-    expect(router.state.location.search).toBe("?afronden=b1");
-    expect(
-      await screen.findByText(
-        "De rol Rigger heeft nog 2 open vragen. Beantwoord die eerst.",
-      ),
-    ).toBeTruthy();
-  });
-
+describe("Inplannen: het paneel en wat op je wacht", () => {
   it("Inplannen: het paneel van wie uitgenodigd is heeft Herinner", async () => {
     const calls = functions(() => ({
       ok: true,
@@ -301,50 +259,6 @@ describe("E4.1 Dossiers", () => {
     const panel = await openPanel(user);
     expect(within(panel).getByRole("button", { name: "Bericht sturen" })).toBeTruthy();
     expect(within(panel).queryByRole("button", { name: "Herinner" })).toBeNull();
-  });
-
-  it("wie meer rollen heeft, staat een keer, onder zijn eerste rol; ontbrekende certificaten bij naam", async () => {
-    open(
-      list([
-        person("b1", "Sven de Vries", {
-          roleIds: ["r1", "r2"],
-          step: facts({ missing_required: 1 }),
-          missing: ["VCA Basis"],
-        }),
-      ]),
-    );
-    expect(await screen.findByText("Ook: Stagehand")).toBeTruthy();
-    expect(screen.getAllByText("Sven de Vries")).toHaveLength(1);
-    expect(screen.getByText("VCA Basis")).toBeTruthy();
-    // A missing certificate does not stop the dossier (ARCHITECTUUR 3.144): it stands below the step.
-    expect(screen.queryByText("Wacht op Sven de Vries")).toBeNull();
-    expect(screen.getAllByText(/Dossier afronden|Rond het dossier van Sven de Vries af/).length).toBeGreaterThan(0);
-  });
-
-  it("wie nog niet antwoordde staat onder Uitgenodigd, ook zonder shifts; wat op je wacht staat bovenaan", async () => {
-    open(
-      list([
-        person("b1", "Sven de Vries"),
-        person("b2", "Anna Bakker", { step: facts({ booking_state: "sent" }) }),
-      ]),
-    );
-    const waiting = await screen.findByRole("region", {
-      name: "Wat op je wacht",
-    });
-    expect(
-      within(waiting).getByText("Rond het dossier van Sven de Vries af"),
-    ).toBeTruthy();
-    expect(screen.getByRole("heading", { name: /Uitgenodigd/ })).toBeTruthy();
-    expect(screen.getByText("Anna Bakker")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Herinner" })).toBeTruthy();
-    expect(
-      screen.getByText("Eigen medewerkers en crew van een leverancier zie je in Inplannen."),
-    ).toBeTruthy();
-    expect(
-      screen
-        .getAllByRole("link", { name: "Naar Inplannen" })[0]!
-        .getAttribute("href"),
-    ).toBe("/projecten/p1/team");
   });
 
   it("the empty job behind a voorlopig place waits on nobody; the bar says how many stand vast (3.197)", async () => {
@@ -400,7 +314,7 @@ describe("E4.1 Dossiers", () => {
   });
 
   it("Inhuur: wat op je wacht is een concept en een voorstel, niet wie op de zzp'er wacht", async () => {
-    open(
+    const { user, calls } = open(
       list([
         person("b1", "Sven de Vries", {
           step: facts({ booking_state: "sent" }),
@@ -430,14 +344,15 @@ describe("E4.1 Dossiers", () => {
     ).toBeTruthy();
     expect(
       within(waiting)
-        .getByRole("link", { name: "Verder" })
-        .getAttribute("href"),
-    ).toBe("/projecten/p1/inhuren?concept=b2");
-    expect(
-      within(waiting)
         .getByRole("link", { name: "Bekijk voorstel" })
         .getAttribute("href"),
     ).toBe("#voorstellen");
+    // Verder opens the concept in Persoon inhuren over Inplannen (O.53a: the page E6 is gone).
+    await user.click(within(waiting).getByRole("button", { name: "Verder" }));
+    expect(await screen.findByRole("dialog", { name: "Persoon inhuren" })).toBeTruthy();
+    await waitFor(() =>
+      expect(calls.find((c) => c.name === "booking_draft")?.args).toEqual({ p_booking: "b2" }),
+    );
   });
 
   it("annuleren vraagt een reden, en kan daarna opnieuw uitnodigen", async () => {
@@ -445,7 +360,7 @@ describe("E4.1 Dossiers", () => {
       ok: true,
       data: { bookingId: "b1", side: "hiring_org" },
     }));
-    const { user, router } = open(
+    const { user, calls: rpcCalls } = open(
       list([
         person("b1", "Sven de Vries", {
           step: facts({ booking_state: "sent" }),
@@ -483,91 +398,13 @@ describe("E4.1 Dossiers", () => {
         body: { bookingId: "b1", reason: "Het podium gaat niet door" },
       }),
     );
+    // Opnieuw uitnodigen: Persoon inhuren over Inplannen, begun from the cancelled job.
+    expect(await screen.findByRole("dialog", { name: "Persoon inhuren" })).toBeTruthy();
     await waitFor(() =>
-      expect(router.state.location.search).toBe("?opnieuw=b1"),
+      expect(rpcCalls.find((c) => c.name === "booking_copy")?.args).toEqual({ p_booking: "b1" }),
     );
   });
 
-  it("een bericht sturen bij een klus", async () => {
-    const calls = functions(() => ({ ok: true, data: { bookingId: "b1" } }));
-    const { user } = open(list([person("b1", "Sven de Vries")]));
-    await screen.findByText("Sven de Vries");
-    await user.click(
-      within(
-        document.querySelector("[data-dossier-people]") as HTMLElement,
-      ).getByRole("button", { name: "Meer" }),
-    );
-    await user.click(
-      await screen.findByRole("menuitem", { name: "Bericht sturen" }),
-    );
-    const dialog = await screen.findByRole("dialog");
-    expect(within(dialog).getByText("Nog geen berichten.")).toBeTruthy();
-    await user.type(
-      within(dialog).getByLabelText("Bericht aan Sven de Vries"),
-      "Neem je harnas mee",
-    );
-    await user.click(
-      within(dialog).getByRole("button", { name: "Bericht versturen" }),
-    );
-    await waitFor(() =>
-      expect(calls.at(-1)).toEqual({
-        name: "post-booking-message",
-        body: { bookingId: "b1", body: "Neem je harnas mee" },
-      }),
-    );
-  });
-
-  it("stap 1 al bevestigd: onder Jij: afronden staat Nog vraag 12 en 13 (P.11a)", async () => {
-    open(
-      list([
-        person("b1", "Sven de Vries", {
-          step: facts({ dossier_state: "draft", dossier_role_done: true }),
-        }),
-        person("b2", "Anna Bakker", {
-          step: facts({ dossier_state: "draft", dossier_role_done: false }),
-        }),
-      ]),
-    );
-    await screen.findAllByText("Sven de Vries");
-    const rows = document.querySelector("[data-dossier-people]") as HTMLElement;
-    expect(within(rows).getAllByText("Nog vraag 12 en 13")).toHaveLength(1);
-    expect(
-      peopleFrom(
-        list([
-          person("b1", "Sven de Vries", {
-            step: facts({ dossier_role_done: true }),
-          }),
-        ]),
-      )!.people[0]!.roleDone,
-    ).toBe(true);
-  });
-
-  it("de projectleider: Wacht op planner, zonder knop", async () => {
-    open(
-      list(
-        [
-          person("b1", "Sven de Vries", {
-            step: facts({ dossier_state: "draft", dossier_has_outcome: true }),
-          }),
-        ],
-        { viewer: "project_lead" },
-      ),
-    );
-    expect(await screen.findByText("Wacht op planner")).toBeTruthy();
-    expect(
-      screen.queryByRole("button", { name: "Bekijk en leg vast" }),
-    ).toBeNull();
-  });
-
-  it("nog niemand geaccepteerd: nog geen dossiers, en de weg naar Inhuur", async () => {
-    open(list([]));
-    expect(
-      await screen.findByText("Nog geen dossiers", { selector: "h2, h3, p" }),
-    ).toBeTruthy();
-    expect(
-      screen.getByRole("link", { name: "Naar Inplannen" }).getAttribute("href"),
-    ).toBe("/projecten/p1/team");
-  });
 });
 
 describe("de stand op een plek", () => {
@@ -608,192 +445,4 @@ describe("de stand op een plek", () => {
     }
   });
 
-  it("de lijst per rol en het omzetten", () => {
-    const data = peopleFrom(
-      list([
-        person("b1", "Sven", { roleIds: ["r2", "r1"] }),
-        person("b2", "Anna", { roleIds: ["gone"] }),
-      ]),
-    )!;
-    const groups = groupByRole(data.people, data.roles);
-    expect(groups.map((g) => [g.role.id, g.people.map((p) => p.id)])).toEqual([
-      ["r1", ["b2"]],
-      ["r2", ["b1"]],
-    ]);
-    expect(data.people[0]!.invitedOn).toBe("2099-06-01");
-  });
-});
-
-describe("Dossiers: Planning bevestigen (P.24)", () => {
-  it("the overview beside the dossiers; who waits on a dossier is named, and Planning bevestigen goes through confirm-planning", async () => {
-    const calls = functions(() => ({
-      ok: true,
-      data: { confirmed: 2, noTerms: 0, notNeeded: 0 },
-    }));
-    const shift = {
-      id: "s1",
-      day: "2099-06-11",
-      name: "Opbouw",
-      startsAt: "2099-06-11T06:00:00Z",
-      endsAt: "2099-06-11T15:00:00Z",
-      updatedAt: "2099-06-11T00:00:00Z",
-      needs: [{ roleId: "r1", count: 2, inquired: 0 }],
-      people: [
-        {
-          id: "a1",
-          kind: "employee",
-          roleId: "r1",
-          state: "employee",
-          name: "Eva de Vries",
-          bookingId: null,
-          memberId: "m1",
-          startsAt: null,
-          endsAt: null,
-          missing: false,
-          clash: null,
-        },
-        {
-          id: "a2",
-          kind: "booking",
-          roleId: "r1",
-          state: "provisional",
-          name: "Sven",
-          bookingId: "b1",
-          memberId: null,
-          startsAt: null,
-          endsAt: null,
-          missing: false,
-          clash: null,
-        },
-      ],
-    };
-    const { user } = open(list([]), {
-      rpc: { project_planning: { ...planning, shifts: [shift] } },
-    });
-    await user.click(
-      (await screen.findAllByRole("button", { name: "Iedereen vastleggen" }))[0]!,
-    );
-    // Vastleggen stands apart from the dossier (O.51): no line that someone waits on it.
-    expect(document.querySelector("[data-overview-waiting]")).toBeNull();
-    const dialog = await screen.findByRole("dialog");
-    expect(dialog.querySelector("[data-confirm-firm='2']")).toBeTruthy();
-    await user.click(
-      within(dialog).getByRole("button", { name: "Vastleggen" }),
-    );
-    expect(calls.find((c) => c.name === "confirm-planning")?.body).toEqual({
-      projectId: "p1",
-    });
-    expect(
-      await screen.findByText(
-        "Iedereen op een plek staat vast.",
-      ),
-    ).toBeTruthy();
-  });
-});
-
-describe("Dossiers: wacht op handtekening en afgemeld (R.4, 3.139)", () => {
-  const signing = facts({ dossier_state: "locked", agreement_state: "awaiting_signature" });
-  const placed = (id: string, bookingId: string, state: string) => ({
-    id, kind: "booking", roleId: "r1", state, name: "x", bookingId, memberId: null,
-    startsAt: null, endsAt: null, missing: false, clash: null,
-  });
-  const plan = (people: unknown[]) => ({
-    ...planning,
-    shifts: [{ id: "s1", day: "2099-06-11", name: "Opbouw", startsAt: "2099-06-11T06:00:00Z", endsAt: "2099-06-11T15:00:00Z",
-      updatedAt: "2099-06-11T00:00:00Z", needs: [{ roleId: "r1", count: 3, inquired: 0 }], people }],
-  });
-
-  it("wie nog moet tekenen staat in Wat op je wacht met Herinneren; wie zich voor alles afmeldde staat onder Afgemeld", async () => {
-    const calls = functions(() => ({ ok: true, data: { mailed: true } }));
-    const { user } = open(
-      list([
-        person("b1", "Sven Rigging", { step: signing, signatureRequestId: "sr1" }),
-        person("b2", "Rik Licht", { step: facts() }),
-      ]),
-      { rpc: { project_planning: plan([placed("a1", "b1", "accepted"), placed("a2", "b2", "signed_off")]) } },
-    );
-    expect(await screen.findByText("Sven Rigging moet de opdrachtbevestiging nog tekenen")).toBeTruthy();
-    await user.click(screen.getByRole("button", { name: "Herinneren" }));
-    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "remind-signature", body: { requestId: "sr1" } }));
-    const gone = await waitFor(() => {
-      const el = [...document.querySelectorAll("h3")].find((h) => h.textContent?.startsWith("Afgemeld"));
-      expect(el).toBeTruthy();
-      return el!.closest("li")!;
-    });
-    expect(gone.textContent).toContain("Rik Licht");
-    expect(gone.textContent).not.toContain("Sven Rigging");
-  });
-
-  it("de projectleider ziet wie moet tekenen, zonder Herinneren", async () => {
-    functions(() => ({ ok: true, data: {} }));
-    open(list([person("b1", "Sven Rigging", { step: signing, signatureRequestId: "sr1" })], { viewer: "project_lead" }), {
-      rpc: { project_planning: plan([placed("a1", "b1", "accepted")]) },
-    });
-    expect(await screen.findByText("Sven Rigging moet de opdrachtbevestiging nog tekenen")).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Herinneren" })).toBeNull();
-  });
-});
-
-describe("Dossiers: bevestigd, en iemand tekende nog niet (O.51)", () => {
-  const waiting = {
-    id: "a2", kind: "booking", roleId: "r1", state: "accepted", name: "Sven", bookingId: "b1", memberId: null,
-    startsAt: null, endsAt: null, missing: false, clash: null,
-  };
-  const shift = {
-    id: "s1", day: "2099-06-11", name: "Opbouw", startsAt: "2099-06-11T06:00:00Z", endsAt: "2099-06-11T15:00:00Z",
-    updatedAt: "2099-06-11T00:00:00Z", needs: [{ roleId: "r1", count: 1, inquired: 0 }], people: [waiting],
-  };
-
-  it("noemt geen wachten op het dossier, zonder Opnieuw bevestigen en zonder dat er iets veranderde", async () => {
-    functions(() => ({ ok: true, data: {} }));
-    open(list([]), { rpc: { project_planning: { ...planning, shifts: [shift], confirmedAt: "2099-06-01T10:00:00Z" } } });
-    await waitFor(() => expect(document.querySelector("[data-team-confirmed]")).toBeTruthy());
-    expect(document.querySelector("[data-overview-waiting]")).toBeNull();
-    expect(screen.queryByRole("button", { name: "Opnieuw bevestigen" })).toBeNull();
-    expect(document.body.textContent).not.toContain("Sinds het bevestigen is er iets veranderd.");
-  });
-
-  it("na een echte wijziging staat Opnieuw bevestigen er weer", async () => {
-    functions(() => ({ ok: true, data: {} }));
-    open(list([]), { rpc: { project_planning: { ...planning, shifts: [shift], confirmedAt: "2099-06-01T10:00:00Z", changedSinceConfirm: true } } });
-    expect((await screen.findAllByRole("button", { name: "Opnieuw bevestigen" })).length).toBeGreaterThan(0);
-  });
-
-  it("een optie: eerst Opdrachtgever heeft bevestigd, dan pas Planning bevestigen (O.42)", async () => {
-    functions(() => ({ ok: true, data: {} }));
-    let confirmed = false;
-    const set = vi.fn();
-    const { user } = open(list([]), {
-      rpc: {
-        project_planning: { ...planning, shifts: [shift] },
-        project_detail: () => [{ ...project, client_confirmed_at: confirmed ? "2099-01-01T10:00:00Z" : null }],
-        set_project_client_confirmed: (args: unknown) => {
-          set(args);
-          confirmed = true;
-          return "ok";
-        },
-      },
-    });
-    const button = await screen.findByRole("button", { name: "Opdrachtgever heeft bevestigd" });
-    expect(screen.queryByRole("button", { name: "Iedereen vastleggen" })).toBeNull();
-    expect(document.querySelector("[data-stand]")?.getAttribute("data-stand")).toBe("option");
-    await user.click(button);
-    expect(await screen.findByRole("button", { name: "Iedereen vastleggen" })).toBeTruthy();
-    expect(set).toHaveBeenCalledWith({ p_project: "p1", p_confirmed: true });
-    expect(document.querySelector("[data-stand]")?.getAttribute("data-stand")).toBe("provisional");
-  });
-
-  it("een projectleider ziet bij een optie wie het omzet, zonder knop", async () => {
-    functions(() => ({ ok: true, data: {} }));
-    open(list([], { viewer: "project_lead" }), {
-      orgRole: "project_lead",
-      rpc: {
-        project_planning: { ...planning, shifts: [shift] },
-        project_detail: [{ ...project, viewer: "project_lead", client_confirmed_at: null }],
-      },
-    });
-    expect(await screen.findByText(/Een eigenaar of planner legt vast/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "Opdrachtgever heeft bevestigd" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Iedereen vastleggen" })).toBeNull();
-  });
 });

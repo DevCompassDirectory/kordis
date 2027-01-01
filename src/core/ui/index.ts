@@ -40,6 +40,8 @@ export { Select } from "./Select";
 export type { SelectProps } from "./Select";
 export { Skeleton } from "./Skeleton";
 export type { SkeletonProps } from "./Skeleton";
+export { Table } from "./Table";
+export type { TableColumn, TableProps, TableRow } from "./Table";
 export { Textarea } from "./Textarea";
 export type { TextareaProps } from "./Textarea";
 export { TextInput } from "./TextInput";

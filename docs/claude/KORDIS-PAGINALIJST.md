@@ -133,7 +133,7 @@ Wat tijdens de pilot live gaat: A1, A2, A3, A4, A8 tot en met A13, A22 en A23, e
 | E4.5 | Keten en onderaannemers (onderdeel van Rond maken) | `/projecten/:id/keten` | MASTERPLAN 4.5 |
 | E4.6 | Rollen (in Opzet, stap 1) | `/projecten/:id/rollen` | Besluit 17-12 |
 | E5 | Project bewerken | `/projecten/:id/bewerken` | Voorstel |
-| E6 | Persoon inhuren | `/projecten/:id/inhuren` | PAGES |
+| E6 | Persoon inhuren: als pagina vervallen sinds 01-01-2027 (O.53a); de route opent Uitvragen | `/projecten/:id/inhuren` | PAGES, O.53a |
 | E7 | Dossiers, overzicht | `/dossiers` | PAGES |
 | E8 | Dossierdetail | `/dossiers/:id` | PAGES |
 | E9 | Afronden per persoon (was: Checklist invullen) | `/dossiers/:id/afronden` | PAGES, gewijzigd 17-12 |
@@ -235,7 +235,7 @@ Elk document hieronder heeft een hoofdstuk Met Planning (P.2, 24-12).
 | E4 Projectdetail | de vier stappen Opzet, Uitvragen, Inplannen en Rond maken, met de tellingen in de tegels; Chat en Historie ernaast |
 | E4.1 Rond maken | het dossier per persoon, het overzicht met Planning bevestigen (J3), wie de documenten tekende, Buitenland en Keten; de klus staat in Inplannen |
 | E5 Project bewerken | de periode zet de dagen in Dagen; korter kan niet als er mensen op die dagen staan |
-| E6 Persoon inhuren | opent als paneel vanuit Inplannen, met de shifts, en vanuit een crewaanvraag (J12) |
+| E6 Persoon inhuren | geen pagina meer (O.53a); het formulier opent als paneel vanuit Inplannen, met de shifts, onder een klus (meenemen) en vanuit een crewaanvraag (J12) |
 | E10 Netwerk | tabs Eigen personeel en Afspraken met crew-leveranciers, favorieten, notities, crew-leveranciers |
 | E12 Persoon in het netwerk | favoriet, notitie, terugblikken, inplannen |
 | E13 tot en met E15 Uitvraag | sinds 27-12 vervallen in J16 en J2; de lijst E13 blijft |

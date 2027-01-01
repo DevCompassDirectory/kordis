@@ -2285,6 +2285,45 @@ select test.ok('N130 de stand is voor planner, projectleider en zzp''er dezelfde
         where j ->> 'id' in (test.id('bk26')::text, test.id('bkT')::text, test.id('bkU')::text))
   and (select planner ->> 'viewer' = 'manager' and lead ->> 'viewer' = 'project_lead' from n130)
   and (select worker_list is null from n130c) and (select stranger is null from n130d));
+-- O.53a Dossiers per partij (0141): de zzp'ers met een geaccepteerde klus, zonder uitkomst of prijs, alleen
+-- voor wie de klus beheert.
+select test.as('P');
+set role authenticated;
+create temp table n918 as select project_parties(test.id('pr26')) planner;
+reset role;
+select test.as('L');
+set role authenticated;
+alter table n918 add column lead jsonb, add column worker jsonb, add column stranger jsonb;
+create temp table n918b as select project_parties(test.id('pr26')) lead;
+reset role;
+select test.as('Z1');
+set role authenticated;
+create temp table n918c as select project_parties(test.id('pr26')) worker;
+reset role;
+select test.as('X');
+set role authenticated;
+create temp table n918d as select project_parties(test.id('pr26')) stranger;
+reset role;
+update n918 set lead = (select lead from n918b), worker = (select worker from n918c), stranger = (select stranger from n918d);
+select test.ok('N918 per partij: wie geaccepteerd heeft staat er, met zijn stand, voor planner en projectleider; niet voor de zzp''er of een ander',
+  (select planner ->> 'viewer' = 'manager' and lead ->> 'viewer' = 'project_lead'
+          and worker is null and stranger is null
+          and (select count(*) from jsonb_array_elements(planner -> 'parties') e
+                where (e ->> 'bookingId')::uuid in (select id from bookings where project_id = test.id('pr26')
+                                                     and state = 'accepted' and parent_booking_id is null))
+              = (select count(*) from bookings where project_id = test.id('pr26') and state = 'accepted'
+                   and parent_booking_id is null and crew_request_id is null and worker_profile_id is not null)
+          and not exists (select 1 from jsonb_array_elements(planner -> 'parties') e, bookings b
+                           where b.id = (e ->> 'bookingId')::uuid and b.state <> 'accepted')
+          and (select bool_and(e -> 'step' = booking_step_inputs((e ->> 'bookingId')::uuid))
+                 from jsonb_array_elements(planner -> 'parties') e)
+     from n918));
+select test.ok('N919 per partij geeft geen uitkomst en geen prijs',
+  (select planner::text not like '%"outcome"%' and planner::text not like '%"independent"%'
+          and planner::text not like '%"attention"%' and planner::text not like '%"doubt"%'
+          and planner::text not ilike '%rate%' and planner::text not ilike '%cents%'
+          and planner::text not ilike '%price%'
+     from n918));
 
 create temp table n131 as select
   (select code from remind_booking(test.id('P'), test.id('bkT'), 'hash-bkT2')) proposal_waits,
@@ -3391,6 +3430,9 @@ select test.svc($$insert into signature_requests (id, document_id, signer_profil
   (gen_random_uuid(), test.id('docX57'), test.id('Z1'), 'z1@test.nl', 'Zeta Een', now() + interval '7 days')$$);
 select test.svc($$insert into signatures (signature_request_id, document_hash, signer_name, signer_email, email_verified_at, ip_address, evidence)
                   values (test.id('srZ2'), 'h', 'Zeta Twee', 'z2@test.nl', now(), '10.0.0.2', '{"method": "click"}')$$);
+select test.ok('N920 per partij telt de documenten van het eigen bedrijf: getekend, open met de titel, niet die van een ander bedrijf',
+  party_documents(test.id('pr29'), test.id('Z1')) = '{"total": 1, "signed": 0, "open": ["Huisregels A"]}'::jsonb
+  and party_documents(test.id('pr29'), test.id('Z2')) = '{"total": 1, "signed": 1, "open": []}'::jsonb);
 -- A proposal by the person that the company accepted at once, as from an inquiry (0055): proposed by him.
 select test.svc($$insert into terms_proposals (booking_id, terms_set_id, side, proposed_by, state, responded_by, responded_at)
                   values (test.id('bk29'), test.id('tsA'), 'worker', test.id('Z1'), 'accepted', test.id('P'), now())$$);

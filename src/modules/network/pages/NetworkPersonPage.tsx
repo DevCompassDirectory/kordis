@@ -3,7 +3,7 @@
 // intrekken in Meer. The work stands left: the standing agreements (AgreementsBlock, 2.5, ARCHITECTUUR 3.66, only
 // for who manages the network), the jobs at this company, his availability (3.1) and his passport if he shares it.
 // On the right a PropertiesPanel with how to reach him and his groups. An open invitation and an ended relation
-// are a notice under the head. Inhuren opens HireStartDialog and then E6 (2.6). Bericht sturen opens Berichten
+// are a notice under the head. Inhuren opens HireStartDialog and then Uitvragen (2.6, O.53a). Bericht sturen opens Berichten
 // (J8, P.14), not for a project lead. Owner and planner also have Favoriet in the head, the own note, the
 // Terugblik per job and, when he shows it and shares his passport, the Terugblik van andere opdrachtgevers
 // (E12 10, P.16). A project lead sees none of these.

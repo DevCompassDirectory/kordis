@@ -9539,6 +9539,10 @@ export type Database = {
       }
       own_terms_offered: { Args: { p_own_terms: string }; Returns: boolean }
       owns_calendar_source: { Args: { p_source: string }; Returns: boolean }
+      party_documents: {
+        Args: { p_profile: string; p_project: string }
+        Returns: Json
+      }
       passport_shared_with_me: {
         Args: { target_profile: string }
         Returns: boolean
@@ -9861,6 +9865,7 @@ export type Database = {
           viewer: string
         }[]
       }
+      project_parties: { Args: { p_project: string }; Returns: Json }
       project_people: { Args: { p_project: string }; Returns: Json }
       project_places: {
         Args: { p_org: string }

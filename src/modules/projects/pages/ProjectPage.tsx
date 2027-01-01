@@ -2,9 +2,8 @@
 // 3 Inplannen and 4 Dossiers, each with what waits on you there. Beside them the quiet tabs:
 // Chat for whoever opens the project (owner, planner, project lead; P.14), Historie for owner and planner. On a phone
 // they stand under the steps as links (E4 8). A project that does not exist, or that you may
-// not see, is one answer: I1. The primary action belongs to the step you are on (E4 4). The menu has Exporteer
+// not see, is one answer: I1. The next step of a tab stands in the bar at the bottom (setBar). The menu has Exporteer
 // alle dossiers for owner and planner (2.16), and Agenda koppelen for whoever manages the jobs of this project.
-// Persoon inhuren gives its buttons to the page on a phone, so they stand in the bar at the bottom (rule 3).
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Outlet, useLocation, useNavigate, useOutletContext, useParams } from "react-router";
@@ -13,7 +12,7 @@ import "~/core/i18n/projects";
 import { useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
 import { useText } from "~/core/i18n/useText";
-import { type PageAction, type PageBar, PageShell, PageTabs } from "~/core/layout";
+import { type PageBar, PageShell, PageTabs } from "~/core/layout";
 import { notFound } from "~/core/routing/notFound";
 import { ProjectStand } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
@@ -25,7 +24,6 @@ import { useProjectFacts } from "~/modules/projects/components/projectFacts";
 import { planningTotals } from "~/modules/projects/planning";
 import { type ProjectStep, stepFigures } from "~/modules/projects/projectSteps";
 import { usePlanning } from "~/modules/projects/usePlanning";
-import { useProjectRoles } from "~/modules/projects/useRoles";
 import { exportProject, type Project, fetchDeleteEnabled, setArchived } from "~/modules/projects/projects";
 import { DeleteProjectDialog } from "~/modules/projects/components/DeleteProjectDialog";
 import { DuplicateProjectDialog } from "~/modules/projects/components/DuplicateProjectDialog";
@@ -33,17 +31,9 @@ import { projectKey, useProject } from "~/modules/projects/useProject";
 import { CalendarFeedBlock, HowToAdd, useCalendarFeedStatus } from "~/modules/settings";
 import { useProjectChatUnread } from "~/modules/messages";
 
-/** The handlings a tab hands to the bar at the bottom on a phone, and only there: Persoon inhuren (rule 3, E6 3). */
-export interface PhoneActions {
-  primary: PageAction;
-  secondary?: PageAction;
-}
-
 export function useProjectOutlet() {
   return useOutletContext<{
     project: Project;
-    /** Puts the handlings of the tab in the bar at the bottom, or takes them away with null. */
-    setPhoneActions?: (actions: PhoneActions | null) => void;
     /** Puts the next step of the tab in the bar at the bottom, on every width (Uitvragen, O.49a). */
     setBar?: (bar: PageBar | null) => void;
   }>();
@@ -63,7 +53,6 @@ export default function ProjectPage() {
   const [calendar, setCalendar] = useState(false);
   const [bar, setBar] = useState<PageBar | null>(null);
   const [closing, setClosing] = useState(false);
-  const [phoneActions, setPhoneActions] = useState<PhoneActions | null>(null);
   const party = useActiveParty();
   const canExport = party.status === "ready" && hasPermission(party.party.role, "dossier.export");
   const assigns = party.status === "ready" && (party.party.role === "owner" || party.party.role === "planner");
@@ -77,17 +66,14 @@ export default function ProjectPage() {
   const chatUnread = useProjectChatUnread(party.status === "ready" ? party.party.orgId : null, id ?? null);
   const calendarStatus = useCalendarFeedStatus(id ?? null, mayLink && Boolean(id));
   const canCalendar = mayLink && Boolean(calendarStatus.data);
-  // The tiles and the primary action: the same queries as Opzet and Inhuur.
+  // The tiles: the same query as Inhuur.
   const location = useLocation();
   const planning = usePlanning(id);
-  // What came back in Uitvragen: the same queries as that step, so its tab counts what waits there.
-  const roles = useProjectRoles(id ?? "", party.status === "ready" ? party.party.orgId : null);
 
   if (project.isSuccess && project.data === null) notFound();
   const p = project.data ?? null;
   const projectFacts = useProjectFacts()(p);
   const totals = planning.data ? planningTotals(planning.data) : null;
-  const roleCount = roles.data?.length ?? null;
   const tab = location.pathname.split("/")[3] ?? null;
   // Uitvraag sluiten stands in Meer, on the step Uitvragen (O.49a). There is one inquiry per project.
   const asks = useQuery({ queryKey: asksKey(id ?? ""), queryFn: () => fetchProjectAsks(id ?? ""), enabled: Boolean(id) && tab === "uitvragen" });
@@ -145,25 +131,8 @@ export default function ProjectPage() {
           : []),
       ]
     : [];
-  // Persoon inhuren is part of Inplannen: that step stays marked, so you see where you are and how to get back.
   const current: ProjectStep | null =
-    tab === "rollen" ? "setup" : tab === "uitvragen" ? "ask" : tab === "team" || tab === "inhuren" ? "team" : tab === "dossiers" ? "dossiers" : null;
-  const mayHire =
-    party.status === "ready" &&
-    hasPermission(party.party.role, "booking.create", {
-      isProjectLead: p?.viewer === "project_lead",
-    });
-  // The primary action of the step you are on (E4 4). Iemand inplannen and Planning bevestigen act on what you
-  // chose in Inhuur, so they stay on the page itself: the selection bar and the overview (ARCHITECTUUR 3.101).
-  const primaryAction =
-    p && !p.archivedAt && planning.data?.open && roleCount !== null && totals
-      ? tab === "team" && totals.shifts === 0 && roleCount > 0 && mayHire
-        ? {
-            label: text("team.hireWithoutShifts"),
-            href: href("projectHire", { id: p.id }),
-          }
-        : null
-      : null;
+    tab === "rollen" ? "setup" : tab === "uitvragen" ? "ask" : tab === "team" ? "team" : tab === "dossiers" ? "dossiers" : null;
 
   const refresh = async () => {
     await queryClient.invalidateQueries({ queryKey: projectKey(id) });
@@ -280,9 +249,8 @@ export default function ProjectPage() {
         }
         crumb={p ? [{ label: text("projects.title"), href: href("projects") }, { label: p.name }] : undefined}
         subtitle={p ? projectFacts : undefined}
-        // Persoon inhuren shows its buttons in its summary from 640 pixels, and on a phone in the bar (rule 3).
-        bar={tab === "inhuren" && phoneActions ? { ...phoneActions, phoneOnly: true } : (bar ?? undefined)}
-        primaryAction={tab === "inhuren" ? null : primaryAction}
+        bar={bar ?? undefined}
+        primaryAction={null}
         width="wide"
         notice={
           p?.archivedAt ? (
@@ -313,7 +281,7 @@ export default function ProjectPage() {
           </div>
         ) : (
           <div className="flex flex-col gap-6">
-            <Outlet context={{ project: p, setPhoneActions, setBar }} />
+            <Outlet context={{ project: p, setBar }} />
           </div>
         )}
       </PageShell>

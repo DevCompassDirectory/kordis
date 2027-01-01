@@ -1,20 +1,16 @@
-// E6 Persoon inhuren (ARCHITECTUUR 3.67): who, in which role, when and under which terms, as one action.
+// E6 as a form (ARCHITECTUUR 3.67): who, in which role, when and under which terms, as one action. The page Persoon
+// inhuren is gone since O.53a (a company asks people via Uitvragen); the form stays for the three places that show it.
 // Four blocks under each other and a summary with the buttons; what is known stands filled in. Where the form has
-// room (a wide page) the summary stands beside the blocks and stays in view; in a panel and on a phone it follows
-// them. As a page on a phone its buttons stand in the bar at the bottom of the page instead (rule 3), so sending is
-// always in reach. Under Inhuur the step Inhuur stays marked, with Naar Inhuur on the line of the title. A concept opens with
-// ?concept=, a person from the network with ?verbinding=, a cancelled job again with ?opnieuw= (2.8). After sending back to the tab Mensen.
+// room the summary stands beside the blocks and stays in view; in a panel and on a phone it follows them.
 // From Inhuur (J2, P.9) HireForms is a panel with the chosen shifts: the roles and the days follow from them, the
 // invitation carries them, and after sending the panel closes over Inhuur (ARCHITECTUUR 3.100).
 // Under a crew request (J12, E6 10, ARCHITECTUUR 3.109) the supplier hires a zzp'er from his crew for the chosen
 // slots: the person and the slots are given, only leiding en toezicht is asked, and create-sub-booking assigns the
 // slots and sends in one call. After sending back to the request.
-import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useRef, useState } from "react";
+// In een keten (CrewHirePage, ARCHITECTUUR 3.77) under his own job, for the company above.
+import { useQueryClient } from "@tanstack/react-query";
+import { useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
-import { useActiveParty } from "~/core/auth/activeParty";
-import { HireGate } from "~/core/auth/HireGate";
-import { useHireState } from "~/core/auth/hire";
 import type { CertificateType } from "~/core/data/certificateTypes";
 import { errorText } from "~/core/data/functionError";
 import "~/core/i18n/hire";
@@ -24,7 +20,7 @@ import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
 import { checkTerms, emptyTerms } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import { Button, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
+import { InlineNotice, useToast } from "~/core/ui";
 import {
   type ChainAnswers,
   chainAnswered,
@@ -49,84 +45,13 @@ import {
   type BookingDraft,
   type Candidate,
   defaultDeadline,
-  fetchBookingCopy,
-  fetchBookingDraft,
-  fetchGapMonths,
-  fetchHireContext,
   type HireContext,
   type HireForm,
   saveBookingDraft,
   sendBookingInvite,
 } from "~/modules/projects/hire";
-import { type PhoneActions, useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 import { createRole, type ProjectRole } from "~/modules/projects/roles";
 import { projectKey } from "~/modules/projects/useProject";
-import { useCertificateTypes, useProjectRoles } from "~/modules/projects/useRoles";
-
-export default function HirePage() {
-  const party = useActiveParty();
-  if (party.status !== "ready") return <Skeleton shape="card" />;
-  return <Hire party={party.party} />;
-}
-
-function Hire({ party }: { party: Parameters<typeof useHireState>[0] }) {
-  const text = useText();
-  const { project, setPhoneActions } = useProjectOutlet();
-  const [params] = useSearchParams();
-  const conceptId = params.get("concept");
-  const againId = conceptId === null ? params.get("opnieuw") : null;
-  const orgId = party.orgId;
-  const hire = useHireState(party);
-  const context = useQuery({
-    queryKey: ["hireContext", project.id],
-    queryFn: () => fetchHireContext(project.id),
-  });
-  const roles = useProjectRoles(project.id, orgId);
-  const types = useCertificateTypes();
-  const gap = useQuery({
-    queryKey: ["setting", "fast_route_max_gap_months"],
-    queryFn: fetchGapMonths,
-    staleTime: 60 * 60 * 1000,
-  });
-  const draft = useQuery({
-    queryKey: ["bookingDraft", conceptId, againId],
-    queryFn: () => (conceptId !== null ? fetchBookingDraft(conceptId, emptyTerms) : fetchBookingCopy(againId!, emptyTerms)),
-    enabled: conceptId !== null || againId !== null,
-  });
-
-  const failed = context.isError || roles.isError || types.isError || draft.isError;
-  if (failed) {
-    return <ErrorState title={text("common.state.failed.title")} body={text("common.state.failed.body")} onRetry={() => void context.refetch()} />;
-  }
-  if (!context.data || !roles.data || !types.data || ((conceptId !== null || againId !== null) && draft.data === undefined)) {
-    return context.data === null ? <ErrorState title={text("common.error.notFound")} /> : <Skeleton shape="card" />;
-  }
-  // A new job asks the right to hire; a concept can always be opened (E00 2).
-  if (conceptId === null && hire && !hire.canHire) {
-    return (
-      <div data-page="hire" className="flex max-w-[720px] flex-col gap-4">
-        <h2 className="m-0 text-[15px] leading-6 font-semibold">{text("hire.title")}</h2>
-        <HireGate state={hire}>
-          <Button variant="primary">{text("project.hire")}</Button>
-        </HireGate>
-      </div>
-    );
-  }
-  return (
-    <HireForms
-      key={conceptId ?? (againId ? `again-${againId}` : "new")}
-      context={context.data}
-      roles={roles.data}
-      types={types.data}
-      orgId={orgId}
-      draft={draft.data ?? null}
-      connectionId={params.get("verbinding")}
-      roleId={params.get("rol")}
-      gapMonths={gap.data ?? 0}
-      onPhoneActions={setPhoneActions}
-    />
-  );
-}
 
 type Errors = Partial<Record<"who" | "roles" | "dates" | "terms" | "note" | "deadline" | "supervision" | "shifts", string>>;
 
@@ -200,7 +125,7 @@ export function HireForms({
   roleId,
   gapMonths,
   shifts = null,
-  onPhoneActions,
+  onDone = null,
 }: {
   chain?: HireChain | null;
   crewRequest?: HireCrewRequest | null;
@@ -218,8 +143,8 @@ export function HireForms({
   /** Persoon inhuren voor een rol, from the tab Mensen (?rol=). */
   roleId?: string | null;
   gapMonths: number;
-  /** As a page: on a phone the buttons go to the bar at the bottom of the page (rule 3). Absent in a panel. */
-  onPhoneActions?: (actions: PhoneActions | null) => void;
+  /** In the panel over Inplannen with a concept or a cancelled job (O.53a): after sending the panel closes. */
+  onDone?: (() => void) | null;
 }) {
   const text = useText();
   const toast = useToast();
@@ -328,8 +253,8 @@ export function HireForms({
       }
       if (outcome.bookingId !== bookingId) {
         setBookingId(outcome.bookingId);
-        // In the panel over Inhuur the address of the tab stays as it is.
-        if (!shifts)
+        // In the panel over Inplannen the address of the tab stays as it is.
+        if (!shifts && !onDone)
           setParams(
             (p) => {
               p.set("concept", outcome.bookingId);
@@ -427,37 +352,10 @@ export function HireForms({
     await queryClient.invalidateQueries({
       queryKey: ["hireContext", project.id],
     });
+    if (onDone) return onDone();
     void navigate(href("projectTeam", { id: project.id }));
   }
 
-  // As a page, Uitnodiging versturen and Als concept bewaren go to the page, which shows them only in the bar at
-  // the bottom of a phone (PageShell bar, phoneOnly); below 640 pixels the summary then hides its own. The
-  // bar calls the latest send and saveDraft, with the form as it is now.
-  const inBar = onPhoneActions !== undefined;
-  const latest = useRef({ send, saveDraft });
-  useEffect(() => {
-    latest.current = { send, saveDraft };
-  });
-  const sendLabel = text("hire.send.submit");
-  const draftLabel = text("hire.send.draft");
-  useEffect(() => {
-    if (!onPhoneActions) return;
-    onPhoneActions({
-      primary: {
-        label: sendLabel,
-        onClick: () => void latest.current.send(),
-        loading: busy === "send",
-        disabled: busy !== null,
-      },
-      secondary: {
-        label: draftLabel,
-        onClick: () => void latest.current.saveDraft(),
-        loading: busy === "draft",
-        disabled: busy !== null,
-      },
-    });
-    return () => onPhoneActions(null);
-  }, [onPhoneActions, busy, sendLabel, draftLabel]);
 
   async function newRole(roleName: string): Promise<string | null> {
     try {
@@ -529,15 +427,7 @@ export function HireForms({
             })}
           </p>
         </div>
-      ) : shifts ? null : (
-        // The page under Inhuur: its title with the way back on the same line (rule 5).
-        <div className="flex min-h-[34px] flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <h2 className={heading}>{text("hire.title")}</h2>
-          <Button size="sm" variant="ghost" href={href("projectTeam", { id: project.id })}>
-            {text("people.toTeam")}
-          </Button>
-        </div>
-      )}
+      ) : null}
       <div className="grid max-w-[760px] gap-4 @3xl:max-w-none @3xl:grid-cols-[minmax(0,1fr)_17.5rem] @3xl:items-start">
         <div className="flex min-w-0 flex-col gap-4">
           {!crewRequest && (
@@ -676,7 +566,6 @@ export function HireForms({
               failed={failed}
               withShifts={shifts !== null && crewRequest === null}
               withDraft={crewRequest === null}
-              buttonsInBar={inBar}
             />
           </div>
         )}

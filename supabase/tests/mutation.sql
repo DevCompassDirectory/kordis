@@ -1013,3 +1013,33 @@ begin
   if position(a in src) = 0 then raise exception 'mutation: dossier_completion does not give startsOn'; end if;
   execute replace(src, a, '''startsOnX'', b.starts_on');
 end $$;
+
+-- 0141: per partij voor iedereen (N918 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('project_parties(uuid)'::regprocedure);
+  a text := 'not can_manage_bookings_as(auth.uid(), p.org_id, p.id)';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: project_parties has no access check'; end if;
+  execute replace(src, a, 'false');
+end $$;
+
+-- 0141: per partij met de uitkomst erbij (N919 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('project_parties(uuid)'::regprocedure);
+  a text := '''bookingId'', b.id,';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: project_parties does not give bookingId'; end if;
+  execute replace(src, a, a || ' ''outcome'', (select x.outcome from dossiers x where x.booking_id = b.id limit 1),');
+end $$;
+
+-- 0141: per partij telt ook de documenten van een ander bedrijf op het project (N920 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('party_documents(uuid, uuid)'::regprocedure);
+  a text := 'd.org_id = (select org_id from projects where id = p_project)';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: party_documents has no filter on the company'; end if;
+  execute replace(src, a, 'true');
+end $$;

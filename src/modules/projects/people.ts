@@ -129,23 +129,6 @@ export const remindable: PersonStep[] = [
   "waiting_worker",
 ];
 
-/**
- * The list per role: someone with more roles stands once, under his first role (E4.1 3). A job whose
- * roles are all gone stands under the first role there is, so nobody drops out of the list.
- */
-export function groupByRole(
-  people: PeoplePerson[],
-  roles: PeopleRole[],
-): Array<{ role: PeopleRole; people: PeoplePerson[] }> {
-  const known = new Set(roles.map((r) => r.id));
-  return roles.map((role, index) => ({
-    role,
-    people: people.filter((p) => {
-      const first = p.roleIds.find((id) => known.has(id));
-      return first === role.id || (first === undefined && index === 0);
-    }),
-  }));
-}
 
 export async function remindBooking(
   bookingId: string,

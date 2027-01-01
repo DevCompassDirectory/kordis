@@ -1,7 +1,7 @@
 // Uitvragen, step 2 of the project (J16, O.49a, ARCHITECTUUR 3.181): who can come? Once an inquiry was sent the page
 // shows Lopend (AskRunning): four tiles and a row per party with what was said. Before that, and with Mensen of plekken
 // vragen, it shows the asking (AskCompose, O.49b), for zzp'ers and parties with people together; it always goes into
-// the one inquiry of the project. ?uitvraag=nieuw opens the asking, ?persoon=<id> the row of that party;
+// the one inquiry of the project. ?uitvraag=nieuw opens the asking (with ?verbinding=<id> that person chosen, from the network), ?persoon=<id> the row of that party;
 // ?uitvraag=<id>, from an old address or a notification, just lands here. Choosing who comes is the next step,
 // Inplannen. Kordis fills nothing by itself and ranks nobody.
 import "~/core/i18n/ask";
@@ -203,6 +203,7 @@ export default function ProjectAskTab() {
           running={sent[0] ?? null}
           draft={compose.draft}
           focus={compose.focus}
+          startWith={compose.draft ? null : params.get("verbinding")}
           setBar={setBar}
           onCancel={
             figures || compose.draft

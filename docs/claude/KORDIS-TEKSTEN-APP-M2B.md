@@ -179,8 +179,6 @@ Sinds 25-12 is dit stap 3 van het project, Dossiers, en staat de klus per persoo
 
 | Sleutel | Tekst |
 |---|---|
-| `people.also` | Ook: {roles} |
-| `people.menu.job` | Klus bekijken |
 | `people.menu.message` | Bericht sturen |
 | `people.menu.cancel` | Annuleren |
 | `people.withdrew` | {name} heeft zich teruggetrokken: {message} |
@@ -199,7 +197,6 @@ Onder de stand Jij: afronden, als stap 1 al bevestigd is (E4.1 3, ARCHITECTUUR 3
 
 | Sleutel | Tekst |
 |---|---|
-| `dossiers.filter.personLeft` | Nog vraag 12 en 13 |
 
 ---
 
