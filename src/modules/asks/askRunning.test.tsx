@@ -259,6 +259,26 @@ describe("Wie je vroeg", () => {
     expect(row("rc9").textContent).not.toMatch(/voorlopig|vast/);
   });
 
+  it("with two roles a shift is one block with a line per role; nobody asked says only what cannot be delivered", () => {
+    const heftruck = place("s1", "2099-01-15", { roleId: "r2", roleName: "Heftruckchauffeur", key: "s1|r2" });
+    running({
+      placeOf: (shiftId, roleId) => (roleId === "r2" ? heftruck : placeOf(shiftId, roleId)),
+      asks: [
+        ask({
+          recipients: [],
+          suppliers: [
+            { ...crew, counts: [{ shiftId: "s1", roleId: "r1", total: 1, filled: 1, placed: 1, firm: 0, unavailable: 0, openAssignments: [] },
+                                { shiftId: "s1", roleId: "r2", total: 0, filled: 0, unavailable: 2, openAssignments: [] }] },
+          ],
+        }),
+      ],
+    });
+    const shifts = row("cr1").querySelectorAll("[data-ask-shifts] > li");
+    expect(shifts).toHaveLength(1);
+    expect(shifts[0]!.textContent).toMatch(/do 15 jan · Opbouw s1.*08:00 tot 16:00.*Podiumbouwer.*1 gevraagd · 1 ingepland · voorlopig.*Heftruckchauffeur.*2 niet te leveren/);
+    expect(shifts[0]!.textContent).not.toMatch(/0 gevraagd/);
+  });
+
   it("Vraag aanpassen reads the newest data, also when it changes while the window is open", async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const page = (asks: ProjectAsk[]) => (

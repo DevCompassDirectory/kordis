@@ -33,12 +33,47 @@ export interface AskShiftRow {
 }
 
 /**
- * The shifts of one party with what was said. The role stands behind the shift only when there is more than one.
+ * The shifts of one party with what was said. With one role a line per shift. With more roles a block per shift: the
+ * day, the shift and the time on top, and under it a line per role with what was said, so a day reads as one thing.
  * The list follows its own width, not the screen's: in a narrow column the time goes under the shift.
  */
 export function AskShiftList({ rows }: { rows: AskShiftRow[] }) {
   const text = useText();
-  const roles = new Set(rows.map((r) => r.place.roleId)).size;
+  const times = (place: Place) => text("ask.party.times", { start: formatTime(place.startsAt), end: formatTime(place.endsAt) });
+  const when = (place: Place) => [formatShortDay(place.day), place.shiftName].filter(Boolean).join(" · ");
+  const shifts: AskShiftRow[][] = [];
+  for (const row of rows) {
+    const last = shifts.at(-1);
+    if (last && last[0]!.place.shiftId === row.place.shiftId) last.push(row);
+    else shifts.push([row]);
+  }
+  if (new Set(rows.map((r) => r.place.roleId)).size > 1)
+    return (
+      <div className="@container max-w-[600px]">
+        <ul data-ask-shifts="" className="m-0 list-none rounded-lg border border-border-subtle p-0 text-[13.5px] leading-5">
+          {shifts.map((group) => (
+            <li key={group[0]!.key} className="border-b border-border-faint px-3 pt-[9px] pb-1.5 last:border-b-0">
+              <div className="flex flex-wrap items-baseline justify-between gap-x-4">
+                <span className="font-medium">{when(group[0]!.place)}</span>
+                <span className="text-text-secondary tabular-nums">{times(group[0]!.place)}</span>
+              </div>
+              <ul className="m-0 mt-1 list-none p-0">
+                {group.map(({ key, place, answer, hit }) => (
+                  <li
+                    key={key}
+                    data-hit={hit || undefined}
+                    className={cx("-mx-1.5 flex flex-wrap items-baseline justify-between gap-x-4 rounded-md px-1.5 py-[3px]", hit && "bg-surface-tint-strong")}
+                  >
+                    <span className="min-w-0 text-text-secondary">{place.roleName}</span>
+                    <span className="ml-auto flex items-center justify-end gap-1.5 text-right">{answer}</span>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
   return (
     <div className="@container max-w-[600px]">
       <ul
@@ -54,12 +89,8 @@ export function AskShiftList({ rows }: { rows: AskShiftRow[] }) {
             hit && "bg-surface-tint-strong",
           )}
         >
-          <span className="min-w-0 font-medium break-words">
-            {[formatShortDay(place.day), place.shiftName, roles > 1 ? place.roleName : null].filter(Boolean).join(" · ")}
-          </span>
-          <span className="text-text-secondary tabular-nums @max-xl:row-start-2">
-            {text("ask.party.times", { start: formatTime(place.startsAt), end: formatTime(place.endsAt) })}
-          </span>
+          <span className="min-w-0 font-medium break-words">{when(place)}</span>
+          <span className="text-text-secondary tabular-nums @max-xl:row-start-2">{times(place)}</span>
           <span className="flex items-center justify-end gap-1.5 text-right @max-xl:max-w-[150px] @max-xl:row-span-2 @max-xl:row-start-1 @max-xl:col-start-2">{answer}</span>
         </li>
       ))}
