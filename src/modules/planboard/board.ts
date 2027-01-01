@@ -159,13 +159,19 @@ export function placeShift(shift: BoardShift, person: BoardPerson): BoardShift {
   return { ...shift, startsAt: person.startsAt, endsAt: person.endsAt };
 }
 
-/** Vast or voorlopig: the shape of a cell. A change at the supplier is voorlopig until he answers. */
+/** Changed and not answered yet: new times for a zzp'er, or a change at the supplier for crew. Only to show:
+ * the place stays vast or voorlopig as it was. */
+export function awaitsAnswer(p: BoardPerson): boolean {
+  const s = personState(p);
+  return s === "awaiting_times" || s === "crew_change";
+}
+
+/** Vast or voorlopig: the shape of a cell. Vast is a place the planner made firm, as in Inplannen (3.197);
+ * new times the supplier has not answered yet leave it vast. */
 export type PlaceForm = "firm" | "provisional";
 
 export function placeForm(p: BoardPerson): PlaceForm {
-  return p.confirmedAt != null && personState(p) !== "crew_change"
-    ? "firm"
-    : "provisional";
+  return p.confirmedAt != null ? "firm" : "provisional";
 }
 
 /** Who fills a place: a person with a state that holds it. Uitgenodigd, Aangevraagd and Afgemeld do not. */

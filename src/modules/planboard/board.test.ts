@@ -1,6 +1,7 @@
 // J5 Het Planbord (O.58): the sums of the board, without a screen.
 import { describe, expect, it } from "vitest";
 import {
+  awaitsAnswer,
   allFilled,
   boardCount,
   boardEmpty,
@@ -86,10 +87,17 @@ describe("J5 the count", () => {
     expect(boardCount(noDays).slots).toBe(0);
   });
 
-  it("vast is a firm place, voorlopig the rest, and a change at the supplier stays voorlopig", () => {
+  it("a change waits for an answer at awaiting_times and crew_change only", () => {
+    expect(awaitsAnswer(person("a", { kind: "booking", state: "awaiting_times" }))).toBe(true);
+    expect(awaitsAnswer(crew("a", "Kim", { state: "crew_change" }))).toBe(true);
+    expect(awaitsAnswer(person("a", { kind: "booking", state: "accepted" }))).toBe(false);
+    expect(awaitsAnswer(crew("a", "Kim"))).toBe(false);
+  });
+
+  it("vast is a firm place, voorlopig the rest, and new times at the supplier leave it vast, as in Inplannen", () => {
     expect(placeForm(person("a", { confirmedAt: "2027-01-01T10:00:00Z" }))).toBe("firm");
     expect(placeForm(person("a"))).toBe("provisional");
-    expect(placeForm(crew("a", "Kim", { confirmedAt: "2027-01-01T10:00:00Z", state: "crew_change" }))).toBe("provisional");
+    expect(placeForm(crew("a", "Kim", { confirmedAt: "2027-01-01T10:00:00Z", state: "crew_change" }))).toBe("firm");
   });
 });
 

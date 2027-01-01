@@ -7,7 +7,8 @@ import { formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { GridMark } from "~/core/patterns";
 import { Card, cx, focusRing } from "~/core/ui";
-import { type BoardShift, personClash, personState, placeShift, teamHref } from "~/modules/planboard/board";
+import { awaitsAnswer, type BoardShift, personClash, personState, placeShift, teamHref } from "~/modules/planboard/board";
+import { ChangedMark } from "~/modules/planboard/components/PersonBoard";
 import { shiftText, stateText } from "~/modules/planboard/components/words";
 
 export interface DayListProps {
@@ -57,6 +58,7 @@ export function DayList({ days, shifts, projectName }: DayListProps) {
                           <span className="inline-flex items-center gap-1 text-[14px] leading-5 font-medium [overflow-wrap:anywhere]">
                             {person.name}
                             {personClash(person) && <GridMark label={text("planBoard.cell.clash")}>!</GridMark>}
+                            {!personClash(person) && awaitsAnswer(person) && <ChangedMark />}
                           </span>
                           <span className="text-[13px] leading-5 text-text-secondary [overflow-wrap:anywhere]">
                             {text("planBoard.day.line", {

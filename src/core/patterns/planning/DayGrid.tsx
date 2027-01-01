@@ -45,13 +45,17 @@ export interface DayGridEntryProps {
   mark?: ReactNode;
 }
 
-/** The mark of a clash or an open place: a small dark circle with its sign. */
-export function GridMark({ children, label }: { children: ReactNode; label?: string }) {
+/** The mark of a clash or an open place: a small dark circle with its sign. Quiet is a ring, for something that only
+ * waits, such as a change nobody answered yet. */
+export function GridMark({ children, label, quiet = false }: { children: ReactNode; label?: string; quiet?: boolean }) {
   return (
     <span
-      data-grid-mark=""
+      data-grid-mark={quiet ? "quiet" : ""}
       title={label}
-      className="inline-grid size-[15px] flex-none place-items-center rounded-full bg-text-secondary text-[10px] leading-none font-bold text-text-inverse"
+      className={cx(
+        "inline-grid size-[15px] flex-none place-items-center rounded-full text-[10px] leading-none font-bold",
+        quiet ? "border border-text-secondary text-text-secondary" : "bg-text-secondary text-text-inverse",
+      )}
     >
       <span aria-hidden="true">{children}</span>
       {label && <span className="sr-only">{label}</span>}
@@ -84,7 +88,7 @@ export function DayGridEntry({ name, time, detail, title, form = "plain", clash,
         </span>
       )}
       {detail && (
-        <span aria-hidden="true" className="block text-text-secondary [overflow-wrap:anywhere]">
+        <span aria-hidden="true" className="block truncate text-text-secondary">
           {detail}
         </span>
       )}

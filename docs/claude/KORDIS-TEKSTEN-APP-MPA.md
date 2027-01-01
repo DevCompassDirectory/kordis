@@ -1286,8 +1286,10 @@ Naamruimte `planBoard` (O.58, ARCHITECTUUR 3.205). Bovenaan de week met `common.
 | `planBoard.shift` | {name} {start} tot {end} |
 | `planBoard.state.firm` | Vast |
 | `planBoard.state.provisional` | Voorlopig |
+| `planBoard.state.changed` | {state} · gewijzigd, nog geen antwoord |
 | `planBoard.cell.title` | {project} · {shift} · {role} · {state} |
 | `planBoard.cell.clash` | Botsing |
+| `planBoard.cell.changed` | Gewijzigd, nog geen antwoord |
 | `planBoard.cell.free` | kan |
 | `planBoard.cell.filled` | {filled} van {needed} |
 | `planBoard.cell.projectTitle` | {shift} · {filled} van {needed} |
@@ -1301,8 +1303,9 @@ Naamruimte `planBoard` (O.58, ARCHITECTUUR 3.205). Bovenaan de week met `common.
 |---|---|
 | `planBoard.legend.firm` | Vast |
 | `planBoard.legend.provisional` | Voorlopig |
-| `planBoard.legend.help` | Vast: de plek is bevestigd. Voorlopig: ingepland, nog niet bevestigd. Je ziet het aan de vorm: vol is vast, gestippeld is voorlopig. |
+| `planBoard.legend.help` | Vast: de plek is bevestigd. Voorlopig: ingepland, nog niet bevestigd. Je ziet het aan de vorm: vol is vast, gestippeld is voorlopig. Het klokje: de tijden zijn veranderd en de zzp'er of de leverancier heeft er nog niet op geantwoord. De plek blijft vast of voorlopig zoals hij was. |
 | `planBoard.legend.clash` | Botsing |
+| `planBoard.legend.changed` | Gewijzigd, nog geen antwoord |
 | `planBoard.legend.free` | kan · eigen medewerker zonder shift |
 | `planBoard.legend.filled` | Bezet van nodig, per shift |
 | `planBoard.legend.open` | Nog een plek open |

@@ -4,7 +4,7 @@ import { Fragment, type ReactNode } from "react";
 import { formatList, formatShortDay, formatTime } from "~/core/i18n/format";
 import type { TextFunction } from "~/core/i18n/useText";
 import { shiftTimeZone } from "~/core/patterns";
-import { type BoardCount, type BoardPerson, type BoardShift, placeForm } from "~/modules/planboard/board";
+import { awaitsAnswer, type BoardCount, type BoardPerson, type BoardShift, placeForm } from "~/modules/planboard/board";
 
 /**
  * 3 projecten in deze week · 62 plekken · 46 bezet · 16 open, waarvan 10 gevraagd · 1 botsing. The numbers that say
@@ -55,9 +55,10 @@ export function shiftText(text: TextFunction, shift: Pick<BoardShift, "name" | "
   });
 }
 
-/** Vast or Voorlopig. */
+/** Vast or Voorlopig, with gewijzigd when a change waits for an answer. */
 export function stateText(text: TextFunction, person: BoardPerson): string {
-  return text(placeForm(person) === "firm" ? "planBoard.state.firm" : "planBoard.state.provisional");
+  const state = text(placeForm(person) === "firm" ? "planBoard.state.firm" : "planBoard.state.provisional");
+  return awaitsAnswer(person) ? text("planBoard.state.changed", { state }) : state;
 }
 
 /** Festival Zuid · Opbouw 07:30 tot 17:00 · Podiumbouwer · Vast: the title of a cell, and what a screen reader hears. */

@@ -27,7 +27,7 @@ const week = board({
       { projectId: "p2", needs: [{ roleId: "r2", count: 1, asked: 0, yes: 0 }] },
     ),
     shift("s3", "2027-01-12", [
-      crew("a3", "Kim Crew", { clash: { kind: "busy" } }),
+      crew("a3", "Kim Crew", { clash: { kind: "busy" }, confirmedAt: "2027-01-01T10:00:00Z", state: "crew_change" }),
       // Sven has his own times on this place: 07:00 to 13:00 in place of the shift's 08:00 to 17:00.
       person("a4", {
         kind: "booking",
@@ -169,7 +169,7 @@ describe("J5 Het Planbord", () => {
       "provisional",
     );
     // Crew of a supplier never has a clash mark.
-    expect(document.querySelector('[data-entry="a3"] [data-grid-mark]')).toBeNull();
+    expect(document.querySelector('[data-entry="a3"] [data-grid-mark=""]')).toBeNull();
     expect(document.querySelector('[data-entry="a1"] [data-grid-mark]')).toBeTruthy();
     // Bram stands nowhere: kan on his free days, not on the 13th, when his own agenda is busy.
     const bram = [...document.querySelectorAll("tbody tr")].find((r) => r.textContent?.includes("Bram Akkers"))!;
@@ -182,6 +182,13 @@ describe("J5 Het Planbord", () => {
       "07:00 tot 13:00",
     );
     expect(document.querySelector('[data-day-person="a4"]')!.textContent).toContain("07:00 tot 13:00");
+    // A change nobody answered: the clock in the cell and the words in its title; the place stays vast.
+    const kim = document.querySelector('[data-entry="a3"] [data-day-grid-entry]')!;
+    expect(kim.getAttribute("data-day-grid-entry")).toBe("firm");
+    expect(kim.querySelector('[data-grid-mark="quiet"]')).toBeTruthy();
+    expect(kim.getAttribute("title")).toContain("Vast · gewijzigd, nog geen antwoord");
+    expect(document.querySelector('[data-entry="a1"] [data-grid-mark="quiet"]')).toBeNull();
+    expect(document.querySelector('[data-legend="person"]')!.textContent).toContain("Gewijzigd, nog geen antwoord");
   });
 
   it("Alleen botsingen keeps the people with a clash, and puts ?toon= in the address", async () => {

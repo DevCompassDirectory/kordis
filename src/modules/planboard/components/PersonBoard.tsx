@@ -2,12 +2,13 @@
 // Zzp'ers, Via {leverancier}). A row is a person with his avatar and what he is; a cell has the project, the times
 // and the role, filled for vast and dashed for voorlopig. A clash has a dark outline and a mark, never at crew of a
 // supplier. An own member on a free day says kan, unless his own agenda is busy. A cell opens Inplannen.
+import { Clock3 } from "lucide-react";
 import { Link } from "react-router";
 import { useText } from "~/core/i18n/useText";
 import { DayGrid, DayGridEntry, GridMark } from "~/core/patterns";
 import { HelpTip } from "~/core/content/HelpTip";
 import { Avatar, cx, focusRing } from "~/core/ui";
-import { type PersonGroup, type PersonRow, personClash, placeForm, teamHref } from "~/modules/planboard/board";
+import { awaitsAnswer, type PersonGroup, type PersonRow, personClash, placeForm, teamHref } from "~/modules/planboard/board";
 import { cellTitle, timeText } from "~/modules/planboard/components/words";
 
 export interface PersonBoardProps {
@@ -73,6 +74,7 @@ export function PersonBoard({ groups, days, projectName, roleName }: PersonBoard
                   title={cellTitle(text, shift, person, project, roleName(person.roleId))}
                   form={placeForm(person)}
                   clash={clash ? <GridMark label={text("planBoard.cell.clash")}>!</GridMark> : undefined}
+                  mark={awaitsAnswer(person) ? <ChangedMark /> : undefined}
                 />
               </Link>
             );
@@ -81,6 +83,16 @@ export function PersonBoard({ groups, days, projectName, roleName }: PersonBoard
         footer={<Legend kind="person" />}
       />
     </div>
+  );
+}
+
+/** A change that waits for an answer from the zzp'er or the supplier: a quiet ring with a clock. */
+export function ChangedMark() {
+  const text = useText();
+  return (
+    <GridMark quiet label={text("planBoard.cell.changed")}>
+      <Clock3 className="size-[9px]" strokeWidth={2.5} />
+    </GridMark>
   );
 }
 
@@ -105,6 +117,10 @@ export function Legend({ kind }: { kind: "person" | "project" }) {
           <span className={item}>
             <GridMark>!</GridMark>
             {text("planBoard.legend.clash")}
+          </span>
+          <span className={item}>
+            <ChangedMark />
+            {text("planBoard.legend.changed")}
           </span>
           <span>{text("planBoard.legend.free")}</span>
         </>
