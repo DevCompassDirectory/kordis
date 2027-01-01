@@ -207,7 +207,7 @@ In de kern sinds 24-12 (MASTERPLAN besluit 33), en gebouwd voor de pilot in de f
 | J2 | Inplannen, was Inhuur | `/projecten/:id/team` | stap 3 van het project. Akkoord geven op wie voorlopig staat, eigen mensen inplannen. Met J7 erin, en de klus per persoon |
 | J3 | Planningsoverzicht en bevestigen | onderdeel van E4.1 | begroot tegenover gepland en Planning bevestigen staan sinds 27-12 in Rond maken. Inplannen toont het overzicht met Naar Rond maken |
 | J4 | Chat | `/projecten/:id/chat` | tab naast de stappen van het project |
-| J5 | Planbord over alle projecten | `/planning` | menu, Werk |
+| J5 | Planbord over alle projecten | `/planning` | menu, Plannen |
 | J6 | Eigen personeel | `/netwerk/personeel` | tab van Netwerk |
 | J7 | Afmeldingen en vervanging | onderdeel van J2 | een afmelding is een open plek in Inplannen; afmelden doe je in F4 of G1. Bij crew kiest de leverancier de vervanger (J12) |
 | J8 | Berichten | `/berichten`, een gesprek op `/berichten/:soort/:id` | menu, voor iedereen |

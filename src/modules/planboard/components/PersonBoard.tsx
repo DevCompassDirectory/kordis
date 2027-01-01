@@ -1,20 +1,14 @@
-// Per persoon (J5 3.5), the default: the people as rows, the seven days as columns, a card per group (Eigen
-// mensen, Zzp'ers, Crew van leveranciers). In a cell the project, the shift with its times, the role and the word
-// of the place; at a clash a mark with its word, never at crew of a supplier. A cell opens Inhuur with the shift.
+// Per persoon (J5 3.5, proef planbord.html), the default: one table, with a band per group (Eigen medewerkers,
+// Zzp'ers, Via {leverancier}). A row is a person with his avatar and what he is; a cell has the project, the times
+// and the role, filled for vast and dashed for voorlopig. A clash has a dark outline and a mark, never at crew of a
+// supplier. An own member on a free day says kan, unless his own agenda is busy. A cell opens Inplannen.
 import { Link } from "react-router";
 import { useText } from "~/core/i18n/useText";
-import { ClashMark, DayGrid, DayGridEntry } from "~/core/patterns";
-import { cx, focusRing } from "~/core/ui";
-import {
-  type PersonGroup,
-  personClash,
-  teamHref,
-} from "~/modules/planboard/board";
-import {
-  stateWord,
-  useCellTime,
-  useWhere,
-} from "~/modules/planboard/components/words";
+import { DayGrid, DayGridEntry, GridMark } from "~/core/patterns";
+import { HelpTip } from "~/core/content/HelpTip";
+import { Avatar, cx, focusRing } from "~/core/ui";
+import { type PersonGroup, type PersonRow, personClash, placeForm, teamHref } from "~/modules/planboard/board";
+import { cellTitle, timeText } from "~/modules/planboard/components/words";
 
 export interface PersonBoardProps {
   groups: PersonGroup[];
@@ -23,116 +17,106 @@ export interface PersonBoardProps {
   roleName: (id: string) => string;
 }
 
-/** The first column has one width in every card, so the days of the cards stand under each other. */
-export const rowLabelClass =
-  "flex w-[10.5rem] flex-col whitespace-normal [overflow-wrap:anywhere]";
+export const entryLink = cx(focusRing, "mb-1 block rounded-[7px] last:mb-0 hover:[&>[data-day-grid-entry]]:border-interactive");
 
-/** Every day column has one width in every card, whatever stands in it, so the cards line up. */
-export const cellClass = "block w-32";
-
-export const entryLink = cx(
-  focusRing,
-  "block rounded-md hover:[&>[data-day-grid-entry]]:border-border-strong",
-);
-
-export function PersonBoard({
-  groups,
-  days,
-  projectName,
-  roleName,
-}: PersonBoardProps) {
+export function PersonBoard({ groups, days, projectName, roleName }: PersonBoardProps) {
   const text = useText();
-  const cellTime = useCellTime();
-  const where = useWhere();
+  const sub = (row: PersonRow) =>
+    row.sub.kind === "role"
+      ? text(`common.role.${row.sub.role}` as "common.role.employee")
+      : row.sub.kind === "worker"
+        ? text("planBoard.row.worker")
+        : row.sub.kind === "supplier"
+          ? text("planBoard.row.supplier")
+          : text("planBoard.row.via", { name: row.sub.name });
   return (
-    <div className="flex flex-col gap-4" data-board="person">
-      {groups.map((group) => (
-        <div key={group.who} data-board-group={group.who}>
-          <DayGrid
-            title={text(`planBoard.group.${group.who}` as const)}
-            corner={text("planBoard.grid.person")}
-            days={days}
-            rows={group.rows}
-            rowKey={(row) => row.key}
-            rowLabel={(row) => (
-              <span className={rowLabelClass}>
-                <span>{row.name}</span>
-                {row.cells.size === 0 && (
-                  <span className="text-[12px] leading-[18px] font-normal text-text-muted">
-                    {text("planBoard.row.free")}
-                  </span>
-                )}
+    <div data-board="person">
+      <DayGrid
+        label={text("planBoard.view.person")}
+        corner={text("planBoard.grid.person")}
+        days={days}
+        sections={groups.map((g) => ({
+          key: g.key,
+          label:
+            g.who === "crew"
+              ? text("planBoard.group.supplier", { name: g.supplier ?? "" })
+              : text(g.who === "staff" ? "planBoard.group.staff" : "planBoard.group.workers"),
+          rows: g.rows,
+        }))}
+        rowKey={(row) => row.key}
+        rowLabel={(row) => (
+          <span className="flex min-w-0 items-center gap-2">
+            <Avatar name={row.name} size="md" />
+            <span className="flex min-w-0 flex-col">
+              <span className="truncate text-[13px] leading-[18px] font-medium">{row.name}</span>
+              <span className="truncate text-[12px] leading-4 text-text-secondary">{sub(row)}</span>
+            </span>
+          </span>
+        )}
+        cell={(row, day) => {
+          const entries = row.cells.get(day) ?? [];
+          if (entries.length === 0)
+            return row.canBeFree && !row.busy.has(day) ? (
+              <span data-cell-free="" className="block px-0.5 py-[5px] text-[11px] leading-[15px] text-text-muted">
+                {text("planBoard.cell.free")}
               </span>
-            )}
-            cell={(row, day) => {
-              const entries = row.cells.get(day) ?? [];
-              if (entries.length === 0)
-                return (
-                  <span
-                    className={cx(
-                      cellClass,
-                      "rounded-md border border-dashed border-border-subtle px-2 py-1.5 text-[12px] leading-[18px] text-text-muted",
-                    )}
-                    data-cell-empty=""
-                  >
-                    {text("planBoard.cell.none")}
-                  </span>
-                );
-              const double = entries.length > 1;
-              return (
-                <span
-                  className={cx(cellClass, "flex flex-col gap-1")}
-                  data-cell={`${row.key}|${day}`}
-                >
-                  {entries.map(({ shift, person }) => {
-                    const clash = personClash(person);
-                    return (
-                      <Link
-                        key={person.id}
-                        to={teamHref(shift.projectId, shift.id)}
-                        className={entryLink}
-                        data-entry={person.id}
-                      >
-                        <DayGridEntry
-                          time={cellTime(shift)}
-                          title={where(shift, projectName(shift.projectId))}
-                          strong={double}
-                          detail={
-                            <span className="flex flex-col">
-                              <span className="font-medium text-text-primary">
-                                {projectName(shift.projectId)}
-                              </span>
-                              <span>{roleName(person.roleId)}</span>
-                              <span data-state={person.state ?? ""}>
-                                {stateWord(text, person)}
-                              </span>
-                              {clash && (
-                                <span className="mt-0.5 [&_[data-clash]]:text-[12px] [&_[data-clash]]:leading-[18px]">
-                                  <ClashMark
-                                    audience="planner"
-                                    ownProject={
-                                      clash.kind === "own_project"
-                                        ? {
-                                            id: clash.projectId,
-                                            name: clash.projectName,
-                                          }
-                                        : undefined
-                                    }
-                                  />
-                                </span>
-                              )}
-                            </span>
-                          }
-                        />
-                      </Link>
-                    );
-                  })}
-                </span>
-              );
-            }}
-          />
-        </div>
-      ))}
+            ) : null;
+          return entries.map(({ shift, person }) => {
+            const clash = personClash(person);
+            const project = projectName(shift.projectId);
+            return (
+              <Link key={person.id} to={teamHref(shift.projectId, shift.id)} className={entryLink} data-entry={person.id}>
+                <DayGridEntry
+                  name={project}
+                  time={timeText(text, shift)}
+                  detail={roleName(person.roleId)}
+                  title={cellTitle(text, shift, person, project, roleName(person.roleId))}
+                  form={placeForm(person)}
+                  clash={clash ? <GridMark label={text("planBoard.cell.clash")}>!</GridMark> : undefined}
+                />
+              </Link>
+            );
+          });
+        }}
+        footer={<Legend kind="person" />}
+      />
     </div>
+  );
+}
+
+/** What the shapes mean, under the grid inside its card: a shape with a word, never only a colour. */
+export function Legend({ kind }: { kind: "person" | "project" }) {
+  const text = useText();
+  const item = "inline-flex items-center gap-1.5";
+  const swatch = "inline-block h-2.5 w-3.5 flex-none rounded-[3px] border";
+  return (
+    <p data-legend={kind} className="m-0 flex flex-wrap items-center gap-x-3.5 gap-y-1 text-[12px] leading-[18px] text-text-secondary">
+      {kind === "person" ? (
+        <>
+          <span className={item}>
+            <span aria-hidden="true" className={cx(swatch, "border-border-tint bg-interactive-subtle")} />
+            {text("planBoard.legend.firm")}
+          </span>
+          <span className={item}>
+            <span aria-hidden="true" className={cx(swatch, "border-dashed border-border-tint")} />
+            {text("planBoard.legend.provisional")}
+            <HelpTip text={text("planBoard.legend.help")} article="standen" />
+          </span>
+          <span className={item}>
+            <GridMark>!</GridMark>
+            {text("planBoard.legend.clash")}
+          </span>
+          <span>{text("planBoard.legend.free")}</span>
+        </>
+      ) : (
+        <>
+          <span>{text("planBoard.legend.filled")}</span>
+          <span className={item}>
+            <GridMark>!</GridMark>
+            {text("planBoard.legend.open")}
+          </span>
+        </>
+      )}
+    </p>
   );
 }

@@ -1,79 +1,86 @@
-// The words of the board that more parts share: the count in words (J5 3.2), the word of a place, where a line is,
-// and the sign of an open place. A sign is always a mark with a word, never a colour (J5 8).
-import { CircleDashed } from "lucide-react";
-import { formatShortDay, formatTime } from "~/core/i18n/format";
-import type { TextKey } from "~/core/i18n/resources";
+// The words of the board that more parts share (J5 3.2, 3.5): the count in one line, the times of a shift, the state
+// of a place and the title of a cell. The state is a shape with a word, never a colour (J5 8).
+import { Fragment, type ReactNode } from "react";
+import { formatList, formatShortDay, formatTime } from "~/core/i18n/format";
 import type { TextFunction } from "~/core/i18n/useText";
-import { useText } from "~/core/i18n/useText";
-import { shiftTimeZone, useShiftText } from "~/core/patterns";
-import {
-  type BoardCount,
-  type BoardPerson,
-  type BoardShift,
-  personState,
-} from "~/modules/planboard/board";
+import { shiftTimeZone } from "~/core/patterns";
+import { type BoardCount, type BoardPerson, type BoardShift, placeForm } from "~/modules/planboard/board";
 
-/** 6 projecten, 214 plekken, 197 bezet, 5 gevraagd, 12 open, 3 botsingen. */
-export function countText(text: TextFunction, c: BoardCount): string {
-  return text("planBoard.count", {
-    projects: text("planBoard.count.projects", { count: c.projects }),
-    slots:
-      c.slots > 0
-        ? text("planBoard.count.slots", { count: c.slots })
-        : text("planBoard.count.noSlots"),
-    status: text("status.slot.count", {
-      filled: c.count.filled,
-      asked: c.count.asked,
-      open: c.count.open,
-    }),
-    clashes:
-      c.clashes > 0
-        ? text("planBoard.count.clashes", { count: c.clashes })
-        : text("planBoard.count.noClashes"),
+/**
+ * 3 projecten in deze week · 62 plekken · 46 bezet · 16 open, waarvan 10 gevraagd · 1 botsing. The numbers that say
+ * how the week stands are bold, as in the proef; the clash only when there is one.
+ */
+export function countLine(text: TextFunction, c: BoardCount): ReactNode {
+  const bold = (value: string) => <b className="font-semibold whitespace-nowrap text-text-primary">{value}</b>;
+  const parts: Record<string, ReactNode> = {
+    projects: bold(text("planBoard.count.projects", { count: c.projects })),
+    slots: text("planBoard.count.slots", { count: c.slots }),
+    filled: bold(text("planBoard.count.filled", { count: c.filled })),
+    open: (
+      <>
+        {bold(text("planBoard.count.open", { count: c.open }))}
+        {c.asked > 0 && text("planBoard.count.asked", { count: c.asked })}
+      </>
+    ),
+    clashes: bold(text("planBoard.count.clashes", { count: c.clashes })),
+  };
+  // The sentence is one text key: its places are filled with marks, and the marks with the parts.
+  const mark = (key: string) => `\u0001${key}\u0001`;
+  const sentence = text(c.clashes > 0 ? "planBoard.count.withClashes" : "planBoard.count", {
+    projects: mark("projects"),
+    slots: mark("slots"),
+    filled: mark("filled"),
+    open: mark("open"),
+    clashes: mark("clashes"),
+  });
+  return sentence.split("\u0001").map((piece, n) => (
+    <Fragment key={n}>{n % 2 === 1 ? parts[piece] : piece}</Fragment>
+  ));
+}
+
+/** 07:30 tot 17:00: a day column is narrow, and an end before the start already says it is the next day. */
+export function timeText(text: TextFunction, shift: Pick<BoardShift, "startsAt" | "endsAt">): string {
+  return text("planBoard.time", {
+    start: formatTime(shift.startsAt, shiftTimeZone),
+    end: formatTime(shift.endsAt, shiftTimeZone),
   });
 }
 
-/** The word of a place: Medewerker, Geaccepteerd, Crew van een leverancier. */
-export function stateWord(text: TextFunction, person: BoardPerson): string {
-  const state = personState(person);
-  return state ? text(`status.slot.${state}` as TextKey) : "";
+/** Opbouw 07:30 tot 17:00. */
+export function shiftText(text: TextFunction, shift: Pick<BoardShift, "name" | "startsAt" | "endsAt">): string {
+  return text("planBoard.shift", {
+    name: shift.name,
+    start: formatTime(shift.startsAt, shiftTimeZone),
+    end: formatTime(shift.endsAt, shiftTimeZone),
+  });
 }
 
-/** {project}, {date}, {shift}: where a line of Wat open is stands. */
-export function useWhere() {
-  const text = useText();
-  const shiftText = useShiftText();
-  return (shift: BoardShift, project: string) =>
-    text("planBoard.open.where", {
-      project,
-      date: formatShortDay(shift.day),
-      shift: shiftText(shift),
-    });
+/** Vast or Voorlopig. */
+export function stateText(text: TextFunction, person: BoardPerson): string {
+  return text(placeForm(person) === "firm" ? "planBoard.state.firm" : "planBoard.state.provisional");
 }
 
-/**
- * The times alone, 18:45 tot 04:00, for a block in a cell of the grid: a day column is narrow, and an end before
- * the start already says it is the next day. The whole line, with de volgende dag, is the title of the block.
- */
-export function useCellTime() {
-  const text = useText();
-  return (shift: Pick<BoardShift, "startsAt" | "endsAt">) =>
-    text("shift.line", {
-      name: "",
-      start: formatTime(shift.startsAt, shiftTimeZone),
-      end: formatTime(shift.endsAt, shiftTimeZone),
-    }).replace(/^, /, "");
+/** Festival Zuid · Opbouw 07:30 tot 17:00 · Podiumbouwer · Vast: the title of a cell, and what a screen reader hears. */
+export function cellTitle(
+  text: TextFunction,
+  shift: BoardShift,
+  person: BoardPerson,
+  project: string,
+  role: string,
+): string {
+  return text("planBoard.cell.title", {
+    project,
+    shift: shiftText(text, shift),
+    role,
+    state: stateText(text, person),
+  });
 }
 
-/** The sign of an open place, with its word for a screen reader when the text beside it does not say it. */
-export function OpenMark({ label }: { label?: string }) {
-  return (
-    <span
-      data-open-mark=""
-      className="inline-flex flex-none items-center text-text-secondary"
-    >
-      <CircleDashed aria-hidden="true" className="size-3.5" />
-      {label && <span className="sr-only">{label}</span>}
-    </span>
-  );
+/** vr 15, za 16 en zo 17 jan: the days of a bundle, the month once at the end. */
+export function daysText(days: string[]): string {
+  const short = days.map((d) => formatShortDay(d));
+  if (short.length === 0) return "";
+  const sameMonth = days.every((d) => d.slice(0, 7) === days[0]!.slice(0, 7));
+  const words = sameMonth ? short.map((s, i) => (i < short.length - 1 ? s.split(" ").slice(0, 2).join(" ") : s)) : short;
+  return formatList(words);
 }

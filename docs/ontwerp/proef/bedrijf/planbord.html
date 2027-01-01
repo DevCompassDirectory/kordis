@@ -8,15 +8,11 @@
 <link rel="stylesheet" href="../bezoeker/font-A.css">
 <link rel="stylesheet" href="../app-E.css">
 <style>
-  .clashc{color:var(--alert)}
+  .clashc{color:var(--ink)}
   #openlist .row{align-items:center}
   #openlist .acts{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:none}
   #openlist .acts .btn{white-space:nowrap}
-  #openlist .clashrow{background:var(--alert-bg)}
-  #openlist .clashrow .t{color:var(--alert)}
-  body.e .btn.alert{background:var(--alert);border-color:var(--alert);color:#fff}
-  body.e .btn.alert:hover{background:#9a1d33;border-color:#9a1d33}
-  .linkbtn.sm2{font-size:12.5px;padding:0;color:var(--alert)}
+  .linkbtn.sm2{font-size:12.5px;padding:0;color:var(--ink-2)}
   .tally .tip{vertical-align:-3px}
   .mob a.row{text-decoration:none;color:inherit}
   .mob a.row:hover{background:var(--sunken)}
@@ -25,7 +21,7 @@
   .weeknav b{font-size:15px;min-width:170px;text-align:center}
   .tally{margin:0 0 14px;color:var(--ink-2);font-size:14px}
   .tally b{color:var(--ink)}
-  .sic.s-warn{background:var(--alert-bg);color:var(--alert);font-weight:700}
+  .sic.s-warn{background:var(--sunken);color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1.5px var(--ink-2)}
   .sic.s-open{background:var(--brand-soft);color:var(--brand);font-weight:700}
   .board{overflow-x:auto}
   table.pb{border-collapse:separate;border-spacing:0;width:100%;min-width:760px;table-layout:fixed}
@@ -46,14 +42,14 @@
   table.pb tbody th .t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .pbc.vast{background:var(--brand-soft);border-color:#d6d0fb}
   .pbc.voor{background:#fff;border-style:dashed;border-color:#c9c2f7}
-  .pbc.clash{border-color:var(--alert);border-style:solid}
+  .pbc.clash{border-color:var(--ink-2);border-style:solid;box-shadow:0 0 0 1px var(--ink-2)}
   .warn.cor{position:absolute;top:-6px;right:-6px;margin:0;box-shadow:0 0 0 2px #fff}
-  .warn{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--alert);color:#fff;font-size:10px;font-weight:700;margin-left:4px}
+  .warn{display:inline-grid;place-items:center;width:15px;height:15px;border-radius:50%;background:var(--ink-2);color:#fff;font-size:10px;font-weight:700;margin-left:4px}
   .free{display:block;font-size:11px;color:var(--ink-3);padding:5px 2px}
   .pjc{position:relative;display:block;border:1px solid var(--line);border-radius:7px;padding:5px 7px;margin-bottom:4px;font-size:12px;line-height:16px;text-decoration:none;color:var(--ink)}
   .pjc .ps{display:block;color:var(--ink-2);font-size:11px}
   .pjc b{white-space:nowrap}
-  .pjc.open{border-color:var(--brand)}
+  .pjc.open{border-color:var(--ink-2)}
   .pjc:hover{border-color:var(--brand)}
   .legend{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--ink-2);padding:10px 16px;border-top:1px solid var(--line-2)}
   .legend i{display:inline-block;width:14px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
@@ -84,7 +80,7 @@
 
       <section class="card" id="openlist">
         <div class="ch"><h2>Wat open is</h2><span class="muted">16 plekken</span></div>
-        <div class="row clashrow"><span class="sic s-warn">!</span><div class="b"><div class="t">Botsing <span class="tip" tabindex="0" data-help="inplannen">?<span class="tipbox">Iemand staat op twee plekken die tegelijk zijn. Haal hem bij een van de twee projecten van die plek af. Bij crew van een leverancier lost de leverancier het op.</span></span></div><div class="m">Mark Jansen staat op za 16 jan bij Festival Zuid (Opbouw 08:00 tot 17:00) en bij Andre Rieu (Show 14:00 tot 23:00).</div></div><div class="acts"><a class="btn sm alert" href="../bedrijf/project-inplannen.html?shift=za16-opbouw" data-page="project-inplannen">Oplossen bij Festival Zuid</a><a class="linkbtn sm2" href="../bedrijf/project-inplannen.html?p=andre-rieu" data-page="project-inplannen">of bij Andre Rieu</a></div></div>
+        <div class="row clashrow"><span class="sic s-warn">!</span><div class="b"><div class="t">Botsing <span class="tip" tabindex="0" data-help="inplannen">?<span class="tipbox">Iemand staat op twee plekken die tegelijk zijn. Haal hem bij een van de twee projecten van die plek af. Bij crew van een leverancier lost de leverancier het op.</span></span></div><div class="m">Mark Jansen staat op za 16 jan bij Festival Zuid (Opbouw 08:00 tot 17:00) en bij Andre Rieu (Show 14:00 tot 23:00).</div></div><div class="acts"><a class="btn sm" href="../bedrijf/project-inplannen.html?shift=za16-opbouw" data-page="project-inplannen">Oplossen bij Festival Zuid</a><a class="linkbtn sm2" href="../bedrijf/project-inplannen.html?p=andre-rieu" data-page="project-inplannen">of bij Andre Rieu</a></div></div>
         <div class="row"><span class="sic s-open">!</span><div class="b"><div class="t">4 open plekken</div><div class="m">Festival Zuid · vr 15, za 16 en zo 17 jan · Opbouw · Podiumbouwer · er zijn namen om uit te kiezen</div></div><div class="acts"><a class="btn sm" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Inplannen</a></div></div>
         <div class="row"><span class="sic s-open">!</span><div class="b"><div class="t">2 open plekken</div><div class="m">Festival Zuid · zo 17 jan · Afbouw · Heftruckchauffeur · er zijn namen om uit te kiezen</div></div><div class="acts"><a class="btn sm" href="../bedrijf/project-inplannen.html" data-page="project-inplannen">Inplannen</a></div></div>
         <div class="row"><span class="sic s-open">!</span><div class="b"><div class="t">10 open plekken</div><div class="m">Lowlands Opbouw · ma 11, wo 13 en do 14 jan · Riggers · 10 gevraagd, wacht op antwoord</div></div><div class="acts"><a class="btn sm" href="../bedrijf/project-uitvragen.html" data-page="project-uitvragen">Naar Uitvragen</a></div></div>
@@ -141,7 +137,7 @@
         <ul>
           <li>Een cel toont project, tijden en rol. De stand zie je aan de vorm: gevuld is vast, gestippeld is voorlopig. Wie met de muis op een cel staat, leest alles in woorden.</li>
           <li>Je ziet alleen; plannen doe je in het project. Een klik op een cel opent Inplannen van dat project met die shift al gekozen.</li>
-          <li>Een botsing is rood en staat altijd bovenaan Wat open is. De knop opent het project waar de botsing het eerst is opgelost, met een kleine link naar het andere project.</li>
+          <li>Een botsing is donkergrijs omlijnd met het woord, nooit rood (ARCHITECTUUR 3.147), en staat altijd bovenaan Wat open is. De knop opent het project waar de botsing het eerst is opgelost, met een kleine link naar het andere project.</li>
           <li>De knop bij open plekken volgt de stand: niemand gevraagd is <b>Uitvragen</b>, gevraagd zonder antwoord is <b>Naar Uitvragen</b>, een ja die nog nergens staat is <b>Inplannen</b>.</li>
           <li>Telling: bezet is vast of voorlopig op een plek. Open is een plek zonder iemand; de som van Wat open is. Gevraagd zegt hoeveel daarvan al gevraagd zijn zonder antwoord.</li>
           <li>Op een telefoon: Wat open is met de botsing bovenaan, en daaronder per dag wie waar staat. Elke regel opent Inplannen van dat project.</li>

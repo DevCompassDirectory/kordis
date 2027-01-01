@@ -115,8 +115,8 @@ export type {
 } from "./planning/ShiftAvailability";
 export { WaitingList } from "./planning/WaitingList";
 export type { WaitingListProps } from "./planning/WaitingList";
-export { DayGrid, DayGridEntry } from "./planning/DayGrid";
-export type { DayGridEntryProps, DayGridProps } from "./planning/DayGrid";
+export { DayGrid, DayGridEntry, GridMark } from "./planning/DayGrid";
+export type { DayGridEntryProps, DayGridProps, DayGridSection } from "./planning/DayGrid";
 export {
   unitStart,
   WeekNav,

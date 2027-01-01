@@ -1,43 +1,68 @@
-// Wat open is (J5 3.3): only when there is something, at the top. A line per open place, clash or overbooking, with
-// the project, the day, the shift and the role, and Naar Inhuur. On date. A card of the Startpunt: the title in its
-// header band with the number, the lines from edge to edge, the first five and Alle tonen in the footer.
-import { useState } from "react";
+// Wat open is (J5 3.3, proef planbord.html): only when there is something, at the top. First the clashes, then the
+// open places bundled per project, shift and role over the week, then more people than needed. The button follows
+// the state: a yes that stands nowhere goes to Inplannen, asked without an answer to Uitvragen, the rest to
+// Uitvragen to ask someone. The first five, with Alle tonen. Dark grey for a clash, never red (J5 8).
+import { type ReactNode, useState } from "react";
+import { Link } from "react-router";
+import { HelpTip } from "~/core/content/HelpTip";
+import { formatShortDay } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Button, Card } from "~/core/ui";
+import { Button, Card, cx, focusRing } from "~/core/ui";
 import {
+  askHref,
   type ClashLine,
-  type OpenLine,
+  type OpenBundle,
+  type OverLine,
   teamHref,
 } from "~/modules/planboard/board";
-import { OpenMark, useWhere } from "~/modules/planboard/components/words";
+import { daysText, shiftText } from "~/modules/planboard/components/words";
 
 const shown = 5;
 
 export interface OpenListProps {
-  lines: OpenLine[];
+  clashes: ClashLine[];
+  bundles: OpenBundle[];
+  over: OverLine[];
   projectName: (id: string) => string;
   roleName: (id: string) => string;
-  /** A clash between two own places: the planner chooses which he opens. */
-  onClash: (
-    line: ClashLine & { other: NonNullable<ClashLine["other"]> },
-  ) => void;
 }
 
-export function OpenList({
-  lines,
-  projectName,
-  roleName,
-  onClash,
-}: OpenListProps) {
+type Line =
+  | { kind: "clash"; line: ClashLine }
+  | { kind: "open"; line: OpenBundle }
+  | { kind: "over"; line: OverLine };
+
+function Sign({ strong }: { strong?: boolean }) {
+  return (
+    <span
+      aria-hidden="true"
+      className={cx(
+        "mt-px inline-grid size-[22px] flex-none place-items-center rounded-full text-[12px] font-bold",
+        strong
+          ? "bg-surface-sunken text-text-primary shadow-[inset_0_0_0_1.5px_var(--color-text-secondary)]"
+          : "bg-interactive-subtle text-interactive",
+      )}
+    >
+      !
+    </span>
+  );
+}
+
+export function OpenList({ clashes, bundles, over, projectName, roleName }: OpenListProps) {
   const text = useText();
-  const where = useWhere();
   const [all, setAll] = useState(false);
+  const lines: Line[] = [
+    ...clashes.map((line) => ({ kind: "clash" as const, line })),
+    ...bundles.map((line) => ({ kind: "open" as const, line })),
+    ...over.map((line) => ({ kind: "over" as const, line })),
+  ];
+  const places = bundles.reduce((n, b) => n + b.open, 0);
   if (lines.length === 0) return null;
   const visible = all ? lines : lines.slice(0, shown);
   return (
     <Card
       title={text("planBoard.open.title")}
-      count={lines.length}
+      count={text("planBoard.count.slots", { count: places })}
       as="h2"
       region
       flush
@@ -49,74 +74,114 @@ export function OpenList({
         ) : undefined
       }
     >
-      <ul
-        data-open-list=""
-        className="m-0 flex list-none flex-col divide-y divide-border-subtle p-0"
-      >
-        {visible.map((line) => {
-          const clash = line.kind === "clash" ? line : null;
-          const role = roleName(
-            clash ? clash.person.roleId : (line as { roleId: string }).roleId,
-          );
-          const words = clash
-            ? text("planBoard.open.clash", {
-                name: clash.person.name ?? "",
-                role,
-              })
-            : line.kind !== "clash" &&
-              text(
-                line.kind === "open"
-                  ? "planBoard.open.slot"
-                  : "planBoard.open.over",
-                { count: line.count, role },
-              );
-          const other = clash?.other ?? null;
+      <ul data-open-list="" className="m-0 flex list-none flex-col divide-y divide-border-subtle p-0">
+        {visible.map((item) => {
+          if (item.kind === "clash") {
+            const { line } = item;
+            const project = projectName(line.open.shift.projectId);
+            const words = line.other
+              ? text("planBoard.open.clash.line", {
+                  name: line.name,
+                  day: formatShortDay(line.day),
+                  project,
+                  shift: shiftText(text, line.open.shift),
+                  other: projectName(line.other.shift.projectId),
+                  otherShift: shiftText(text, line.other.shift),
+                })
+              : text("planBoard.open.clash.busy", {
+                  name: line.name,
+                  day: formatShortDay(line.day),
+                  project,
+                  shift: shiftText(text, line.open.shift),
+                });
+            return (
+              <Row
+                key={line.key}
+                kind="clash"
+                sign={<Sign strong />}
+                title={
+                  <span className="inline-flex items-center gap-1.5">
+                    {text("planBoard.open.clash.title")}
+                    <HelpTip text={text("planBoard.open.clash.help")} article="inplannen" />
+                  </span>
+                }
+                meta={words}
+                actions={
+                  <>
+                    <Button variant="secondary" size="sm" href={teamHref(line.open.shift.projectId, line.open.shift.id)}>
+                      {text("planBoard.open.clash.solve", { project })}
+                    </Button>
+                    {line.other && (
+                      <Link
+                        to={teamHref(line.other.shift.projectId, line.other.shift.id)}
+                        className={cx(focusRing, "rounded-sm text-[12.5px] leading-5 text-text-secondary hover:text-text-primary")}
+                      >
+                        {text("planBoard.open.clash.other", { project: projectName(line.other.shift.projectId) })}
+                      </Link>
+                    )}
+                  </>
+                }
+              />
+            );
+          }
+          if (item.kind === "open") {
+            const { line } = item;
+            const where = {
+              project: projectName(line.projectId),
+              days: daysText(line.days),
+              shift: line.shiftName,
+              role: roleName(line.roleId),
+            };
+            const state =
+              line.next === "team"
+                ? text("planBoard.open.yes")
+                : line.next === "ask"
+                  ? text("planBoard.open.asked", { count: line.asked })
+                  : null;
+            return (
+              <Row
+                key={line.key}
+                kind="open"
+                sign={<Sign />}
+                title={text("planBoard.open.slot", { count: line.open })}
+                meta={state ? text("planBoard.open.whereState", { ...where, state }) : text("planBoard.open.where", where)}
+                actions={
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    href={line.next === "team" ? teamHref(line.projectId, line.first.id) : askHref(line.projectId)}
+                  >
+                    {text(
+                      line.next === "team"
+                        ? "planBoard.open.toTeam"
+                        : line.next === "ask"
+                          ? "planBoard.open.toAsk"
+                          : "planBoard.open.askNew",
+                    )}
+                  </Button>
+                }
+              />
+            );
+          }
+          const { line } = item;
           return (
-            <li
+            <Row
               key={line.key}
-              data-open-line={line.kind}
-              className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2.5"
-            >
-              <div className="flex min-w-0 flex-1 basis-[16rem] items-start gap-2.5">
-                <span className="mt-[3px] flex">
-                  {line.kind === "clash" ? <ClashIcon /> : <OpenMark />}
-                </span>
-                <span className="flex min-w-0 flex-col">
-                  <span className="text-[14px] leading-[22px] text-text-primary">
-                    {words}
-                  </span>
-                  <span className="text-[13px] leading-5 text-text-secondary [overflow-wrap:anywhere]">
-                    {where(line.shift, projectName(line.shift.projectId))}
-                  </span>
-                  {clash?.person.clash && (
-                    <span className="text-[13px] leading-5 text-text-secondary">
-                      {clash.person.clash.kind === "own_project"
-                        ? text("status.slot.clash.ownProject", {
-                            project: clash.person.clash.projectName,
-                          })
-                        : text("status.slot.clash.busy")}
-                    </span>
-                  )}
-                </span>
-              </div>
-              {other ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  onClick={() => clash && onClash({ ...clash, other })}
-                >
+              kind="over"
+              sign={<Sign />}
+              title={text("planBoard.open.over", { count: line.count })}
+              meta={text("planBoard.open.where", {
+                project: projectName(line.shift.projectId),
+                days: formatShortDay(line.shift.day),
+                shift: line.shift.name,
+                role: roleName(line.roleId),
+              })}
+              actions={
+                <Button variant="secondary" size="sm" href={teamHref(line.shift.projectId, line.shift.id)}>
                   {text("planBoard.open.toTeam")}
                 </Button>
-              ) : (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  href={teamHref(line.shift.projectId, line.shift.id)}
-                >
-                  {text("planBoard.open.toTeam")}
-                </Button>
-              )}
-            </li>
+              }
+            />
           );
         })}
       </ul>
@@ -124,23 +189,32 @@ export function OpenList({
   );
 }
 
-/** The sign of a clash in the list, as ClashMark draws it; the word stands in the line itself. */
-function ClashIcon() {
+function Row({
+  kind,
+  sign,
+  title,
+  meta,
+  actions,
+}: {
+  kind: Line["kind"];
+  sign: ReactNode;
+  title: ReactNode;
+  meta: string;
+  actions: ReactNode;
+}) {
   return (
-    <svg
-      aria-hidden="true"
-      data-clash-icon=""
-      viewBox="0 0 16 16"
-      className="size-3.5 text-text-secondary"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="1.5"
+    <li
+      data-open-line={kind}
+      className="flex items-start gap-3 px-4 py-3 max-[700px]:flex-wrap"
     >
-      <path
-        d="M5.5 2.5 2.5 5.5M2.5 2.5l3 3M8 3.5h5.5M8 8h5.5M2.5 12.5h11"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
+      {sign}
+      <div className="flex min-w-0 flex-1 flex-col max-[700px]:basis-[calc(100%-50px)]">
+        <span className="text-[14px] leading-[22px] font-semibold text-text-primary">{title}</span>
+        <span className="text-[13px] leading-5 text-text-secondary [overflow-wrap:anywhere]">{meta}</span>
+      </div>
+      <div className="flex flex-none flex-col items-end gap-1 max-[700px]:flex-1 max-[700px]:basis-full">
+        {actions}
+      </div>
+    </li>
   );
 }

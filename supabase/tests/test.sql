@@ -13121,6 +13121,99 @@ select test.ok('N948 de lezers van de chat staan in plpgsql, zoals 0122 ze maakt
   (select l.lanname from pg_proc p join pg_language l on l.oid = p.prolang
     where p.proname = 'project_chat_reader_groups' and p.pronamespace = 'public'::regnamespace) = 'plpgsql');
 
+-- ------------------------------------------------------------------ O.58 het planbord zoals de proef (0145)
+-- A place of crew that has a name: its supplier comes with it, never a clash.
+select test.keep('n949c', (select jsonb_build_object('org', s.org_id, 'day', s.day, 'place', a.id,
+     'supplier', q.supplier_org_id,
+     'owner', (select m.profile_id from org_members m where m.org_id = s.org_id and m.role = 'owner' and m.is_active limit 1))
+   from shift_assignments a join shifts s on s.id = a.shift_id join projects p on p.id = s.project_id
+   join crew_request_slots cs on cs.id = a.crew_request_slot_id join crew_requests q on q.id = cs.crew_request_id
+  where a.kind = 'crew' and a.chosen_at is not null and assignment_state(a) in ('crew', 'crew_change')
+    and s.removed_at is null and p.archived_at is null limit 1));
+select test.put('PBO', (test.got('n949c') ->> 'owner')::uuid);
+set role authenticated;
+select test.as('PBO');
+select test.keep('n949', planning_board((test.got('n949c') ->> 'org')::uuid, (test.got('n949c') ->> 'day')::date,
+                                        (test.got('n949c') ->> 'day')::date));
+reset role;
+select test.ok('N949 op het planbord staat bij crew de leverancier, de rij per leverancier en naam, en nooit een botsing (0145)',
+  test.got('n949c') is not null
+  and (select p ->> 'supplierId' = test.got('n949c') ->> 'supplier'
+          and p ->> 'supplierName' is not null
+          and jsonb_typeof(p -> 'supplierSelf') = 'boolean'
+          and p ? 'confirmedAt'
+          and p -> 'clash' = 'null'::jsonb
+          and p ->> 'personKey' like 'c:' || (test.got('n949c') ->> 'supplier') || ':%'
+         from jsonb_array_elements(test.got('n949') -> 'shifts') s, jsonb_array_elements(s -> 'people') p
+        where p ->> 'id' = test.got('n949c') ->> 'place')
+  and (select bool_and(p -> 'supplierId' = 'null'::jsonb and p -> 'supplierSelf' = 'null'::jsonb)
+         from jsonb_array_elements(test.got('n949') -> 'shifts') s, jsonb_array_elements(s -> 'people') p
+        where p ->> 'kind' <> 'crew') is not false);
+
+-- An own member who blocked a day: that day is busy on the board, without the reason.
+select test.as('nobody');
+insert into availability_blocks (profile_id, starts_on, ends_on, reason)
+values (test.id('E'), current_date + 2, current_date + 2, 'Tandarts om tien');
+set role authenticated;
+select test.as('P');
+select test.keep('n950', planning_board(test.id('A'), current_date, current_date + 6));
+reset role;
+delete from availability_blocks where profile_id = test.id('E') and reason = 'Tandarts om tien';
+select test.ok('N950 een eigen medewerker staat op het bord met zijn toegang en de dagen dat hij bezet is, zonder waarom (0145)',
+  (select m ->> 'role' = 'employee' and (m -> 'busy') ? (current_date + 2)::text
+     from jsonb_array_elements(test.got('n950') -> 'members') m
+    where m ->> 'key' = 'm:' || (select om.id from org_members om where om.org_id = test.id('A') and om.profile_id = test.id('E')))
+  and (select bool_and(jsonb_typeof(m -> 'busy') = 'array' and m ->> 'role' is not null)
+         from jsonb_array_elements(test.got('n950') -> 'members') m)
+  and test.got('n950')::text not like '%Tandarts%'
+  and test.got('n950')::text !~ '(cents|rate|price|outcome)');
+
+-- A place with its own times: the board gives those, not the times of the shift, so a clash reads as the person has it.
+select test.keep('n951a', (select jsonb_build_object('place', a.id, 'org', s.org_id, 'day', s.day,
+     'starts', s.starts_at - interval '1 hour', 'ends', s.ends_at)
+   from shift_assignments a join shifts s on s.id = a.shift_id join projects p on p.id = s.project_id
+  where a.kind = 'employee' and a.starts_at is null and slot_holds(assignment_state(a))
+    and s.removed_at is null and p.archived_at is null and s.org_id = test.id('A')
+    and s.day between current_date and current_date + 6 limit 1));
+select test.as('nobody');
+update shift_assignments set starts_at = (test.got('n951a') ->> 'starts')::timestamptz,
+                             ends_at = (test.got('n951a') ->> 'ends')::timestamptz
+ where id = (test.got('n951a') ->> 'place')::uuid;
+set role authenticated;
+select test.as('P');
+select test.keep('n951', planning_board(test.id('A'), current_date, current_date + 6));
+reset role;
+update shift_assignments set starts_at = null, ends_at = null where id = (test.got('n951a') ->> 'place')::uuid;
+select test.ok('N951 op het planbord staat bij een plek zijn eigen tijden, ook als die van de shift afwijken (0145)',
+  test.got('n951a') is not null
+  and (select (p ->> 'startsAt')::timestamptz = (test.got('n951a') ->> 'starts')::timestamptz
+          and (p ->> 'startsAt')::timestamptz < (s ->> 'startsAt')::timestamptz
+          and p ->> 'endsAt' is not null
+         from jsonb_array_elements(test.got('n951') -> 'shifts') s, jsonb_array_elements(s -> 'people') p
+        where p ->> 'id' = test.got('n951a') ->> 'place'));
+
+-- A member who has a place at another company that day: busy on the board, without where or why.
+select test.keep('n952a', (select jsonb_build_object('profile', assignment_profile(a), 'day', s.day)
+   from shift_assignments a join shifts s on s.id = a.shift_id join projects p on p.id = s.project_id
+  where a.kind = 'booking' and slot_holds(assignment_state(a)) and s.removed_at is null and p.archived_at is null
+    and s.org_id <> test.id('A') and assignment_profile(a) is not null
+    and not exists (select 1 from org_members om where om.org_id = test.id('A') and om.profile_id = assignment_profile(a))
+  order by s.day limit 1));
+select test.keep('n952m', to_jsonb(gen_random_uuid()));
+select test.as('nobody');
+insert into org_members (id, org_id, profile_id, role)
+values ((test.got('n952m') #>> '{}')::uuid, test.id('A'), (test.got('n952a') ->> 'profile')::uuid, 'employee');
+set role authenticated;
+select test.as('P');
+select test.keep('n952', planning_board(test.id('A'), (test.got('n952a') ->> 'day')::date, (test.got('n952a') ->> 'day')::date + 1));
+reset role;
+delete from org_members where org_id = test.id('A') and profile_id = (test.got('n952a') ->> 'profile')::uuid;
+select test.ok('N952 een eigen medewerker met een klus bij een ander bedrijf is die dag bezet op het bord, zonder waar (0145)',
+  test.got('n952a') is not null
+  and (select (m -> 'busy') ? (test.got('n952a') ->> 'day')
+         from jsonb_array_elements(test.got('n952') -> 'members') m
+        where m ->> 'key' = 'm:' || (test.got('n952m') #>> '{}')));
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

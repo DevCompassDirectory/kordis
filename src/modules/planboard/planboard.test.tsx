@@ -8,7 +8,7 @@ import RequirePlanBoard from "~/app/guards/RequirePlanBoard";
 import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import type { Board } from "~/modules/planboard/board";
-import { board, person, shift } from "~/modules/planboard/fixtures.test-data";
+import { board, crew, person, shift } from "~/modules/planboard/fixtures.test-data";
 import PlanBoardPage from "~/modules/planboard/pages/PlanBoardPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
 
@@ -16,43 +16,29 @@ const week = board({
   shifts: [
     shift("s1", "2027-01-11", [
       person("a1", {
-        clash: {
-          kind: "own_project",
-          projectId: "p2",
-          projectName: "Festival Noord",
-        },
+        confirmedAt: "2027-01-01T10:00:00Z",
+        clash: { kind: "own_project", projectId: "p2", projectName: "Festival Noord" },
       }),
     ]),
     shift(
       "s2",
       "2027-01-11",
-      [
-        person("a2", {
-          roleId: "r2",
-          clash: {
-            kind: "own_project",
-            projectId: "p1",
-            projectName: "Andre Rieu",
-          },
-        }),
-      ],
-      { projectId: "p2", needs: [{ roleId: "r2", count: 1, inquired: 0 }] },
+      [person("a2", { roleId: "r2", clash: { kind: "own_project", projectId: "p1", projectName: "Andre Rieu" } })],
+      { projectId: "p2", needs: [{ roleId: "r2", count: 1, asked: 0, yes: 0 }] },
     ),
     shift("s3", "2027-01-12", [
-      person("a3", {
-        kind: "crew",
-        state: "crew",
-        personKey: "c:Kim",
-        name: "Kim Crew",
-        clash: { kind: "busy" },
-      }),
+      crew("a3", "Kim Crew", { clash: { kind: "busy" } }),
+      // Sven has his own times on this place: 07:00 to 13:00 in place of the shift's 08:00 to 17:00.
       person("a4", {
         kind: "booking",
         state: "accepted",
         personKey: "b:z1",
         name: "Sven Rigging",
+        startsAt: "2027-01-12T06:00:00Z",
+        endsAt: "2027-01-12T12:00:00Z",
       }),
     ]),
+    shift("s4", "2027-01-15", [], { name: "Afbouw", needs: [{ roleId: "r1", count: 2, asked: 2, yes: 0 }] }),
   ],
 });
 
@@ -62,9 +48,9 @@ function open(
   path = "/planning?week=2027-01-11",
 ) {
   const fake = fakeSupabase({
-    user: { id: "u1", email: "petra@podium.nl" },
+    user: { id: "u1", email: "planner@dijkman.test" },
     tables: {
-      org_members: [membership("a", "Meers EventSupport", "company", role)],
+      org_members: [membership("a", "Dijkman Events", "company", role)],
       organizations: [{ id: "a", free_dossiers_used: 0 }],
       org_entitlements: [
         {
@@ -78,7 +64,7 @@ function open(
     },
     rpc: {
       admin_step: "none",
-      org_owner_name: "Pascal Meers",
+      org_owner_name: "Ilse Verhoef",
       planning_board: data,
     },
   });
@@ -92,6 +78,7 @@ function open(
             children: [{ path: "/planning", Component: PlanBoardPage }],
           },
           { path: "/projecten/:id/team", element: <p>Inhuur</p> },
+          { path: "/projecten/:id/uitvragen", element: <p>Uitvragen</p> },
         ],
       },
     ],
@@ -139,67 +126,73 @@ describe("J5 Het Planbord", () => {
     ).toBeNull();
   });
 
-  it("the count reads in words", async () => {
+  it("the count reads in one line, with its ? and a clash only when there is one", async () => {
     open();
-    expect(
-      await screen.findByText(
-        "2 projecten, 5 plekken, 4 bezet, 0 gevraagd, 1 open, 1 botsing",
-      ),
-    ).toBeTruthy();
+    const count = await waitFor(() => {
+      const el = document.querySelector("[data-count]");
+      expect(el).toBeTruthy();
+      return el!;
+    });
+    expect(count.textContent).toContain(
+      "2 projecten in deze week · 7 plekken · 4 bezet · 3 open, waarvan 2 gevraagd · 1 botsing",
+    );
   });
 
-  it("Naar Inplannen opens Inplannen of the project with ?shift=", async () => {
+  it("Wat open is: the clash first with Oplossen bij the voorlopig place, then the open places per bundle", async () => {
     const { router, user } = open();
     const list = await screen.findByRole("region", { name: /Wat open is/ });
     const lines = within(list).getAllByRole("listitem");
-    const openLine = lines.find(
-      (l) => l.getAttribute("data-open-line") === "open",
-    )!;
-    const link = within(openLine).getByRole("link", { name: "Naar Inplannen" });
-    expect(link.getAttribute("href")).toBe("/projecten/p1/team?shift=s1");
-    await user.click(link);
-    await waitFor(() =>
-      expect(router.state.location.pathname).toBe("/projecten/p1/team"),
-    );
-    expect(router.state.location.search).toBe("?shift=s1");
-  });
-
-  it("a clash between two own places lets the planner choose which to open", async () => {
-    const { user } = open();
-    const list = await screen.findByRole("region", { name: /Wat open is/ });
-    const clash = within(list)
-      .getAllByRole("listitem")
-      .find((l) => l.getAttribute("data-open-line") === "clash")!;
-    expect(clash.textContent).toContain("Botsing bij Eva de Vries, Stagehand");
-    await user.click(
-      within(clash).getByRole("button", { name: "Naar Inplannen" }),
-    );
-    const dialog = await screen.findByRole("dialog", {
-      name: "Welk project open je?",
-    });
-    const links = within(dialog).getAllByRole("link");
-    expect(links.map((l) => l.getAttribute("href"))).toEqual([
-      "/projecten/p1/team?shift=s1",
+    expect(lines.map((l) => l.getAttribute("data-open-line"))).toEqual(["clash", "open", "open"]);
+    const clash = lines[0]!;
+    expect(clash.textContent).toContain("Eva de Vries staat op ma 11 jan bij Festival Noord");
+    expect(within(clash).getByRole("link", { name: "Oplossen bij Festival Noord" }).getAttribute("href")).toBe(
       "/projecten/p2/team?shift=s2",
-    ]);
+    );
+    expect(within(clash).getByRole("link", { name: "of bij Andre Rieu" }).getAttribute("href")).toBe(
+      "/projecten/p1/team?shift=s1",
+    );
+    const asked = lines.find((l) => l.textContent?.includes("Afbouw"))!;
+    expect(asked.textContent).toContain("2 gevraagd, wacht op antwoord");
+    await user.click(within(asked).getByRole("link", { name: "Naar Uitvragen" }));
+    await waitFor(() => expect(router.state.location.pathname).toBe("/projecten/p1/uitvragen"));
   });
 
-  it("crew of a supplier never has a clash mark, only its word", async () => {
+  it("per person: a band per group, vast filled and voorlopig dashed, kan only at own people", async () => {
     open();
     await screen.findByText("Wat open is");
-    const crewRow = document.querySelector('[data-board-group="crew"]')!;
-    expect(crewRow.textContent).toContain("Kim Crew");
-    expect(crewRow.textContent).toContain("Crew van een leverancier");
-    expect(crewRow.querySelector("[data-clash]")).toBeNull();
-    // The own person who stands twice has the mark with its word.
-    const staff = document.querySelector('[data-board-group="staff"]')!;
-    expect(staff.querySelector("[data-clash='own_project']")).toBeTruthy();
-    expect(staff.textContent).toContain(
-      "Staat op deze tijd al op Festival Noord",
+    const groups = [...document.querySelectorAll("[data-day-grid-group]")].map((g) => g.textContent);
+    expect(groups).toEqual(["Eigen medewerkers", "Zzp'ers", "Via Ilse Verhoef"]);
+    const firm = document.querySelector('[data-entry="a1"] [data-day-grid-entry]')!;
+    expect(firm.getAttribute("data-day-grid-entry")).toBe("firm");
+    expect(firm.getAttribute("title")).toBe("Andre Rieu · Opbouw 08:00 tot 17:00 · Stagehand · Vast");
+    expect(document.querySelector('[data-entry="a4"] [data-day-grid-entry]')!.getAttribute("data-day-grid-entry")).toBe(
+      "provisional",
     );
-    // The own person without a shift this week stands there too.
-    expect(staff.textContent).toContain("Bram Akkers");
-    expect(staff.textContent).toContain("Deze week nog nergens ingepland");
+    // Crew of a supplier never has a clash mark.
+    expect(document.querySelector('[data-entry="a3"] [data-grid-mark]')).toBeNull();
+    expect(document.querySelector('[data-entry="a1"] [data-grid-mark]')).toBeTruthy();
+    // Bram stands nowhere: kan on his free days, not on the 13th, when his own agenda is busy.
+    const bram = [...document.querySelectorAll("tbody tr")].find((r) => r.textContent?.includes("Bram Akkers"))!;
+    expect(bram.querySelectorAll("[data-cell-free]")).toHaveLength(6);
+    const sven = [...document.querySelectorAll("tbody tr")].find((r) => r.textContent?.includes("Sven Rigging"))!;
+    expect(sven.querySelectorAll("[data-cell-free]")).toHaveLength(0);
+    expect(sven.textContent).toContain("zzp'er");
+    // Every place reads as the person has it: his own times in the cell and in Per dag.
+    expect(document.querySelector('[data-entry="a4"] [data-day-grid-entry]')!.getAttribute("title")).toContain(
+      "07:00 tot 13:00",
+    );
+    expect(document.querySelector('[data-day-person="a4"]')!.textContent).toContain("07:00 tot 13:00");
+  });
+
+  it("Alleen botsingen keeps the people with a clash, and puts ?toon= in the address", async () => {
+    const { router, user } = open();
+    await screen.findByText("Wat open is");
+    await user.click(screen.getByRole("combobox", { name: "Tonen" }));
+    await user.click(await screen.findByRole("option", { name: "Alleen botsingen" }));
+    await waitFor(() => expect(router.state.location.search).toContain("toon=botsing"));
+    const names = [...document.querySelectorAll("tbody th[scope=row]")].map((th) => th.textContent);
+    expect(names.some((n) => n?.includes("Eva de Vries"))).toBe(true);
+    expect(names.some((n) => n?.includes("Sven Rigging"))).toBe(false);
   });
 
   it("no green or orange, and never a price", async () => {

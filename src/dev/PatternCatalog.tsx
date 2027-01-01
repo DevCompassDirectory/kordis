@@ -17,6 +17,7 @@ import {
   CertificateFlag,
   ClashMark,
   DayGrid,
+  DayGridEntry,
   ShiftAvailability,
   WaitingList,
   RoleLabels,
@@ -310,13 +311,23 @@ export function PatternCatalog() {
           label="Per persoon"
           corner="Wie"
           days={["2027-03-03", "2027-03-04"]}
-          rows={[
-            { key: "a", name: "Eva de Vries" },
-            { key: "b", name: "Sven Rigging" },
+          sections={[
+            { key: "staff", label: "Eigen medewerkers", rows: [{ key: "a", name: "Eva de Vries" }] },
+            { key: "workers", label: "Zzp'ers", rows: [{ key: "b", name: "Sven Rigging" }] },
           ]}
           rowKey={(r) => r.key}
           rowLabel={(r) => r.name}
-          cell={(r, day) => (r.key === "a" || day === "2027-03-04" ? "Opbouw als stagehand" : null)}
+          cell={(r, day) =>
+            r.key === "a" || day === "2027-03-04" ? (
+              <DayGridEntry
+                name="Festival Zuid"
+                time="08:00 tot 17:00"
+                detail="Podiumbouwer"
+                title="Festival Zuid · Opbouw 08:00 tot 17:00 · Podiumbouwer · Vast"
+                form={r.key === "a" ? "firm" : "provisional"}
+              />
+            ) : null
+          }
         />
       </Section>
 

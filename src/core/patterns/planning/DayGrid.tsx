@@ -1,209 +1,188 @@
-// A grid of rows and days (COMPONENTS 4.19): the people as rows, the days as columns. It does not rank: the rows
-// stay in the order the page gives, by name or by project. On a telephone a list per day.
+// A grid of rows and days (COMPONENTS 4.19, proef bedrijf/planbord.html): the rows, the seven days as columns, in
+// one card. The rows may stand in groups, each with a quiet band over the whole width. It does not rank: the rows
+// stay in the order the page gives. The columns have one width (table-layout fixed), the first column stays on the
+// left while the days scroll inside the card. A phone gets its own list from the page (J5 3.5).
 import { formatShortDay } from "~/core/i18n/format";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { cx } from "~/core/ui";
 
-interface DayGridBase<Row> {
-  days: string[];
+export interface DayGridSection<Row> {
+  key: string;
+  /** The band over the group, such as Eigen medewerkers. Without it the rows stand without a band. */
+  label?: ReactNode;
   rows: Row[];
+}
+
+export interface DayGridProps<Row> {
+  days: string[];
+  sections: DayGridSection<Row>[];
   rowKey: (row: Row) => string;
   rowLabel: (row: Row) => ReactNode;
   /** What stands in a cell: one DayGridEntry per shift, or nothing. */
   cell: (row: Row, day: string) => ReactNode;
   /** The header of the first column, such as Wie. */
   corner: string;
+  /** Names the grid for a screen reader. */
+  label: string;
+  /** Under the grid, inside the card: the legend. */
+  footer?: ReactNode;
 }
-
-/**
- * The grid is named by its title, the header band inside its box as in a Card, or else by its label for a
- * screen reader only. One of the two is required.
- */
-export type DayGridProps<Row> = DayGridBase<Row> &
-  ({ title: string; label?: string } | { title?: undefined; label: string });
 
 export interface DayGridEntryProps {
-  /** Line 1: the times, such as 08:00 tot 19:00. They never break. */
-  time: ReactNode;
-  /** Line 2: the role, muted. */
+  /** Line 1, bold and cut off when it is too long: the project or the shift. */
+  name: ReactNode;
+  /** Line 2: the times, such as 08:00 tot 19:00. They never break. */
+  time?: ReactNode;
+  /** Line 3: the role. */
   detail?: ReactNode;
-  /** The whole line, such as the name of the shift with its times: on hover, and for a screen reader. */
-  title?: string;
-  /** A stronger edge, for a second shift on the same day. */
-  strong?: boolean;
+  /** The whole line with the state, such as Festival Zuid · Opbouw 07:30 tot 17:00 · Podiumbouwer · Vast. */
+  title: string;
+  /** Vast is filled, voorlopig is dashed: the shape says it, never only a colour. Open has a dark edge. */
+  form?: "firm" | "provisional" | "plain" | "open";
+  /** A clash: a dark outline and a mark. Never red. */
+  clash?: ReactNode;
+  /** A mark in the corner, such as a place still open. */
+  mark?: ReactNode;
 }
 
-/**
- * A compact block in a cell of the grid: the times on the first line, the role on the second, and the name of
- * the shift in its title. So a day column stays about 7rem wide and more days fit next to each other.
- */
-export function DayGridEntry({
-  time,
-  detail,
-  title,
-  strong = false,
-}: DayGridEntryProps) {
+/** The mark of a clash or an open place: a small dark circle with its sign. */
+export function GridMark({ children, label }: { children: ReactNode; label?: string }) {
   return (
     <span
-      data-day-grid-entry=""
+      data-grid-mark=""
+      title={label}
+      className="inline-grid size-[15px] flex-none place-items-center rounded-full bg-text-secondary text-[10px] leading-none font-bold text-text-inverse"
+    >
+      <span aria-hidden="true">{children}</span>
+      {label && <span className="sr-only">{label}</span>}
+    </span>
+  );
+}
+
+export function DayGridEntry({ name, time, detail, title, form = "plain", clash, mark }: DayGridEntryProps) {
+  return (
+    <span
+      data-day-grid-entry={form}
       title={title}
       className={cx(
-        "flex flex-col rounded-md border bg-surface px-2 py-1 text-[12px] leading-[18px]",
-        strong ? "border-border-strong" : "border-border-subtle",
+        "relative block rounded-[7px] border px-1.5 py-[5px] text-[11px] leading-[15px] text-text-primary",
+        form === "firm" && "border-border-tint bg-interactive-subtle",
+        form === "provisional" && "border-dashed border-border-tint bg-surface",
+        form === "plain" && "border-border-default bg-surface",
+        form === "open" && "border-text-secondary bg-surface",
+        clash ? "border-solid border-text-secondary shadow-[0_0_0_1px_var(--color-text-secondary)]" : null,
       )}
     >
-      {title && <span className="sr-only">{title}</span>}
-      <span
-        aria-hidden={title ? true : undefined}
-        className="font-medium whitespace-nowrap text-text-primary tabular-nums"
-      >
-        {time}
+      <span className="sr-only">{title}</span>
+      <span aria-hidden="true" className="flex items-center justify-between gap-1 text-[12px] font-semibold">
+        <span className="min-w-0 truncate">{name}</span>
+        {clash ?? mark}
       </span>
+      {time && (
+        <span aria-hidden="true" className="block whitespace-nowrap text-text-secondary tabular-nums">
+          {time}
+        </span>
+      )}
       {detail && (
-        <span className="break-words text-text-secondary">{detail}</span>
+        <span aria-hidden="true" className="block text-text-secondary [overflow-wrap:anywhere]">
+          {detail}
+        </span>
       )}
     </span>
   );
 }
 
-export function DayGrid<Row>({
-  days,
-  rows,
-  rowKey,
-  rowLabel,
-  cell,
-  corner,
-  title,
-  label,
-}: DayGridProps<Row>) {
-  const name = label ?? title;
+const line = "border-t border-l border-border-subtle";
+
+export function DayGrid<Row>({ days, sections, rowKey, rowLabel, cell, corner, label, footer }: DayGridProps<Row>) {
   // When the days do not fit, the box scrolls sideways and its right edge fades, so you see there is more.
   const box = useRef<HTMLDivElement>(null);
   const [more, setMore] = useState(false);
+  const count = sections.reduce((n, s) => n + s.rows.length, 0);
   useEffect(() => {
     const el = box.current;
     if (!el) return;
-    const measure = () =>
-      setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
+    const measure = () => setMore(el.scrollLeft + el.clientWidth < el.scrollWidth - 1);
     measure();
     el.addEventListener("scroll", measure, { passive: true });
-    const observer =
-      typeof ResizeObserver === "undefined"
-        ? null
-        : new ResizeObserver(measure);
+    const observer = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
     observer?.observe(el);
     return () => {
       el.removeEventListener("scroll", measure);
       observer?.disconnect();
     };
-  }, [days.length, rows.length]);
+  }, [days.length, count]);
 
   return (
-    <div data-day-grid="">
-      {/* In a card like a List: the title in its header band, a quiet header row, the names fixed on the left while
-          the days scroll. */}
-      <div className="hidden overflow-hidden rounded-lg border border-border-subtle bg-surface-raised shadow-sm sm:block">
-        {title && (
-          <div
-            data-day-grid-title=""
-            className="flex min-h-12 items-center border-b border-border-subtle px-4 py-2"
-          >
-            <h2 className="m-0 min-w-0 text-[14px] leading-5 font-semibold [overflow-wrap:anywhere]">
-              {title}
-            </h2>
-          </div>
-        )}
-        {/* The fade stands over the days only, never over the title band and its line. */}
-        <div className="relative">
-          <div
-            ref={box}
-            data-day-grid-scroll=""
-            className="overflow-x-auto [scrollbar-width:thin]"
-          >
-            <table
-              aria-label={name}
-              className="w-full border-collapse text-[13px] leading-5"
-            >
-              <thead>
-                <tr className="bg-surface-sunken">
+    <div data-day-grid="" className="overflow-hidden rounded-lg border border-border-subtle bg-surface-raised shadow-sm">
+      <div className="relative">
+        <div ref={box} data-day-grid-scroll="" className="overflow-x-auto [scrollbar-width:thin]">
+          <table aria-label={label} className="w-full min-w-[760px] table-fixed border-separate border-spacing-0 text-[13px] leading-5">
+            <thead>
+              <tr>
+                <th
+                  scope="col"
+                  className="sticky left-0 z-10 w-[150px] bg-surface-sunken p-2 pl-3 text-left align-top text-[12px] font-semibold text-text-secondary"
+                >
+                  {corner}
+                </th>
+                {days.map((day) => (
                   <th
+                    key={day}
                     scope="col"
-                    className="sticky left-0 z-10 bg-surface-sunken px-4 py-[9px] text-left text-[12px] font-normal tracking-[0.04em] text-text-muted uppercase shadow-[inset_-1px_0_0_var(--color-border-subtle)]"
+                    className="border-l border-border-subtle bg-surface-sunken p-2 text-left align-top text-[12px] font-semibold whitespace-nowrap text-text-secondary"
                   >
-                    {corner}
+                    {formatShortDay(day).split(" ").slice(0, 2).join(" ")}
                   </th>
-                  {days.map((day) => (
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {sections.map((section) => [
+                section.label ? (
+                  <tr key={`group:${section.key}`} data-day-grid-group={section.key}>
                     <th
-                      key={day}
-                      scope="col"
-                      className="min-w-[7rem] px-2 py-[9px] text-left text-[12px] font-normal tracking-[0.04em] whitespace-nowrap text-text-muted uppercase"
+                      scope="colgroup"
+                      colSpan={days.length + 1}
+                      className="border-t border-border-subtle bg-surface-sunken px-3 py-1.5 text-left text-[11px] font-semibold tracking-[0.04em] text-text-muted uppercase"
                     >
-                      {formatShortDay(day)}
+                      <span className="sticky left-3">{section.label}</span>
                     </th>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                {rows.map((row) => (
-                  <tr
-                    key={rowKey(row)}
-                    className="border-t border-border-subtle"
-                  >
+                  </tr>
+                ) : null,
+                ...section.rows.map((row) => (
+                  <tr key={rowKey(row)}>
                     <th
                       scope="row"
-                      className="sticky left-0 z-10 bg-surface-raised px-4 py-2.5 text-left align-top text-[14px] leading-5 font-medium whitespace-nowrap text-text-primary shadow-[inset_-1px_0_0_var(--color-border-subtle)]"
+                      className="sticky left-0 z-[1] border-t border-border-subtle bg-surface-raised px-3 py-2 text-left align-top font-normal text-text-primary"
                     >
                       {rowLabel(row)}
                     </th>
                     {days.map((day) => (
-                      <td
-                        key={day}
-                        className="min-w-[7rem] px-2 py-2 align-top text-text-primary"
-                      >
+                      <td key={day} className={cx(line, "px-1 py-[5px] align-top")}>
                         {cell(row, day)}
                       </td>
                     ))}
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-          <span
-            aria-hidden="true"
-            data-day-grid-fade={more ? "" : undefined}
-            className={cx(
-              "pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-surface-raised to-transparent transition-opacity duration-150",
-              more ? "opacity-100" : "opacity-0",
-            )}
-          />
+                )),
+              ])}
+            </tbody>
+          </table>
         </div>
+        <span
+          aria-hidden="true"
+          data-day-grid-fade={more ? "" : undefined}
+          className={cx(
+            "pointer-events-none absolute inset-y-0 right-0 w-10 bg-linear-to-l from-surface-raised to-transparent transition-opacity duration-150",
+            more ? "opacity-100" : "opacity-0",
+          )}
+        />
       </div>
-      {/* On a phone a list per day, under the same title. */}
-      <div className="flex flex-col gap-4 sm:hidden">
-        {title && (
-          <h2 className="m-0 text-[14px] leading-5 font-semibold [overflow-wrap:anywhere]">
-            {title}
-          </h2>
-        )}
-        {days.map((day) => (
-          <section key={day} aria-label={formatShortDay(day)}>
-            <h3 className="m-0 mb-1 text-[14px] leading-5 font-medium text-text-primary">
-              {formatShortDay(day)}
-            </h3>
-            <ul className="m-0 flex list-none flex-col gap-1 p-0">
-              {rows.map((row) => (
-                <li
-                  key={rowKey(row)}
-                  className="flex flex-wrap gap-x-2 text-[13px] leading-5"
-                >
-                  <span className="font-medium">{rowLabel(row)}</span>
-                  {cell(row, day)}
-                </li>
-              ))}
-            </ul>
-          </section>
-        ))}
-      </div>
+      {footer && (
+        <div data-day-grid-footer="" className="border-t border-border-subtle px-4 py-2.5">
+          {footer}
+        </div>
+      )}
     </div>
   );
 }

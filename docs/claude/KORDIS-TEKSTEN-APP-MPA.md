@@ -1193,37 +1193,34 @@ De oude uitvraag, Bekijk antwoorden en het paneel Crew aanvragen vervallen in U.
 
 ## 4. Planbord (J5)
 
-Naamruimte `planBoard`. In een cel staan het project, `shift.line` en `shift.role`, met het woord uit `status.slot`. Een botsing heeft het woord `status.slot.clash`, met `status.slot.clash.busy` van buiten het bedrijf en `status.slot.clash.ownProject` binnen het bedrijf. Bij crew van een leverancier staat er geen botsing (J5 3). De telling gebruikt `status.slot.count`. De periode van de week is `common.period`. Laden, mislukt en geen toegang (I2) volgen de leeswijzer; een leeg filter is `common.state.filtered.title`.
+Naamruimte `planBoard` (O.58, ARCHITECTUUR 3.205). Bovenaan de week met `common.periodShort`, vorige en volgende week en Deze week. De telling staat op een regel, met een ? die de woorden uitlegt. Wat open is noemt eerst een botsing, dan de open plekken per project, shift en rol, dan wie er te veel staat. Per persoon staat vast vol en voorlopig gestippeld; een botsing is donker omrand met een !, nooit rood. Bij crew van een leverancier staat er geen botsing (J5 3). Op de telefoon staat een kaart Per dag. Laden, mislukt en geen toegang (I2) volgen de leeswijzer; een leeg filter is `common.state.filtered.title`. Geen prijs op het bord.
 
 ### De pagina
 
 | Sleutel | Tekst |
 |---|---|
 | `planBoard.title` | Planbord |
-| `planBoard.lead` | Wie waar staat in een week, over al je projecten. Inplannen, verschuiven en leegmaken doe je in Inplannen van het project. |
 | `planBoard.week.label` | Week kiezen |
-| `planBoard.week.title` | Week {number} |
 | `planBoard.week.previous` | Vorige week |
 | `planBoard.week.next` | Volgende week |
 | `planBoard.week.current` | Deze week |
-| `planBoard.week.pick` | Kies een datum |
-| `planBoard.week.pick.hint` | Het bord springt naar de week van die dag. |
 
 ### De telling
 
-`planBoard.count` zet de delen achter elkaar: 6 projecten, 214 plekken, 197 bezet, 5 gevraagd, 12 open, 3 botsingen. `{status}` is `status.slot.count`.
-
 | Sleutel | Tekst |
 |---|---|
-| `planBoard.count` | {projects}, {slots}, {status}, {clashes} |
+| `planBoard.count` | {projects} in deze week · {slots} · {filled} · {open} |
+| `planBoard.count.withClashes` | {projects} in deze week · {slots} · {filled} · {open} · {clashes} |
 | `planBoard.count.projects_one` | {count} project |
 | `planBoard.count.projects_other` | {count} projecten |
 | `planBoard.count.slots_one` | {count} plek |
 | `planBoard.count.slots_other` | {count} plekken |
-| `planBoard.count.noSlots` | nog geen plekken |
+| `planBoard.count.filled` | {count} bezet |
+| `planBoard.count.open` | {count} open |
+| `planBoard.count.asked` | , waarvan {count} gevraagd |
 | `planBoard.count.clashes_one` | {count} botsing |
 | `planBoard.count.clashes_other` | {count} botsingen |
-| `planBoard.count.noClashes` | niemand dubbel |
+| `planBoard.count.help` | Bezet: iemand staat op de plek, vast of voorlopig. Open: nog niemand op de plek, ook als er al iemand voor gevraagd is. De open plekken staan hieronder per project. |
 | `planBoard.count.allFilled` | Alle plekken zijn bezet en niemand staat dubbel. |
 
 ### Wat open is
@@ -1231,73 +1228,107 @@ Naamruimte `planBoard`. In een cel staan het project, `shift.line` en `shift.rol
 | Sleutel | Tekst |
 |---|---|
 | `planBoard.open.title` | Wat open is |
-| `planBoard.open.where` | {project}, {date}, {shift} |
-| `planBoard.open.slot_one` | {count} open plek voor {role} |
-| `planBoard.open.slot_other` | {count} open plekken voor {role} |
-| `planBoard.open.clash` | Botsing bij {name}, {role} |
-| `planBoard.open.over_one` | {count} persoon te veel bij {role} |
-| `planBoard.open.over_other` | {count} mensen te veel bij {role} |
-| `planBoard.open.toTeam` | Naar Inplannen |
+| `planBoard.open.clash.title` | Botsing |
+| `planBoard.open.clash.help` | Iemand staat op twee plekken die tegelijk zijn. Haal hem bij een van de twee projecten van die plek af. Bij crew van een leverancier lost de leverancier het op. |
+| `planBoard.open.clash.line` | {name} staat op {day} bij {project} ({shift}) en bij {other} ({otherShift}). |
+| `planBoard.open.clash.busy` | {name} staat op {day} bij {project} ({shift}) en is dan ergens anders bezet. |
+| `planBoard.open.clash.solve` | Oplossen bij {project} |
+| `planBoard.open.clash.other` | of bij {project} |
+| `planBoard.open.slot_one` | {count} open plek |
+| `planBoard.open.slot_other` | {count} open plekken |
+| `planBoard.open.where` | {project} · {days} · {shift} · {role} |
+| `planBoard.open.whereState` | {project} · {days} · {shift} · {role} · {state} |
+| `planBoard.open.yes` | er zijn namen om uit te kiezen |
+| `planBoard.open.asked` | {count} gevraagd, wacht op antwoord |
+| `planBoard.open.over_one` | {count} persoon te veel |
+| `planBoard.open.over_other` | {count} mensen te veel |
+| `planBoard.open.toTeam` | Inplannen |
+| `planBoard.open.toAsk` | Naar Uitvragen |
+| `planBoard.open.askNew` | Uitvragen |
 | `planBoard.open.showAll` | Alle {count} tonen |
 
-### Zoeken en filteren
+### Zoeken en filters
 
 | Sleutel | Tekst |
 |---|---|
 | `planBoard.search` | Zoek op naam |
 | `planBoard.filter.project` | Project |
 | `planBoard.filter.project.all` | Alle projecten |
-| `planBoard.filter.role` | Rol |
-| `planBoard.filter.role.all` | Alle rollen |
 | `planBoard.filter.who` | Wie |
 | `planBoard.filter.who.all` | Iedereen |
-| `planBoard.filter.who.staff` | Eigen mensen |
+| `planBoard.filter.who.staff` | Eigen medewerkers |
 | `planBoard.filter.who.workers` | Zzp'ers |
-| `planBoard.filter.who.crew` | Crew van leveranciers |
-| `planBoard.filter.onlyOpen` | Alleen open plekken |
-| `planBoard.filter.onlyClashes` | Alleen botsingen |
-
-### Het bord
-
-| Sleutel | Tekst |
-|---|---|
+| `planBoard.filter.who.crew` | Crew |
+| `planBoard.filter.show` | Tonen |
+| `planBoard.filter.show.all` | Alles tonen |
+| `planBoard.filter.show.open` | Alleen open plekken |
+| `planBoard.filter.show.clash` | Alleen botsingen |
+| `planBoard.view.label` | Weergave |
 | `planBoard.view.person` | Per persoon |
 | `planBoard.view.project` | Per project |
-| `planBoard.grid.person` | Wie |
-| `planBoard.grid.project` | Project |
-| `planBoard.group.staff` | Eigen mensen |
-| `planBoard.group.workers` | Zzp'ers |
-| `planBoard.group.crew` | Crew van leveranciers |
-| `planBoard.row.free` | Deze week nog nergens ingepland |
-| `planBoard.cell.none` | Geen shift |
-| `planBoard.cell.filled` | {filled} van {needed} |
-| `planBoard.cell.hasOpen_one` | {count} plek open |
-| `planBoard.cell.hasOpen_other` | {count} plekken open |
-| `planBoard.project.noDays` | Nog geen dagen |
-| `planBoard.project.noDays.link` | Naar Dagen |
-| `planBoard.day.title` | {weekday} {date} |
-| `planBoard.day.empty` | Geen shifts op deze dag. |
-| `planBoard.legend.open` | Open plek |
-| `planBoard.legend.clash` | Botsing: staat op deze tijd al ergens, of kan niet |
-| `planBoard.legend.crew` | Bij crew van een leverancier staat geen botsing. Wie er komt, regelt de leverancier. |
 
-### Een botsing openen
-
-Als beide plekken bij het eigen bedrijf staan, kiest de planner welke hij opent (J5 4).
+### De rijen
 
 | Sleutel | Tekst |
 |---|---|
-| `planBoard.clash.title` | Welk project open je? |
-| `planBoard.clash.body` | {name} staat op deze tijd op twee projecten van jullie. Kies waar je verder gaat. |
-| `planBoard.clash.option` | Naar Inplannen van {project}, {shift} |
+| `planBoard.group.staff` | Eigen medewerkers |
+| `planBoard.group.workers` | Zzp'ers |
+| `planBoard.group.supplier` | Via {name} |
+| `planBoard.row.worker` | zzp'er |
+| `planBoard.row.supplier` | met mensen |
+| `planBoard.row.via` | via {name} |
 
-### Standen
+### Een cel
+
+| Sleutel | Tekst |
+|---|---|
+| `planBoard.time` | {start} tot {end} |
+| `planBoard.shift` | {name} {start} tot {end} |
+| `planBoard.state.firm` | Vast |
+| `planBoard.state.provisional` | Voorlopig |
+| `planBoard.cell.title` | {project} · {shift} · {role} · {state} |
+| `planBoard.cell.clash` | Botsing |
+| `planBoard.cell.free` | kan |
+| `planBoard.cell.filled` | {filled} van {needed} |
+| `planBoard.cell.projectTitle` | {shift} · {filled} van {needed} |
+| `planBoard.cell.projectTitleOpen` | {shift} · {filled} van {needed} · nog een plek open |
+| `planBoard.project.noDays` | Nog geen dagen |
+| `planBoard.project.noDays.link` | Naar Dagen |
+
+### De legenda
+
+| Sleutel | Tekst |
+|---|---|
+| `planBoard.legend.firm` | Vast |
+| `planBoard.legend.provisional` | Voorlopig |
+| `planBoard.legend.help` | Vast: de plek is bevestigd. Voorlopig: ingepland, nog niet bevestigd. Je ziet het aan de vorm: vol is vast, gestippeld is voorlopig. |
+| `planBoard.legend.clash` | Botsing |
+| `planBoard.legend.free` | kan · eigen medewerker zonder shift |
+| `planBoard.legend.filled` | Bezet van nodig, per shift |
+| `planBoard.legend.open` | Nog een plek open |
+
+### Op de telefoon
+
+| Sleutel | Tekst |
+|---|---|
+| `planBoard.day.label` | Per dag |
+| `planBoard.day.line` | {project} · {shift} · {state} |
+| `planBoard.day.empty` | Niemand ingepland. |
+
+### Leeg
 
 | Sleutel | Tekst |
 |---|---|
 | `planBoard.empty.title` | Geen projecten in deze week |
 | `planBoard.empty.body` | In deze week staat er op geen van je projecten een shift. Kies een andere week, of ga naar je projecten. |
 | `planBoard.empty.link` | Naar Projecten |
+
+### De naam van het raster
+
+| Sleutel | Tekst |
+|---|---|
+| `planBoard.grid.person` | Wie |
+| `planBoard.grid.project` | Project |
 
 ---
 

@@ -1237,3 +1237,43 @@ begin
   if position(a in src) = 0 or position(b in src) = 0 then raise exception 'mutation: project_history does not count the last answer per shift'; end if;
   execute replace(replace(src, a, 'order by x.k, x.at, x.seq'), b, '''shift'', null, null, null');
 end $$;
+
+-- 0145: het planbord vergeet de leverancier bij crew (N949 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('planning_board(uuid, date, date)'::regprocedure);
+  a text := '''supplierId'', q.supplier_org_id,';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: planning_board does not give the supplier'; end if;
+  execute replace(src, a, '''supplierId'', null,');
+end $$;
+
+-- 0145: het planbord kent geen dag die iemand blokkeerde (N950 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('planning_board(uuid, date, date)'::regprocedure);
+  a text := 'where ab.profile_id = m.profile_id and d.day between ab.starts_on and ab.ends_on';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: planning_board does not read the blocked days'; end if;
+  execute replace(src, a, 'where false');
+end $$;
+
+-- 0145: het planbord geeft de tijden van de shift in plaats van die van de plek (N951 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('planning_board(uuid, date, date)'::regprocedure);
+  a text := '''startsAt'', assignment_starts(a), ''endsAt'', assignment_ends(a),';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: planning_board does not give the own times of a place'; end if;
+  execute replace(src, a, '''startsAt'', s.starts_at, ''endsAt'', s.ends_at,');
+end $$;
+
+-- 0145: het planbord kent geen klus bij een ander bedrijf (N952 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('planning_board(uuid, date, date)'::regprocedure);
+  a text := 'where os.org_id <> p_org and os.removed_at is null';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: planning_board does not read places at another company'; end if;
+  execute replace(src, a, 'where false');
+end $$;

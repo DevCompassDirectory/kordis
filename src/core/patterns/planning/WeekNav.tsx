@@ -1,12 +1,11 @@
-// A week or a month to look at (COMPONENTS 4.19): Vorige, Volgende, Deze week, and a date to jump to. It keeps
-// nothing itself: the page holds the first day, in the address where it can (J5 3.1). On J5, J15 and G1.
+// A week or a month to look at (COMPONENTS 4.19): Vorige, the period, Volgende and Deze week (O.58, proef
+// planbord.html). It keeps nothing itself: the page holds the first day, in the address where it can (J5 3.1).
 import "~/core/i18n/agenda";
 import "~/core/i18n/planBoard";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { addDays, dayOfWeek, formatMonth, today } from "~/core/i18n/format";
+import { addDays, dayOfWeek, formatMonth, shortPeriod, today } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Button, cx, DateInput, focusRing } from "~/core/ui";
-import { Period } from "~/core/patterns/status/PersonStepRow";
+import { Button, cx, focusRing } from "~/core/ui";
 
 export interface WeekNavProps {
   /** The first day: the Monday of the week, or the first of the month. */
@@ -57,15 +56,15 @@ export function unitStart(unit: WeekNavProps["unit"], day: string): string {
   return unit === "week" ? weekStart(day) : monthStart(day);
 }
 
-/** As high as a field (h-10), so the row has one height with the date (rule 12). */
+/** A small square step button, as the proef has it next to the period (btn sm). */
 const stepButton = cx(
   focusRing,
-  "flex size-10 flex-none items-center justify-center rounded-md border border-border-default bg-surface text-text-primary hover:border-border-strong hover:bg-surface-sunken",
+  "flex size-8 flex-none items-center justify-center rounded-md border border-border-default bg-surface text-text-primary hover:border-border-strong hover:bg-surface-sunken",
 );
 
 /**
- * One row: the steps and the period on the left, the date to jump to on the right. On a phone the period gets a
- * line of its own, so it never squeezes the buttons, and the date fills the last line.
+ * One row, as in the proef: Vorige, the period, Volgende and Deze week. It stands next to the title of the page;
+ * on a phone it fills its own line, with the period in the middle.
  */
 export function WeekNav({ from, unit, onChange }: WeekNavProps) {
   const text = useText();
@@ -79,66 +78,41 @@ export function WeekNav({ from, unit, onChange }: WeekNavProps) {
     <nav
       aria-label={text("planBoard.week.label")}
       data-week-nav={unit}
-      className="flex flex-wrap items-center justify-between gap-x-4 gap-y-3"
+      className="flex items-center gap-2 max-sm:w-full"
     >
-      <div className="flex min-w-0 flex-wrap items-center gap-x-4 gap-y-2">
-        <div className="flex flex-none items-center gap-1.5">
-          <button
-            type="button"
-            className={stepButton}
-            onClick={() => step(-1)}
-            aria-label={text(
-              week ? "planBoard.week.previous" : "agenda.previous",
-            )}
-          >
-            <ChevronLeft aria-hidden="true" className="size-4" />
-          </button>
-          <button
-            type="button"
-            className={stepButton}
-            onClick={() => step(1)}
-            aria-label={text(week ? "planBoard.week.next" : "agenda.next")}
-          >
-            <ChevronRight aria-hidden="true" className="size-4" />
-          </button>
-          <Button
-            variant="secondary"
-            size="lg"
-            disabled={first === current}
-            onClick={() => onChange(current)}
-          >
-            {text(week ? "planBoard.week.current" : "agenda.today")}
-          </Button>
-        </div>
-        <p
-          aria-live="polite"
-          data-week-title=""
-          className="m-0 flex min-w-0 flex-wrap items-baseline gap-x-2 max-sm:basis-full"
-        >
-          <span className="text-[15px] leading-6 font-semibold first-letter:uppercase">
-            {week
-              ? text("planBoard.week.title", { number: weekNumber(first) })
-              : formatMonth(first.slice(0, 7))}
-          </span>
-          <span className="text-[13px] leading-5 text-text-secondary tabular-nums">
-            <Period days={{ from: first, to: last }} />
-          </span>
-        </p>
-      </div>
-      {/* Picking a day jumps to its week; the label and the hint are there for a screen reader, the field says
-          what it is by its calendar icon. */}
-      <label className="flex w-full flex-none sm:w-[11rem]">
-        <span className="sr-only">
-          {text("planBoard.week.pick")}. {text("planBoard.week.pick.hint")}
-        </span>
-        <DateInput
-          name="week-pick"
-          value={first}
-          onChange={(day) => {
-            if (day) onChange(unitStart(unit, day));
-          }}
-        />
-      </label>
+      <button
+        type="button"
+        className={stepButton}
+        onClick={() => step(-1)}
+        aria-label={text(week ? "planBoard.week.previous" : "agenda.previous")}
+      >
+        <ChevronLeft aria-hidden="true" className="size-4" />
+      </button>
+      <p
+        aria-live="polite"
+        data-week-title=""
+        className="m-0 min-w-[10.5rem] text-center text-[15px] leading-6 font-semibold whitespace-nowrap tabular-nums first-letter:uppercase max-sm:min-w-0 max-sm:flex-1"
+      >
+        {week
+          ? text("common.periodShort", shortPeriod(first, last, { weekday: false }))
+          : formatMonth(first.slice(0, 7))}
+      </p>
+      <button
+        type="button"
+        className={stepButton}
+        onClick={() => step(1)}
+        aria-label={text(week ? "planBoard.week.next" : "agenda.next")}
+      >
+        <ChevronRight aria-hidden="true" className="size-4" />
+      </button>
+      <Button
+        variant="secondary"
+        size="sm"
+        disabled={first === current}
+        onClick={() => onChange(current)}
+      >
+        {text(week ? "planBoard.week.current" : "agenda.today")}
+      </Button>
     </nav>
   );
 }

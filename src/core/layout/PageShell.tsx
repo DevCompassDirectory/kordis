@@ -40,6 +40,8 @@ export interface PageShellProps {
   mark?: ReactNode;
   /** On the right of the title row, such as the menu Meer of a detail page. */
   titleAside?: ReactNode;
+  /** Right after the title on its line, such as the week of the Planbord; on a phone on its own line under it. */
+  beside?: ReactNode;
   tabs?: ReactNode;
   width?: "content" | "form" | "wide";
   /** AutosaveStatus. */
@@ -139,6 +141,7 @@ export function PageShell({
   pageName,
   mark,
   titleAside,
+  beside,
   tabs,
   width = "content",
   status,
@@ -149,15 +152,23 @@ export function PageShell({
   const hasAction = Boolean(primaryAction || secondaryAction);
   const actions = <ActionPair primary={primaryAction} secondary={secondaryAction} />;
   usePageTitle(pageName ?? title);
+  const titleEl = title ? (
+    <h1 className="m-0 text-[27px] leading-[1.1] font-[620] tracking-[-0.025em] [overflow-wrap:anywhere] sm:text-[34px]">{title}</h1>
+  ) : (
+    <div aria-hidden="true" className="w-56">
+      <Skeleton shape="text" />
+    </div>
+  );
   const heading = (
     <div className={cx("min-w-0", mark ? "sm:flex-[1_1_16rem]" : "flex-[1_1_16rem]")}>
       {eyebrow && <p className="m-0 mb-0.5 text-[13.5px] leading-5 text-text-muted first-letter:uppercase">{eyebrow}</p>}
-      {title ? (
-        <h1 className="m-0 text-[27px] leading-[1.1] font-[620] tracking-[-0.025em] [overflow-wrap:anywhere] sm:text-[34px]">{title}</h1>
-      ) : (
-        <div aria-hidden="true" className="w-56">
-          <Skeleton shape="text" />
+      {beside ? (
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          {titleEl}
+          {beside}
         </div>
+      ) : (
+        titleEl
       )}
       {subtitle && <p className="m-0 mt-1.5 text-[13px] leading-5 text-text-secondary">{subtitle}</p>}
     </div>

@@ -1,65 +1,49 @@
-// J5 Het Planbord (P.15): over all projects, who stands where in a week. Where places are still open, and who stands
-// on two places at once. The board shows; solving happens in the project (J5 1, 4): no action here changes anything,
-// so the page has no primary button. The week lives in the address (?week= the Monday), and so do the filters and
-// the view, so a link keeps what you saw. Only owner and planner reach this page (the route, RequirePlanBoard).
+// J5 Het Planbord (O.58, proef bedrijf/planbord.html): over all projects, who stands where in a week. Where places
+// are still open, and who stands on two places at once. The board shows; solving happens in the project (J5 4): no
+// action here changes anything. The week, the view and the filters live in the address, so a link keeps what you
+// saw. Only owner and planner reach this page (the route, RequirePlanBoard).
 import "~/core/i18n/planBoard";
 import "~/core/i18n/planning";
-import { useMemo, useState } from "react";
+import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
+import { HelpTip } from "~/core/content/HelpTip";
 import { today } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
 import { PageShell } from "~/core/layout";
-import { FilterBar, FilteredEmpty, WeekNav } from "~/core/patterns";
+import { FilteredEmpty, WeekNav } from "~/core/patterns";
 import { href } from "~/core/routing/paths";
-import { useListParams } from "~/core/routing/useListParams";
-import {
-  Button,
-  Card,
-  EmptyState,
-  ErrorState,
-  InlineNotice,
-  Skeleton,
-  Tabs,
-} from "~/core/ui";
+import { Button, Card, EmptyState, ErrorState, InlineNotice, Select, Skeleton, Tabs, TextInput } from "~/core/ui";
 import {
   allFilled,
   type Board,
   boardCount,
   boardEmpty,
   type BoardFilter,
-  type ClashLine,
+  clashLines,
+  filterFromAddress,
   filterShifts,
-  openLines,
+  openBundles,
+  overLines,
   personGroups,
   projectRows,
-  roleChoices,
   roleNames,
+  type Show,
   useBoard,
   weekDays,
   weekFromAddress,
   type Who,
 } from "~/modules/planboard/board";
-import { ClashChoice } from "~/modules/planboard/components/ClashChoice";
 import { DayList } from "~/modules/planboard/components/DayList";
-import { Legend } from "~/modules/planboard/components/Legend";
 import { OpenList } from "~/modules/planboard/components/OpenList";
 import { PersonBoard } from "~/modules/planboard/components/PersonBoard";
 import { ProjectBoard } from "~/modules/planboard/components/ProjectBoard";
-import { countText } from "~/modules/planboard/components/words";
+import { countLine } from "~/modules/planboard/components/words";
 
 type View = "person" | "project";
 
-/** The filters in the address: ?project=, ?rol=, ?wie=, ?open=1 and ?botsing=1. The search is ?zoek=. */
-const paramDefs = [
-  { key: "project", kind: "select" },
-  { key: "rol", kind: "select" },
-  { key: "wie", kind: "select" },
-  { key: "open", kind: "toggle" },
-  { key: "botsing", kind: "toggle" },
-] as const;
-
-const whos: Who[] = ["staff", "workers", "crew"];
+/** Old links had ?open=1, ?botsing=1 and ?rol=: they read as ?toon= and go out of the address on the next change. */
+const oldKeys = ["open", "botsing", "rol"];
 
 export default function PlanBoardPage() {
   const text = useText();
@@ -68,18 +52,18 @@ export default function PlanBoardPage() {
   const [params, setParams] = useSearchParams();
   const from = weekFromAddress(params.get("week"), today());
   const board = useBoard(orgId, from);
-  const view: View =
-    params.get("weergave") === "project" ? "project" : "person";
+  const view: View = params.get("weergave") === "project" ? "project" : "person";
 
   const setParam = (key: string, value: string | null) =>
     setParams(
       (current) => {
         const next = new URLSearchParams(current);
+        for (const old of oldKeys) next.delete(old);
         if (value) next.set(key, value);
         else next.delete(key);
         return next;
       },
-      { preventScrollReset: true },
+      { preventScrollReset: true, replace: key === "zoek" },
     );
 
   const data = board.data ?? null;
@@ -89,57 +73,37 @@ export default function PlanBoardPage() {
     <div data-page="plan-board">
       <PageShell
         title={text("planBoard.title")}
-        subtitle={count ? countText(text, count) : undefined}
         width="wide"
         primaryAction={null}
-        notice={
-          count && allFilled(count) ? (
-            <InlineNotice title={text("planBoard.count.allFilled")} />
-          ) : undefined
-        }
+        beside={<WeekNav from={from} unit="week" onChange={(monday) => setParam("week", monday)} />}
+        notice={count && allFilled(count) ? <InlineNotice title={text("planBoard.count.allFilled")} /> : undefined}
       >
-        <div className="flex flex-col gap-4">
-          <p className="m-0 max-w-[640px] text-[14px] leading-[22px] text-text-secondary">
-            {text("planBoard.lead")}
-          </p>
-          <WeekNav
-            from={from}
-            unit="week"
-            onChange={(monday) => setParam("week", monday)}
+        {board.isError || (board.isSuccess && data === null) ? (
+          <ErrorState
+            title={text("common.state.failed.title")}
+            body={text("common.state.failed.body")}
+            onRetry={() => void board.refetch()}
           />
-          {board.isError || (board.isSuccess && data === null) ? (
-            <ErrorState
-              title={text("common.state.failed.title")}
-              body={text("common.state.failed.body")}
-              onRetry={() => void board.refetch()}
-            />
-          ) : !data ? (
-            <div aria-hidden="true" className="flex flex-col gap-4">
-              <Skeleton shape="card" />
-              <Skeleton shape="card" />
-            </div>
-          ) : boardEmpty(data) ? (
-            <Card>
-              <EmptyState
-                title={text("planBoard.empty.title")}
-                body={text("planBoard.empty.body")}
-                action={
-                  <Button variant="secondary" href={href("projects")}>
-                    {text("planBoard.empty.link")}
-                  </Button>
-                }
-              />
-            </Card>
-          ) : (
-            <BoardBody
-              board={data}
-              view={view}
-              onView={(next) =>
-                setParam("weergave", next === "project" ? "project" : null)
+        ) : !data ? (
+          <div aria-hidden="true" className="flex flex-col gap-4">
+            <Skeleton shape="card" />
+            <Skeleton shape="card" />
+          </div>
+        ) : boardEmpty(data) ? (
+          <Card>
+            <EmptyState
+              title={text("planBoard.empty.title")}
+              body={text("planBoard.empty.body")}
+              action={
+                <Button variant="secondary" href={href("projects")}>
+                  {text("planBoard.empty.link")}
+                </Button>
               }
             />
-          )}
-        </div>
+          </Card>
+        ) : (
+          <BoardBody board={data} view={view} params={params} setParam={setParam} count={count!} />
+        )}
       </PageShell>
     </div>
   );
@@ -148,155 +112,121 @@ export default function PlanBoardPage() {
 function BoardBody({
   board,
   view,
-  onView,
+  params,
+  setParam,
+  count,
 }: {
   board: Board;
   view: View;
-  onView: (view: View) => void;
+  params: URLSearchParams;
+  setParam: (key: string, value: string | null) => void;
+  count: NonNullable<ReturnType<typeof boardCount>>;
 }) {
   const text = useText();
-  const list = useListParams(paramDefs);
-  const [clash, setClash] = useState<
-    (ClashLine & { other: NonNullable<ClashLine["other"]> }) | null
-  >(null);
   const days = weekDays(board.from);
   const names = useMemo(() => roleNames(board), [board]);
-  const projects = useMemo(
-    () => new Map(board.projects.map((p) => [p.id, p.name])),
-    [board],
-  );
+  const projects = useMemo(() => new Map(board.projects.map((p) => [p.id, p.name])), [board]);
   const projectName = (id: string) => projects.get(id) ?? "";
   const roleName = (id: string) => names.get(id) ?? "";
-  const who = list.values.wie;
-  const filter: BoardFilter = {
-    search: list.search,
-    project:
-      list.values.project && projects.has(list.values.project)
-        ? list.values.project
-        : null,
-    role: list.values.rol ?? null,
-    who: whos.includes(who as Who) ? (who as Who) : null,
-    onlyOpen: list.values.open !== null,
-    onlyClashes: list.values.botsing !== null,
-  };
-  const lines = useMemo(() => openLines(board), [board]);
+  const filter: BoardFilter = filterFromAddress(params, new Set(projects.keys()));
+  const clashes = useMemo(() => clashLines(board), [board]);
+  const bundles = useMemo(() => openBundles(board), [board]);
+  const over = useMemo(() => overLines(board), [board]);
   const groups = personGroups(board, filter);
   const rows = projectRows(board, filter);
   const shifts = filterShifts(board, filter);
-  const roles = roleChoices(board);
+  const active = filter.search !== "" || filter.project !== null || filter.who !== null || filter.show !== "all";
+  const reset = () => {
+    for (const key of ["zoek", "project", "wie", "toon"]) setParam(key, null);
+  };
   const nothing = view === "person" ? groups.length === 0 : rows.length === 0;
+  const empty = (
+    <Card>
+      <FilteredEmpty onReset={reset} />
+    </Card>
+  );
 
   return (
-    <>
-      <OpenList
-        lines={lines}
-        projectName={projectName}
-        roleName={roleName}
-        onClash={setClash}
-      />
-      <FilterBar
-        searchLabel={text("planBoard.search")}
-        search={list.search}
-        onSearch={list.setSearch}
-        filters={[
-          {
-            key: "project",
-            kind: "select",
-            label: text("planBoard.filter.project"),
-            allLabel: text("planBoard.filter.project.all"),
-            options: board.projects.map((p) => ({
-              value: p.id,
-              label: p.name,
-            })),
-          },
-          ...(roles.length > 0
-            ? [
-                {
-                  key: "rol",
-                  kind: "select" as const,
-                  label: text("planBoard.filter.role"),
-                  allLabel: text("planBoard.filter.role.all"),
-                  options: roles.map((r) => ({ value: r, label: r })),
-                },
-              ]
-            : []),
-          {
-            key: "wie",
-            kind: "select",
-            label: text("planBoard.filter.who"),
-            allLabel: text("planBoard.filter.who.all"),
-            options: whos.map((w) => ({
-              value: w,
-              label: text(`planBoard.filter.who.${w}` as const),
-            })),
-          },
-          {
-            key: "open",
-            kind: "toggle",
-            label: text("planBoard.filter.onlyOpen"),
-          },
-          {
-            key: "botsing",
-            kind: "toggle",
-            label: text("planBoard.filter.onlyClashes"),
-          },
-        ]}
-        values={list.values}
-        onChange={list.set}
-        onReset={list.reset}
-        action={
-          // The view only matters for the grid: a phone has the list per day.
-          <div className="max-sm:hidden" data-view-switch="">
-            <Tabs
-              variant="segmented"
-              tabs={[
-                { key: "person", label: text("planBoard.view.person") },
-                { key: "project", label: text("planBoard.view.project") },
-              ]}
-              active={view}
-              onChange={(key) => onView(key as View)}
-            />
-          </div>
-        }
-      />
-      {/* From 560 pixels the grid, under it the legend; on a phone the list per day. */}
-      <div className="flex flex-col gap-4 max-sm:hidden">
-        {nothing ? (
-          <Card>
-            <FilteredEmpty onReset={list.reset} />
-          </Card>
-        ) : view === "person" ? (
-          <PersonBoard
-            groups={groups}
-            days={days}
-            projectName={projectName}
-            roleName={roleName}
+    <div className="flex flex-col gap-4">
+      <p data-count="" className="m-0 text-[14px] leading-[22px] text-text-secondary">
+        {countLine(text, count)}{" "}
+        <HelpTip text={text("planBoard.count.help")} article="planbord" />
+      </p>
+      <OpenList clashes={clashes} bundles={bundles} over={over} projectName={projectName} roleName={roleName} />
+      <div data-toolbar="" className="flex flex-wrap items-center gap-2">
+        <div className="max-[700px]:hidden" data-view-switch="">
+          <Tabs
+            variant="segmented"
+            tabs={[
+              { key: "person", label: text("planBoard.view.person") },
+              { key: "project", label: text("planBoard.view.project") },
+            ]}
+            active={view}
+            onChange={(key) => setParam("weergave", key === "project" ? "project" : null)}
           />
+        </div>
+        <div className="max-[700px]:flex-[1_1_100%] [&>label]:w-full">
+          <TextInput
+            name="zoek"
+            value={filter.search}
+            onChange={(value) => setParam("zoek", value || null)}
+            search={{ label: text("planBoard.search"), placeholder: text("planBoard.search") }}
+          />
+        </div>
+        <Select
+          name="project"
+          size="sm"
+          label={text("planBoard.filter.project")}
+          value={filter.project ?? ""}
+          onChange={(value) => setParam("project", value || null)}
+          options={[
+            { value: "", label: text("planBoard.filter.project.all") },
+            ...board.projects.map((p) => ({ value: p.id, label: p.name })),
+          ]}
+        />
+        <Select<Who | "">
+          name="wie"
+          size="sm"
+          label={text("planBoard.filter.who")}
+          value={filter.who ?? ""}
+          onChange={(value) => setParam("wie", value || null)}
+          options={[
+            { value: "", label: text("planBoard.filter.who.all") },
+            { value: "staff", label: text("planBoard.filter.who.staff") },
+            { value: "workers", label: text("planBoard.filter.who.workers") },
+            { value: "crew", label: text("planBoard.filter.who.crew") },
+          ]}
+        />
+        <Select<Show>
+          name="toon"
+          size="sm"
+          label={text("planBoard.filter.show")}
+          value={filter.show}
+          onChange={(value) => setParam("toon", value === "all" ? null : value === "clash" ? "botsing" : value)}
+          options={[
+            { value: "all", label: text("planBoard.filter.show.all") },
+            { value: "open", label: text("planBoard.filter.show.open") },
+            { value: "clash", label: text("planBoard.filter.show.clash") },
+          ]}
+        />
+      </div>
+      {/* From 700 pixels the grid, with its legend inside the card; on a phone one card per day. */}
+      <div className="max-[700px]:hidden">
+        {nothing ? (
+          empty
+        ) : view === "person" ? (
+          <PersonBoard groups={groups} days={days} projectName={projectName} roleName={roleName} />
         ) : (
           <ProjectBoard rows={rows} days={days} />
         )}
-        <Legend />
       </div>
-      <div className="flex flex-col gap-4 sm:hidden">
-        {list.active && shifts.length === 0 ? (
-          <Card>
-            <FilteredEmpty onReset={list.reset} />
-          </Card>
+      <div className="min-[700px]:hidden">
+        {active && shifts.every((s) => s.people.length === 0) ? (
+          empty
         ) : (
-          <DayList
-            days={days}
-            shifts={shifts}
-            projectName={projectName}
-            roleName={roleName}
-          />
+          <DayList days={days} shifts={shifts} projectName={projectName} />
         )}
-        <Legend />
       </div>
-      <ClashChoice
-        line={clash}
-        projectName={projectName}
-        onClose={() => setClash(null)}
-      />
-    </>
+    </div>
   );
 }

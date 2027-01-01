@@ -4,7 +4,7 @@ import { renderUi } from "~/test/render";
 import { StatusChip } from "~/core/patterns";
 import { CertificateFlag } from "./CertificateFlag";
 import { ClashMark, type ClashMarkProps } from "./ClashMark";
-import { DayGrid, DayGridEntry } from "./DayGrid";
+import { DayGrid, DayGridEntry, GridMark } from "./DayGrid";
 import { ShiftAvailability } from "./ShiftAvailability";
 import { WaitingList } from "./WaitingList";
 import { RoleLabels } from "./RoleLabels";
@@ -261,106 +261,78 @@ describe("the patterns of Inhuur", () => {
     }
   });
 
-  it("the grid keeps the rows in the order it gets", () => {
+  it("the grid keeps the sections and rows in the order it gets, a section with a label has a band", () => {
     renderUi(
       <DayGrid
         label="Per persoon"
         corner="Wie"
         days={["2027-03-03"]}
-        rows={["Zoe", "Anna"]}
+        sections={[
+          { key: "a", label: "Eigen medewerkers", rows: ["Zoe", "Anna"] },
+          { key: "b", rows: ["Kim"] },
+        ]}
         rowKey={(r) => r}
         rowLabel={(r) => r}
         cell={() => "x"}
       />,
     );
-    const names = [...document.querySelectorAll("tbody th")].map(
-      (th) => th.textContent,
-    );
-    expect(names).toEqual(["Zoe", "Anna"]);
+    const names = [...document.querySelectorAll("tbody th[scope=row]")].map((th) => th.textContent);
+    expect(names).toEqual(["Zoe", "Anna", "Kim"]);
+    const bands = [...document.querySelectorAll("tbody th[scope=colgroup]")].map((th) => th.textContent);
+    expect(bands).toEqual(["Eigen medewerkers"]);
   });
 
-  it("a cell is compact: the times on line 1, the role on line 2, and the whole shift in its title", () => {
+  it("an entry says its shape, and a screen reader hears the whole shift once", () => {
     const { container } = renderUi(
       <DayGrid
         label="Per persoon"
         corner="Wie"
         days={["2027-03-03"]}
-        rows={["Zoe"]}
+        sections={[{ key: "a", rows: ["Zoe"] }]}
         rowKey={(r) => r}
         rowLabel={(r) => r}
         cell={() => (
           <DayGridEntry
+            name="Festival Zuid"
             time="08:00 tot 19:00"
             detail="Podiumbouwer"
-            title="opbouw, 08:00 tot 19:00"
+            title="Festival Zuid · Opbouw 08:00 tot 19:00 · Podiumbouwer · Voorlopig"
+            form="provisional"
+            clash={<GridMark label="Botsing">!</GridMark>}
           />
         )}
       />,
     );
-    const entry = container.querySelector(
-      "table [data-day-grid-entry]",
-    ) as HTMLElement;
-    expect(entry.title).toBe("opbouw, 08:00 tot 19:00");
-    const [, time, role] = [...entry.children] as HTMLElement[];
-    expect(time!.textContent).toBe("08:00 tot 19:00");
-    expect(time).toHaveClass("whitespace-nowrap");
-    expect(role!.textContent).toBe("Podiumbouwer");
-    // A screen reader hears the whole shift once, not the times twice.
-    expect(entry.querySelector(".sr-only")!.textContent).toBe(
-      "opbouw, 08:00 tot 19:00",
-    );
-    expect(time).toHaveAttribute("aria-hidden", "true");
-    expect(container.querySelector("thead th + th")).toHaveClass(
-      "min-w-[7rem]",
-    );
+    const entry = container.querySelector("table [data-day-grid-entry]") as HTMLElement;
+    expect(entry.getAttribute("data-day-grid-entry")).toBe("provisional");
+    expect(entry.className).toContain("border-dashed");
+    expect(entry.title).toBe("Festival Zuid · Opbouw 08:00 tot 19:00 · Podiumbouwer · Voorlopig");
+    expect(entry.querySelector(".sr-only")!.textContent).toBe(entry.title);
+    expect(entry.textContent).toContain("08:00 tot 19:00");
+    expect(entry.querySelector("[data-grid-mark]")).toBeTruthy();
   });
 
-  it("shows a title as the header band inside its box, and is named by it", () => {
-    const { container } = renderUi(
-      <DayGrid
-        title="De dagen"
-        corner="Wie"
-        days={["2027-03-03"]}
-        rows={["Zoe"]}
-        rowKey={(r) => r}
-        rowLabel={(r) => r}
-        cell={() => "x"}
-      />,
-    );
-    const band = container.querySelector<HTMLElement>("[data-day-grid-title]")!;
-    expect(band.className).toContain("min-h-12");
-    expect(band.className).toContain("border-b");
-    expect(band.querySelector("h2")).toHaveTextContent("De dagen");
-    // The band stands inside the box, above the days, and the fade covers the days only.
-    const box = band.parentElement!;
-    expect(box.className).toContain("rounded-lg");
-    expect(box.contains(container.querySelector("table"))).toBe(true);
-    const fade = container.querySelector("[data-day-grid-scroll]")!
-      .nextElementSibling as HTMLElement;
-    expect(fade.className).toContain("absolute");
-    expect(fade.parentElement!.className).toContain("relative");
-    expect(fade.parentElement!.contains(band)).toBe(false);
-    expect(container.querySelector("table")!.getAttribute("aria-label")).toBe(
-      "De dagen",
-    );
-  });
-
-  it("without a title has no band, and the label names the grid", () => {
+  it("is one card, named by its label, with the footer inside it and the fade over the days only", () => {
     const { container } = renderUi(
       <DayGrid
         label="Per persoon"
         corner="Wie"
         days={["2027-03-03"]}
-        rows={["Zoe"]}
+        sections={[{ key: "a", rows: ["Zoe"] }]}
         rowKey={(r) => r}
         rowLabel={(r) => r}
         cell={() => "x"}
+        footer={<p data-test-footer="">Vast · Voorlopig</p>}
       />,
     );
-    expect(container.querySelector("[data-day-grid-title]")).toBeNull();
-    expect(container.querySelector("h2")).toBeNull();
-    expect(container.querySelector("table")!.getAttribute("aria-label")).toBe(
-      "Per persoon",
-    );
+    const table = container.querySelector("table")!;
+    expect(table.getAttribute("aria-label")).toBe("Per persoon");
+    const card = container.querySelector("[data-day-grid]")!;
+    expect(card.className).toContain("rounded-lg");
+    expect(card.contains(table)).toBe(true);
+    expect(card.contains(container.querySelector("[data-test-footer]"))).toBe(true);
+    const fade = container.querySelector("[data-day-grid-scroll]")!.nextElementSibling as HTMLElement;
+    expect(fade.className).toContain("absolute");
+    expect(fade.parentElement!.contains(container.querySelector("[data-test-footer]"))).toBe(false);
   });
 });

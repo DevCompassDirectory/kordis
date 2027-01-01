@@ -1006,20 +1006,27 @@ Staat op J4, J8 en F4. Het blok van de chat op F4 laadt los: mislukt het, dan we
 ```ts
 interface WaitingListProps { title: string; items: Array<{ key: string; text: string; action: ReactNode }> }   // niets in beeld als items leeg is
 interface WeekNavProps { from: string; unit: 'week' | 'month'; onChange: (from: string) => void }
-type DayGridProps<Row> = {
-  days: string[]; rows: Row[]; rowKey: (row: Row) => string; rowLabel: (row: Row) => ReactNode;
-  cell: (row: Row, day: string) => ReactNode;    // een DayGridEntry per shift, of niets; op een telefoon een lijst per dag
+interface DayGridSection<Row> { key: string; label?: string; rows: Row[] }   // met label een band boven de rijen, zoals Eigen medewerkers
+interface DayGridProps<Row> {
+  days: string[]; sections: DayGridSection<Row>[]; rowKey: (row: Row) => string; rowLabel: (row: Row) => ReactNode;
+  cell: (row: Row, day: string) => ReactNode;    // een DayGridEntry per shift, of niets
   corner: string;                                // de kop van de eerste kolom, zoals Wie
-} & ({ title: string; label?: string } | { title?: undefined; label: string });   // een van de twee is verplicht
-interface DayGridEntryProps { time: ReactNode; detail?: ReactNode; title?: string; strong?: boolean; }
-// een blokje in een cel: de tijden, de rol gedempt eronder, de naam van de shift in title; strong voor een tweede shift op dezelfde dag
+  label: string;                                 // de naam van de tabel voor een schermlezer
+  footer?: ReactNode;                            // de legenda, binnen de kaart
+}
+interface DayGridEntryProps {
+  name: ReactNode; time?: ReactNode; detail?: ReactNode; title: string;
+  form?: 'firm' | 'provisional' | 'plain' | 'open';   // vast vol, voorlopig gestippeld, open met een donkere rand
+  clash?: ReactNode; mark?: ReactNode;                 // een GridMark rechtsboven
+}
 ```
 
 - **`WaitingList` staat er alleen als er iets wacht,** met een knop per regel. Het is een kaart van het Startpunt: de titel in de kopband, als h2 en als naam van het gebied, en de regels van rand tot rand op 14/22. Hij staat op J2, E4.1, J5, J11, J12 en F4.
-- **`WeekNav`** heeft Vorige, Volgende en Deze week, en een datum kiezen. Hij staat op J5, J15 en G1. Gebouwd in P.15, in `core/patterns/planning/WeekNav.tsx`, met `weekStart`, `weekNumber` en `unitStart`. Deze week staat uit in de week van nu; het datumveld toont de maandag.
-- **`DayGrid` staat in een kaart** met een rustige kopregel en de eerste kolom vast links (ARCHITECTUUR 3.102). Met `title` heeft het raster zelf de kopband van een `Card` (48 pixels, de titel als h2 op 14/20 semibold) en zijn schaduw; zet het dan niet nog in een kaart. Zonder `title` noemt `label` het raster voor een schermlezer. Een dagkolom is zo'n 7rem breed, met een `DayGridEntry` per shift, zodat er veel dagen naast elkaar passen. Zolang er rechts meer is, vervaagt die rand.
-- **`DayGrid` rangschikt niet.** De rijen staan op naam of op project, nooit op wie het meest of het minst staat. Hij staat op J2 (per persoon), J5 en J15.
-- **Gebouwd in P.9.** `WaitingList` krijgt ook de kop (`title`), omdat een bouwsteen geen eigen tekst heeft. `DayGrid` krijgt `rowKey`, en `corner` en `label` voor de kop van de eerste kolom en de naam van de tabel. `ShiftAvailability` heeft per shift een `label`. `Modal` heeft `wide` voor een venster met een eigen formulier, zoals Persoon inhuren boven Inplannen (ARCHITECTUUR 3.100).
+- **`WeekNav`** is een regel zoals de proef (O.58): Vorige, de periode als "11 tot 17 jan 2027" (`shortPeriod` zonder weekdag, `common.periodShort`), Volgende en Deze week. Geen datumveld meer. Deze week staat uit in de week van nu. Hij staat direct naast de titel, met `PageShell.beside`; op een telefoon op een eigen regel. In `core/patterns/planning/WeekNav.tsx`, met `weekStart`, `weekNumber` en `unitStart`.
+- **`DayGrid` is een kaart** met de eerste kolom van 150 pixels vast links (ARCHITECTUUR 3.102), een band per groep en de legenda in `footer` onderin. `label` noemt het raster voor een schermlezer. Zolang er rechts meer is, vervaagt die rand, alleen over de dagen. Op een telefoon toont de pagina zelf een lijst per dag; het raster heeft geen eigen telefoonlijst meer (O.58).
+- **`DayGridEntry`** zegt zijn stand met de vorm, nooit alleen met kleur: vast vol, voorlopig gestippeld. Een botsing is donker omrand met een `GridMark` (een klein donker rondje met !), nooit rood. De hele shift staat in `title` en een keer voor een schermlezer.
+- **`DayGrid` rangschikt niet.** De rijen staan in de volgorde die de pagina geeft, op naam of op project, nooit op wie het meest of het minst staat. Hij staat op J5 en later op J2 en J15.
+- **Gebouwd in P.9, omgebouwd in O.58.** `WaitingList` krijgt ook de kop (`title`), omdat een bouwsteen geen eigen tekst heeft. `ShiftAvailability` heeft per shift een `label`. `Modal` heeft `wide` voor een venster met een eigen formulier, zoals Persoon inhuren boven Inplannen (ARCHITECTUUR 3.100).
 
 ### 4.20 Rollen en certificaten bij een persoon (Planning, P.5)
 
