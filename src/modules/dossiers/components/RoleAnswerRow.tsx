@@ -60,90 +60,57 @@ export function RoleAnswerRow({
   const facts = question.open
     ? termsFactLines(text, question.fact, completion.facts)
     : [];
+  const answer = own ?? (shared ? { value: shared.value, note: shared.note } : null);
+  // As in the proef: the viewpoint small, the question, the answer as it stands, and where it came from.
   return (
     <div
       data-question={question.number}
       data-row=""
       data-confirmed={question.answer?.confirmed ? "" : undefined}
-      className="grid gap-x-4 gap-y-2.5 px-4 py-3.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start"
+      className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5 px-4 py-3.5"
     >
-      <div className="flex min-w-0 flex-col gap-1">
+      <div className="flex min-w-0 flex-col gap-0.5">
         <p className="m-0 text-[12px] leading-[18px] text-text-muted">
-          {text("question.progress", { number: question.number, total })} ·{" "}
-          {text("question.viewpoint", { name: question.viewpointName })}
+          {text("complete.row.question", { number: question.number, viewpoint: question.viewpointName })}
         </p>
-        <p className="m-0 text-[14px] leading-[22px] font-medium">
-          {question.question}
-        </p>
+        <p className="m-0 text-[13px] leading-5 text-text-secondary">{question.question}</p>
+        {answer && <p className="m-0 mt-0.5 text-[14px] leading-[22px] font-medium">{labelOf(answer.value)}</p>}
         {own ? (
-          <>
-            <p className="m-0 text-[14px] leading-[22px]">
-              {labelOf(own.value)}
-            </p>
-            {own.note && (
-              <p className="m-0 text-[13px] leading-5 text-text-secondary">
-                {own.note}
-              </p>
-            )}
-            {shared && (
-              <p className="m-0 text-[13px] leading-5 text-text-secondary">
-                {text("complete.roleAnswer", { role: shared.roleName })}:{" "}
-                {labelOf(shared.value)}
-              </p>
-            )}
-          </>
+          <p className="m-0 text-[12px] leading-[18px] text-text-muted">
+            {own.note ? text("complete.row.deviated", { note: own.note }) : text("complete.row.deviatedNoNote")}
+          </p>
         ) : (
           shared && (
             <>
-              <p className="m-0 text-[14px] leading-[22px]">
-                {labelOf(shared.value)}
+              {shared.note && <p className="m-0 text-[13px] leading-5 text-text-secondary">{shared.note}</p>}
+              <p className="m-0 text-[12px] leading-[18px] text-text-muted">
+                {text("complete.row.source", {
+                  role: shared.roleName,
+                  name: shared.answeredBy ?? "",
+                  date: shared.answeredAt ? formatMomentDate(shared.answeredAt) : "",
+                })}
               </p>
-              {shared.note && (
-                <p className="m-0 text-[13px] leading-5 text-text-secondary">
-                  {shared.note}
-                </p>
-              )}
             </>
           )
         )}
-        {shared && (
-          <p className="m-0 text-[12px] leading-[18px] text-text-muted">
-            {text("complete.row.source", {
-              role: shared.roleName,
-              name: shared.answeredBy ?? "",
-              date: shared.answeredAt
-                ? formatMomentDate(shared.answeredAt)
-                : "",
-            })}
-          </p>
-        )}
-        {facts.length > 0 && (
-          <div
-            data-facts
-            className="mt-1.5 flex flex-col gap-0.5 rounded-md bg-surface-sunken px-3 py-2.5 text-[13px] leading-5"
-          >
-            <p className="m-0 font-medium">
-              {text("complete.facts.row", { name: completion.personName })}
-            </p>
-            {facts.map((line) => (
-              <p key={line} className="m-0 text-text-secondary">
-                {line}
-              </p>
-            ))}
-          </div>
-        )}
       </div>
       {/* Where the row stands and its handling, on the right as on every row (rule 3). */}
-      <div className="flex items-center gap-3 sm:justify-end">
+      <div className="flex flex-col items-end gap-1 pt-px">
         {question.answer?.confirmed && (
-          <span className="text-[13px] leading-5 text-text-secondary">
-            {text("complete.confirmed")}
+          <span className={own ? "text-[12px] leading-[18px] font-semibold whitespace-nowrap text-interactive" : "text-[12px] leading-[18px] whitespace-nowrap text-text-secondary"}>
+            {text(own ? "complete.deviated" : "complete.confirmed")}
           </span>
         )}
-        <Button variant="secondary" size="sm" onClick={() => setEditing(true)}>
+        <Button variant="link" onClick={() => setEditing(true)}>
           {text("complete.change")}
         </Button>
       </div>
+      {facts.length > 0 && (
+        // The facts of his own agreement, across the row; they choose no answer.
+        <p data-facts="" className="col-span-2 m-0 border-l-[3px] border-border-default bg-surface-sunken px-3 py-2 text-[12.5px] leading-[1.5] text-text-secondary">
+          {text("complete.facts.row")} {facts.join(" ")}
+        </p>
+      )}
     </div>
   );
 }

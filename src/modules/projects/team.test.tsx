@@ -744,7 +744,7 @@ describe("J16 Uitvragen in the project (U.4)", () => {
   });
 });
 
-describe("J2 Inplannen, a proposed replacement and waiting on a signature (R.4, 3.139)", () => {
+describe("J2 Inplannen, a proposed replacement and a signature still to come (R.4, O.51)", () => {
   const offered = (extra: Record<string, unknown> = {}) => ({
     id: "rp1",
     bookingId: "b1",

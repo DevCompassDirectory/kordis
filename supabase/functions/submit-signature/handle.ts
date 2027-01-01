@@ -2,16 +2,13 @@
 // token of the link and no account, or signed in with the request. The database checks the hash, writes
 // the signature with its evidence and, at the last signature, makes the document signed. Then this
 // function puts the evidence sheet behind the original and mails everyone who signed. Ik teken niet tells
-// whoever asked; the request stays open. When the last signature confirms his places (0109), he and whom he took
-// along get the mail of Planning bevestigen.
+// whoever asked; the request stays open. A signature makes no one vast (O.51): only the planner vastlegt.
 import { z } from "zod";
 import { clientIp, corsHeaders, type ErrorCode, fail, ok, readObject, siteOrigin } from "../_shared/http.ts";
 import { asErrorCode, limitLink, linkTokenPattern } from "../_shared/linkToken.ts";
-import type { PlanningMailRow } from "../_shared/mail/planningMails.ts";
 import { signDeclinedMail, signSignedMail } from "../_shared/mail/signMails.ts";
 import type { SendMail } from "../_shared/mail/send.ts";
 import { type Evidence, withEvidence } from "../_shared/pdf/confirmation.ts";
-import { mailPlanning } from "../_shared/planning.ts";
 import type { RateLimitHit } from "../_shared/rateLimit.ts";
 import type { GetUser } from "../_shared/session.ts";
 import type { Storage } from "../_shared/storage.ts";
@@ -29,8 +26,6 @@ export interface Signed {
   signerName?: string;
   emails?: string[];
   evidence?: Evidence[];
-  /** The last signature confirmed his places (0109): planning_confirmed to him and whom he took along. */
-  notificationIds?: string[];
 }
 
 export interface Declined {
@@ -49,11 +44,6 @@ export interface Deps {
   attachCopy: (documentId: string, path: string) => Promise<string>;
   storage: Pick<Storage, "upload" | "download">;
   send: SendMail;
-  /** The mails of Planning for the notificationIds (planning_mail_rows). */
-  mailRows?: (ids: string[]) => Promise<PlanningMailRow[]>;
-  markMailed?: (notificationId: string) => Promise<void>;
-  /** Keeps the function alive for the mails of Planning after the answer: EdgeRuntime.waitUntil in Deno. */
-  waitUntil?: (promise: Promise<unknown>) => void;
   origins: string[];
   now: () => Date;
 }
@@ -149,13 +139,6 @@ export async function handle(request: Request, deps: Deps): Promise<Response> {
       // The document is signed; only the copy with the evidence sheet is missing for now.
     }
     await Promise.all((signed.emails ?? []).map((to) => deps.send(signSignedMail(site, to, signed.signerName ?? "", signed.title ?? "")).catch(() => null)));
-    // Bevestigd na tekenen (ARCHITECTUUR 3.139): the mail he would get from Planning bevestigen. After the answer,
-    // so whoever signs does not wait for the mails of everyone on the job.
-    if (deps.mailRows && signed.notificationIds?.length) {
-      const mails = mailPlanning(signed.notificationIds, { send: deps.send, mailRows: deps.mailRows, markMailed: deps.markMailed }, site).catch(() => 0);
-      if (deps.waitUntil) deps.waitUntil(mails);
-      else await mails;
-    }
   }
   return ok({ signedAt: signed.signedAt, complete: signed.complete === true }, headers);
 }

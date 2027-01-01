@@ -5432,6 +5432,10 @@ Het ontwerp staat in `superpowers/specs/2026-12-27-uitvragen-werkbaar-design.md`
 
 ### 16.10 Bevestigd na tekenen, en zelf een vervanger voordragen (R.1, migratie 0109)
 
+*Sinds 0140 (O.62, ARCHITECTUUR 3.200) zet `save_work_role` de antwoorden van een rol van het bedrijf ook als voorstel (`is_proposal`) bij elke rol op een project van die rol zonder antwoorden, en geeft `dossier_completion` bij een dossier in concept `startsOn` en `endsOn` van de klus.*
+
+*Sinds 0139 (O.51, ARCHITECTUUR 3.199) zet een handtekening niemand meer vast: `booking_dossier_done`, `assignment_wait`, `assignment_waits_dossier` en `confirm_booking_places` zijn weg, `project_planning` geeft geen `waiting` en `waitingDossier` meer, en `submit_signature_as` en `attach_confirmation_as` geven geen `notificationIds`. Vast is wat `confirm_planning` vastlegt. De rest van 16.10 blijft.*
+
 Het ontwerp staat in `superpowers/specs/2026-12-27-bevestigen-na-tekenen-design.md`, de keuzes in ARCHITECTUUR 3.139. Wie voor 0109 al bevestigd was, blijft bevestigd. De controles N797 tot en met N810 en N742.
 
 - **`booking_dossier_done(klus)`**: waar als het dossier van de klus (bij een meegenomene dat van wie hem meenam, `chain_parent_of`) is vastgelegd en de opdrachtbevestiging uit dat dossier `signed` is en niet ingetrokken. Afgerond is niet meer genoeg.
@@ -5525,7 +5529,7 @@ Drie keuzes die wij bij het verwerken hebben gemaakt. Ze zijn klein en terug te 
 
 ### 15.y Bevestigen na het dossier en plekken bijvragen (P.24, 0101)
 
-`booking_dossier_done(booking)` is waar als de klus, of bij een meegenomene de klus van wie hem meenam (`chain_parent_of`), een dossier heeft dat niet is ingetrokken en een uitkomst heeft. *Sinds 0109 (R.1) geldt de regel van 16.10: vastgelegd en door allebei getekend.* `assignment_waits_dossier(assignment)` is waar voor een plek van een klus die een plek houdt, niet uitgenodigd of aangevraagd is, en waarvan dat dossier er nog niet is. Allebei zonder rechten voor de rollen van de app.
+`booking_dossier_done(booking)` is waar als de klus, of bij een meegenomene de klus van wie hem meenam (`chain_parent_of`), een dossier heeft dat niet is ingetrokken en een uitkomst heeft. *Sinds 0109 (R.1) geldt de regel van 16.10: vastgelegd en door allebei getekend. Sinds 0139 (O.51) is het wachten weg: zie 16.10.* `assignment_waits_dossier(assignment)` is waar voor een plek van een klus die een plek houdt, niet uitgenodigd of aangevraagd is, en waarvan dat dossier er nog niet is. Allebei zonder rechten voor de rollen van de app.
 
 `confirm_planning` bevestigt alleen de plekken die niet wachten, telt de klussen die wachten (`waitingDossier`) en meldt alleen wie bevestigd is. Het geeft `{code, waitingDossier, notificationIds}`. `project_planning` geeft per persoon `waitingDossier`, waar als hij wacht en nog niet bevestigd is.
 

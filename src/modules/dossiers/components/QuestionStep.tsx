@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useText } from "~/core/i18n/useText";
 import { QuestionCard } from "~/core/patterns/questions/QuestionCard";
-import { Button, Card, cx } from "~/core/ui";
+import { Button, cx } from "~/core/ui";
 import {
   type Completion,
   type CompletionQuestion,
@@ -30,9 +30,8 @@ export interface QuestionStepProps {
 }
 
 /**
- * One question of E9 (E9 3). A question the role answered and that is not open asks one tap: it holds for
- * this person too, or it is different, with the three situations and a note. Question 7, 8 and 9, a
- * question where the roles differ and the questions per person show the three situations at once.
+ * One question of E9 (E9 3): a question where the roles differ, a confirmed question of step 2, and the
+ * question that Wijzigen opens from a row (RoleAnswerRow). It shows the three situations at once.
  * Every answer is saved and confirmed when it is given. Nothing is confirmed for the planner. From Wijzigen
  * the answer as it stands is chosen, so Opslaan with the same answer confirms it (P.11a, replacing the empty
  * start found by the test, 2.19).
@@ -51,8 +50,6 @@ export function QuestionStep({
   const shared = sharedRoleAnswer(question);
   const rolesDiffer = differ(question);
   const confirmed = question.answer?.confirmed === true;
-  const tapOnly =
-    question.scope === "role" && !question.open && shared !== null;
   const [editing, setEditing] = useState(startEditing);
   // What stands now, or else the answer of the role: chosen, and saved with Opslaan.
   const initial = question.answer?.value ?? shared?.value ?? null;
@@ -90,100 +87,34 @@ export function QuestionStep({
     if (!required || note.trim()) void save(next, note.trim() || null);
   }
 
-  const header = (
-    <p className="m-0 text-[12px] leading-[18px] text-text-muted">
-      {text("question.progress", { number: question.number, total })} ·{" "}
-      {text("question.viewpoint", { name: question.viewpointName })}
-    </p>
-  );
-
   if (confirmed && !editing) {
     // Answered: the question and its answer on the left, where it stands and Wijzigen on the right (rule 3).
     const answered = (
-      <div className="grid gap-x-4 gap-y-2.5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
-        <div className="flex min-w-0 flex-col gap-1">
-          {header}
-          <p className="m-0 text-[14px] leading-[22px] font-medium">
-            {question.question}
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-x-4 gap-y-1.5">
+        <div className="flex min-w-0 flex-col gap-0.5">
+          <p className="m-0 text-[12px] leading-[18px] text-text-muted">
+            {text("complete.row.question", { number: question.number, viewpoint: question.viewpointName })}
           </p>
-          <p className="m-0 text-[14px] leading-[22px]">
-            {labelOf(question.answer!.value)}
-          </p>
+          <p className="m-0 text-[13px] leading-5 text-text-secondary">{question.question}</p>
+          <p className="m-0 mt-0.5 text-[14px] leading-[22px] font-medium">{labelOf(question.answer!.value)}</p>
           {question.answer!.note && (
             <p className="m-0 text-[13px] leading-5 text-text-secondary">
               {question.answer!.note}
             </p>
           )}
         </div>
-        <div className="flex items-center gap-3 sm:justify-end">
-          <span className="text-[13px] leading-5 text-text-secondary">
-            {text("complete.confirmed")}
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={() => setEditing(true)}
-          >
+        <div className="flex flex-col items-end gap-1 pt-px">
+          <span className="text-[12px] leading-[18px] whitespace-nowrap text-text-secondary">{text("complete.confirmed")}</span>
+          <Button variant="link" onClick={() => setEditing(true)}>
             {text("complete.change")}
           </Button>
         </div>
       </div>
     );
-    return inRow ? (
-      <div
-        data-question={question.number}
-        data-confirmed=""
-        className="px-4 py-3.5"
-      >
-        {answered}
-      </div>
-    ) : (
-      // Card takes no data attributes: the wrapper carries them for the page and the tests.
-      <div data-question={question.number} data-confirmed="">
-        <Card>{answered}</Card>
-      </div>
-    );
-  }
-
-  if (tapOnly && !editing && shared) {
+    // Only the page reaches this, in a row: RoleAnswerRow closes the question itself once it is saved.
     return (
-      <div data-question={question.number}>
-        <Card>
-          <div className="flex flex-col gap-1">
-            {header}
-            <p className="m-0 text-[14px] leading-[22px] font-medium">
-              {question.question}
-            </p>
-            <p className="m-0 mt-1 text-[12px] leading-[18px] text-text-muted">
-              {text("complete.roleAnswer", { role: shared.roleName })}
-            </p>
-            <p className="m-0 text-[14px] leading-[22px]">
-              {labelOf(shared.value)}
-            </p>
-            {shared.note && (
-              <p className="m-0 text-[13px] leading-5 text-text-secondary">
-                {shared.note}
-              </p>
-            )}
-          </div>
-          <div className="mt-4 flex flex-wrap gap-2">
-            <Button
-              loading={busy}
-              onClick={() => void save(shared.value, null)}
-            >
-              {text("complete.same", { name })}
-            </Button>
-            <Button
-              variant="secondary"
-              onClick={() => {
-                setValue(null);
-                setEditing(true);
-              }}
-            >
-              {text("complete.different", { name })}
-            </Button>
-          </div>
-        </Card>
+      <div data-question={question.number} data-confirmed="" className="px-4 py-3.5">
+        {answered}
       </div>
     );
   }

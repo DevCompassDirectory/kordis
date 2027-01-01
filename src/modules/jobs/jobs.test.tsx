@@ -373,6 +373,10 @@ describe("F4 Klusdetail", () => {
     const accepted = job({ state: "accepted", termsConfirmedAt: "2099-06-01T10:00:00Z", intakeValid: true, step: facts({}), messages: [] });
     open("/klussen/b1", { rpc: { job_detail: accepted } });
     expect(await screen.findByText("Podium Noord werkt aan je dossier. Zodra het is vastgelegd, lees je hier hetzelfde als Podium Noord.")).toBeTruthy();
+    // The ? says the dossier never holds up the job (O.51).
+    expect(document.querySelector("[data-job-dossier]")?.textContent).toContain(
+      "Het dossier is werk van Podium Noord. Het legt vast hoe jullie samenwerken. Het houdt je klus niet tegen.",
+    );
     document.body.innerHTML = "";
     resetSessionForTest();
     open("/klussen/b1", {

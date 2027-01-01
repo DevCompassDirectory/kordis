@@ -161,7 +161,7 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     await completeDossier(page, projectId, zzp);
   });
 
-  await test.step("A: de planner bevestigt de planning in Dossiers; de zzp'er is nog niet rond (3.139)", async () => {
+  await test.step("A: de planner legt iedereen vast in Dossiers, voor het dossier getekend is (O.51)", async () => {
     // A new project is an option (O.42): first the client confirms.
     await page
       .getByRole("button", { name: t("project:stand.confirm"), exact: true })
@@ -177,7 +177,11 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     await expect(page.getByText(new RegExp(t("team:confirmed").replace("{date}", ".+")))).toBeVisible();
   });
 
-  await test.step("A en B: het dossier wordt vastgelegd en getekend; de laatste handtekening bevestigt hem", async () => {
+  await test.step("B: de zzp'er ziet zijn shift meteen bevestigd in zijn agenda, zonder getekend dossier (O.51)", async () => {
+    await shiftInAgenda(zzpPage, projectName);
+  });
+
+  await test.step("A en B: het dossier wordt vastgelegd en getekend, los van de planning", async () => {
     await lockAndSign(page, browser, projectId, zzp, run);
   });
 
@@ -187,10 +191,6 @@ test("de hoofdflow van Planning: van de dagen tot een bevestigde planning, en de
     // Afronden (E7) and the dossier (E8) are the pages of the dossier itself, opened from Dossiers and back there.
     const outside = visited.filter((path) => !path.startsWith(href("project", { id: projectId })) && !/^\/dossiers\/[^/]+(\/afronden)?$/.test(path));
     expect(outside).toEqual([]);
-  });
-
-  await test.step("B: de zzp'er ziet zijn shift bevestigd in zijn agenda (G1)", async () => {
-    await shiftInAgenda(zzpPage, projectName);
   });
 
   await test.step("C: de medewerker ziet zijn shift bevestigd in zijn agenda (G1)", async () => {

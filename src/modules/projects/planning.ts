@@ -30,10 +30,6 @@ export interface PlanningPerson {
   roleId: string;
   state: string | null;
   name: string | null;
-  /** A zzp'er on a place who is not rond yet: he is confirmed once it is (P.24). */
-  waitingDossier?: boolean;
-  /** What he waits on since 0109 (R.1): his dossier locked, or the signature of both. */
-  waiting?: "dossier" | "signature" | null;
 }
 
 export interface PlanningShift {

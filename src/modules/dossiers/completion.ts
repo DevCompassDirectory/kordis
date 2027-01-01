@@ -99,6 +99,9 @@ export interface Completion {
   /** In a chain (P.23): the job above, of whoever took this person along. Back there, not to the project. */
   parentBookingId: string | null;
   projectName: string;
+  /** The days of the job, for the head (O.62). */
+  startsOn: string | null;
+  endsOn: string | null;
   personName: string;
   roles: Array<{ id: string; name: string }>;
   hasOutcome: boolean;
@@ -187,6 +190,8 @@ export function completionFrom(raw: unknown): CompletionResult {
     projectId: String(r.projectId),
     parentBookingId: typeof r.parentBookingId === "string" ? r.parentBookingId : null,
     projectName: String(r.projectName ?? ""),
+    startsOn: str(r.startsOn),
+    endsOn: str(r.endsOn),
     personName: String(r.personName ?? ""),
     roles: Array.isArray(r.roles) ? (r.roles as Array<{ id: string; name: string }>) : [],
     hasOutcome: r.hasOutcome === true,

@@ -12,6 +12,7 @@ import {
   addRole,
   askPerson,
   answerRoleQuestions,
+  answerPersonQuestion,
   chooseSaved,
   completeDossier,
   createProject,
@@ -146,7 +147,7 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
     await expect(page.locator("[data-board-bar]").getByText(t("team:board.bar", { filled: 2, total: 2 }))).toBeVisible();
   });
 
-  await test.step("bedrijf: rondt het dossier met A af en bevestigt de planning, B wordt mee bevestigd (P.24)", async () => {
+  await test.step("bedrijf: rondt het dossier met A af en legt iedereen vast, B ook (3.197)", async () => {
     await completeDossier(page, projectId, zzpA);
     // A new project is an option (O.42): first the client confirms.
     await page.getByRole("button", { name: t("project:stand.confirm"), exact: true }).first().click();
@@ -156,11 +157,7 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
     await expect(page.getByText(t("team:confirm.done"), { exact: true })).toBeVisible({ timeout: 60_000 });
   });
 
-  await test.step("bedrijf en A: het dossier met A wordt vastgelegd en getekend; A en B zijn daarmee bevestigd (3.139)", async () => {
-    await lockAndSign(page, browser, projectId, zzpA, run);
-  });
-
-  await test.step("B: zijn shift staat bevestigd in zijn agenda", async () => {
+  await test.step("B: zijn shift staat meteen bevestigd in zijn agenda, zonder getekend dossier (O.51)", async () => {
     await pageB.goto(href("agenda"));
     const chip = pageB.locator("[data-agenda-item='shift']").filter({ hasText: projectName });
     // The project can be slow: give each month time to load before going on to the next.
@@ -169,6 +166,10 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
       await pageB.getByRole("button", { name: t("agenda:next"), exact: true }).click();
     }
     await expect(chip.first()).toHaveAttribute("data-confirmed", "true");
+  });
+
+  await test.step("bedrijf en A: het dossier met A wordt vastgelegd en getekend; los van de planning (O.51)", async () => {
+    await lockAndSign(page, browser, projectId, zzpA, run);
   });
 
   await test.step("B: vult zijn intake in", async () => {
@@ -189,7 +190,7 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
     await expect(pageA).toHaveURL(route("dossierComplete"));
     const dossierId = new URL(pageA.url()).pathname.split("/")[2]!;
     await expect(pageA.getByRole("heading", { name: tPattern("complete:title"), level: 1 })).toBeVisible();
-    const step1 = pageA.locator("section").filter({ has: pageA.getByRole("heading", { name: t("complete:step1"), exact: true }) });
+    const step1 = pageA.locator("[data-step='1']");
     await expect(step1).toBeVisible();
     // His own role is new: its eleven questions may still be open, and he answers them here, one after the other.
     const allRead = step1.getByRole("button", { name: tPattern("complete:allRead") });
@@ -202,12 +203,11 @@ test("iemand meenemen met shifts: hij staat in Inplannen via de zzp'er, in zijn 
       await allRead.click();
       await expect(step1.getByText(tPattern("complete:allRead.done"))).toBeVisible();
     }
-    const step2 = pageA.locator("section").filter({ has: pageA.getByRole("heading", { name: tPattern("complete:step2") }) });
-    // Question 12 and 13, about him as an entrepreneur, one after the other.
+    const step2 = pageA.locator("[data-step='2']");
+    // Question 12 and 13, about him as an entrepreneur, both at once (O.62).
     const total = roleAnswers.length + 2;
     for (const number of [total - 1, total]) {
-      await expect(step2.getByText(t("question:progress", { number, total }), { exact: true })).toBeVisible();
-      await chooseSaved(step2.getByRole("radiogroup").getByRole("radio").first());
+      await answerPersonQuestion(step2, number, 0);
     }
     await pageA.getByRole("button", { name: t("complete:outcome"), exact: true }).click();
     // The project is the company's: back to his own job (0099).

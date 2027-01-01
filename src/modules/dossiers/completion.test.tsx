@@ -215,24 +215,19 @@ describe("E9 Afronden per persoon", () => {
     open("/dossiers/d1/afronden", { dossier_completion: completion() });
     expect(
       await screen.findByText(
-        "Lees de antwoorden van de rol. Klopt iets niet voor Sven de Vries, kies dan Wijzigen.",
+        "Lees de antwoorden van de rol Rigger. Klopt iets niet voor Sven de Vries, kies dan Wijzigen. Vraag 7, 8 en 9 gaan over zijn eigen afspraak; de feiten staan erbij.",
       ),
     ).toBeTruthy();
     const one = document.querySelector("[data-question='1']") as HTMLElement;
     expect(one.textContent).toContain("Hij bepaalt zelf hoe");
     expect(one.textContent).toContain(
-      "Van de rol Rigger, beantwoord door Petra Jansen op 20-12-2026",
+      "antwoord van de rol Rigger · Petra Jansen · 20-12-2026",
     );
     expect(within(one).queryByRole("radio")).toBeNull();
     const seven = document.querySelector("[data-question='7']") as HTMLElement;
-    expect(
-      within(seven).getByText("Wat er met Sven de Vries is afgesproken"),
-    ).toBeTruthy();
-    expect(
-      within(seven).getByText(
-        "De voorwaarden zijn ingebracht door Sven de Vries.",
-      ),
-    ).toBeTruthy();
+    expect(seven.querySelector("[data-facts]")?.textContent).toMatch(
+      /^Uit zijn afspraak: De voorwaarden zijn ingebracht door Sven de Vries\./,
+    );
     expect(screen.queryByText(/elke vraag apart/)).toBeNull();
   });
 
@@ -243,7 +238,7 @@ describe("E9 Afronden per persoon", () => {
     });
     expect(
       await screen.findByText(
-        "Daarmee gelden de 2 antwoorden van de rol ook voor Sven de Vries. Je bevestigt ze onder jouw naam.",
+        "De 2 antwoorden van de rol die nog open staan, gelden daarmee ook voor Sven de Vries. Je bevestigt ze onder jouw naam.",
       ),
     ).toBeTruthy();
     await user.click(
@@ -370,6 +365,22 @@ describe("E9 Afronden per persoon", () => {
     ).toBeGreaterThan(1);
   });
 
+  it("de kop noemt rol, project en dagen; stap 2 staat er meteen, en een keuze bevestigt vraag 12 (O.62)", async () => {
+    const { calls } = open("/dossiers/d1/afronden", {
+      dossier_completion: completion({ startsOn: "2027-01-15", endsOn: "2027-01-17" }),
+      set_dossier_answer: "person",
+    });
+    expect(await screen.findByText("Rigger · Festival Noord · vr 15 tot zo 17 jan 2027")).toBeTruthy();
+    expect(screen.getByText("vraag 1 en 7")).toBeTruthy();
+    const step2 = document.querySelector("[data-step='2']") as HTMLElement;
+    const radios = within(step2).getAllByRole("radio");
+    expect(radios).toHaveLength(3);
+    await userEvent.setup().click(radios[0]!);
+    await waitFor(() =>
+      expect(calls.find((c) => c.name === "set_dossier_answer")?.args).toMatchObject({ target_question: "q12", new_value: "a" }),
+    );
+  });
+
   it("rollen met een ander antwoord: die vraag staat bovenaan als volle vraag, en de knop telt hem niet", async () => {
     const differ = question(4, {
       roleAnswers: [
@@ -399,13 +410,13 @@ describe("E9 Afronden per persoon", () => {
     const step1 = document.querySelector("[data-step='1']") as HTMLElement;
     const four = step1.querySelector("[data-question='4']") as HTMLElement;
     expect(
-      four.compareDocumentPosition(step1.querySelector("[data-rows]")!) &
+      four.compareDocumentPosition(step1.querySelector("[data-question='1']")!) &
         Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy();
     expect(within(four).getAllByRole("radio")).toHaveLength(3);
     expect(
       screen.getByText(
-        "Daarmee gelden de 2 antwoorden van de rol ook voor Sven de Vries. Je bevestigt ze onder jouw naam.",
+        "De 2 antwoorden van de rol die nog open staan, gelden daarmee ook voor Sven de Vries. Je bevestigt ze onder jouw naam.",
       ),
     ).toBeTruthy();
   });
@@ -791,7 +802,7 @@ describe("E9 Afronden per persoon", () => {
     });
     // Everything is confirmed: the button works, and the count that stood under it while it waited is gone.
     const outcome = await screen.findAllByRole("button", {
-      name: "Bekijk de uitkomst",
+      name: "Bevestigen en uitkomst zien",
     });
     for (const button of outcome)
       expect((button as HTMLButtonElement).disabled).toBe(false);
@@ -809,7 +820,7 @@ describe("E9 Afronden per persoon", () => {
         .getAttribute("href"),
     ).toBe("/projecten/p1/dossiers");
     await user.click(
-      screen.getAllByRole("button", { name: "Bekijk de uitkomst" })[0]!,
+      screen.getAllByRole("button", { name: "Bevestigen en uitkomst zien" })[0]!,
     );
     await waitFor(() =>
       expect(calls.at(-1)).toEqual({
@@ -832,7 +843,7 @@ describe("E9 Afronden per persoon", () => {
   it("nog niet alles bevestigd: de knop werkt niet", async () => {
     open("/dossiers/d1/afronden", { dossier_completion: completion() });
     const buttons = await screen.findAllByRole("button", {
-      name: "Bekijk de uitkomst",
+      name: "Bevestigen en uitkomst zien",
     });
     for (const button of buttons)
       expect((button as HTMLButtonElement).disabled).toBe(true);

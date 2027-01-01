@@ -2642,9 +2642,7 @@ Pascal: de volgorde is project aanmaken, uitvragen, inplannen, dossier maken, te
 
 | Onderwerp | Keuze | Waarom |
 |---|---|---|
-| Wanneer een zzp'er klaar is | Zijn dossier is vastgelegd en de opdrachtbevestiging is door allebei getekend en niet ingetrokken. Dit vervangt Afgerond is genoeg (3.134) | Pascal: pas na tekenen staat het project voor hem vast |
-| Waar hij op wacht | Wacht op dossier (niet vastgelegd, of de bevestiging is ingetrokken) of Wacht op handtekening | De planner ziet wat er nog moet: afronden en vastleggen, of herinneren |
-| Bevestigd bij de handtekening | Is de planning al bevestigd, dan bevestigt de laatste handtekening zijn plekken en die van wie hij meenam, met een melding. Anders gebeurt er niets extra, en komt hij mee bij Planning bevestigen | Keuze A: de planner hoeft niet na elke handtekening terug te komen |
+| Wanneer een zzp'er vast is | *Vervangen door 3.199 (O.51):* als de planner hem vastlegt. Het dossier en de handtekening lopen ernaast | Besluit 9: bevestigen los van het dossier |
 | Wie al bevestigd was | Blijft bevestigd | Niets terugdraaien wat een zzp'er al als vast heeft gehoord |
 | Een ingetrokken bevestiging | Vastleggen maakt een nieuwe, met een nieuwe link | Anders blijft hij voor altijd wachten |
 | Een verlopen link | Herinneren geeft een nieuwe termijn | Zelfde reden |
@@ -3316,3 +3314,31 @@ Dit gaat voor O.48, waar nalopen alleen kon door hetzelfde antwoord opnieuw te k
 - Een vraag Na te lopen opent met het antwoord al gekozen, met daaronder Klopt. Klopt maakt er een antwoord voor dit project van en opent de volgende vraag die nog open of na te lopen is. Een ander antwoord kiezen mag ook.
 - In de kop van De elf vragen staat Alles klopt zolang er iets na te lopen is. Die loopt alle voorstellen in een keer na met hun antwoord. Op een project en in Onze rollen telt dat als wijzigingen en gaat het pas door met Opslaan; op de klus van een zzp'er gaat elk antwoord meteen, zoals daar elke keuze.
 - In het dossier loopt de planner de vragen per persoon nog een keer na met Ik heb alles gelezen, en beantwoordt hij vraag 12 en 13 over de persoon. Dat blijft zoals het was.
+
+### 3.199 Bevestigen los van het dossier (01-01, O.51, migratie 0139, Pascal)
+
+Dit vervangt in 3.139 dat een zzp'er pas na tekenen klaar is en dat de laatste handtekening zijn plekken vastzet, en in 3.134 dat bevestigen op een afgerond dossier wacht. Pascal: de planner heeft het laatste woord (3.197).
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Wanneer iemand vast is | Als de planner hem vastlegt, per persoon of met Iedereen vastleggen. Of zijn dossier af, vastgelegd of getekend is, telt niet | Vast is wat de planner vastlegt |
+| De handtekening | Maakt de opdrachtbevestiging getekend en mailt wie tekende, zoals altijd. Ze zet niemand vast en stuurt geen `planning_confirmed` | Anders wordt iemand vast zonder dat de planner het deed |
+| Wie voorlopig staat en tekent | Blijft voorlopig tot de planner hem vastlegt | Zelfde reden |
+| Een ingetrokken bevestiging | Wie vast staat, blijft vast; vastleggen van het dossier maakt een nieuwe bevestiging | Het dossier legt vast hoe het was afgesproken, het houdt de klus niet tegen |
+| Wat de planner ziet | Inplannen en Dossiers noemen geen wachten op het dossier meer. Bij Dossiers staat wie nog moet tekenen, met Herinneren | Tekenen is werk van het bedrijf, naast de planning |
+| Wat de zzp'er ziet | Bevestigd zodra hij is vastgelegd. Bij Je dossier op de klus een ? dat het dossier werk van het bedrijf is en de klus niet tegenhoudt (`job.dossier.tip`) | De proef |
+| Weg | `confirm_booking_places`, `booking_dossier_done`, `assignment_wait`, `assignment_waits_dossier`; in `project_planning` `waitingDossier` en `waiting` | Niets gebruikt ze meer |
+| Nog niet | De zin op Te ondertekenen dat de klus ook zonder handtekening doorgaat: het paginaframe heeft nog geen ? naast de titel. Die komt met de pagina van de zzp'er | Geen wijziging in het gedeelde frame binnen deze stap |
+
+### 3.200 Afronden zoals de proef, en antwoorden die later komen (01-01, O.62, migratie 0140, Pascal)
+
+Pascal: de eerste keer Afronden stonden de elf vragen nog open, na het beantwoorden sprong het scherm naar Opzet, en daarna was onduidelijk wat er nog moest. Dit vervangt in E09 dat vraag 12 en 13 een per scherm staan en de knop Bekijk de uitkomst heet.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Later ingevulde antwoorden | Slaat de planner onder Onze rollen antwoorden op, dan komen ze als Na te lopen bij elke rol op een project van die rol die nog geen antwoorden heeft (`save_work_role`). Een rol op een project met eigen antwoorden blijft zoals hij is | Een rol op een project die leeg bleef, had anders nooit antwoorden |
+| Terug naar Afronden | Stuurt Afronden je naar de pagina van een rol, dan brengen Opslaan en Annuleren je terug naar Afronden van die persoon (`?afronden=` met de klus), niet naar Opzet | Je was bezig met die persoon |
+| Kop | Afronden · naam, eronder rol, project en de dagen van zijn klus (`dossier_completion` geeft `startsOn` en `endsOn`) | De proef |
+| Stap 2 | Vraag 12 en 13 staan er meteen, elk als regel met de vraag, wat de intake zegt en de drie keuzes. Een keuze bevestigt hem | Je ziet in een keer wat er nog moet |
+| De knop | Bevestigen en uitkomst zien | Zegt wat hij doet |
+| Nog niet | Anders bij naam uit de proef | Er zijn nog geen gegevens voor |

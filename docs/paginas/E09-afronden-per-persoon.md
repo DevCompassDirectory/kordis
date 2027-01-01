@@ -15,11 +15,11 @@ De planner maakt van de antwoorden van de rol het dossier van deze ene persoon. 
 
 ## 2. Hoe je hier komt en waar je heen gaat
 
-Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het inhuren bij de snelle route (E6). Daarna naar het dossier met de uitkomst (E8).
+Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het inhuren bij de snelle route (E6). Daarna naar het dossier met de uitkomst (E8). Moet een rol eerst nagelopen worden, dan gaat Afronden naar de pagina van die rol, en Opslaan of Annuleren daar brengt je terug naar Afronden van deze persoon, niet naar Opzet (01-01, ARCHITECTUUR 3.200).
 
 ## 3. Wat erop staat
 
-1. **Kop.** De persoon, de rol of rollen, het project. En een regel: je bevestigt voor deze persoon, onder jouw naam.
+1. **Kop.** Afronden · naam. Eronder de rol of rollen, het project en de dagen van zijn klus. Dan de regel: je bevestigt voor deze persoon, onder jouw naam, elk antwoord is meteen bewaard, met een ? over wat bevestigen betekent.
 2. **Stap 1: de antwoorden van de rol, om te lezen** (P.11a, ARCHITECTUUR 3.105). Bovenaan een regel: lees de antwoorden van de rol, klopt iets niet voor deze persoon, kies dan Wijzigen. Daaronder de vragen 1 tot en met 11 als regels (`RoleAnswerRow`): de vraag, het antwoord van de rol met zijn toelichting, en van welke rol, van wie en van wanneer.
    - **Wijzigen** opent de vraag zoals op E11, met het antwoord van de rol gekozen. Kiest hij een ander antwoord, dan is dat een afwijking met een verplichte toelichting. Kiest hij hetzelfde antwoord, dan is die vraag bevestigd.
    - **Vraag 7, 8 en 9** gaan over de afspraak met deze persoon en staan altijd open: naast het antwoord van de rol staan de feiten van zijn eigen afspraak, hoe de voorwaarden tot stand kwamen, per wat de prijs is en de prijs.
@@ -27,7 +27,7 @@ Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het in
    - **Daarna klapt stap 1 in:** Stap 1 bevestigd door naam op datum, met Bekijken of wijzigen. Elk gezichtspunt heeft altijd Wijzigen, ook na bevestigen.
    - **Ook voor de andere aantal van rol**, als er van dezelfde rol nog mensen open staan. Dat opent een paneel (`ConfirmOthersSheet`) met per persoon de naam, de feiten van zijn afspraak en een vinkje, aan. De mensen staan gegroepeerd: dezelfde afspraak als de persoon op het scherm, een andere afspraak, en wie niet mee kan met de reden. Bij een andere afspraak blijven vraag 7, 8 en 9 open voor die persoon; de rest gaat mee. Niet mee kunnen: wie meer rollen met een ander antwoord heeft, wie een rol met open vragen of een voorstel heeft, wie de klus nog niet accepteerde en wie al is vastgelegd. De knop Bevestig voor aantal mensen doet een aanroep voor allemaal.
 3. **Bij meer rollen met verschillende antwoorden:** alleen de vragen waar de rollen verschillen staan bovenaan als volle vraag, met de antwoorden van elke rol naast elkaar. Hij kiest wat voor deze persoon op deze klus geldt, met een toelichting. De knop Ik heb alles gelezen dekt deze vragen niet.
-4. **Stap 2: deze persoon als ondernemer.** Vraag 12 en 13, een per scherm, met de samenvatting van zijn intake erbij.
+4. **Stap 2: deze persoon als ondernemer.** Vraag 12 en 13 staan er meteen, ook voor stap 1 klaar is, elk als regel met de vraag, wat zijn intake zegt in een regel, en de drie keuzes. Een keuze bevestigt de vraag; daarna staat hij als regel met Bevestigd en Wijzigen, waar ook een toelichting kan (01-01, O.62).
 5. **De feiten die Kordis erbij toont**, bij de vragen waar dat geldt:
 
 | Vraag | Wat erbij staat |
@@ -38,9 +38,11 @@ Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het in
 | 12 | de samenvatting van de intake |
 | 13 | de samenvatting van de intake, en voor hoeveel projecten dit bedrijf deze persoon uitvroeg en hoe vaak hij nee zei |
 
-6. **Onderaan:** de voortgang, en de knop Bekijk de uitkomst.
+6. **Onderaan:** de voortgang, en de knop Bevestigen en uitkomst zien.
 
-**Hoe de pagina staat (26-12).** Stap 1 en Stap 2 hebben een kop van 15px, zoals de delen van Opzet. De regels van stap 1 staan samen in een kaart, rand tot rand; per regel links de vraag, het antwoord en de herkomst, rechts Bevestigd en Wijzigen. Wijzigen opent de vraag in de regel zelf, zonder tweede kaart. Is alles van stap 2 bevestigd, dan staan die vragen net zo in een kaart, een regel per vraag met Bevestigd en Wijzigen rechts, en geen kaart per vraag. Elke kaart is zo breed als de kolom (720), ook een open vraag, zodat de rechterranden gelijk liggen en een kaart niet groeit als hij is beantwoord. Tussen de kaarten 16px. Ingeklapt is stap 1 een kaart met de regel van wie bevestigde en Bekijken of wijzigen rechts. Een verandering aan de rol en een eerder afgerond dossier staan als melding onder de kop. De terug-link noemt het project. Onderaan een regel wat Bekijk de uitkomst en Later verder betekenen, en daaronder de twee knoppen, Bekijk de uitkomst eerst; op een telefoon in de balk onderaan. Zolang niet alles is bevestigd, staat de voortgang (2 van 13 vragen bevestigd) onder Bekijk de uitkomst, ook in de balk, en niet nog eens in de regel erboven. Vastgelegd heeft de pagina de titel Afronden, de zin dat afronden niet meer kan, en rechtsboven Naar het dossier.
+**Hoe de pagina staat (26-12).** Stap 1 en Stap 2 hebben een kop van 15px, zoals de delen van Opzet. De regels van stap 1 staan samen in een kaart, rand tot rand; per regel links de vraag, het antwoord en de herkomst, rechts Bevestigd en Wijzigen. Wijzigen opent de vraag in de regel zelf, zonder tweede kaart. Is alles van stap 2 bevestigd, dan staan die vragen net zo in een kaart, een regel per vraag met Bevestigd en Wijzigen rechts, en geen kaart per vraag. Elke kaart is zo breed als de kolom (720), ook een open vraag, zodat de rechterranden gelijk liggen en een kaart niet groeit als hij is beantwoord. Tussen de kaarten 16px. Ingeklapt is stap 1 een kaart met de regel van wie bevestigde en Bekijken of wijzigen rechts. Een verandering aan de rol en een eerder afgerond dossier staan als melding onder de kop. De terug-link noemt het project. Onderaan een regel wat Bevestigen en uitkomst zien en Later verder betekenen, en daaronder de twee knoppen, Bevestigen en uitkomst zien eerst; op een telefoon in de balk onderaan. Zolang niet alles is bevestigd, staat de voortgang (2 van 13 vragen bevestigd) onder Bevestigen en uitkomst zien, ook in de balk, en niet nog eens in de regel erboven. Vastgelegd heeft de pagina de titel Afronden, de zin dat afronden niet meer kan, en rechtsboven Naar het dossier.
+
+**Hoe de pagina staat (01-01, O.62, zoals de proef).** Elke stap is een kaart met een kop: Stap 1 · De antwoorden van de rol met erachter welke vragen (vraag 1 tot en met 11), Stap 2 · naam als ondernemer. Een regel van stap 1: klein Vraag N · gezichtspunt, de vraag in grijs, het antwoord vet, en de herkomst; rechts Bevestigd of Afgeweken en Wijzigen. De feiten van vraag 7, 8 en 9 staan over de hele breedte onder de regel, met een streep links: Uit zijn afspraak. Onderaan stap 1 Ik heb alles gelezen; is alles bevestigd, dan Alle N bevestigd en Inklappen. Onder de kaarten de zin wat Bevestigen en uitkomst zien doet en dat Later verder altijd kan. Nog niet gebouwd: de opmerkingen Anders bij naam uit de proef, want daar zijn nog geen gegevens voor.
 
 ## 4. Wat je er kunt doen
 
@@ -50,7 +52,7 @@ Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het in
 | Ik heb alles gelezen | `confirm_role_answers`: bevestigt in een keer de antwoorden die gelijk zijn aan de rol, met de feiten bij 7, 8 en 9. Hoe: `all_person` |
 | Bevestig voor aantal mensen | `confirm_role_answers_for_role`: opent waar nodig hun dossier en bevestigt per persoon hetzelfde, 7, 8 en 9 alleen bij dezelfde afspraak. Hoe: `all_role`. Is er bij iemand iets veranderd sinds het paneel opende, dan slaat de database hem over en zegt de pagina het. Daarna staan bij ieder nog vraag 12 en 13 |
 | Een toelichting schrijven | kan bij elk antwoord, en komt in het dossier |
-| Bekijk de uitkomst | `evaluate-dossier`: controleert dat elke vraag een antwoord heeft, zet zijn naam en het tijdstip, bepaalt de uitkomst. Daarna naar E8 |
+| Bevestigen en uitkomst zien | `evaluate-dossier`: controleert dat elke vraag een antwoord heeft, zet zijn naam en het tijdstip, bepaalt de uitkomst. Daarna naar E8 |
 | Later verder | alles is bewaard. De persoon staat op Jij: afronden |
 
 ## 5. Standen
@@ -73,7 +75,7 @@ Van de knop Afronden bij een persoon (E4.1), van het Startpunt, of vanuit het in
 ## 8. Wat verder belangrijk is
 
 - **Elk antwoord beschrijft een situatie.** Geen ja of nee. De richting van een antwoord is tijdens het invullen niet zichtbaar: geen kleur, geen teken.
-- **Klaarzetten is geen bevestigen.** De antwoorden van de rol staan er als voorstel. Pas met Bekijk de uitkomst staat de naam van de planner eronder.
+- **Klaarzetten is geen bevestigen.** De antwoorden van de rol staan er als voorstel. Pas met Bevestigen en uitkomst zien staat de naam van de planner eronder.
 - **Bevestigen na lezen, en nooit ongezien** (25-12, in plaats van de keuze van 19-12). Het antwoord van de rol staat er voluit, de feiten van de afspraak staan bij 7, 8 en 9, en de knop zegt wat hij doet en voor wie. Elk dossier krijgt zijn eigen antwoorden met naam, tijdstip en hoe het bevestigd is (`confirmed_how`). Vraag 12 en 13, de uitkomst en het vastleggen blijven per persoon.
 - **De feiten kiezen nooit een antwoord.** Ze staan naast de vraag. Geen antwoord is vooraf aangevinkt op grond van een feit.
 - **Wat er bij vraag 13 over uitvragen staat, gaat alleen over dit bedrijf en deze persoon.**

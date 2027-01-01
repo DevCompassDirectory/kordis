@@ -70,6 +70,7 @@ De regels uit de eerdere delen gelden. Daarbij voor dit deel:
 | `job.dossier.title` | Het dossier |
 | `job.dossier.busy` | {orgName} werkt aan je dossier. Zodra het is vastgelegd, lees je hier hetzelfde als {orgName}. |
 | `job.dossier.read` | Lees het dossier |
+| `job.dossier.tip` | Het dossier is werk van {orgName}. Het legt vast hoe jullie samenwerken. Het houdt je klus niet tegen. |
 | `job.dossier.withdrawn` | Het dossier is ingetrokken op {date}. Reden: {reason} |
 | `job.documents.title` | Documenten |
 | `job.documents.read` | Om te lezen |
@@ -222,13 +223,11 @@ Onder de stand Jij: afronden, als stap 1 al bevestigd is (E4.1 3, ARCHITECTUUR 3
 
 | Sleutel | Tekst |
 |---|---|
-| `complete.title` | Afronden: {name} |
-| `complete.lead` | Je bevestigt voor deze persoon, onder jouw naam. |
-| `complete.step1` | Stap 1: de antwoorden van de rol |
-| `complete.step2` | Stap 2: {name} als ondernemer |
+| `complete.title` | Afronden · {name} |
+| `complete.lead` | Je bevestigt voor {name}, onder jouw naam. Elk antwoord is meteen bewaard. |
+| `complete.step1` | Stap 1 · De antwoorden van de rol |
+| `complete.step2` | Stap 2 · {name} als ondernemer |
 | `complete.roleAnswer` | Antwoord van de rol {role} |
-| `complete.same` | Geldt ook voor {name} |
-| `complete.different` | Voor {name} is het anders |
 | `complete.open` | Deze vraag gaat over de afspraak met {name}. Kies wat voor hem geldt. |
 | `complete.roles.differ` | De rollen van {name} hebben hier een ander antwoord. Kies wat voor hem op deze klus geldt. |
 | `complete.facts.title` | Wat Kordis hierover weet |
@@ -243,9 +242,9 @@ Onder de stand Jij: afronden, als stap 1 al bevestigd is (E4.1 3, ARCHITECTUUR 3
 | `complete.facts.inquiries` | Jullie vroegen {name} uit voor {asked} projecten. {name} zei {declined} keer nee. |
 | `complete.progress` | {done} van {total} vragen bevestigd |
 | `complete.later` | Later verder |
-| `complete.later.note` | Elk antwoord is bewaard. |
-| `complete.outcome` | Bekijk de uitkomst |
-| `complete.outcome.note` | Daarmee staat jouw naam onder deze antwoorden. Vastleggen doe je daarna. |
+| `complete.later.note` | Later verder kan altijd: alles is bewaard en {name} staat dan op Jij: afronden. |
+| `complete.outcome` | Bevestigen en uitkomst zien |
+| `complete.outcome.note` | Bevestigen en uitkomst zien zet je naam en het tijdstip bij alle antwoorden en opent het dossier met de uitkomst. |
 | `complete.blocked.role` | De rol {role} heeft nog {count} open vragen. Beantwoord die eerst. |
 | `complete.blocked.intake` | {name} heeft geen geldige intake. Stap 1 kan. Stap 2 kan pas als de intake er is. |
 | `complete.blocked.notAccepted` | {name} heeft de klus nog niet geaccepteerd. Zijn intake is daarom nog niet te zien. |
@@ -275,14 +274,24 @@ Stap 1 is een lijst om te lezen, met een knop eronder (DOSSIER 3.4, ARCHITECTUUR
 
 | Sleutel | Tekst |
 |---|---|
-| `complete.step1.lead` | Lees de antwoorden van de rol. Klopt iets niet voor {name}, kies dan Wijzigen. |
-| `complete.row.source` | Van de rol {role}, beantwoord door {name} op {date} |
-| `complete.facts.row` | Wat er met {name} is afgesproken |
+| `complete.step1.lead` | Lees de antwoorden van de rol {role}. Klopt iets niet voor {name}, kies dan Wijzigen. Vraag 7, 8 en 9 gaan over zijn eigen afspraak; de feiten staan erbij. |
+| `complete.row.source` | antwoord van de rol {role} · {name} · {date} |
+| `complete.facts.row` | Uit zijn afspraak: |
 | `complete.allRead` | Ik heb alles gelezen |
-| `complete.allRead.note_one` | Daarmee geldt het antwoord van de rol ook voor {name}. Je bevestigt het onder jouw naam. |
-| `complete.allRead.note_other` | Daarmee gelden de {count} antwoorden van de rol ook voor {name}. Je bevestigt ze onder jouw naam. |
+| `complete.allRead.note_one` | Het antwoord van de rol dat nog open staat, geldt daarmee ook voor {name}. Je bevestigt het onder jouw naam. |
+| `complete.allRead.note_other` | De {count} antwoorden van de rol die nog open staan, gelden daarmee ook voor {name}. Je bevestigt ze onder jouw naam. |
 | `complete.allRead.done` | Stap 1 bevestigd door {name} op {date} |
 | `complete.allRead.view` | Bekijken of wijzigen |
+| `complete.lead.tip` | Afronden maakt van de antwoorden van de rol het dossier van deze ene persoon. Daarna zie je de uitkomst en leg je vast. |
+| `complete.step.range` | vraag {from} tot en met {to} |
+| `complete.step.pair` | vraag {from} en {to} |
+| `complete.row.question` | Vraag {number} · {viewpoint} |
+| `complete.row.deviated` | afgeweken van de rol: {note} |
+| `complete.row.deviatedNoNote` | afgeweken van de rol |
+| `complete.deviated` | Afgeweken |
+| `complete.allRead.all` | Alle {count} bevestigd. |
+| `complete.allRead.fold` | Inklappen |
+| `complete.facts.intake` | Uit zijn intake van {date}: |
 | `complete.others_one` | Ook voor de andere persoon van {role} |
 | `complete.others_other` | Ook voor de andere {count} van {role} |
 | `complete.others.title` | Dezelfde antwoorden voor {role} |

@@ -727,15 +727,12 @@ begin
   end loop;
 end $$;
 
--- R.1 (0109): klaar zonder handtekening, bevestigd voor Planning bevestigen, twee keer bevestigd, een voorstel voor
+-- R.1 (0109): een voorstel voor
 -- zichzelf, Dit keer niet door iedereen, een voorstel dat niet vervalt, een verlopen link blijft verlopen, een
 -- ingetrokken bevestiging houdt een nieuwe tegen, en het voorstel leesbaar voor wie het niet aangaat.
 do $$
 declare
   fixes text[][] := array[
-    ['booking_dossier_done(uuid)', 'and x.agreement_state = ''signed''', 'and x.agreement_state <> ''withdrawn'''],
-    ['confirm_booking_places(uuid, uuid)', 'or p.planning_confirmed_at is null', ''],
-    ['confirm_booking_places(uuid, uuid)', 'and sa.kind = ''booking'' and sa.confirmed_at is null', 'and sa.kind = ''booking'''],
     ['sign_off(uuid, uuid[], jsonb)', 'return jsonb_build_object(''code'', ''invalid'', ''reason'', ''self'');', 'null;'],
     ['decline_replacement(uuid, uuid)', 'if r.id is null or not decides_replacement(p_actor, r) then', 'if r.id is null then'],
     ['take_replacement(uuid, uuid)', 'if jsonb_array_length(left_over) = 0 then', 'if false then'],
@@ -983,4 +980,36 @@ begin
     if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
     execute replace(src, fixes[i][2], fixes[i][3]);
   end loop;
+end $$;
+
+-- 0139: de laatste handtekening zet een voorlopige plek toch vast (N802 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('submit_signature_as(uuid, text, uuid, text, text, inet, text)'::regprocedure);
+  a text := '  return jsonb_build_object(' || chr(10) || '    ''code'', ''ok'', ''complete'', complete,';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: submit_signature_as does not contain the return'; end if;
+  execute replace(src, a, '  update shift_assignments set confirmed_at = now() where complete and kind = ''booking'' and confirmed_at is null' ||
+    ' and state = ''accepted'';' || chr(10) || a);
+end $$;
+
+-- 0140: later ingevulde antwoorden gaan toch niet naar een lege rol op een project (N916 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('save_work_role(uuid, uuid, text, jsonb, jsonb)'::regprocedure);
+  a text := 'where pr.work_role_id = w_id and pr.archived_at is null';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: save_work_role does not contain the 0140 insert'; end if;
+  execute replace(src, a, 'where false and pr.work_role_id = w_id and pr.archived_at is null');
+end $$;
+
+
+-- 0140: Afronden krijgt de dagen van de klus niet mee (N917 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('dossier_completion(uuid)'::regprocedure);
+  a text := '''startsOn'', b.starts_on';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: dossier_completion does not give startsOn'; end if;
+  execute replace(src, a, '''startsOnX'', b.starts_on');
 end $$;

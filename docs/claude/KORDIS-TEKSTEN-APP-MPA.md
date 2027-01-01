@@ -83,14 +83,10 @@ Sinds 27-12 heeft het project vier stappen: Opzet, Uitvragen, Inplannen en Rond 
 | `project.steps.next.ask` | Volgende: uitvragen |
 | `team.plan.ask` | Nog mensen nodig? Vraag ze uit bij Uitvragen. |
 | `team.plan.ask.action` | Naar Uitvragen |
-| `team.plan.confirm` | Alles ingepland? Rond de dossiers af en bevestig de planning bij Dossiers. |
-| `team.plan.confirm.action` | Naar Dossiers |
-| `team.confirm.waitingDossier_one` | {count} persoon is nog niet rond: het dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening is hij vanzelf bevestigd. |
-| `team.confirm.waitingDossier_other` | {count} mensen zijn nog niet rond: hun dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening zijn ze vanzelf bevestigd. |
 
-#### Bevestigd na tekenen en een voorgedragen vervanger (R.4, ARCHITECTUUR 3.139)
+#### Een handtekening die nog komt en een voorgedragen vervanger (R.4, ARCHITECTUUR 3.139 en 3.199)
 
-Een zzp'er is rond als zijn dossier is vastgelegd en de opdrachtbevestiging door allebei is getekend. Tot dan staat bij hem Wacht op dossier of Wacht op handtekening. Herinneren is er voor eigenaar en planner, niet voor de projectleider. Een voorstel van een zzp'er die zich afmeldt, staat op de plek en in Wat op je wacht; of de vervanger al in je netwerk zit, zie alleen jij.
+Wie op een plek staat, is vast zodra de planner hem vastlegt; zijn dossier en de handtekening lopen ernaast (O.51). Bij Dossiers staat wie de opdrachtbevestiging nog moet tekenen. Herinneren is er voor eigenaar en planner, niet voor de projectleider. Een voorstel van een zzp'er die zich afmeldt, staat op de plek en in Wat op je wacht; of de vervanger al in je netwerk zit, zie alleen jij.
 
 | Sleutel | Tekst |
 |---|---|
@@ -113,7 +109,7 @@ Een zzp'er is rond als zijn dossier is vastgelegd en de opdrachtbevestiging door
 | `job.chainReplacement.lapsed` | De shifts van dit voorstel zijn begonnen. |
 | `job.chainReplacement.decided` | Over dit voorstel is al beslist. |
 
-`team.confirm.waitingDossier` telt sinds R.4 iedereen die nog niet rond is: op het dossier of op de handtekening.
+`team.plan.confirm`, `team.plan.confirm.action` en `team.confirm.waitingDossier` vervallen in O.51: vastleggen staat los van het dossier (ARCHITECTUUR 3.199).
 
 `team.ask.*` en `team.crew.more.*` vervallen in U.8: de stap Uitvragen gebruikt sinds U.1 de sleutels `ask.*` (hoofdstuk 3a).
 

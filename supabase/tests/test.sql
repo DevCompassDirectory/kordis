@@ -1638,6 +1638,22 @@ reset role;
 select test.ok('N903 een rol van het bedrijf bewaart zijn antwoorden; een project neemt ze over als voorstel, en wijzigen op het project laat ze staan',
   (select outcome = 'ok' and bad = 'invalid' and jsonb_array_length(listed -> 'answers') = 11 and (listed ->> 'has_answers')::boolean
           and proposals = 11 and changed = 'ok' and kept = 11 and direct from t48_company));
+-- 0140: later ingevulde antwoorden bij Onze rollen gaan naar een rol op een project die nog leeg is, als Na te lopen.
+select test.as('P');
+set role authenticated;
+create temp table t916 as select id wr from save_work_role(test.id('A'), null, 'Later ingevuld', '[]');
+alter table t916 add column empty_role uuid, add column full_role uuid, add column outcome text;
+update t916 set empty_role = create_project_role(test.id('pr3'), test.id('A'), 'own', wr::text);
+update t916 set full_role = create_project_role(test.id('pr3'), test.id('A'), 'own', wr::text);
+update t916 set outcome = save_project_role(full_role, 'Later ingevuld', 1::smallint, null, (select a from t48_answers));
+update t916 set outcome = outcome || '/' || (select s.outcome from save_work_role(test.id('A'), wr, 'Later ingevuld', '[]', (select b from t48_answers)) s);
+reset role;
+select test.ok('N916 antwoorden die later bij Onze rollen komen, staan als Na te lopen op een lege rol van het project; een ingevulde rol blijft (0140)',
+  (select outcome = 'ok/ok'
+          and (select count(*) = 11 from project_role_answers where project_role_id = empty_role and is_proposal and value = 'b')
+          and (select count(*) = 11 from project_role_answers where project_role_id = full_role and not is_proposal and value = 'a')
+          and not exists (select 1 from project_role_answers where project_role_id = full_role and value = 'b')
+     from t916));
 select test.ok('N904 de vragen van een nieuwe rol en Komende projecten zijn er voor wie rollen beheert, niet voor een medewerker',
   (select questions = 11 and projects = 1 from t48_company) and (select questions = 0 and projects = 0 and answers = 0 from t48_employee));
 
@@ -2363,6 +2379,10 @@ select test.ok('N134 nergens een richting: de vragen zijn niet rechtstreeks te l
   (select table_closed and role_questions from n134)
   and dossier_completion(test.id('d29'))::text not like '%direction%'
   and dossier_completion(test.id('d29'))::text not like '%"employment"%');
+select test.ok('N917 Afronden kent de dagen van de klus voor de kop (0140)',
+  (select dossier_completion(test.id('d29')) ->> 'startsOn' = b.starts_on::text
+          and dossier_completion(test.id('d29')) ->> 'endsOn' = b.ends_on::text
+     from bookings b where b.id = test.id('bk29')));
 select test.ok('N135 afronden begint vanaf de klus: eerst de open vragen van een rol, dan een dossier, en alleen voor wie de klus beheert',
   (select role_open ->> 'code' = 'role_open' and role_open ->> 'roleId' = test.id('r29b')::text and (role_open ->> 'count')::int = 1
           and stranger ->> 'code' = 'not_found' and worker ->> 'code' = 'not_found'
@@ -11104,8 +11124,6 @@ insert into shift_assignments (shift_id, project_role_id, kind, booking_id, stat
 values (test.id('shRT1'), test.id('rRT'), 'booking', test.id('bRT3'), 'accepted');
 create function test.rta(p_booking text, p_shift text) returns uuid language sql stable security definer as $$
   select id from shift_assignments where booking_id = test.id(p_booking) and shift_id = test.id(p_shift) $$;
-create function test.rtwait(p_booking text, p_shift text) returns text language sql stable security definer as $$
-  select assignment_wait(a) from shift_assignments a where a.id = test.rta(p_booking, p_shift) $$;
 create function test.rtdossier(k text, p_booking text) returns uuid language sql security definer as $$
   with x as (insert into public.dossiers (booking_id, checklist_version_id, state, outcome, answers_confirmed_by, answers_confirmed_at,
                                           locked_at, locked_by, snapshot, snapshot_hash)
@@ -11117,26 +11135,22 @@ create function test.rtdoc(p_dossier text) returns uuid language sql stable secu
 create function test.rtconfirmed(p_profile text) returns bigint language sql stable security definer as $$
   select count(*) from notifications where profile_id = test.id(p_profile) and kind = 'planning_confirmed' and subject_id = test.id('prRT') $$;
 
-select test.keep('n797', jsonb_build_object('none', test.rtwait('bRT1', 'shRT1')));
 select test.rtdossier('dRT1', 'bRT1');
 select test.rtdossier('dRT2', 'bRT2');
-select test.keep('n797', test.got('n797') || jsonb_build_object('locked', test.rtwait('bRT1', 'shRT1'),
+select test.keep('n797', jsonb_build_object(
   'one', attach_confirmation_as(test.id('P'), test.id('dRT1'), 'A/rt1.pdf', repeat('1', 64), 'tokRT1', '10.0.0.1', 'proef', '# Opdrachtbevestiging'),
   'two', attach_confirmation_as(test.id('P'), test.id('dRT2'), 'A/rt2.pdf', repeat('2', 64), 'tokRT2', '10.0.0.1', 'proef', '# Opdrachtbevestiging')));
-select test.keep('n797', test.got('n797') || jsonb_build_object('signature', test.rtwait('bRT1', 'shRT1'),
-  'chain', test.rtwait('bRT3', 'shRT1')));
-select test.ok('N797 zonder dossier en vastgelegd zonder bevestiging wacht de plek op het dossier; met de bevestiging op de handtekening (0109)',
-  test.got('n797') ->> 'none' = 'dossier' and test.got('n797') ->> 'locked' = 'dossier'
-  and test.got('n797') -> 'one' ->> 'code' = 'ok' and test.got('n797') -> 'two' ->> 'code' = 'ok'
-  and test.got('n797') ->> 'signature' = 'signature' and test.got('n797') ->> 'chain' = 'signature'
-  and not booking_dossier_done(test.id('bRT1')));
+select test.ok('N797 een bevestiging aan een vastgelegd dossier hangen vraagt de handtekening; nog niemand staat vast (0109)',
+  test.got('n797') -> 'one' ->> 'code' = 'ok' and test.got('n797') -> 'two' ->> 'code' = 'ok'
+  and not (test.got('n797') -> 'one' ? 'notificationIds') and test.got('n797') -> 'one' ->> 'requestId' is not null
+  and (select bool_and(confirmed_at is null) from shift_assignments where booking_id in (test.id('bRT1'), test.id('bRT2'), test.id('bRT3'))));
 
--- Z2 signs before the planning is confirmed: nothing more happens (extra 1).
+-- Z2 signs before he is vastgelegd: he stays voorlopig and hears nothing about the planning (O.51).
 select test.keep('n798', submit_signature_as(null, 'tokRT2', null, 'Z2 Test', repeat('2', 64), '10.0.0.2', 'proef'));
-select test.ok('N798 de laatste handtekening voor Planning bevestigen: klaar, maar niets bevestigd en geen melding (0109)',
+select test.ok('N798 de laatste handtekening voor vastleggen: getekend, maar niets vast en geen melding (0139)',
   test.got('n798') ->> 'code' = 'ok' and (test.got('n798') ->> 'complete')::boolean
-  and test.got('n798') -> 'notificationIds' = '[]'::jsonb
-  and booking_dossier_done(test.id('bRT2')) and test.rtwait('bRT2', 'shRT1') is null
+  and not (test.got('n798') ? 'notificationIds')
+  and (select agreement_state = 'signed' from documents where id = test.rtdoc('dRT2'))
   and (select bool_and(confirmed_at is null) from shift_assignments where booking_id = test.id('bRT2'))
   and test.rtconfirmed('Z2') = 0);
 
@@ -11144,23 +11158,23 @@ update projects set client_confirmed_at = now() where id = test.id('prRT');
 select test.keep('n799', confirm_planning(test.id('O'), test.id('prRT')));
 set role authenticated;
 select test.as('P');
-select test.keep('n799p', (select jsonb_object_agg(x ->> 'id', x -> 'waiting')
-                             from jsonb_array_elements(project_planning(test.id('prRT')) -> 'shifts') s, jsonb_array_elements(s -> 'people') x));
+select test.keep('n799p', (select jsonb_agg(x) from jsonb_array_elements(project_planning(test.id('prRT')) -> 'shifts') s,
+                             jsonb_array_elements(s -> 'people') x where x ? 'waiting' or x ? 'waitingDossier'));
 reset role;
-select test.ok('N799 Iedereen vastleggen maakt ook vast wie nog moet tekenen; zijn dossier volgt (3.197)',
-  test.got('n799') ->> 'code' = 'ok'
+select test.ok('N799 Iedereen vastleggen maakt ook vast wie nog moet tekenen, en de planning noemt geen wachten op het dossier (3.197, 0139)',
+  test.got('n799') ->> 'code' = 'ok' and test.got('n799p') is null
   and (select bool_and(confirmed_at is not null) from shift_assignments where booking_id in (test.id('bRT1'), test.id('bRT2'), test.id('bRT3')))
   and test.rtconfirmed('Z2') = 1 and test.rtconfirmed('Z1') = 1 and test.rtconfirmed('UZ1') = 1);
 
--- The company withdraws the confirmation of Z1: he waits on the dossier, and it can be locked again.
+-- The company withdraws the confirmation of Z1: he stays vast, and the dossier can be locked again.
 select test.keep('n800', jsonb_build_object('withdrawn', withdraw_agreement_as(test.id('P'), test.rtdoc('dRT1'))));
-select test.keep('n800', test.got('n800') || jsonb_build_object('wait', test.rtwait('bRT1', 'shRT1'),
+select test.keep('n800', test.got('n800') || jsonb_build_object(
   'relock', lock_dossier_as(test.id('P'), test.id('dRT1')) ->> 'code',
   'again', attach_confirmation_as(test.id('P'), test.id('dRT1'), 'A/rt1b.pdf', repeat('3', 64), 'tokRT1b', '10.0.0.1', 'proef', '# Opdrachtbevestiging')));
-select test.ok('N800 een ingetrokken bevestiging: de plek wacht weer op het dossier, en vastleggen maakt een nieuwe (0109)',
-  test.got('n800') -> 'withdrawn' ->> 'code' = 'ok' and test.got('n800') ->> 'wait' = 'dossier'
+select test.ok('N800 een ingetrokken bevestiging: hij blijft vast, en vastleggen maakt een nieuwe (0109, 0139)',
+  test.got('n800') -> 'withdrawn' ->> 'code' = 'ok'
   and test.got('n800') ->> 'relock' = 'resume' and test.got('n800') -> 'again' ->> 'code' = 'ok'
-  and test.rtwait('bRT1', 'shRT1') = 'signature'
+  and (select bool_and(confirmed_at is not null) from shift_assignments where booking_id = test.id('bRT1'))
   and (select count(*) = 2 from documents where generated_from_dossier_id = test.id('dRT1') and kind = 'agreement'));
 
 -- His link expired: Herinneren gives it a new term.
@@ -11178,20 +11192,27 @@ select test.as('P');
 select test.keep('n801p', (select x -> 'signatureRequestId' from jsonb_array_elements(project_people(test.id('prRT')) -> 'people') x
                             where (x ->> 'id')::uuid = test.id('bRT1')));
 reset role;
--- Z1 signs after the planning was confirmed: he and whom he took along are confirmed, and hear it once.
+-- Z1 signs after Iedereen vastleggen, while he has one more place that is still voorlopig: that place stays voorlopig,
+-- and nobody hears about the planning (O.51: only the planner vastlegt).
+with x as (insert into shifts (project_id, org_id, day, name, starts_at, ends_at) values
+  (test.id('prRT'), test.id('A'), current_date + 42, 'Afbouw',
+   (current_date + 42 + time '08:00') at time zone 'Europe/Amsterdam', (current_date + 42 + time '16:00') at time zone 'Europe/Amsterdam')
+  returning id) select test.put('shRT3', id) from x;
+insert into shift_assignments (shift_id, project_role_id, kind, booking_id, state)
+values (test.id('shRT3'), test.id('rRT'), 'booking', test.id('bRT1'), 'accepted');
 select test.keep('n802', submit_signature_as(null, 'tokRT1c', null, 'Z1 Test', repeat('3', 64), '10.0.0.2', 'proef'));
-select test.ok('N802 de laatste handtekening na vastleggen: zijn plekken stonden al vast, hij hoort het niet nog eens (3.197)',
+select test.ok('N802 de laatste handtekening na vastleggen: wat vast stond blijft vast, een voorlopige plek blijft voorlopig, geen melding (0139)',
   test.got('n802') ->> 'code' = 'ok' and (test.got('n802') ->> 'complete')::boolean
-  and jsonb_array_length(test.got('n802') -> 'notificationIds') = 0
-  and (select bool_and(confirmed_at is not null) from shift_assignments where booking_id in (test.id('bRT1'), test.id('bRT3')))
+  and not (test.got('n802') ? 'notificationIds')
+  and (select bool_and(confirmed_at is not null) from shift_assignments where booking_id in (test.id('bRT1'), test.id('bRT3')) and shift_id <> test.id('shRT3'))
+  and (select confirmed_at is null from shift_assignments where booking_id = test.id('bRT1') and shift_id = test.id('shRT3'))
   and test.rtconfirmed('Z1') = 1 and test.rtconfirmed('UZ1') = 1);
+delete from shift_assignments where shift_id = test.id('shRT3');
+delete from shifts where id = test.id('shRT3');
 
--- Again: nothing new (extra 2).
-select test.keep('n803', jsonb_build_object('again', to_jsonb(confirm_booking_places(test.id('bRT1'), test.id('P'))),
-  'child', to_jsonb(confirm_booking_places(test.id('bRT3'), test.id('P')))));
-select test.ok('N803 nog een keer bevestigen na tekenen geeft geen tweede melding (0109)',
-  test.got('n803') -> 'again' = '[]'::jsonb and test.got('n803') -> 'child' = '[]'::jsonb
-  and test.rtconfirmed('Z1') = 1 and test.rtconfirmed('UZ1') = 1);
+select test.ok('N803 het wachten op het dossier is weg: geen functie meer die een plek laat wachten of bij tekenen vastzet (0139)',
+  to_regprocedure('confirm_booking_places(uuid, uuid)') is null and to_regprocedure('booking_dossier_done(uuid)') is null
+  and to_regprocedure('assignment_wait(shift_assignments)') is null and to_regprocedure('assignment_waits_dossier(shift_assignments)') is null);
 
 -- Z1 signs off for his first shift after signing (extra 3).
 select test.keep('n804', sign_off(test.id('Z1'), array[test.rta('bRT1', 'shRT1')]));

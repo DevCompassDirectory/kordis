@@ -27,10 +27,7 @@ import { MessagesDialog } from "~/modules/projects/components/MessagesDialog";
 import { ConfirmPlanningDialog } from "~/modules/projects/components/team/ConfirmPlanningDialog";
 import { TeamOverview } from "~/modules/projects/components/team/TeamOverview";
 import { remindSigner } from "~/modules/projects/documents";
-import {
-  signedOffJobs,
-  waitingDossierPeople,
-} from "~/modules/projects/team";
+import { signedOffJobs } from "~/modules/projects/team";
 import { planningKey, usePlanning } from "~/modules/projects/usePlanning";
 import { PersonRow } from "~/modules/projects/components/PersonRow";
 import {
@@ -97,7 +94,6 @@ export default function ProjectDossiersTab() {
   };
   const plan = planning.data ?? null;
   const canConfirm = Boolean(plan?.open && !project.archivedAt);
-  const waitingDossier = plan ? waitingDossierPeople(plan).length : 0;
 
   // An old address such as /documenten arrives with its part as anchor (E4 6).
   const location = useLocation();
@@ -161,7 +157,6 @@ export default function ProjectDossiersTab() {
               planning={plan}
               canEdit={canConfirm}
               onConfirm={() => setConfirming(true)}
-              waitingDossier={waitingDossier}
               option={
                 project.clientConfirmedAt ? undefined : (
                   <div data-overview-option="" className="flex flex-col gap-2">

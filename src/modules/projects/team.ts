@@ -38,10 +38,6 @@ export interface TeamPerson {
   /** Vast: his place is confirmed (Planning bevestigen, or Vast maken per place since 0134). */
   confirmedAt?: string | null;
   missing: boolean | null;
-  /** Not confirmed until he is rond (P.24); since R.1 his dossier locked and signed by both (3.139). */
-  waitingDossier?: boolean;
-  /** What he waits on (0109): dossier or signature. Older answers have only waitingDossier. */
-  waiting?: "dossier" | "signature" | null;
   clash:
     | { kind: "own_project"; projectId: string; projectName: string }
     | { kind: "busy" }
@@ -452,12 +448,6 @@ export function waitingCrewChanged(
   return out;
 }
 
-/** What a person on a place waits on before he is confirmed (3.139); waitingDossier alone is a dossier. */
-export function waitOf(person: Pick<TeamPerson, "waiting" | "waitingDossier">): "dossier" | "signature" | null {
-  if (person.waiting === "dossier" || person.waiting === "signature") return person.waiting;
-  return person.waitingDossier ? "dossier" : null;
-}
-
 /**
  * Who signed off for all his places on the project (Afgemeld in Dossiers, R.4): a job of a zzp'er whose places
  * are all signed off. One signed off place among others that hold does not count.
@@ -501,16 +491,6 @@ export type ReplacementDecision =
 /** Uitnodigen or Dit keer niet (decide-replacement): the database decides who may. */
 export function decideReplacement(proposalId: string, decision: "take" | "decline"): Promise<FunctionResult<ReplacementDecision>> {
   return callWithSession("decide-replacement", { proposalId, decision });
-}
-
-/** The people on a place who wait before they are confirmed, once per person (P.24, 3.139). */
-export function waitingDossierPeople(planning: Planning): TeamPerson[] {
-  const seen = new Map<string, TeamPerson>();
-  for (const shift of planning.shifts)
-    for (const person of teamPeople(shift))
-      if (waitOf(person) && person.bookingId && !seen.has(person.bookingId))
-        seen.set(person.bookingId, person);
-  return [...seen.values()];
 }
 
 export const crewRequestsKey = (projectId: string) =>

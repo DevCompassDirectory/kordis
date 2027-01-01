@@ -56,7 +56,7 @@ De standen en hun knop:
 | Wacht op handtekening | vastgelegd, de zzp'er moet tekenen. Staat ook in Wat op je wacht als {naam} moet de opdrachtbevestiging nog tekenen | Herinneren, voor eigenaar en planner |
 | Compleet | vastgelegd en door beide getekend | Dossier |
 
-3. **Het overzicht Begroot tegenover gepland**, rechts naast de stap als er shifts zijn: hoeveel van de plekken bezet zijn, verdeeld in geaccepteerd, via leveranciers, gevraagd en open, met Planning bevestigen (J3). Wie nog niet rond is, staat erin als: {count} persoon is nog niet rond, het dossier moet vastgelegd en door allebei getekend zijn; na de laatste handtekening is hij vanzelf bevestigd (3.139). Zie 4. Wie zich voor al zijn shifts afmeldde, staat in de lijst onder een eigen kop Afgemeld, met zijn dossier zoals het is.
+3. **Het overzicht Begroot tegenover gepland**, rechts naast de stap als er shifts zijn: hoeveel van de plekken bezet zijn, verdeeld in geaccepteerd, via leveranciers, gevraagd en open, met Planning bevestigen (J3). Het dossier houdt niemand tegen: vast is wie de planner vastlegt (3.199). Wie zich voor al zijn shifts afmeldde, staat in de lijst onder een eigen kop Afgemeld, met zijn dossier zoals het is.
 4. **Documenten.** De documenten die iedereen op het project leest of tekent, met per document de telling en per persoon de stand (E4.2). Hier alleen wie tekende. Een document toevoegen doe je in Opzet.
 5. **Buitenland**, alleen als een rol op het project een ander werkland heeft dan Nederland (E4.3).
 6. **Keten**, alleen als iemand op het project mensen meebrengt of werd aangebracht (E4.5).
@@ -82,7 +82,7 @@ Annuleren staat hier niet: dat gaat over of iemand komt, en staat in Inplannen. 
 - **Na Afronden per persoon** (E9). Bovenaan staat dat de uitkomst klaarstaat, met Bekijk en leg vast, en Volgende: naam naar de volgende persoon op Jij: afronden. Is zijn stap 1 al bevestigd, dan begint E9 bij stap 2.
 - **Projectleider.** Jij: vastleggen heet voor hem Wacht op planner, zonder knop.
 - **Geannuleerd.** Wie geannuleerd is, staat hier niet meer. Een vastgelegd dossier is dan ingetrokken en blijft te zien bij het dossier (E8), in het overzicht van dossiers (E7) en in Historie (E4.4). In Inplannen staat hij onder Afgewezen en geannuleerd.
-- **Wacht op dossier.** Een zzp'er op een plek wiens dossier nog niet is afgerond, wordt nog niet bevestigd. Op zijn plek staat Wacht op dossier (J2, J3).
+- **Los van het dossier.** Een zzp'er op een plek is vast zodra de planner hem vastlegt, ook als zijn dossier nog niet af of getekend is (3.199, O.51).
 - **Laden en mislukt** volgens de leeswijzer. Mislukt een onderdeel, dan blijven de andere staan.
 
 ## 6. Gegevens

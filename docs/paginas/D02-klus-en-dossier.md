@@ -107,7 +107,7 @@ Er loopt hooguit een voorstel tegelijk bij een klus, over tijden of over afsprak
 - **Er loopt een voorstel over dagen en tijden.** Wat hij voorstelde naast wat er gevraagd was, en dat het bij het bedrijf ligt. Of wat het bedrijf terug voorstelde, met Akkoord en Afwijzen.
 - **Een deel geaccepteerd.** Al geaccepteerd, met de shifts die hij nam.
 - **Wacht op je akkoord over tijden.** Het bedrijf wijzigde een shift nadat hij accepteerde (J1). De oude en de nieuwe tijden naast elkaar, met Akkoord, Kan ik niet en Ander voorstel. Akkoord: de nieuwe tijden gelden. Kan ik niet: die shift gaat van zijn klus en de plek komt open. Was het zijn laatste shift, dan vraagt de pagina eerst of hij de klus wil laten vallen; dat is Ik kan toch niet, met het verplichte bericht (F4). Tot hij antwoordt, gelden de oude tijden en staat zijn plek in Inplannen als Wacht op akkoord over tijden. Antwoorden kan tot de shift begint; daarna gelden de oude tijden en beslist de planner of hij de plek houdt (J2 5).
-- **De planning is bevestigd.** Bij zijn shifts staat Bevestigd (J2).
+- **De planning is bevestigd.** Bij zijn shifts staat Bevestigd (J2), zodra de planner hem vastlegt. Zijn dossier en de handtekening houden dat niet tegen: de klus gaat ook door zonder. Bij Je dossier zegt een ? dat het dossier werk van het bedrijf is (O.51, 3.199).
 - **Toegewezen uit een uitvraag.** Al geaccepteerd, met de shifts waarop hij is toegewezen (E15).
 - **De snelle route** werkt met alle shifts tegelijk. Vinkt hij een shift uit, of stelt hij andere tijden voor, dan gaat de klus verder via de gewone route, net als wanneer hij de intake niet bevestigt.
 

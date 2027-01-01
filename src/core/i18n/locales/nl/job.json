@@ -38,6 +38,7 @@
   "dossier.title": "Het dossier",
   "dossier.busy": "{orgName} werkt aan je dossier. Zodra het is vastgelegd, lees je hier hetzelfde als {orgName}.",
   "dossier.read": "Lees het dossier",
+  "dossier.tip": "Het dossier is werk van {orgName}. Het legt vast hoe jullie samenwerken. Het houdt je klus niet tegen.",
   "dossier.withdrawn": "Het dossier is ingetrokken op {date}. Reden: {reason}",
   "documents.title": "Documenten",
   "messages.title": "Berichten",

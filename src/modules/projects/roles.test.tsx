@@ -205,6 +205,7 @@ function open(
           { path: "/klussen/:id/rol/:roleId", Component: JobRolePage },
           { path: "/projecten/:id/rollen/nieuw", Component: ProjectRoleNewPage },
           { path: "/projecten/:id/rollen/:roleId", Component: ProjectRolePage },
+          { path: "/dossiers/:id/afronden", Component: () => null },
           {
             path: "/projecten/:id",
             Component: ProjectPage,
@@ -433,6 +434,15 @@ describe("E11 De rol (O.48)", () => {
         p_answers: [{ question_id: "q2", value: "b", note: null }],
       }),
     );
+  });
+
+  it("sent here by Afronden: Opslaan opens Afronden of that person again, not Opzet (0140)", async () => {
+    const page = open("/projecten/p1/rollen/r1?afronden=b1", { rpc: { open_dossier: { code: "ok", dossierId: "d1" } } });
+    await screen.findByText("Vraag over het werk 2");
+    await page.user.click(screen.getByRole("button", { name: "Alles klopt" }));
+    await page.user.click(screen.getByRole("button", { name: "Opslaan (1)" }));
+    await waitFor(() => expect(page.calls.find((c) => c.name === "open_dossier")?.args).toEqual({ p_booking: "b1" }));
+    await waitFor(() => expect(page.router.state.location.pathname).toBe("/dossiers/d1/afronden"));
   });
 
   it("once people are invited the name stays and a certificate that stood keeps no ×; adding one can", async () => {

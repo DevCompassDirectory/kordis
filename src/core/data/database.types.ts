@@ -5630,8 +5630,6 @@ export type Database = {
           assignment_profile: string | null
           assignment_starts: string | null
           assignment_state: string | null
-          assignment_wait: string | null
-          assignment_waits_dossier: boolean | null
           is_my_assignment: boolean | null
           worker_shift_clash: Json | null
         }
@@ -5644,8 +5642,6 @@ export type Database = {
           | "assignment_profile"
           | "assignment_starts"
           | "assignment_state"
-          | "assignment_wait"
-          | "assignment_waits_dossier"
           | "is_my_assignment"
           | "worker_shift_clash"
         Insert: {
@@ -7561,24 +7557,6 @@ export type Database = {
         }
         Returns: string
       }
-      assignment_wait: {
-        Args: {
-          a: Omit<
-            Database["public"]["Tables"]["shift_assignments"]["Row"],
-            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
-          >
-        }
-        Returns: string
-      }
-      assignment_waits_dossier: {
-        Args: {
-          a: Omit<
-            Database["public"]["Tables"]["shift_assignments"]["Row"],
-            Database["public"]["Tables"]["shift_assignments"]["ComputedFields"]
-          >
-        }
-        Returns: boolean
-      }
       attach_agreement_document_as: {
         Args: {
           p_actor: string
@@ -7622,7 +7600,6 @@ export type Database = {
         Args: { p_booking: string; p_dossier: string }
         Returns: string[]
       }
-      booking_dossier_done: { Args: { p_booking: string }; Returns: boolean }
       booking_draft: { Args: { p_booking: string }; Returns: Json }
       booking_has_custom_requirements: {
         Args: { target_booking: string }
@@ -7968,10 +7945,6 @@ export type Database = {
         Returns: Json
       }
       collect_project_rows: { Args: { p_project: string }; Returns: undefined }
-      confirm_booking_places: {
-        Args: { p_actor: string; p_booking: string }
-        Returns: string[]
-      }
       confirm_planning: {
         Args: { p_actor: string; p_assignments?: string[]; p_project: string }
         Returns: Json

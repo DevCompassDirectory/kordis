@@ -1,7 +1,7 @@
 // What the tests in the browser share (steps 2.19 and P.22, ARCHITECTUUR 3.81 and 3.129): the moments and the
 // addresses, a second browser, logging in, and the start of a project: making it, and a role with its eleven
 // questions. Every button and label is found by its text, through t().
-import { type Browser, type BrowserContext, expect, type Locator, type Page, test } from "@playwright/test";
+import { type Browser, type BrowserContext, expect, type Locator, type Page, type Request, test } from "@playwright/test";
 import { href, paths, type RouteKey } from "../../src/core/routing/paths.ts";
 import type { Account } from "./accounts.ts";
 import { linkIn, waitForMail } from "./mailbox.ts";
@@ -54,6 +54,15 @@ export async function chooseSaved(radio: Locator): Promise<void> {
   await expect(radio).toBeChecked();
 }
 
+/**
+ * Question 12 or 13 on Afronden (O.62): all of step 2 stands at once, and a choice confirms the question,
+ * which then stands as a row with Bevestigd.
+ */
+export async function answerPersonQuestion(step2: Locator, number: number, choice: number): Promise<void> {
+  await step2.locator(`[data-question='${number}']`).getByRole("radio").nth(choice).click();
+  await expect(step2.locator(`[data-question='${number}'][data-confirmed]`)).toBeVisible();
+}
+
 /** Logs in on C1 and waits for the page the account starts on, or only until he is past the login. */
 export async function logIn(page: Page, person: Account, start?: RouteKey): Promise<void> {
   await page.goto(href("login"));
@@ -99,6 +108,11 @@ export async function addRole(page: Page): Promise<void> {
  * without an answer. On the job of a zzp'er (saved) each choice is saved at once; on a new role the page saves later.
  */
 export async function answerRoleQuestions(page: Page, saved = true): Promise<void> {
+  const sent: Promise<unknown>[] = [];
+  const onRequest = (request: Request) => {
+    if (saved && request.method() === "POST" && request.url().includes("/rpc/answer_role_question")) sent.push(request.response());
+  };
+  page.on("request", onRequest);
   for (const [index, choice] of roleAnswers.entries()) {
     const row = page.locator(`[data-question="${index + 1}"]`);
     // A question without an answer on the job opens with a click on its button; the first may be open already.
@@ -106,9 +120,13 @@ export async function answerRoleQuestions(page: Page, saved = true): Promise<voi
     const radio = row.getByRole("radiogroup").getByRole("radio").nth(choice);
     await radio.click();
     await expect(row).not.toHaveAttribute("data-open");
-    if (saved) await page.waitForLoadState("networkidle");
   }
-  await expect(page.getByText(t("role:questions.progress", { count: roleAnswers.length }), { exact: true })).toBeVisible();
+  const progress = page.getByText(t("role:questions.progress", { count: roleAnswers.length }), { exact: true });
+  await expect(progress).toBeVisible();
+  // Each choice is sent at once and the last ones may still be on their way: wait for every answer, so going to the
+  // next page cannot cut one off.
+  page.off("request", onRequest);
+  await Promise.all(sent);
 }
 
 /** A step of the project (E4): Opzet, Uitvragen, Inplannen or Dossiers, by the key of its text. */
@@ -230,15 +248,13 @@ export async function completeDossier(page: Page, projectId: string, person: Acc
   await expect(row.getByText(t("status:step.you_complete"), { exact: true })).toBeVisible({ timeout: 30_000 });
   await row.getByRole("button", { name: t("status:step.action.you_complete"), exact: true }).click();
   await expect(page).toHaveURL(route("dossierComplete"));
-  const step1 = page.locator("section").filter({ has: page.getByRole("heading", { name: t("complete:step1"), exact: true }) });
+  const step1 = page.locator("[data-step='1']");
   await step1.getByRole("button", { name: tPattern("complete:allRead") }).click();
   await expect(step1.getByText(tPattern("complete:allRead.done"))).toBeVisible();
-  const total = roleAnswers.length + answers.length;
-  const step2 = page.locator("section").filter({ has: page.getByRole("heading", { name: tPattern("complete:step2") }) });
+  const step2 = page.locator("[data-step='2']");
   for (const [index, choice] of answers.entries()) {
     const number = roleAnswers.length + index + 1;
-    await expect(step2.getByText(t("question:progress", { number, total }), { exact: true })).toBeVisible();
-    await chooseSaved(step2.getByRole("radiogroup").getByRole("radio").nth(choice));
+    await answerPersonQuestion(step2, number, choice);
   }
   await page.getByRole("button", { name: t("complete:outcome"), exact: true }).click();
   await expect(page).toHaveURL(route("projectDossiers"));
@@ -247,8 +263,8 @@ export async function completeDossier(page: Page, projectId: string, person: Acc
 
 /**
  * From Dossiers: the planner locks the dossier of `person` (with a reason at Twijfel) and signs while locking; then
- * the zzp'er signs through the link in his mail, in a browser without a session (D3). Since 3.139 that last
- * signature confirms his places on its own. Ends on the dossier of the planner.
+ * the zzp'er signs through the link in his mail, in a browser without a session (D3). Since O.51 the signature
+ * confirms nothing: only the planner vastlegt (3.199). Ends on the dossier of the planner.
  */
 export async function lockAndSign(page: Page, browser: Browser, projectId: string, person: Account, run: string): Promise<void> {
   await page.goto(href("projectDossiers", { id: projectId }));
@@ -271,7 +287,7 @@ export async function lockAndSign(page: Page, browser: Browser, projectId: strin
   await expect(dialog).toBeHidden();
   await expect(page.getByText(tPattern("dossier:locked.waiting"))).toBeVisible();
 
-  // Dossiers says what he still waits on, until he signs (3.139).
+  // Dossiers says he still has to sign, until he does.
   await page.goto(href("projectDossiers", { id: projectId }));
   await expect(page.getByText(t("people:waiting.signature", { name: fullName(person) }), { exact: true })).toBeVisible();
 
@@ -286,7 +302,7 @@ export async function lockAndSign(page: Page, browser: Browser, projectId: strin
     const submit = signPage.getByRole("button", { name: t("sign:submit"), exact: true });
     const done = signPage.getByText(t("sign:done.title"), { exact: true });
     const unread = signPage.getByText(t("sign:unread"), { exact: true });
-    // The last signature also confirms his places and mails the planners (3.139): give it time.
+    // Signing puts the evidence sheet behind the original and mails both: give it time.
     await submit.click();
     await expect(done.or(unread)).toBeVisible({ timeout: 30_000 });
     if (await unread.isVisible()) await submit.click();

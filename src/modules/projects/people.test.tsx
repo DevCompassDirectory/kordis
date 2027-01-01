@@ -254,6 +254,7 @@ describe("E4.1 Dossiers", () => {
     await waitFor(() =>
       expect(router.state.location.pathname).toBe("/projecten/p1/rollen/r1"),
     );
+    expect(router.state.location.search).toBe("?afronden=b1");
     expect(
       await screen.findByText(
         "De rol Rigger heeft nog 2 open vragen. Beantwoord die eerst.",
@@ -663,23 +664,17 @@ describe("Dossiers: Planning bevestigen (P.24)", () => {
           endsAt: null,
           missing: false,
           clash: null,
-          waitingDossier: true,
         },
       ],
     };
     const { user } = open(list([]), {
       rpc: { project_planning: { ...planning, shifts: [shift] } },
     });
-    await waitFor(() =>
-      expect(
-        document.querySelector("[data-overview-waiting='1']")?.textContent,
-      ).toBe(
-        "1 persoon is nog niet rond: het dossier moet vastgelegd en door allebei getekend zijn. Na de laatste handtekening is hij vanzelf bevestigd.",
-      ),
-    );
     await user.click(
-      screen.getAllByRole("button", { name: "Iedereen vastleggen" })[0]!,
+      (await screen.findAllByRole("button", { name: "Iedereen vastleggen" }))[0]!,
     );
+    // Vastleggen stands apart from the dossier (O.51): no line that someone waits on it.
+    expect(document.querySelector("[data-overview-waiting]")).toBeNull();
     const dialog = await screen.findByRole("dialog");
     expect(dialog.querySelector("[data-confirm-firm='2']")).toBeTruthy();
     await user.click(
@@ -739,20 +734,21 @@ describe("Dossiers: wacht op handtekening en afgemeld (R.4, 3.139)", () => {
   });
 });
 
-describe("Dossiers: bevestigd, en iemand is nog niet rond (3.139)", () => {
+describe("Dossiers: bevestigd, en iemand tekende nog niet (O.51)", () => {
   const waiting = {
     id: "a2", kind: "booking", roleId: "r1", state: "accepted", name: "Sven", bookingId: "b1", memberId: null,
-    startsAt: null, endsAt: null, missing: false, clash: null, waitingDossier: true, waiting: "signature",
+    startsAt: null, endsAt: null, missing: false, clash: null,
   };
   const shift = {
     id: "s1", day: "2099-06-11", name: "Opbouw", startsAt: "2099-06-11T06:00:00Z", endsAt: "2099-06-11T15:00:00Z",
     updatedAt: "2099-06-11T00:00:00Z", needs: [{ roleId: "r1", count: 1, inquired: 0 }], people: [waiting],
   };
 
-  it("zegt wie nog niet rond is, zonder Opnieuw bevestigen en zonder dat er iets veranderde", async () => {
+  it("noemt geen wachten op het dossier, zonder Opnieuw bevestigen en zonder dat er iets veranderde", async () => {
     functions(() => ({ ok: true, data: {} }));
     open(list([]), { rpc: { project_planning: { ...planning, shifts: [shift], confirmedAt: "2099-06-01T10:00:00Z" } } });
-    await waitFor(() => expect(document.querySelector("[data-overview-waiting='1']")).toBeTruthy());
+    await waitFor(() => expect(document.querySelector("[data-team-confirmed]")).toBeTruthy());
+    expect(document.querySelector("[data-overview-waiting]")).toBeNull();
     expect(screen.queryByRole("button", { name: "Opnieuw bevestigen" })).toBeNull();
     expect(document.body.textContent).not.toContain("Sinds het bevestigen is er iets veranderd.");
   });

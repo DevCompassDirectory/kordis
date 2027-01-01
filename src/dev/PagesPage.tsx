@@ -95,7 +95,7 @@ const groups: PageGroup[] = [
       { name: "Een medewerker", state: "new", step: "O.61", proef: "bedrijf/medewerker" },
       { name: "Dossiers", route: "dossiers", state: "todo", step: "O.62", proef: "bedrijf/dossiers" },
       { name: "Een dossier", route: "dossier", state: "todo", step: "O.62", proef: "bedrijf/dossier" },
-      { name: "Dossier afronden", route: "dossierComplete", state: "todo", step: "O.62", proef: "bedrijf/dossier-afronden" },
+      { name: "Dossier afronden", route: "dossierComplete", state: "done", step: "O.62", proef: "bedrijf/dossier-afronden" },
       { name: "Te ondertekenen", route: "signing", state: "todo", step: "O.63", proef: "bedrijf/tekenen" },
       { name: "Paspoort", route: "passport", state: "todo", step: "O.63", proef: "bedrijf/paspoort" },
       { name: "Berichten", route: "messages", state: "todo", step: "O.64", proef: "bedrijf/berichten" },

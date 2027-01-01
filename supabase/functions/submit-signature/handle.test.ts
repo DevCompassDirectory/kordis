@@ -68,41 +68,10 @@ describe("submit-signature", () => {
     expect(signedCopyPath("a/b.pdf")).toBe("a/b-getekend.pdf");
   });
 
-  it("de laatste handtekening bevestigt zijn plekken: hij krijgt de mail van Planning bevestigen (R.2, 0109)", async () => {
-    const { deps, calls } = setup({ complete: true, notificationIds: ["n1"] });
-    const marked: string[] = [];
-    deps.markMailed = async (id) => void marked.push(id);
-    deps.mailRows = async (ids) => ids.map((id) => ({
-      notification_id: id, kind: "planning_confirmed", to_email: "sven@example.nl", audience: "worker" as const, project_id: "p1",
-      project_name: "Zomerfestival", org_name: "Podium", booking_id: "b1", shift_name: "", shift_day: "", start_time: "", end_time: "",
-      next_day: false, was_start: null, was_end: null, was_next_day: null, shifts: [],
-    }));
+  it("een handtekening zet niemand vast: geen mail van de planning (O.51)", async () => {
+    const { deps, calls } = setup({ complete: true });
     await handle(post({ token: TOKEN, action: "sign", name: "Sven", documentHash: HASH }), deps);
-    expect(calls.mails.map((m) => m.kind)).toContain("shift.confirmed");
-    expect(marked).toEqual(["n1"]);
-  });
-
-  it("de mails van Planning gaan na het antwoord: wie tekent wacht er niet op", async () => {
-    const { deps, calls } = setup({ complete: true, notificationIds: ["n1"] });
-    let release!: () => void;
-    const held = new Promise<void>((resolve) => (release = resolve));
-    const later: Promise<unknown>[] = [];
-    deps.waitUntil = (promise) => void later.push(promise);
-    deps.mailRows = async (ids) => {
-      await held;
-      return ids.map((id) => ({
-        notification_id: id, kind: "planning_confirmed", to_email: "sven@example.nl", audience: "worker" as const, project_id: "p1",
-        project_name: "Zomerfestival", org_name: "Podium", booking_id: "b1", shift_name: "", shift_day: "", start_time: "", end_time: "",
-        next_day: false, was_start: null, was_end: null, was_next_day: null, shifts: [],
-      }));
-    };
-    const response = await handle(post({ token: TOKEN, action: "sign", name: "Sven", documentHash: HASH }), deps);
-    expect(response.status).toBe(200);
-    expect(later).toHaveLength(1);
     expect(calls.mails.map((m) => m.kind)).not.toContain("shift.confirmed");
-    release();
-    await Promise.all(later);
-    expect(calls.mails.map((m) => m.kind)).toContain("shift.confirmed");
   });
 
   it("met een verzoek alleen ingelogd; een veranderd document of een gebruikte link wordt geweigerd", async () => {
