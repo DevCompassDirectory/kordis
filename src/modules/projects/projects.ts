@@ -80,6 +80,8 @@ export interface ProjectContact {
   name: string | null;
   phone: string | null;
   email: string | null;
+  /** Where people park, for Praktisch in the chat (0144). Only when it is set. */
+  parking: string | null;
 }
 
 type StepRow = StepFacts;
@@ -114,8 +116,9 @@ export function contactFrom(raw: unknown): ProjectContact | null {
     name: field(c.name),
     phone: field(c.phone),
     email: field(c.email),
+    parking: field(c.parking),
   };
-  return contact.name || contact.phone || contact.email ? contact : null;
+  return contact.name || contact.phone || contact.email || contact.parking ? contact : null;
 }
 
 function toProject(row: ProjectRow): Project {
@@ -229,6 +232,8 @@ export interface ProjectValues {
   contactName: string;
   contactPhone: string;
   contactEmail: string;
+  /** Parkeren at the location (0144): empty is none. */
+  parking: string;
   address: string;
   /** Only owner and planner have it in the form; null is no budget. */
   budgetCents: number | null;
@@ -249,6 +254,7 @@ export const projectValues = (project: Project): ProjectValues => ({
   contactName: project.contact?.name ?? "",
   contactPhone: project.contact?.phone ?? "",
   contactEmail: project.contact?.email ?? "",
+  parking: project.contact?.parking ?? "",
   address: project.address ?? "",
   budgetCents: project.budgetCents,
   confirmed: project.clientConfirmedAt !== null,
@@ -258,6 +264,7 @@ const contactOf = (values: ProjectValues) => ({
   name: values.contactName,
   phone: values.contactPhone,
   email: values.contactEmail,
+  parking: values.parking,
 });
 
 /** `leads` and the budget only for owner and planner, who may set them. */

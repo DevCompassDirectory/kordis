@@ -198,6 +198,10 @@ De knop bij een stand heeft een eigen sleutel, `status.step.action.<stand>`. Een
 | `project.city` | Plaats |
 | `project.address` | Adres |
 | `project.address.tip` | Met een adres rekent Kosten de kilometers en reisuren uit vanaf het vertrekadres van iedereen. Mensen zien het adres pas als ze op het project staan. |
+| `project.parking` | Parkeren |
+| `project.parking.hint` | Bijvoorbeeld: P2 aan de Parklaan, bussen achter de laadkade. |
+| `project.parking.tip` | Staat in de chat van het project, bij Praktisch. Mensen zien het pas als ze op het project staan. |
+| `project.parking.error` | Houd het kort: hoogstens 200 tekens. |
 | `project.country` | Werkland |
 | `project.country.hint` | Een ander land zet de regels voor het buitenland aan. |
 | `project.reference` | Eigen referentie |

@@ -257,7 +257,7 @@ describe("E4.6 Rollen", () => {
     await page.user.click(within(dialog).getByRole("checkbox", { name: /Stagehand/ }));
     await page.user.click(within(dialog).getByRole("button", { name: "2 rollen toevoegen" }));
     expect(await screen.findByText("Ploegleider en Stagehand staan bij Rollen. Zet ze met + Rol op een shift.")).toBeTruthy();
-    expect(screen.queryByRole("dialog")).toBeNull();
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
     expect(page.calls.find((c) => c.name === "add_project_roles")?.args).toEqual({ p_project: "p1", p_org: "a", p_own: ["w1"], p_examples: ["stagehand"] });
   });
 

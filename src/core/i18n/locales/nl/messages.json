@@ -43,7 +43,7 @@
   "field.hint": "Tekst en emoji, tot 4000 tekens. Enter verstuurt, Shift en Enter geeft een nieuwe regel. Na het versturen is een bericht niet te wijzigen of te verwijderen.",
   "field.left_one": "Nog {count} teken",
   "field.left_other": "Nog {count} tekens",
-  "send": "Bericht versturen",
+  "send": "Versturen",
   "sent": "Je bericht is verstuurd.",
   "error.empty": "Schrijf eerst een bericht.",
   "error.long": "Dit bericht is langer dan 4000 tekens. Maak het korter, of verdeel het over twee berichten.",

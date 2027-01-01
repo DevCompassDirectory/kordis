@@ -1,32 +1,29 @@
 // E4.4 Historie (step 2.17, FLOWS KE-15). What happened on the project, by whom and when, the newest first,
-// in parts of fifty. Filters per person, per kind of event and a period live in the address (COMPONENTS
-// 4.12). For owner and planner: a project lead has no tab, and at the address he gets I2. Nothing here can
+// in parts of fifty. Filters per person, per kind of event and a period (the last 7 or 30 days) live in the
+// address (COMPONENTS 4.12). What the history does not say stands behind a ?, as in the proef. For owner and planner: a project lead has no tab, and at the address he gets I2. Nothing here can
 // be changed, and no row says what an answer was or what came out of a dossier (E4.4 8). The lines stand in one
 // card, per day under a band with the day, as the Startpunt; Toon eerdere gebeurtenissen is its footer.
 import { useActiveParty } from "~/core/auth/activeParty";
 import { hasPermission } from "~/core/auth/permissions";
 import { useOwnerName } from "~/core/auth/projectLead";
 import { startOfParty } from "~/core/auth/signIn";
-import { addDays, formatDay, today } from "~/core/i18n/format";
+import { addDays, formatShortDay, today } from "~/core/i18n/format";
 import "~/core/i18n/notifications";
 import "~/core/i18n/projects";
 import type { TextKey } from "~/core/i18n/resources";
 import { useText } from "~/core/i18n/useText";
-import {
-  FilterBar,
-  type FilterDef,
-  FilteredEmpty,
-  groupPerDay,
-  splitPeriod,
-} from "~/core/patterns";
+import { FilteredEmpty, groupPerDay } from "~/core/patterns";
 import { Forbidden } from "~/core/patterns/system";
 import { useListParams } from "~/core/routing/useListParams";
-import { Card, cx, ErrorState, focusRing, Skeleton } from "~/core/ui";
+import { Card, cx, ErrorState, focusRing, InfoTip, Select, Skeleton } from "~/core/ui";
 import { HistoryRow } from "~/modules/projects/components/HistoryRow";
 import {
   type HistoryFilters,
   historyGroups,
+  historyPeriods,
   isHistoryGroup,
+  isHistoryPeriod,
+  periodFrom,
   useProjectHistory,
 } from "~/modules/projects/history";
 import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
@@ -34,7 +31,7 @@ import { useProjectOutlet } from "~/modules/projects/pages/ProjectPage";
 const paramDefs = [
   { key: "persoon", kind: "select" },
   { key: "soort", kind: "select" },
-  { key: "periode", kind: "period" },
+  { key: "periode", kind: "select" },
 ] as const;
 
 function NotAllowed() {
@@ -62,13 +59,14 @@ function History() {
   const text = useText();
   const { project } = useProjectOutlet();
   const list = useListParams(paramDefs);
-  const period = splitPeriod(list.values.periode ?? null);
+  const period = list.values.periode ?? null;
   const group = list.values.soort ?? null;
+  const todayDay = today();
   const filters: HistoryFilters = {
     person: list.values.persoon ?? null,
     group: isHistoryGroup(group) ? group : null,
-    from: period.from,
-    to: period.to,
+    from: isHistoryPeriod(period) ? periodFrom(period, todayDay, addDays) : null,
+    to: null,
   };
   const history = useProjectHistory(project.id, filters);
 
@@ -94,54 +92,63 @@ function History() {
   const rows = pages.flatMap((page) => page?.rows ?? []);
   const people = pages[0]?.people ?? [];
 
-  const defs: FilterDef[] = [
+  // Three small choices in a row, as in the proef: the person, the kind of event and the period. The first option of
+  // each is no choice.
+  const choices: Array<{ key: (typeof paramDefs)[number]["key"]; label: string; options: Array<{ value: string; label: string }> }> = [
     {
       key: "persoon",
-      kind: "select",
       label: text("history.filter.person"),
-      allLabel: text("history.filter.everyone"),
-      options: people.map((person) => ({
-        value: person.id,
-        label: person.name,
-      })),
+      options: [
+        { value: "", label: text("history.filter.everyone") },
+        ...people.map((person) => ({ value: person.id, label: person.name })),
+      ],
     },
     {
       key: "soort",
-      kind: "select",
       label: text("history.filter.kind"),
-      options: historyGroups.map((g) => ({
-        value: g,
-        label: text(`history.kind.${g}` as TextKey),
-      })),
+      options: [
+        { value: "", label: text("history.kind.all") },
+        ...historyGroups.map((g) => ({ value: g, label: text(`history.kind.${g}` as TextKey) })),
+      ],
     },
-    { key: "periode", kind: "period", label: text("history.filter.period") },
+    {
+      key: "periode",
+      label: text("history.filter.period"),
+      options: [
+        { value: "", label: text("history.period.all") },
+        ...historyPeriods.map((p) => ({ value: p, label: text(`history.period.${p}` as TextKey) })),
+      ],
+    },
   ];
 
   // The day stands once, above its lines: today and yesterday in words, as in the chat (J4 3).
-  const todayDay = today();
   const dayLabel = (day: string) => {
     if (day === todayDay) {
       const word = text("common.today");
-      return word.charAt(0).toUpperCase() + word.slice(1);
+      return `${word.charAt(0).toUpperCase()}${word.slice(1)} · ${formatShortDay(day)}`;
     }
-    if (day === addDays(todayDay, -1)) return text("notifications.yesterday");
-    return formatDay(day);
+    if (day === addDays(todayDay, -1)) return `${text("notifications.yesterday")} · ${formatShortDay(day)}`;
+    // Another year than this one names its year.
+    return day.slice(0, 4) === todayDay.slice(0, 4) ? formatShortDay(day) : `${formatShortDay(day)} ${day.slice(0, 4)}`;
   };
   const days = groupPerDay(rows.map((row) => ({ sentAt: row.at, row })));
 
   return (
     <div data-tab="history" className="flex flex-col gap-4">
-      {/* What the history does not say stands with the filter, before the lines it is about. */}
-      <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <FilterBar
-          filters={defs}
-          values={list.values}
-          onChange={list.set}
-          onReset={list.reset}
-        />
-        <p className="m-0 min-w-0 flex-[1_1_18rem] text-[13px] leading-5 text-text-secondary">
-          {text("history.note")}
-        </p>
+      {/* What the history does not say stands behind a ? after the choices, before the lines it is about. */}
+      <div data-history-filters="" className="flex flex-wrap items-center gap-2">
+        {choices.map((choice) => (
+          <Select
+            key={choice.key}
+            name={choice.key}
+            size="sm"
+            label={choice.label}
+            value={list.values[choice.key] ?? ""}
+            onChange={(value) => list.set(choice.key, value || null)}
+            options={choice.options}
+          />
+        ))}
+        <InfoTip text={text("history.note")} label={text("history.note.label")} />
       </div>
       {rows.length === 0 && list.active ? (
         <Card>

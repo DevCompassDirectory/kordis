@@ -305,7 +305,7 @@ describe("Een gesprek in Berichten", () => {
     expect(screen.queryByRole("button", { name: "Wie leest mee" })).toBeNull();
     expect(screen.queryByText(/Zzp'ers lezen mee/)).toBeNull();
     expect(screen.queryByRole("link", { name: "Naar het project" })).toBeNull();
-    expect(screen.getByText(/Deze chat is voor praktische zaken/)).toBeTruthy();
+    expect(screen.getByText(/Voor praktische zaken/)).toBeTruthy();
     // The line at the first message after where he had read.
     expect(
       document.querySelector("[data-unread-line]")?.nextElementSibling
@@ -344,7 +344,7 @@ describe("Een gesprek in Berichten", () => {
     const { user } = open("/berichten/project/p1", {
       rpc: { conversation_messages_for: managed },
     });
-    expect(await screen.findByText(/Petra Jansen, planner/)).toBeTruthy();
+    expect(await screen.findByText(/Petra Jansen · Planner/)).toBeTruthy();
     expect(screen.getByText(/Zzp'ers lezen mee/)).toBeTruthy();
     expect(
       screen
@@ -369,13 +369,13 @@ describe("Een gesprek in Berichten", () => {
       "Bericht aan iedereen in de chat",
     );
     await user.type(field, "Ik ben er om zeven uur");
-    await user.click(screen.getByRole("button", { name: "Bericht versturen" }));
+    await user.click(screen.getByRole("button", { name: "Versturen" }));
     expect(
       await screen.findByText(/Je bericht is niet verstuurd/),
     ).toBeTruthy();
     expect((field as HTMLTextAreaElement).value).toBe("Ik ben er om zeven uur");
     ok = true;
-    await user.click(screen.getByRole("button", { name: "Bericht versturen" }));
+    await user.click(screen.getByRole("button", { name: "Versturen" }));
     await waitFor(() => expect((field as HTMLTextAreaElement).value).toBe(""));
     expect(
       calls.filter((c) => c.name === "post-conversation-message").at(-1)?.body,
@@ -421,7 +421,7 @@ describe("Een gesprek in Berichten", () => {
       ),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("button", { name: "Bericht versturen" }),
+      screen.queryByRole("button", { name: "Versturen" }),
     ).toBeNull();
   });
 
@@ -546,7 +546,7 @@ describe("Een gesprek in Berichten", () => {
       "Prima",
     );
     await user.click(
-      within(pane).getByRole("button", { name: "Bericht versturen" }),
+      within(pane).getByRole("button", { name: "Versturen" }),
     );
     await waitFor(() =>
       expect(
@@ -586,7 +586,7 @@ describe("Een gesprek in Berichten", () => {
       await screen.findByText("Dit bestaat niet, of je kunt er niet bij."),
     ).toBeTruthy();
     expect(
-      screen.queryByRole("button", { name: "Bericht versturen" }),
+      screen.queryByRole("button", { name: "Versturen" }),
     ).toBeNull();
   });
 
@@ -836,17 +836,36 @@ describe("Nieuw bericht", () => {
 });
 
 describe("J4 de tab Chat van het project", () => {
-  it("the chat of the project, with its heading and the field", async () => {
+  it("the chat of the project: its name, the number in the head, the rule, the field, and who reads along", async () => {
     open("/projecten/p1/chat", {
-      rpc: { conversation_messages_for: conversation({ readers: [] }) },
+      rpc: {
+        conversation_messages_for: conversation({
+          readerCount: 3,
+          readers: [
+            { profileId: "u1", name: "Petra Jansen", group: "org", orgName: "Podium Noord", orgId: "a", role: "planner", lead: true },
+            { profileId: "w1", name: "Sven de Vries", group: "workers", orgName: null, orgId: null, role: "Podiumbouwer", lead: false },
+            { profileId: "s1", name: "Lotte Smit", group: "suppliers", orgName: "Smit Crew", orgId: "o1", role: null, lead: true },
+          ],
+        }),
+      },
     });
-    expect(
-      await screen.findByRole("heading", { name: "Chat van het project" }),
-    ).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "Chat van Festival Noord" })).toBeTruthy();
+    expect(screen.getByText("3 lezen mee")).toBeTruthy();
+    expect(screen.getByText(/^Voor praktische zaken/)).toBeTruthy();
     expect(screen.getByText("Parkeren bij P3")).toBeTruthy();
-    expect(
-      screen.getByLabelText("Bericht aan iedereen in de chat"),
-    ).toBeTruthy();
+    expect(screen.getByLabelText("Bericht aan iedereen in de chat")).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Stil zetten" })).toBeTruthy();
+    const readers = screen.getByRole("region", { name: "Wie leest mee" });
+    expect(within(readers).getByText("Planner · jij")).toBeTruthy();
+    expect(within(readers).getByRole("heading", { name: "Via Lotte Smit" })).toBeTruthy();
+    expect(within(readers).getByText("Podiumbouwer")).toBeTruthy();
+  });
+
+  it("a project lead without names sees the number, not the list", async () => {
+    open("/projecten/p1/chat");
+    expect(await screen.findByRole("heading", { name: "Chat van Festival Noord" })).toBeTruthy();
+    expect(screen.getByText("23 lezen mee")).toBeTruthy();
+    expect(screen.queryByRole("region", { name: "Wie leest mee" })).toBeNull();
   });
 });
 

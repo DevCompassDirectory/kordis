@@ -5210,6 +5210,7 @@ export type Database = {
           contact_email: string | null
           contact_name: string | null
           contact_phone: string | null
+          parking: string | null
           project_id: string
           updated_at: string
         }
@@ -5219,6 +5220,7 @@ export type Database = {
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
+          parking?: string | null
           project_id: string
           updated_at?: string
         }
@@ -5227,6 +5229,7 @@ export type Database = {
           contact_email?: string | null
           contact_name?: string | null
           contact_phone?: string | null
+          parking?: string | null
           project_id?: string
           updated_at?: string
         }
@@ -8843,6 +8846,12 @@ export type Database = {
       }
       hiring_orgs_of: { Args: { p_profile: string }; Returns: string[] }
       history_place: { Args: { rec: Json }; Returns: string }
+      history_place_name: { Args: { rec: Json }; Returns: string }
+      history_place_profile: { Args: { rec: Json }; Returns: string }
+      history_recipient: {
+        Args: { p_recipient: string }
+        Returns: Record<string, unknown>
+      }
       in_network: { Args: { target_profile: string }; Returns: boolean }
       inquiry_agreements:
         | { Args: { p_connection: string; p_day: string }; Returns: Json }
@@ -9881,8 +9890,11 @@ export type Database = {
       project_chat_reader_groups: {
         Args: { p_project: string }
         Returns: {
+          lead: boolean
+          org_id: string
           profile_id: string
           reader_group: string
+          role: string
         }[]
       }
       project_chat_readers: { Args: { p_project: string }; Returns: string[] }
@@ -10749,6 +10761,7 @@ export type Database = {
           p_address: string
           p_email: string
           p_name: string
+          p_parking?: string
           p_phone: string
           p_project: string
         }

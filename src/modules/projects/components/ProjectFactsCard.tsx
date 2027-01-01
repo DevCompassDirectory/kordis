@@ -19,6 +19,8 @@ export function ProjectFactsCard({ project, plan }: { project: Project; /** With
   const rows: Array<[string, ReactNode]> = [
     [text("project.period"), project.startsOn === project.endsOn ? period.to : text("common.periodShort", period)],
     [text("project.facts.where"), [project.locationName, project.city].filter(Boolean).join(", ")],
+    // Parkeren stands in Praktisch in the chat too (O.55). Empty: not shown.
+    [text("project.parking"), project.contact?.parking],
     [text("project.country"), isWorkCountry(project.countryCode) ? text(countryKey(project.countryCode)) : project.countryCode],
     [text("project.endClient"), project.clientName],
     [text("project.reference"), project.reference],

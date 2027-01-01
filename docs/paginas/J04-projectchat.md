@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | Route | `/projecten/:id/chat` voor het bedrijf. Wie het project niet als bedrijf opent, leest dezelfde chat in Berichten op `/berichten/project/:id` (J8) |
-| Voor wie | iedereen die op het project staat: eigenaar, planner, de projectleider, ingeplande medewerkers, zzp'ers met een geaccepteerde klus, en de crew-leverancier |
+| Voor wie | iedereen die op een shift van het project staat, ook voorlopig: eigenaar, planner, de projectleider, medewerkers, zzp'ers, de crew-leverancier en zijn crewleden (O.55, ARCHITECTUUR 3.204) |
 | Fase | MP, Planning in de kern. Nieuw |
 | Flows | PL-7 |
 
@@ -21,12 +21,14 @@ Het bedrijf via de tab Chat van het project (E4). Iedereen via Berichten (J8), w
 
 ## 3. Wat erop staat
 
-1. **De regel bovenaan**, altijd: dit is voor praktische zaken. Werkinstructies horen in de opdracht, niet in de chat, en niets hiervan komt in een dossier.
-2. **Wie meeleest**, in woorden: 23 mensen lezen mee. Eigenaar, planner en projectleider openen de lijst met namen, gegroepeerd zoals in Inplannen: het bedrijf, medewerkers, zzp'ers, leveranciers. De anderen zien alleen het aantal.
+1. **De kop**, zoals de proef (O.55): Chat van het project, een ? met wat de chat is, het aantal dat meeleest (8 lezen mee) en Stil zetten.
+2. **De regel bovenaan**, altijd: voor praktische zaken, zoals parkeren of wie de sleutel heeft. Werkinstructies horen in de opdracht, en niets hiervan komt in een dossier.
 3. **De berichten**, het nieuwste onderaan, gegroepeerd per dag. Per bericht de naam uit de kaart en de tijd. Bij een bericht van de eigenaar, een planner of de projectleider staat die rol erbij, maar alleen voor wie zelf eigenaar, planner of projectleider is. Een zzp'er en een medewerker zien de naam zonder rol (8). Wat je nog niet las, begint onder een streep.
-4. **Het veld**, onderaan, met Versturen.
+4. **Het veld**, onderaan, met Versturen. Enter verstuurt, Shift en Enter is een nieuwe regel.
+5. **Praktisch**, naast de chat: Waar (het adres), Parkeren (alleen als het in Opzet is ingevuld), Op locatie (naam en telefoon) en de eerste shift.
+6. **Wie leest mee**, naast de chat, alleen voor eigenaar, planner en projectleider, met een ?: het bedrijf met de rol van elk (Eigenaar · jij, Projectleider), de medewerkers, de zzp'ers met hun rol, en per leverancier Via [naam], met zijn mensen achter Toon. De anderen zien alleen het aantal in de kop.
 
-Alles staat in een kaart zoals op het Startpunt, over de breedte van de pagina. In de kop Chat van het project, met Stil zetten rechts. Wie meeleest staat als een korte regel direct onder de kop, met Wie leest mee als tekstknop in die regel; in het venster staat elke groep als een klein label boven de namen. Daaronder de regel en de berichten. Het veld is de voet van de kaart, onder een lijn, een gewone tussenruimte onder het laatste bericht, met de uitleg links en Bericht versturen rechts. Op een telefoon blijft het veld onderaan in beeld staan.
+De chat staat in een kaart zoals op het Startpunt, met Praktisch en Wie leest mee in een smalle kolom ernaast. Op een telefoon staat Praktisch boven de chat. Het veld is de voet van de kaart, onder een lijn. Op een telefoon blijft het veld onderaan in beeld staan.
 
 ## 4. Wat je er kunt doen
 
@@ -34,15 +36,15 @@ Alles staat in een kaart zoals op het Startpunt, over de breedte van de pagina. 
 |---|---|
 | Een bericht sturen | de primaire actie. Het staat meteen bij iedereen die meeleest. Alleen tekst, tot 4000 tekens |
 | Stil zetten | voor jezelf, per chat. Geen meldingen meer van deze chat, en het getal bij Berichten telt hem niet mee. Weer aanzetten kan altijd |
-| Wie meeleest openen | eigenaar, planner en projectleider: de lijst met namen |
+| Wie meeleest bekijken | eigenaar, planner en projectleider: de lijst met namen naast de chat, de crew van een leverancier achter Toon |
 
 Een bericht is niet te wijzigen en niet te verwijderen, net als een bericht bij een klus (DATABASE 9.2). Een bestand of foto delen kan niet.
 
 ## 5. Standen
 
 - **Nog geen berichten.** De regel bovenaan en een zin dat iedereen op het project dit leest.
-- **Iemand komt erbij.** Een medewerker zodra hij op een shift staat, een zzp'er zodra hij een shift accepteert, een leverancier zodra hij namen gaf. Hij leest ook wat er eerder stond: zo weet hij waar hij parkeert.
-- **Iemand gaat eraf.** Zijn laatste shift is leeggemaakt, of zijn klus is geannuleerd. Hij leest en schrijft niet meer, en de chat staat niet meer in zijn Berichten. Wat hij schreef, blijft staan met zijn naam.
+- **Iemand komt erbij.** Zodra hij op een shift staat, ook voorlopig: een medewerker, een zzp'er, een crewlid van een leverancier. De leverancier zelf zodra hij namen gaf. Hij leest ook wat er eerder stond: zo weet hij waar hij parkeert.
+- **Iemand gaat eraf.** Hij staat op geen shift meer: weggesleept, afgemeld, of zijn klus is geannuleerd. Hij leest en schrijft niet meer, en de chat staat niet meer in zijn Berichten. Wat hij schreef, blijft staan met zijn naam.
 - **Na de laatste dag** blijft de chat open, voor wat er na afloop nog speelt.
 - **Gearchiveerd.** Leesbaar voor wie erop stond, niet meer te schrijven.
 - **Na opzeggen.** Lezen en schrijven kan, zoals bij de berichten bij een klus: een bericht maakt niets nieuws (E00 2).
@@ -62,10 +64,11 @@ Wie meeleest, staat niet in een eigen lijst. Een functie rekent het uit, uit de 
 | Eigenaar, planner | elk project van het bedrijf |
 | Projectleider | zijn eigen projecten |
 | Medewerker | als hij op een shift van het project staat |
-| Zzp'er | als hij een klus op het project heeft met minstens een geaccepteerde shift |
+| Zzp'er | als hij op een shift van het project staat, ook voorlopig |
 | Crew-leverancier | zijn eigenaar en planner, zodra hij namen gaf voor dit project |
+| Crewlid van een leverancier | als hij op een shift van het project staat, ook voorlopig |
 
-Wie via een ander op het project staat, leest niet mee: de crewleden van een leverancier, en de mensen die een zzp'er zelf meeneemt (F4). Hun opdrachtgever is de leverancier of die zzp'er, en die geeft door wat ze moeten weten, bijvoorbeeld met een bericht aan hen (J8). Zo blijft de keten zoals hij is afgesproken.
+Sinds O.55 lezen de crewleden van een leverancier mee, zoals de proef: ook zij moeten weten waar ze parkeren. Ze zien alleen het aantal, niet wie er verder op staat. De mensen die een zzp'er zelf meeneemt (F4) lezen niet mee; die zzp'er geeft door wat ze moeten weten.
 
 ## 8. Wat verder belangrijk is
 

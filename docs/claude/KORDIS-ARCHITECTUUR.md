@@ -3401,3 +3401,15 @@ Het verhaal. Eigenaar en planner openen Kosten bij een project. Bovenaan staan v
 | Exporteren | Een csv uit de browser, met puntkomma, een regel per persoon per dag | Zo opent Excel hem in het Nederlands |
 | Projecten | Een eigen functie `project_cost_totals(org)`, zodat `project_overview` niet verandert. Lukt die niet, dan toont de lijst alles en staat bij Kosten Nog geen raming | Anders moest `project_detail` mee veranderen; de lijst is belangrijker dan de raming |
 | Wie | Alleen eigenaar en planner. `project_costs` geeft anderen niets; de tab staat niet in hun balk en het adres geeft I2 | Kosten zijn voor wie inhuurt |
+
+### 3.204 Chat en Historie van een project zoals de proef, en Parkeren (01-01, O.55, migratie 0144, Pascal)
+
+**Wie meeleest in de chat.** Iedereen die op een shift van het project staat, ook voorlopig, en ook de crewleden van een leverancier, zoals de proef. Daarbij het bedrijf (eigenaar, planners, projectleiders) en de eigenaar en planners van een leverancier die namen gaf. Wie van zijn laatste shift af gaat, leest niet meer mee; wat hij schreef, blijft staan. Dit vervangt J4 7, waar crewleden en voorlopige mensen niet meelazen.
+
+Dit raakt 3.197. Daar staat dat voorlopig op een plek stil is: geen melding, alleen zichtbaar in het account. Een voorlopige lezer krijgt nu wel meldingen van de chat, hooguit een per uur per chat (3.110), en ziet dus dat hij op het project staat. Het bericht dat hij ingepland is, komt nog steeds pas bij vastleggen. Pascal koos dit in de vraag over meelezen.
+
+**Namen en rollen.** Alleen eigenaar, planner en projectleider zien wie meeleest: het bedrijf met de rol van elk, medewerkers, zzp'ers met hun rol op het project, en per leverancier Via [naam] met zijn mensen achter Toon. De anderen zien het aantal.
+
+**Praktisch naast de chat.** Het adres, Parkeren, wie op locatie is en de eerste shift. Parkeren is een nieuw vrij veld bij de locatie in Opzet (`project_site_details.parking`, hooguit 200 tekens), en staat alleen in de chat als het is ingevuld. Pascal koos "optie": het veld mag leeg blijven.
+
+**De historie over het hele project.** `project_history` is herschreven. Er komen zes tabellen bij in het logboek: shifts, plekken, uitvragen, wie in een uitvraag staat, aanvragen bij leveranciers en de begroting. De filters zijn die van de proef: vijf soorten plus Alles, en Sinds het begin, Laatste 7 dagen of Laatste 30 dagen. Wat een persoon binnen tien minuten met meer mensen of shifts van dezelfde soort deed, wordt een regel met de namen en het aantal. Het aanmaken, bevestigen en archiveren van het project voegt nooit samen. Elke regel linkt naar de stap: Opzet, Uitvragen, Inplannen of het dossier. Geen tarief, geen voorwaarden en geen beschikbaarheid uit een antwoord; de begroting staat bij Was en Nu, want de historie is alleen voor eigenaar en planner.

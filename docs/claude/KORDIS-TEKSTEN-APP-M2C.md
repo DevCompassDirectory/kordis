@@ -134,8 +134,8 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `history.filter.kind` | Soort gebeurtenis |
 | `history.filter.period` | Periode |
 | `history.more` | Toon eerdere gebeurtenissen |
-| `history.was` | Was: {value} |
-| `history.becomes` | Is nu: {value} |
+| `history.was` | Was |
+| `history.becomes` | Nu |
 | `history.event.project.created` | {actor} maakte het project aan |
 | `history.event.project.edited` | {actor} wijzigde het project: {fields} |
 | `history.event.project.client_confirmed` | {actor} legde vast dat de opdrachtgever het project heeft bevestigd |
@@ -158,24 +158,57 @@ De regels zelf, met hun bron, staan in de database en komen uit DOSSIER hoofdstu
 | `history.event.document.added` | {actor} voegde het document {document} toe |
 | `history.event.document.signed` | {name} tekende {document} |
 | `history.event.document.withdrawn` | {actor} trok {document} in |
-| `history.note` | De historie zegt dat een antwoord is gewijzigd, niet wat het antwoord was. |
+| `history.note` | De historie zegt dat een antwoord in een dossier is gewijzigd, niet wat het antwoord was. Na het vastleggen verandert er niets meer aan een dossier. Niets hier is te wijzigen of te wissen. |
 
 ### Bij het bouwen erbij (2.17)
 
 | Sleutel | Tekst |
 |---|---|
 | `history.filter.everyone` | Iedereen |
-| `history.kind.project` | Project |
-| `history.kind.role` | Rollen |
-| `history.kind.booking` | Klussen |
-| `history.kind.terms` | Afspraken |
-| `history.kind.dossier` | Dossiers |
-| `history.kind.document` | Documenten |
+| `history.kind.project` | Project gewijzigd |
+| `history.kind.dossier` | Dossiers en tekenen |
 | `history.event.project.unarchived` | {actor} haalde het project uit het archief |
 | `history.changes` | Wat er veranderde |
-| `history.open.job` | Naar de klus |
 | `history.open.dossier` | Naar het dossier |
 | `history.someone` | Iemand |
+| `history.kind.all` | Alles |
+| `history.kind.asks` | Uitvragen en antwoorden |
+| `history.kind.planning` | Inplannen |
+| `history.kind.cancelled` | Ingetrokken en geannuleerd |
+| `history.period.all` | Sinds het begin |
+| `history.period.week` | Laatste 7 dagen |
+| `history.period.month` | Laatste 30 dagen |
+| `history.note.label` | Wat de historie laat zien |
+| `history.open.opzet` | Naar Opzet |
+| `history.open.uitvragen` | Naar Uitvragen |
+| `history.open.inplannen` | Naar Inplannen |
+| `history.field.budget` | Begroting |
+| `history.field.lead` | Projectleider |
+| `history.field.shift` | Shift |
+| `history.shift.item` | {name} op {day} |
+| `history.shift.time` | {day} {name}, {from} tot {to} |
+| `history.event.shift.added_one` | {actor} voegde een shift toe: {items} |
+| `history.event.shift.added_other` | {actor} voegde {count} shifts toe: {items} |
+| `history.event.shift.changed_one` | {actor} wijzigde een shift: {items} |
+| `history.event.shift.changed_other` | {actor} wijzigde {count} shifts: {items} |
+| `history.event.shift.removed_one` | {actor} haalde een shift weg: {items} |
+| `history.event.shift.removed_other` | {actor} haalde {count} shifts weg: {items} |
+| `history.event.ask.sent_one` | {actor} vroeg {count} partij uit |
+| `history.event.ask.sent_other` | {actor} vroeg {count} partijen uit |
+| `history.event.ask.closed` | {actor} sloot de uitvraag |
+| `history.event.ask.added` | {actor} vroeg ook {names} uit |
+| `history.event.ask.removed` | {actor} haalde {names} uit de uitvraag |
+| `history.event.ask.reminded` | {actor} stuurde {names} een herinnering |
+| `history.event.ask.answered_one` | {name} zei ja op {yes} van {count} shift |
+| `history.event.ask.answered_other` | {name} zei ja op {yes} van {count} shifts |
+| `history.event.ask.answered.none` | {name} kan niet op de gevraagde shifts |
+| `history.event.ask.terms` | {name} vraagt andere voorwaarden voor deze uitvraag |
+| `history.event.crew.names` | {name} stuurde namen voor de uitvraag |
+| `history.event.crew.declined` | {name} kan de aanvraag niet leveren |
+| `history.event.crew.cancelled` | {actor} trok de aanvraag bij {name} in |
+| `history.event.place.set` | {actor} zette {names} op een plek |
+| `history.event.place.firm` | {actor} legde {names} vast |
+| `history.event.place.removed` | {actor} haalde {names} van een plek |
 
 ---
 

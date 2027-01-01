@@ -3,7 +3,6 @@
 // database (N194 and on); here what the tab shows and what it sends.
 import {
   cleanup,
-  fireEvent,
   render,
   screen,
   waitFor,
@@ -17,7 +16,13 @@ import { resetSessionForTest } from "~/core/auth/session";
 import { setSupabaseForTest } from "~/core/data/supabase";
 import history from "~/core/i18n/locales/nl/history.json";
 import status from "~/core/i18n/locales/nl/status.json";
-import { historyKinds, historyPageFrom } from "~/modules/projects/history";
+import { addDays, formatShortDay, today } from "~/core/i18n/format";
+import {
+  countedKinds,
+  type HistoryKind,
+  historyKinds,
+  historyPageFrom,
+} from "~/modules/projects/history";
 import ProjectHistoryTab from "~/modules/projects/pages/ProjectHistoryTab";
 import ProjectPage from "~/modules/projects/pages/ProjectPage";
 import { fakeSupabase, membership } from "~/test/fakeSupabase";
@@ -41,8 +46,20 @@ const project = {
   viewer: "manager",
 };
 
-const groupOf = (kind: string) =>
-  kind.split(".")[0]!.replace("answer", "dossier");
+const groupOf = (kind: string) => {
+  const head = kind.split(".")[0]!;
+  if (["project", "role", "shift"].includes(head)) return "project";
+  if (["ask", "crew", "booking", "terms"].includes(head)) return "asks";
+  if (head === "place") return "planning";
+  return "dossier";
+};
+const wayOf = (kind: string) => {
+  const head = kind.split(".")[0]!;
+  if (["shift", "role"].includes(head)) return "opzet";
+  if (["ask", "crew"].includes(head)) return "uitvragen";
+  if (["place", "booking", "terms"].includes(head)) return "inplannen";
+  return head === "dossier" ? "dossier" : null;
+};
 
 const row = (kind: string, extra: Record<string, unknown> = {}) => ({
   id: `r-${kind}`,
@@ -57,6 +74,11 @@ const row = (kind: string, extra: Record<string, unknown> = {}) => ({
   reason: "Ziek",
   fields: kind === "project.edited" ? ["name", "period"] : [],
   changes: [],
+  names: [],
+  count: 1,
+  yes: 1,
+  items: [],
+  way: wayOf(kind),
   bookingId: kind.startsWith("booking") ? "b1" : null,
   dossierId: kind.startsWith("dossier") ? "d1" : null,
   ...extra,
@@ -153,9 +175,23 @@ afterEach(() => {
   resetSessionForTest();
 });
 
+/** A line whose sentence is this text: the subject stands in bold, so the text is in more than one element. */
+async function findSentence(sentence: string) {
+  return waitFor(() => {
+    const found = [...document.querySelectorAll("[data-history] > div > p")].find(
+      (p) => p.textContent === sentence,
+    );
+    expect(found).toBeTruthy();
+    return found!;
+  });
+}
+
 /** The sentence of a kind as history.json writes it, with the values of the row filled in. */
 function expected(kind: string, values: Record<string, string>) {
-  const template = (history as Record<string, string>)[`event.${kind}`]!;
+  const key = countedKinds.includes(kind as HistoryKind)
+    ? `event.${kind}_${values.count === "1" ? "one" : "other"}`
+    : `event.${kind}`;
+  const template = (history as Record<string, string>)[key]!;
   return template.replace(/\{(\w+)\}/g, (_, key: string) => values[key] ?? "");
 }
 
@@ -167,6 +203,25 @@ describe("historyPageFrom", () => {
     );
     expect(parsed?.rows.map((r) => r.kind)).toEqual(["project.created"]);
     expect(parsed?.people).toEqual(people);
+  });
+
+  it("keeps a line with a way, a field or a change it does not know, without that part", () => {
+    const parsed = historyPageFrom(
+      page([
+        row("project.edited", {
+          way: "later",
+          fields: ["name", "colour"],
+          changes: [
+            { field: "colour", was: "rood", becomes: "blauw" },
+            { field: "name", was: "A", becomes: "B" },
+          ],
+        }),
+      ]),
+    );
+    expect(parsed?.rows).toHaveLength(1);
+    expect(parsed?.rows[0]?.way).toBeNull();
+    expect(parsed?.rows[0]?.fields).toEqual(["name"]);
+    expect(parsed?.rows[0]?.changes).toEqual([{ field: "name", was: "A", becomes: "B" }]);
   });
 });
 
@@ -188,7 +243,11 @@ describe("E4.4 Historie", () => {
       certificate: "VCA Basis",
       document: "Overeenkomst",
       reason: "Ziek",
-      fields: "Naam, Periode",
+      fields: "naam en periode",
+      names: "Sven de Vries",
+      count: "1",
+      yes: "1",
+      items: "",
     };
     for (const kind of historyKinds) {
       const line = document.querySelector(`[data-history="r-${kind}"]`)!;
@@ -196,19 +255,21 @@ describe("E4.4 Historie", () => {
       // The day stands once, in the band above the lines of that day; the line has the time.
       expect(
         line.closest("[data-history-day]")!.querySelector("h3")!.textContent,
-      ).toBe("01-06-2099");
+      ).toBe("ma 1 jun 2099");
       expect(line.querySelector("time")!.textContent).toMatch(/^\d\d:\d\d$/);
     }
     expect(
       document.querySelector('[data-history="r-null"]')!.textContent,
     ).toContain("Iemand archiveerde het project");
-    // The click-through: the job to his panel in Inhuur, the dossier to E8.
-    const sent = within(
-      document.querySelector('[data-history="r-booking.sent"]') as HTMLElement,
-    );
-    expect(
-      sent.getByRole("link", { name: "Naar de klus" }).getAttribute("href"),
-    ).toMatch(/^\/projecten\/p1\/team\?persoon=/);
+    // The click-through: one link to the step the line is about, or to the dossier.
+    const link = (kind: string) =>
+      within(document.querySelector(`[data-history="r-${kind}"]`) as HTMLElement)
+        .queryAllByRole("link")
+        .map((a) => [a.textContent, a.getAttribute("href")]);
+    expect(link("booking.sent")).toEqual([["Naar Inplannen", "/projecten/p1/team"]]);
+    expect(link("shift.added")).toEqual([["Naar Opzet", "/projecten/p1/rollen"]]);
+    expect(link("ask.sent")).toEqual([["Naar Uitvragen", "/projecten/p1/uitvragen"]]);
+    expect(link("project.created")).toEqual([]);
     const locked = within(
       document.querySelector(
         '[data-history="r-dossier.locked"]',
@@ -219,7 +280,44 @@ describe("E4.4 Historie", () => {
         .getByRole("link", { name: "Naar het dossier" })
         .getAttribute("href"),
     ).toBe("/dossiers/d1");
-    expect(screen.getByText(history.note)).toBeTruthy();
+    // What the history does not say stands behind a ?.
+    expect(screen.getByRole("button", { name: history["note.label"] })).toBeTruthy();
+  });
+
+  it("writes a merged line with the names, the count and the shifts", async () => {
+    openTab(
+      page([
+        row("place.set", { id: "r-set", names: ["Anna Bakker", "Tom Smit", "Rik Bakker"] }),
+        row("ask.sent", { id: "r-ask", count: 4 }),
+        row("ask.answered", { id: "r-yes", count: 3, yes: 2 }),
+        row("ask.answered", { id: "r-no", count: 3, yes: 0 }),
+        row("shift.added", {
+          id: "r-shifts",
+          count: 4,
+          items: [
+            { name: "Opbouw", day: "2099-06-12" },
+            { name: "Opbouw", day: "2099-06-13" },
+            { name: "Opbouw", day: "2099-06-14" },
+            { name: "Afbouw", day: "2099-06-14" },
+          ],
+        }),
+      ]),
+    );
+    const line = async (id: string) => {
+      const el = await waitFor(() => {
+        const found = document.querySelector(`[data-history="${id}"] > div > p`);
+        expect(found).not.toBeNull();
+        return found!;
+      });
+      return el.textContent;
+    };
+    expect(await line("r-set")).toBe("Petra Jansen zette Anna Bakker, Tom Smit en Rik Bakker op een plek");
+    expect(await line("r-ask")).toBe("Petra Jansen vroeg 4 partijen uit");
+    expect(await line("r-yes")).toBe("Sven de Vries zei ja op 2 van 3 shifts");
+    expect(await line("r-no")).toBe("Sven de Vries kan niet op de gevraagde shifts");
+    expect(await line("r-shifts")).toBe(
+      "Petra Jansen voegde 4 shifts toe: Opbouw op vr, za en zo, Afbouw op zo",
+    );
   });
 
   it("folds a change of the project open to the old and the new value", async () => {
@@ -231,30 +329,79 @@ describe("E4.4 Historie", () => {
       document.querySelector('[data-history="r-edit"]') as HTMLElement,
     );
     expect(
-      line.getByText(
-        "Petra Jansen wijzigde het project: Naam, Periode, Locatie, Werkland",
-      ),
-    ).toBeTruthy();
-    const details = document.querySelector(
-      '[data-history="r-edit"] details',
-    ) as HTMLDetailsElement;
-    expect(details.open).toBe(false);
-    await user.click(line.getByText(history.changes));
-    expect(details.open).toBe(true);
+      document.querySelector('[data-history="r-edit"] > div > p')!.textContent,
+    ).toBe("Petra Jansen wijzigde het project: naam, periode, locatie en werkland");
+    const toggle = line.getByRole("button", { name: history.changes });
+    expect(toggle.getAttribute("aria-expanded")).toBe("false");
+    expect(document.querySelector("[data-change]")).toBeNull();
+    await user.click(toggle);
+    expect(toggle.getAttribute("aria-expanded")).toBe("true");
     const change = (field: string) =>
       document.querySelector(`[data-change="${field}"]`)!.textContent;
-    expect(change("name")).toBe("NaamWas: Festival NoordIs nu: Festival Zuid");
+    expect(change("name")).toBe("WasNaam Festival NoordNuNaam Festival Zuid");
     expect(change("period")).toBe(
-      "PeriodeWas: 09-06-2099 tot en met 13-06-2099Is nu: 10-06-2099 tot en met 14-06-2099",
+      "WasPeriode 09-06-2099 tot en met 13-06-2099NuPeriode 10-06-2099 tot en met 14-06-2099",
     );
     expect(change("location")).toBe(
-      "LocatieWas: Ahoy, RotterdamIs nu: Strijp, Eindhoven",
+      "WasLocatie Ahoy, RotterdamNuLocatie Strijp, Eindhoven",
     );
-    expect(change("country")).toBe("WerklandWas: NederlandIs nu: België");
-    // Only project.edited folds open.
+    expect(change("country")).toBe("WasWerkland NederlandNuWerkland België");
+    // A line without changes does not fold open.
     expect(
-      document.querySelector('[data-history="r-project.created"] details'),
+      within(
+        document.querySelector('[data-history="r-project.created"]') as HTMLElement,
+      ).queryByRole("button"),
     ).toBeNull();
+  });
+
+  it("folds the budget, the projectleiders and a shift open, a shift in Dutch time", async () => {
+    const more = row("project.edited", {
+      id: "r-more",
+      fields: ["budget", "lead"],
+      changes: [
+        { field: "budget", was: null, becomes: 150000 },
+        { field: "lead", was: ["Sven de Vries"], becomes: ["Petra Jansen", "Sven de Vries"] },
+      ],
+    });
+    const moved = row("shift.changed", {
+      id: "r-shift",
+      fields: ["shift"],
+      changes: [
+        {
+          field: "shift",
+          was: { name: "Opbouw", day: "2099-06-10", from: "2099-06-10T06:00:00Z", to: "2099-06-10T14:00:00Z" },
+          becomes: { name: "Opbouw", day: "2099-06-10", from: "2099-06-10T07:00:00Z", to: "2099-06-10T15:00:00Z" },
+        },
+      ],
+      items: [{ name: "Opbouw", day: "2099-06-10" }],
+    });
+    const { user } = openTab(page([more, moved]));
+    await waitFor(() => expect(document.querySelector('[data-history="r-more"]')).not.toBeNull());
+    for (const id of ["r-more", "r-shift"]) {
+      await user.click(
+        within(document.querySelector(`[data-history="${id}"]`) as HTMLElement).getByRole("button", {
+          name: history.changes,
+        }),
+      );
+    }
+    const change = (field: string) => document.querySelector(`[data-change="${field}"]`)!.textContent;
+    expect(change("budget")).toMatch(/^WasBegroting GeenNuBegroting €\s?1\.500$/);
+    expect(change("lead")).toBe("WasProjectleider Sven de VriesNuProjectleider Petra Jansen en Sven de Vries");
+    // 06:00 UTC on a June day is 08:00 in the Netherlands, whatever the clock of the browser says.
+    expect(change("shift")).toBe("WasShift wo 10 jun Opbouw, 08:00 tot 16:00NuShift wo 10 jun Opbouw, 09:00 tot 17:00");
+  });
+
+  it("names today and yesterday above their lines", async () => {
+    openTab(
+      page([
+        row("project.created", { id: "r-today", at: `${today()}T11:00:00Z` }),
+        row("role.added", { id: "r-yesterday", at: `${addDays(today(), -1)}T11:00:00Z` }),
+      ]),
+    );
+    await waitFor(() => expect(document.querySelector('[data-history="r-today"]')).not.toBeNull());
+    const body = document.body.textContent ?? "";
+    expect(body).toContain(`Vandaag · ${formatShortDay(today())}`);
+    expect(body).toContain(`Gisteren · ${formatShortDay(addDays(today(), -1))}`);
   });
 
   it("loads the earlier events after the last row", async () => {
@@ -264,7 +411,7 @@ describe("E4.4 Historie", () => {
         ? page([row("project.created", { id: "r-old" })])
         : page([row("booking.sent")], cursor),
     );
-    await screen.findByText(
+    await findSentence(
       expected("booking.sent", {
         actor: "Petra Jansen",
         name: "Sven de Vries",
@@ -290,7 +437,7 @@ describe("E4.4 Historie", () => {
           ? page([])
           : page([row("booking.sent")]),
     );
-    await screen.findByText(
+    await findSentence(
       expected("booking.sent", {
         actor: "Petra Jansen",
         name: "Sven de Vries",
@@ -302,7 +449,6 @@ describe("E4.4 Historie", () => {
       p_filters: {},
     });
 
-    await user.click(screen.getByRole("button", { name: /^Filter/ }));
     const person = screen.getByLabelText(history["filter.person"]);
     expect(await optionLabels(user, person)).toEqual([
       "Iedereen",
@@ -316,34 +462,37 @@ describe("E4.4 Historie", () => {
 
     const kind = screen.getByLabelText(history["filter.kind"]);
     expect(await optionLabels(user, kind)).toEqual([
-      "Alle",
-      "Project",
-      "Rollen",
-      "Klussen",
-      "Afspraken",
-      "Dossiers",
-      "Documenten",
+      "Alles",
+      "Uitvragen en antwoorden",
+      "Inplannen",
+      "Dossiers en tekenen",
+      "Project gewijzigd",
+      "Ingetrokken en geannuleerd",
     ]);
-    await pickOption(user, kind, "Klussen");
+    await pickOption(user, kind, "Inplannen");
     await waitFor(() =>
       expect(historyCalls().at(-1)!.p_filters).toEqual({
         person: "u7",
-        group: "booking",
+        group: "planning",
       }),
     );
 
-    fireEvent.change(screen.getByLabelText("Van"), {
-      target: { value: "2099-06-01" },
-    });
+    const when = screen.getByLabelText(history["filter.period"]);
+    expect(await optionLabels(user, when)).toEqual([
+      "Sinds het begin",
+      "Laatste 7 dagen",
+      "Laatste 30 dagen",
+    ]);
+    await pickOption(user, when, "Laatste 7 dagen");
     await waitFor(() =>
       expect(historyCalls().at(-1)!.p_filters).toEqual({
         person: "u7",
-        group: "booking",
-        from: "2099-06-01",
+        group: "planning",
+        from: addDays(today(), -6),
       }),
     );
     expect(router.state.location.search).toBe(
-      "?persoon=u7&soort=booking&periode.van=2099-06-01",
+      "?persoon=u7&soort=planning&periode=week",
     );
 
     // Nothing found: the filtered empty state, and Alles wissen clears all.
@@ -356,7 +505,7 @@ describe("E4.4 Historie", () => {
     await waitFor(() => expect(router.state.location.search).toBe(""));
     // The first answer is still in the cache: the list is back.
     expect(
-      await screen.findByText(
+      await findSentence(
         expected("booking.sent", {
           actor: "Petra Jansen",
           name: "Sven de Vries",

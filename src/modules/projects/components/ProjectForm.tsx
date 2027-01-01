@@ -33,7 +33,7 @@ interface Props {
   onSubmit: (values: ProjectValues) => Promise<string | null>;
 }
 
-type Errors = Partial<Record<"name" | "startsOn" | "endsOn" | "contactName" | "contactPhone" | "contactEmail" | "form", string>>;
+type Errors = Partial<Record<"name" | "startsOn" | "endsOn" | "contactName" | "contactPhone" | "contactEmail" | "parking" | "form", string>>;
 
 export function ProjectForm({ ref, initial, candidates, withStand = false, withBudget = false, onBusyChange, onChanges, notes, onSubmit }: Props) {
   const text = useText();
@@ -78,7 +78,9 @@ export function ProjectForm({ ref, initial, candidates, withStand = false, withB
               ? text("project.contact.phone.error")
               : issue.message === "email"
                 ? text("project.contact.email.error")
-                : text("common.field.required");
+                : issue.message === "long"
+                  ? text("project.parking.error")
+                  : text("common.field.required");
       }
       setErrors(found);
       return;
@@ -172,6 +174,11 @@ export function ProjectForm({ ref, initial, candidates, withStand = false, withB
           <div className="sm:col-span-2">
             <Field label={text("project.address")} optional tip={tip("project.address.tip", "reiskosten")}>
               <TextInput name="address" autoComplete="off" value={values.address} onChange={(value) => set("address", value)} />
+            </Field>
+          </div>
+          <div className="sm:col-span-2" data-field="parking">
+            <Field label={text("project.parking")} optional hint={text("project.parking.hint")} tip={tip("project.parking.tip", "project-aanmaken")} error={errors.parking}>
+              <TextInput name="parking" autoComplete="off" value={values.parking} onChange={(value) => set("parking", value)} />
             </Field>
           </div>
           <Field label={text("project.country")} hint={text("project.country.hint")}>

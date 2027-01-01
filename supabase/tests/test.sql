@@ -3728,7 +3728,7 @@ create temp table n206 as select
   project_history(test.id('pr17'), null, '{}') empty_filters,
   project_history(test.id('pr17'), null, '{"outcome": "doubt"}') outcome_filter,
   project_history(test.id('pr17'), null, jsonb_build_object('person', test.id('Z2'))) z2,
-  project_history(test.id('pr17'), null, '{"group": "role"}') roles,
+  project_history(test.id('pr17'), null, '{"group": "project"}') roles,
   project_history(test.id('pr17'), null, jsonb_build_object('from', current_date + 2)) future,
   project_history(test.id('pr29'), null, null) afronden,
   project_history(test.id('pr17b'), null, null) page1;
@@ -3753,7 +3753,7 @@ select test.ok('N206 de historie: aangemaakt, rollen en eisen, klussen, voorstel
                        where e ->> 'role' = 'Rigger' and e ->> 'certificate' = (select t(name) from certificate_types where key = 'first_aid'))
           and exists (select 1 from test.events17(h, 'booking.sent') e where e ->> 'name' = 'Noor Zeventien' and e ->> 'bookingId' = test.id('b17n')::text)
           and exists (select 1 from test.events17(h, 'booking.accepted') e where e ->> 'name' = 'Z1 Test' and e ->> 'actor' is null)
-          and exists (select 1 from test.events17(h, 'terms.proposed') e where e ->> 'actor' = 'Z2 Test' and e ->> 'group' = 'terms')
+          and exists (select 1 from test.events17(h, 'terms.proposed') e where e ->> 'actor' = 'Z2 Test' and e ->> 'group' = 'asks')
           and exists (select 1 from test.events17(h, 'answer.changed') e
                        where e ->> 'group' = 'dossier' and e ->> 'dossierId' = test.id('d17l')::text and e ->> 'name' = 'Z2 Test')
           and exists (select 1 from test.events17(h, 'document.added') e where e ->> 'document' = 'Veiligheidsinstructie hal 1')
@@ -3761,7 +3761,10 @@ select test.ok('N206 de historie: aangemaakt, rollen en eisen, klussen, voorstel
                  'project.created', 'project.edited', 'project.archived', 'project.unarchived', 'role.added', 'role.requirement',
                  'booking.sent', 'booking.accepted', 'booking.declined', 'booking.cancelled', 'booking.withdrew',
                  'terms.proposed', 'terms.accepted', 'answer.changed', 'dossier.completed', 'dossier.decided',
-                 'dossier.locked', 'dossier.withdrawn', 'document.added', 'document.signed', 'document.withdrawn')) = 0
+                 'dossier.locked', 'dossier.withdrawn', 'document.added', 'document.signed', 'document.withdrawn',
+                 'project.client_confirmed', 'project.client_option', 'shift.added', 'shift.changed', 'shift.removed',
+                 'ask.sent', 'ask.closed', 'ask.added', 'ask.removed', 'ask.reminded', 'ask.answered', 'ask.terms',
+                 'crew.names', 'crew.declined', 'crew.cancelled', 'place.set', 'place.firm', 'place.removed')) = 0
           and exists (select 1 from jsonb_array_elements(h -> 'people') x where x ->> 'id' = test.id('Z2')::text and x ->> 'name' = 'Z2 Test')
           and owner = h and lead is null and employee is null and stranger is null from n206));
 select test.ok('N207 project bewerkt alleen bij naam, periode, plaats of land, met wat het was en wat het is',
@@ -3791,8 +3794,8 @@ select test.ok('N209 de historie laadt in delen van vijftig, en filtert op perso
           and (h -> 'next') = 'null'::jsonb
           and jsonb_array_length(z2 -> 'rows') > 0
           and (select bool_and(r ->> 'name' = 'Z2 Test' or r ->> 'actor' = 'Z2 Test') from jsonb_array_elements(z2 -> 'rows') r)
-          and (select bool_and(r ->> 'group' = 'role') from jsonb_array_elements(roles -> 'rows') r)
-          and jsonb_array_length(roles -> 'rows') = 4
+          and (select bool_and(r ->> 'group' = 'project') from jsonb_array_elements(roles -> 'rows') r)
+          and (select count(*) from jsonb_array_elements(roles -> 'rows') r where r ->> 'kind' like 'role.%') = 4
           and future -> 'rows' = '[]'::jsonb and future -> 'people' = h -> 'people' from n206));
 select test.ok('N210 filteren op uitkomst kan alleen bij dossiers: het Startpunt en de historie kennen geen uitkomst',
   (select pg_get_function_arguments('start_tasks'::regproc) = 'p_org uuid, p_group text')
@@ -12982,6 +12985,141 @@ select test.ok('N934 de feestdagen staan klaar: Koningsdag op zaterdag 26 april 
   exists (select 1 from public_holidays where day = date '2031-04-26' and name = 'Koningsdag')
   and exists (select 1 from public_holidays where day = date '2030-04-22' and name = 'Tweede Paasdag')
   and (select count(*) from public_holidays) = 70);
+
+-- 0144: wie de chat van een project leest, parkeren, en de historie van Opzet, Uitvragen en Inplannen.
+select test.ok('N939 wie voorlopig op een plek staat leest de chat mee, ook crew van een leverancier, met zijn bedrijf (0144)',
+  exists (select 1 from shift_assignments a join shifts s on s.id = a.shift_id
+           where a.kind = 'booking' and a.state = 'provisional' and s.removed_at is null)
+  and not exists (select 1 from shift_assignments a join shifts s on s.id = a.shift_id
+                   where a.kind = 'booking' and a.state = 'provisional' and s.removed_at is null
+                     and assignment_profile(a) is not null
+                     and assignment_profile(a) not in (select project_chat_readers(s.project_id)))
+  and exists (select 1 from shift_assignments a join shifts s on s.id = a.shift_id
+               where a.kind = 'crew' and a.state in ('crew', 'crew_change') and assignment_profile(a) is not null)
+  and not exists (select 1 from shift_assignments a join shifts s on s.id = a.shift_id
+                    join crew_request_slots sl on sl.id = a.crew_request_slot_id
+                    join crew_requests r on r.id = sl.crew_request_id
+                   where a.kind = 'crew' and a.state in ('crew', 'crew_change') and s.removed_at is null
+                     and r.state::text not in ('cancelled', 'declined') and assignment_profile(a) is not null
+                     and not exists (select 1 from project_chat_reader_groups(s.project_id) g
+                                      where g.profile_id = assignment_profile(a)
+                                        and (g.reader_group <> 'suppliers' or g.org_id = r.supplier_org_id))));
+select test.ok('N940 het bedrijf leest mee met zijn rol, en leidt zijn groep (0144)',
+  (select g.role = 'owner' and g.lead and g.org_id = test.id('A') from project_chat_reader_groups(test.id('prC')) g
+    where g.profile_id = test.id('O'))
+  and (select g.role = 'planner' from project_chat_reader_groups(test.id('prC')) g where g.profile_id = test.id('P')));
+set role authenticated;
+select test.as('P');
+select test.keep('n941a', to_jsonb((select outcome from update_project(test.id('prP4'), 'Planning', current_date + 30,
+  current_date + 32, p_contact => '{"name":"Mila de Groot","parking":"  P2 aan de Parklaan  "}'))));
+select test.keep('n941b', (select contact from project_detail(test.id('prP4'))));
+select test.keep('n941c', to_jsonb((select outcome from update_project(test.id('prP4'), 'Planning', current_date + 30,
+  current_date + 32, p_contact => '{"name":"Mila de Groot","parking":""}'))));
+select test.keep('n941', jsonb_build_array(test.got('n941a'), test.got('n941b'), test.got('n941c'),
+  (select contact from project_detail(test.id('prP4')))));
+reset role;
+select test.ok('N941 parkeren staat bij de locatie, zonder spaties, en is weg als het leeg is (0144)',
+  test.got('n941') -> 0 #>> '{}' = 'ok' and test.got('n941') -> 1 ->> 'parking' = 'P2 aan de Parklaan'
+  and test.got('n941') -> 2 #>> '{}' = 'ok' and not (test.got('n941') -> 3 ? 'parking'));
+set role authenticated;
+select test.as('UO');
+select test.keep('n942', jsonb_build_object(
+  'u', project_history(test.id('prU'), null, null),
+  'plan', project_history(test.id('prU'), null, '{"group": "planning"}'),
+  'asks', project_history(test.id('prU'), null, '{"group": "asks"}')));
+reset role;
+select test.ok('N942 de historie kent shifts, uitvragen en plekken, elk met zijn weg (0144)',
+  exists (select 1 from jsonb_array_elements(test.got('n942') -> 'u' -> 'rows') r
+           where r ->> 'kind' like 'shift.%' and r ->> 'way' = 'opzet' and r ->> 'group' = 'project')
+  and exists (select 1 from jsonb_array_elements(test.got('n942') -> 'u' -> 'rows') r
+               where r ->> 'kind' = 'ask.sent' and (r ->> 'count')::int > 0 and r ->> 'way' = 'uitvragen')
+  and exists (select 1 from jsonb_array_elements(test.got('n942') -> 'u' -> 'rows') r
+               where r ->> 'kind' = 'place.set' and r ->> 'way' = 'inplannen' and r ->> 'name' is not null)
+  and jsonb_array_length(test.got('n942') -> 'plan' -> 'rows') > 0
+  and (select bool_and(r ->> 'group' = 'planning') from jsonb_array_elements(test.got('n942') -> 'plan' -> 'rows') r)
+  and (select bool_and(r ->> 'group' in ('asks', 'cancelled') is not false and r ->> 'group' = 'asks')
+         from jsonb_array_elements(test.got('n942') -> 'asks' -> 'rows') r));
+select test.ok('N943 wat een persoon in een paar minuten deed is een regel, met het aantal; een antwoord nooit wat (0144)',
+  exists (select 1 from jsonb_array_elements(test.got('n942') -> 'u' -> 'rows') r
+           where r ->> 'kind' in ('place.set', 'shift.added') and (r ->> 'count')::int > 1)
+  and (select bool_and(position(w in (test.got('n942') -> 'u')::text) = 0)
+         from unnest(array['rate_cents', 'terms_note', '"value"', 'outcome', 'available_days']) w));
+
+-- 0144, na de review: de chat staat ook in Berichten van wie er nieuw bij leest, en weg is weg.
+select test.ok('N944 wie de chat van een project leest, leest hem voor een bedrijf: crew voor de leverancier, een zzp''er voor zijn eigen (0144)',
+  exists (select 1 from conversations c, project_chat_reader_groups(c.project_id) g
+           where c.kind = 'project' and g.reader_group = 'suppliers' and not g.lead)
+  and not exists (select 1 from conversations c, project_chat_reader_groups(c.project_id) g
+                   where c.kind = 'project' and conversation_reader_org(c, g.profile_id) is null)
+  and not exists (select 1 from conversations c, project_chat_reader_groups(c.project_id) g
+                   where c.kind = 'project' and g.reader_group = 'suppliers'
+                     and not exists (select 1 from org_members m where m.org_id = c.org_id and m.profile_id = g.profile_id and m.is_active)
+                     and conversation_reader_org(c, g.profile_id) <> g.org_id));
+-- A provisional place on a job that is then cancelled: he no longer reads along.
+select test.keep('n945', jsonb_build_object('booking', test.id('bK2'), 'state', 'draft', 'project', test.id('prK'),
+                                              'who', test.id('Z2')));
+update bookings set state = 'cancelled', cancelled_at = now(), cancelled_by_side = 'hiring_org', terms_set_id = test.id('tsK') where id = (test.got('n945') ->> 'booking')::uuid;
+select test.keep('n945b', to_jsonb((test.got('n945') ->> 'who')::uuid
+  in (select project_chat_readers((test.got('n945') ->> 'project')::uuid))));
+update bookings set state = (test.got('n945') ->> 'state')::booking_state, cancelled_at = null, cancelled_by_side = null, terms_set_id = null where id = (test.got('n945') ->> 'booking')::uuid;
+select test.ok('N945 een voorlopige plek van een afgezegde klus leest niet meer mee (0144)',
+  test.got('n945') is not null and test.got('n945b') = 'false'::jsonb
+  and (test.got('n945') ->> 'who')::uuid in (select project_chat_readers((test.got('n945') ->> 'project')::uuid)));
+-- The history: one shift changed twice is one shift; of an answer changed within ten minutes the last counts.
+select test.keep('n946s', (select to_jsonb(s) from shifts s where s.project_id = test.id('prU') and s.removed_at is null limit 1));
+select test.keep('n946r', (select to_jsonb(a.after) from audit_log a
+  where a.table_name = 'inquiry_responses' and a.org_id = (select org_id from projects where id = test.id('prU'))
+    and a.after ->> 'answer' in ('yes', 'partly')
+    and (a.after ->> 'inquiry_item_id')::uuid in (select it.id from inquiry_items it join inquiries i on i.id = it.inquiry_id
+                                                   where i.project_id = test.id('prU'))
+  order by a.id limit 1));
+insert into audit_log (table_name, record_id, action, actor_id, org_id, before, after, occurred_at)
+select 'shifts', (test.got('n946s') ->> 'id')::uuid, 'update', test.id('UO'), (test.got('n946s') ->> 'org_id')::uuid,
+       test.got('n946s'), test.got('n946s') || jsonb_build_object('name', 'Opbouw ' || n), now() + interval '2 days' + n * interval '1 minute'
+  from generate_series(1, 2) n;
+insert into audit_log (table_name, record_id, action, actor_id, org_id, before, after, occurred_at)
+select 'inquiry_responses', gen_random_uuid(), 'update', test.id('UO'),
+       (select org_id from projects where id = test.id('prU')),
+       test.got('n946r') || jsonb_build_object('changed_at', 'x' || n),
+       test.got('n946r') || jsonb_build_object('answer', case n when 1 then 'yes' else 'no' end, 'changed_at', 'y' || n),
+       now() + interval '3 days' + n * interval '1 minute'
+  from generate_series(1, 2) n;
+set role authenticated;
+select test.as('UO');
+select test.keep('n946', project_history(test.id('prU'), null, null) -> 'rows');
+reset role;
+delete from audit_log where occurred_at > now() + interval '1 day' and actor_id = test.id('UO')
+   and table_name in ('shifts', 'inquiry_responses');
+select test.ok('N946 een shift twee keer gewijzigd is een shift; van een gewijzigd antwoord telt het laatste (0144)',
+  test.got('n946r') is not null
+  and (select (r ->> 'count')::int = 1 from jsonb_array_elements(test.got('n946')) r
+        where r ->> 'kind' = 'shift.changed' order by r ->> 'at' desc limit 1)
+  and (select (r ->> 'yes')::int = 0 from jsonb_array_elements(test.got('n946')) r
+        where r ->> 'kind' = 'ask.answered' order by r ->> 'at' desc limit 1));
+-- A place of crew keeps who stood on it, also once the supplier takes him off.
+select test.keep('n947', (select jsonb_build_object('place', a.id, 'slot', a.crew_request_slot_id, 'who', assignment_profile(a))
+   from shift_assignments a join crew_request_slots sl on sl.id = a.crew_request_slot_id
+  where a.kind = 'crew' and a.state = 'crew' and sl.state = 'member' and assignment_profile(a) is not null limit 1));
+select test.keep('n947s', (select jsonb_build_object('state', sl.state, 'member', sl.org_member_id)
+   from crew_request_slots sl where sl.id = (test.got('n947') ->> 'slot')::uuid));
+update shift_assignments set updated_at = now() where id = (test.got('n947') ->> 'place')::uuid;
+-- The supplier takes him off: the slot opens, the place waits for a name again.
+update crew_request_slots set state = 'open', org_member_id = null where id = (test.got('n947') ->> 'slot')::uuid;
+select crew_sync((test.got('n947') ->> 'slot')::uuid);
+select test.keep('n947b', (select jsonb_build_object('after', a.after ->> 'crew_profile', 'before', a.before ->> 'crew_profile')
+   from audit_log a where a.table_name = 'shift_assignments' and a.record_id = (test.got('n947') ->> 'place')::uuid
+  order by a.id desc limit 1));
+update crew_request_slots set state = test.got('n947s') ->> 'state', org_member_id = (test.got('n947s') ->> 'member')::uuid
+ where id = (test.got('n947') ->> 'slot')::uuid;
+select crew_sync((test.got('n947') ->> 'slot')::uuid);
+select test.ok('N947 de historie houdt wie op een plek van crew stond, ook als de leverancier hem eraf haalt (0144)',
+  test.got('n947') is not null and test.got('n947b') ->> 'after' is null
+  and test.got('n947b') ->> 'before' = test.got('n947') ->> 'who'
+  and history_place_name(jsonb_build_object('kind', 'crew', 'crew_profile', test.got('n947') ->> 'who'))
+      = person_name((test.got('n947') ->> 'who')::uuid));
+select test.ok('N948 de lezers van de chat staan in plpgsql, zoals 0122 ze maakte (0144)',
+  (select l.lanname from pg_proc p join pg_language l on l.oid = p.prolang
+    where p.proname = 'project_chat_reader_groups' and p.pronamespace = 'public'::regnamespace) = 'plpgsql');
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

@@ -141,11 +141,9 @@ export type {
   ThreadMessage,
 } from "./messages/MessageThread";
 export { ReaderCount } from "./messages/ReaderCount";
-export type {
-  ReaderCountProps,
-  ReaderGroup,
-  ReaderName,
-} from "./messages/ReaderCount";
+export type { ReaderCountProps } from "./messages/ReaderCount";
+export { ReaderList, readerParts } from "./messages/ReaderList";
+export type { ReaderGroup, ReaderName } from "./messages/ReaderList";
 export { ThreadNotice } from "./messages/ThreadNotice";
 export type { ThreadNoticeProps } from "./messages/ThreadNotice";
 export { StatCard, StatRow } from "./overview/StatCard";

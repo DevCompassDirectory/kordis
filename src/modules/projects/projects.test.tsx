@@ -428,6 +428,7 @@ describe("E3 Project aanmaken", () => {
     await page.user.type(within(contact).getByLabelText("Naam"), "Mila de Groot");
     await page.user.type(within(contact).getByLabelText("Telefoon"), "bel me");
     await page.user.type(within(contact).getByLabelText("E-mail"), "mila@podium.nl");
+    await page.user.type(screen.getByLabelText(/^Parkeren/), "P2 aan de Parklaan");
     await page.user.click(screen.getAllByRole("button", { name: "Project aanmaken" })[0]!);
     expect(screen.getByText("Vul een telefoonnummer in, bijvoorbeeld 06 1234 5678.")).toBeTruthy();
     expect(page.calls.some((c) => c.name === "create_project")).toBe(false);
@@ -440,6 +441,7 @@ describe("E3 Project aanmaken", () => {
         name: "Mila de Groot",
         phone: "06 1234 5678",
         email: "mila@podium.nl",
+        parking: "P2 aan de Parklaan",
       },
     });
   });

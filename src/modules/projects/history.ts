@@ -1,7 +1,8 @@
 // E4.4 Historie (step 2.17, FLOWS KE-15, DATABASE 7.3). What happened on a project, by whom and when, the
 // newest first and fifty at a time. Read through project_history, for owner and planner only: anyone else
-// gets null. A row says that something happened, never what an answer was, never an outcome, never a price
-// (E4.4 8). Only project.edited carries the old and the new value, and only of four fields.
+// gets null. A row says that something happened, never what an answer was, never an outcome, never a price of a job
+// (E4.4 8). A change of the project and of a shift carries the old and the new value (0144). What one person did to
+// more people or shifts within a few minutes is one row, with the names and the count.
 import { keepPreviousData, useInfiniteQuery } from "@tanstack/react-query";
 import { z } from "zod";
 import { getSupabase } from "~/core/data/supabase";
@@ -12,7 +13,7 @@ function client() {
   return c;
 }
 
-/** The kinds, exactly the keys of history.event.* (history.json). */
+/** The kinds, exactly the keys of history.event.* (history.json); a kind with a count has _one and _other. */
 export const historyKinds = [
   "project.created",
   "project.edited",
@@ -22,6 +23,19 @@ export const historyKinds = [
   "project.unarchived",
   "role.added",
   "role.requirement",
+  "shift.added",
+  "shift.changed",
+  "shift.removed",
+  "ask.sent",
+  "ask.closed",
+  "ask.added",
+  "ask.removed",
+  "ask.reminded",
+  "ask.answered",
+  "ask.terms",
+  "crew.names",
+  "crew.declined",
+  "crew.cancelled",
   "booking.sent",
   "booking.accepted",
   "booking.declined",
@@ -29,6 +43,9 @@ export const historyKinds = [
   "booking.withdrew",
   "terms.proposed",
   "terms.accepted",
+  "place.set",
+  "place.firm",
+  "place.removed",
   "answer.changed",
   "dossier.completed",
   "dossier.decided",
@@ -38,70 +55,126 @@ export const historyKinds = [
   "document.signed",
   "document.withdrawn",
 ] as const;
-/** The groups of the filter Soort gebeurtenis, in the order of history.kind.*. */
+export type HistoryKind = (typeof historyKinds)[number];
+/** The kinds whose sentence counts, with history.event.<kind>_one and _other. */
+export const countedKinds: readonly HistoryKind[] = [
+  "shift.added",
+  "shift.changed",
+  "shift.removed",
+  "ask.sent",
+  "ask.answered",
+];
+
+/** The groups of the filter Soort gebeurtenis, as the proef orders them (history.kind.*). Alles is no group. */
 export const historyGroups = [
-  "project",
-  "role",
-  "booking",
-  "terms",
+  "asks",
+  "planning",
   "dossier",
-  "document",
+  "project",
+  "cancelled",
 ] as const;
 export type HistoryGroup = (typeof historyGroups)[number];
 export const isHistoryGroup = (value: string | null): value is HistoryGroup =>
   value !== null && (historyGroups as readonly string[]).includes(value);
 
-/** The fields of a project whose change is a row (project.edited). */
-export const historyFields = ["name", "period", "location", "country"] as const;
+/** The periods of the filter: the last seven or thirty days; none is Sinds het begin. */
+export const historyPeriods = ["week", "month"] as const;
+export type HistoryPeriod = (typeof historyPeriods)[number];
+export const isHistoryPeriod = (value: string | null): value is HistoryPeriod =>
+  value !== null && (historyPeriods as readonly string[]).includes(value);
+/** The first day of a period: today is the last of its seven or thirty days. */
+export const periodFrom = (period: HistoryPeriod, today: string, addDays: (day: string, n: number) => string) =>
+  addDays(today, period === "week" ? -6 : -29);
+
+/** The fields of a change that folds open: of the project, and of a shift in Opzet. */
+export const historyFields = ["name", "period", "location", "country", "budget", "lead", "shift"] as const;
 export type HistoryField = (typeof historyFields)[number];
 
+/** Where a row leads: the step it is about. */
+export const historyWays = ["opzet", "uitvragen", "inplannen", "dossier"] as const;
+export type HistoryWay = (typeof historyWays)[number];
+
+function isHistoryField(value: unknown): value is (typeof historyFields)[number] {
+  return typeof value === "string" && (historyFields as readonly string[]).includes(value);
+}
+
 const period = z.object({ from: z.string(), to: z.string() });
+const text = z.string().nullable();
+const shift = z
+  .object({ name: text, day: text, from: text, to: text })
+  .nullable();
 
 const change = z.discriminatedUnion("field", [
-  z.object({
-    field: z.literal("name"),
-    was: z.string().nullable(),
-    becomes: z.string().nullable(),
-  }),
+  z.object({ field: z.literal("name"), was: text, becomes: text }),
   z.object({
     field: z.literal("period"),
     was: period.nullable(),
     becomes: period.nullable(),
   }),
+  z.object({ field: z.literal("location"), was: text, becomes: text }),
+  z.object({ field: z.literal("country"), was: text, becomes: text }),
   z.object({
-    field: z.literal("location"),
-    was: z.string().nullable(),
-    becomes: z.string().nullable(),
+    field: z.literal("budget"),
+    was: z.number().int().nullable(),
+    becomes: z.number().int().nullable(),
   }),
-  z.object({
-    field: z.literal("country"),
-    was: z.string().nullable(),
-    becomes: z.string().nullable(),
-  }),
+  // All the projectleiders before and after it.
+  z.object({ field: z.literal("lead"), was: z.array(z.string()).nullable(), becomes: z.array(z.string()).nullable() }),
+  z.object({ field: z.literal("shift"), was: shift, becomes: shift }),
 ]);
 export type HistoryChange = z.infer<typeof change>;
+
+const item = z.object({ name: text, day: text });
 
 const rowSchema = z.object({
   id: z.string(),
   at: z.string(),
   kind: z.enum(historyKinds),
-  group: z.enum(historyGroups),
+  // The group the filter uses; the line itself does not need it, so a group this version does not know is fine.
+  group: z.string().nullable().optional().default(null),
   actor: z.string().nullable(),
   name: z.string().nullable(),
   role: z.string().nullable().optional().default(null),
   certificate: z.string().nullable().optional().default(null),
   document: z.string().nullable().optional().default(null),
   reason: z.string().nullable().optional().default(null),
+  // A field or a change this version does not know is left out, and the rest of the line stays.
   fields: z
-    .array(z.enum(historyFields))
+    .array(z.unknown())
     .nullable()
     .optional()
-    .transform((v) => v ?? []),
+    .transform((v) => (v ?? []).flatMap((f) => (isHistoryField(f) ? [f] : []))),
   changes: z
-    .array(change)
+    .array(z.unknown())
+    .nullable()
+    .optional()
+    .transform((v) =>
+      (v ?? []).flatMap((c) => {
+        const parsed = change.safeParse(c);
+        return parsed.success ? [parsed.data] : [];
+      }),
+    ),
+  /** What one person did to more people in a few minutes, as one row: their names. */
+  names: z
+    .array(z.string())
     .nullable()
     .optional()
     .transform((v) => v ?? []),
+  /** The shifts of the row, or the shifts of an answer: how many. */
+  count: z.number().int().nullable().optional().default(null),
+  /** Of an answer: on how many of the shifts he said yes. */
+  yes: z.number().int().nullable().optional().default(null),
+  items: z
+    .array(item)
+    .nullable()
+    .optional()
+    .transform((v) => v ?? []),
+  // A way this version does not know gives no link, and the line stays.
+  way: z
+    .string()
+    .nullable()
+    .optional()
+    .transform((v): HistoryWay | null => (historyWays as readonly string[]).includes(v ?? "") ? (v as HistoryWay) : null),
   bookingId: z.string().nullable().optional().default(null),
   dossierId: z.string().nullable().optional().default(null),
 });

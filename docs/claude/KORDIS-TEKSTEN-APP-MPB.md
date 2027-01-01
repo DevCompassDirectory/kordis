@@ -20,11 +20,11 @@ De dagen boven de berichten zijn `common.today` en `notifications.yesterday`, zo
 |---|---|
 | `chat.name` | Chat van {projectName} |
 | `chat.heading` | Chat van het project |
-| `chat.rule` | Deze chat is voor praktische zaken rond het werk, zoals waar je parkeert en hoe laat de poort opengaat. Werkinstructies horen in de opdracht, niet hier. Niets uit de chat komt in een dossier. |
+| `chat.rule` | Voor praktische zaken, zoals parkeren of wie de sleutel heeft. Werkinstructies horen in de opdracht. Niets hiervan komt in een dossier. |
 | `chat.rule.company` | Zzp'ers lezen mee. Een instructie voor een medewerker stuur je hem zelf, in Berichten. |
 | `chat.readers_one` | {count} persoon leest mee |
 | `chat.readers_other` | {count} mensen lezen mee |
-| `chat.message.byRole` | {name}, {role} |
+| `chat.message.byRole` | {name} · {role} |
 | `chat.unread` | Nieuwe berichten |
 | `chat.latest` | Naar het nieuwste bericht |
 | `chat.arrived` | Nieuw bericht van {name} |
@@ -39,7 +39,7 @@ De dagen boven de berichten zijn `common.today` en `notifications.yesterday`, zo
 | `chat.field.hint` | Tekst en emoji, tot 4000 tekens. Enter verstuurt, Shift en Enter geeft een nieuwe regel. Na het versturen is een bericht niet te wijzigen of te verwijderen. |
 | `chat.field.left_one` | Nog {count} teken |
 | `chat.field.left_other` | Nog {count} tekens |
-| `chat.send` | Bericht versturen |
+| `chat.send` | Versturen |
 | `chat.emoji` | Emoji toevoegen |
 | `chat.about` | Over deze chat |
 | `chat.sent` | Je bericht staat in de chat. |
@@ -55,13 +55,28 @@ Eigenaar, planner en projectleider openen de lijst met namen. De anderen zien al
 |---|---|
 | `chat.readers.open` | Wie leest mee |
 | `chat.readers.title` | Wie leest mee in de chat van {projectName} |
-| `chat.readers.how` | Wie meeleest: het bedrijf, de medewerkers met een shift op dit project, de zzp'ers vanaf hun eerste geaccepteerde shift, en de leveranciers zodra ze namen gaven. Wie eraf gaat, leest niet meer mee. Wat hij schreef, blijft staan. |
+| `chat.readers.how` | Iedereen die op een shift van dit project staat, ook voorlopig. Wie van een shift af gaat, leest niet meer mee; wat hij schreef blijft staan. Alleen jij, de planners en de projectleider zien de namen; de anderen zien het aantal. |
 | `chat.readers.group.org` | Het bedrijf |
 | `chat.readers.group.employees` | Medewerkers |
 | `chat.readers.group.workers` | Zzp'ers |
 | `chat.readers.group.suppliers` | Leveranciers |
-| `chat.readers.supplier` | {name}, {orgName} |
-| `chat.readers.note` | Crewleden van een leverancier en mensen die een zzp'er zelf meeneemt, lezen niet mee. Wat zij moeten weten, horen ze van hun eigen opdrachtgever. |
+| `chat.help` | Een chat voor iedereen die op dit project staat, voor praktische zaken. Niets hieruit komt in een dossier. |
+| `chat.help.label` | Over deze chat |
+| `chat.readers.short_one` | {count} leest mee |
+| `chat.readers.short_other` | {count} lezen mee |
+| `chat.unread.count` | {count} nieuw |
+| `chat.practical` | Praktisch |
+| `chat.practical.where` | Waar |
+| `chat.practical.parking` | Parkeren |
+| `chat.practical.onSite` | Op locatie |
+| `chat.practical.firstShift` | Eerste shift |
+| `chat.readers.help.label` | Wie meeleest |
+| `chat.readers.via` | Via {name} |
+| `chat.readers.more_one` | en nog {count} persoon |
+| `chat.readers.more_other` | en nog {count} mensen |
+| `chat.readers.show` | Toon |
+| `chat.readers.hide` | Verberg |
+| `chat.readers.you` | {role} · jij |
 
 ### Stil zetten
 
@@ -185,7 +200,7 @@ De regel over werkinstructies staat bij elk gesprek met een zzp'er, ook bij de b
 | `messages.field.hint` | Tekst en emoji, tot 4000 tekens. Enter verstuurt, Shift en Enter geeft een nieuwe regel. Na het versturen is een bericht niet te wijzigen of te verwijderen. |
 | `messages.field.left_one` | Nog {count} teken |
 | `messages.field.left_other` | Nog {count} tekens |
-| `messages.send` | Bericht versturen |
+| `messages.send` | Versturen |
 | `messages.emoji` | Emoji toevoegen |
 | `messages.sent` | Je bericht is verstuurd. |
 | `messages.error.empty` | Schrijf eerst een bericht. |

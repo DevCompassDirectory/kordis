@@ -312,9 +312,11 @@ create policy member_rates_owner on member_rates for all using (true) with check
 create or replace function slot_holds(p_state text) returns boolean language sql immutable as $$ select true $$;
 
 -- P.4 (0069): een uitgenodigde zzp'er leest de chat al, iedereen leest elk bericht, een gesprek gaat nooit dicht
-create or replace function project_chat_reader_groups(p_project uuid)
-returns table (profile_id uuid, reader_group text) language sql stable security definer set search_path = public as $$
-  select distinct on (x.profile_id) x.profile_id, x.reader_group
+drop function project_chat_reader_groups(uuid);
+create function project_chat_reader_groups(p_project uuid)
+returns table (profile_id uuid, reader_group text, org_id uuid, role text, lead boolean)
+language sql stable security definer set search_path = public as $$
+  select distinct on (x.profile_id) x.profile_id, x.reader_group, null::uuid, null::text, false
     from (select r as profile_id, 'org' as reader_group, 1 as rank from planning_recipients(p_project) r
           union all
           select assignment_profile(a), case a.kind when 'employee' then 'employees' else 'workers' end, 2
@@ -1210,4 +1212,28 @@ declare
 begin
   if position(a in src) = 0 then raise exception 'mutation: cost_days does not give the rest to the last day'; end if;
   execute replace(src, a, 'round(f.price / f.nd)');
+end $$;
+
+-- 0144: de chat van een project staat niet in Berichten van wie geen lid van het bedrijf is (N944 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('conversation_reader_org(conversations, uuid)'::regprocedure);
+  a text := 'g.profile_id = p_profile';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: conversation_reader_org does not read the groups'; end if;
+  execute replace(src, a, 'false');
+end $$;
+
+-- 0144: de historie vergeet wie op een plek van crew stond (N947 vangt het).
+drop trigger audit_shift_assignments_person on shift_assignments;
+
+-- 0144: van een gewijzigd antwoord telt het eerste, en een shift telt per wijziging (N946 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('project_history(uuid, jsonb, jsonb)'::regprocedure);
+  a text := 'order by x.k, x.at desc, x.seq desc';
+  b text := '''shift'', a.record_id::text, null, null';
+begin
+  if position(a in src) = 0 or position(b in src) = 0 then raise exception 'mutation: project_history does not count the last answer per shift'; end if;
+  execute replace(replace(src, a, 'order by x.k, x.at, x.seq'), b, '''shift'', null, null, null');
 end $$;

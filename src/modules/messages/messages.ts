@@ -114,7 +114,13 @@ export interface Reader {
   profileId: string;
   name: string;
   group: "org" | "employees" | "workers" | "suppliers";
+  /** The company: of the reader's own company and of a supplier (0144). */
   orgName: string | null;
+  orgId: string | null;
+  /** For group org the role in the company (owner, planner, project_lead); else the role on the project, or null. */
+  role: string | null;
+  /** Someone of the company, or who manages a supplier; false for his crew and for a zzp'er. */
+  lead: boolean;
 }
 
 /** One open conversation (conversation_messages_for). */
@@ -153,7 +159,16 @@ export function conversationFrom(raw: Raw): Conversation {
     readUntil: str(raw.readUntil),
     readerCount: Number(raw.readerCount ?? 0) || 0,
     readers: readers
-      ? readers.map((r) => ({ profileId: str(r.profileId) ?? "", name: str(r.name) ?? "", group: (str(r.group) ?? "org") as Reader["group"], orgName: str(r.orgName) }))
+      ? readers.map((r) => ({
+          profileId: str(r.profileId) ?? "",
+          name: str(r.name) ?? "",
+          group: (str(r.group) ?? "org") as Reader["group"],
+          orgName: str(r.orgName),
+          orgId: str(r.orgId),
+          role: str(r.role),
+          // Before 0144 there is no lead: the company counts as lead, a supplier too, as the old readers were.
+          lead: typeof r.lead === "boolean" ? r.lead : str(r.group) !== "workers" && str(r.group) !== "employees",
+        }))
       : null,
     messages: messages.map((m) => ({
       id: str(m.id) ?? "",

@@ -2,15 +2,25 @@
 // loads on its own: when it fails, the rest of the job works (COMPONENTS 4.18). Before his first accepted shift the
 // zzp'er reads chat.notYet, and nothing loads.
 import "~/core/i18n/messages";
+import type { ReactNode } from "react";
 import { useText } from "~/core/i18n/useText";
 import { BlockBoundary } from "~/core/ui";
 import { ConversationPane } from "~/modules/messages/components/ConversationPane";
 
-export function ProjectChat({ projectId, variant = "project" }: { projectId: string; variant?: "project" | "job" }) {
+export function ProjectChat({
+  projectId,
+  variant = "project",
+  practical,
+}: {
+  projectId: string;
+  variant?: "project" | "job";
+  /** In the tab Chat: the card Praktisch beside the chat. */
+  practical?: ReactNode;
+}) {
   const text = useText();
   return (
     <BlockBoundary title={text("common.state.failed.title")}>
-      <ConversationPane soort="project" id={projectId} variant={variant} />
+      <ConversationPane soort="project" id={projectId} variant={variant} practical={practical} />
     </BlockBoundary>
   );
 }

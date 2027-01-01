@@ -92,6 +92,17 @@ export function groupPerDay<M extends { sentAt: string }>(
   return groups;
 }
 
+/** Within this many minutes a message of the same sender stands under the one before, without his name again. */
+const followMinutes = 5;
+
+/** The message follows the one before it: the same sender, the same day, within a few minutes (J4 3, the proef). */
+export function follows(before: ThreadMessage | undefined, message: ThreadMessage): boolean {
+  if (!before) return false;
+  if (before.own !== message.own || before.name !== message.name || (before.orgName ?? null) !== (message.orgName ?? null)) return false;
+  const gap = new Date(message.sentAt).getTime() - new Date(before.sentAt).getTime();
+  return gap >= 0 && gap <= followMinutes * 60_000;
+}
+
 /** The first message of someone else after lastReadAt: there the line Nieuwe berichten begins. */
 export function firstUnread(
   messages: ThreadMessage[],
@@ -128,6 +139,12 @@ export function MessageThread({
   const [spoken, setSpoken] = useState("");
   // The line stays where it was when he opened the conversation, also after it is marked as read.
   const [unreadFrom] = useState(() => firstUnread(messages, lastReadAt));
+  // In the chat of a project the line says how many are new: 2 nieuw (J4 3).
+  const [unreadCount] = useState(() => {
+    const from = messages.findIndex((m) => m.id === unreadFrom);
+    return from < 0 ? 0 : messages.slice(from).filter((m) => !m.own).length;
+  });
+  const unreadText = space === "chat" ? text("chat.unread.count", { count: unreadCount }) : text(`${space}.unread`);
   const end = useRef<HTMLDivElement>(null);
   const line = useRef<HTMLLIElement>(null);
   const field = useRef<HTMLDivElement>(null);
@@ -182,7 +199,7 @@ export function MessageThread({
     if (m.role)
       return text("chat.message.byRole", {
         name: m.name,
-        role: text(`common.role.${m.role}`).toLowerCase(),
+        role: text(`common.role.${m.role}`),
       });
     if (m.orgName)
       return text("messages.from.org", { name: m.name, orgName: m.orgName });
@@ -267,15 +284,14 @@ export function MessageThread({
                 {dayLabel(group.day)}
               </h3>
               <ul className="m-0 flex list-none flex-col gap-2 p-0">
-                {group.messages.map((m) => (
+                {group.messages.map((m, index) => (
                   <MessageItem
                     key={m.id}
                     message={m}
                     author={author(m)}
                     chat={chat}
-                    unreadLine={
-                      m.id === unreadFrom ? text(`${space}.unread`) : null
-                    }
+                    follows={m.id !== unreadFrom && follows(group.messages[index - 1], m)}
+                    unreadLine={m.id === unreadFrom ? unreadText : null}
                     lineRef={m.id === unreadFrom ? line : undefined}
                   />
                 ))}
@@ -297,7 +313,10 @@ export function MessageThread({
         <div
           ref={box}
           data-thread-box=""
-          className="-mx-4 -mt-4 flex h-[min(60vh,560px)] flex-col gap-4 overflow-y-auto bg-surface-sunken/50 px-4 py-4"
+          className={cx(
+            "-mx-4 flex h-[min(60vh,560px)] flex-col gap-4 overflow-y-auto bg-surface-sunken/50 px-4 py-4",
+            !notice && "-mt-4",
+          )}
         >
           {list}
         </div>
@@ -437,9 +456,11 @@ function MessageItem({
   unreadLine,
   lineRef,
   chat,
+  follows: cont = false,
 }: {
   message: ThreadMessage;
   author: string;
+  follows?: boolean;
   unreadLine: string | null;
   lineRef?: Ref<HTMLLIElement>;
   chat: boolean;
@@ -460,12 +481,19 @@ function MessageItem({
       {chat ? (
         <li
           data-message={message.own ? "mine" : "theirs"}
+          data-follows={cont ? "" : undefined}
           className={cx(
             "flex max-w-[80%] items-end gap-2",
             message.own ? "self-end" : "self-start",
+            cont && "-mt-1.5",
           )}
         >
-          {!message.own && <Avatar name={message.name} size="md" />}
+          {/* A message that follows keeps the room of the picture, so the bubbles stand in one line. */}
+          {!message.own && (
+            <span className={cx("flex-none", cont && "invisible")} aria-hidden={cont || undefined}>
+              <Avatar name={message.name} size="md" />
+            </span>
+          )}
           <div
             className={cx(
               "flex min-w-0 flex-col gap-0.5 px-3.5 py-2",
@@ -475,7 +503,7 @@ function MessageItem({
             )}
           >
             {!message.own && (
-              <span className="text-[12px] leading-[18px] font-semibold text-text-secondary">
+              <span className={cx("text-[12px] leading-[18px] font-semibold text-text-secondary", cont && "sr-only")}>
                 {author}
               </span>
             )}

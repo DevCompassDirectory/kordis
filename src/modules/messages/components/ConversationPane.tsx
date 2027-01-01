@@ -8,13 +8,15 @@ import { useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useState } from "react";
 import { Link } from "react-router";
 import { useActiveParty } from "~/core/auth/activeParty";
+import { useSession } from "~/core/auth/session";
 import { useText } from "~/core/i18n/useText";
-import { MessageThread, ReaderCount, ThreadNotice } from "~/core/patterns";
+import { MessageThread, ReaderCount, ReaderList, ThreadNotice } from "~/core/patterns";
 import {
   Button,
   Card,
   EmptyState,
   ErrorState,
+  InfoTip,
   Skeleton,
   useToast,
 } from "~/core/ui";
@@ -38,6 +40,8 @@ export interface ConversationPaneProps {
   item?: ConversationItem | null;
   /** In Berichten the head has the name and the way to the place; in the project and on a job the heading of the chat. */
   variant?: "messages" | "project" | "job";
+  /** The tab Chat of a project: the card Praktisch, which the project knows (O.55). */
+  practical?: ReactNode;
 }
 
 /**
@@ -52,6 +56,7 @@ export function ConversationPane({
   id,
   item,
   variant = "messages",
+  practical,
 }: ConversationPaneProps) {
   const text = useText();
   const toast = useToast();
@@ -68,6 +73,8 @@ export function ConversationPane({
     party.status === "ready" ? party.party.role : null,
   );
   const [muting, setMuting] = useState(false);
+  const session = useSession();
+  const meId = session.status === "signed_in" ? session.userId : null;
   const inPane = variant === "messages";
 
   if (thread.isError) {
@@ -141,6 +148,7 @@ export function ConversationPane({
           count={model.readers.count}
           names={model.readers.names}
           projectName={model.readers.projectName}
+          meId={meId}
         />
       )}
       <MessageThread
@@ -160,56 +168,65 @@ export function ConversationPane({
     "data-closed": model.closed ? "" : undefined,
   };
 
-  // The tab Chat of a project (J4, 27-12): the conversation on the left as a chat app, the information on the right:
-  // who reads along, the rule and Stil zetten. On a phone the information stands above the chat.
+  // The tab Chat of a project (J4, O.55): the conversation on the left as a chat app, on the right Praktisch and who
+  // reads along. On a phone Praktisch stands above the chat and who reads along under it.
   if (variant === "project") {
+    const names = model.readers?.names ?? null;
     return (
       <div
         {...data}
-        className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start"
+        className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px] lg:grid-rows-[auto_1fr] lg:items-start lg:[grid-template-areas:'chat_practical''chat_readers']"
       >
-        <Card title={text("chat.heading")} as="h2" region>
-          <MessageThread
-            key={model.key}
-            layout="chat"
-            space={space}
-            messages={model.messages}
-            lastReadAt={model.lastReadAt}
-            fieldLabel={model.fieldLabel}
-            empty={model.empty}
-            onSend={
-              model.closed && model.kind !== "job" ? undefined : thread.send
-            }
-          />
-        </Card>
-        <div className="max-lg:order-first">
-          <Card title={text("chat.about")} as="h2" region>
-            <div className="flex flex-col gap-4">
-              {model.muted && (
-                <p className="m-0 text-[13px] leading-5 text-text-secondary">
-                  {text(`${space}.muted`)}
-                </p>
-              )}
-              {model.readers && (
-                <ReaderCount
-                  count={model.readers.count}
-                  names={model.readers.names}
-                  projectName={model.readers.projectName}
-                />
-              )}
-              <ThreadNotice rules={model.rules} closed={model.closed} />
-              <div>
-                <Button
-                  variant="secondary"
-                  loading={muting}
-                  onClick={() => void toggleMute()}
-                >
+        <div className="min-w-0 max-lg:order-2 lg:[grid-area:chat]">
+          <Card
+            title={model.title}
+            as="h2"
+            region
+            tip={<InfoTip text={text("chat.help")} label={text("chat.help.label")} />}
+            action={
+              <>
+                {model.readers && (
+                  <span data-reader-count={model.readers.count} className="text-[13px] leading-5 whitespace-nowrap text-text-muted tabular-nums">
+                    {text("chat.readers.short", { count: model.readers.count })}
+                  </span>
+                )}
+                <Button variant="ghost" size="sm" loading={muting} onClick={() => void toggleMute()}>
                   {muteLabel}
                 </Button>
-              </div>
-            </div>
+              </>
+            }
+          >
+            <MessageThread
+              key={model.key}
+              layout="chat"
+              space={space}
+              messages={model.messages}
+              lastReadAt={model.lastReadAt}
+              fieldLabel={model.fieldLabel}
+              empty={model.empty}
+              notice={
+                <div className="flex flex-col gap-2">
+                  <ThreadNotice rules={[text("chat.rule")]} closed={model.closed} boxed />
+                  {model.muted && <p className="m-0 text-[13px] leading-5 text-text-secondary">{text(`${space}.muted`)}</p>}
+                </div>
+              }
+              onSend={model.closed ? undefined : thread.send}
+            />
           </Card>
         </div>
+        {practical && <div className="min-w-0 max-lg:order-1 lg:[grid-area:practical]">{practical}</div>}
+        {names && (
+          <div className="min-w-0 max-lg:order-3 lg:[grid-area:readers]">
+            <Card
+              title={text("chat.readers.open")}
+              as="h2"
+              region
+              tip={<InfoTip text={text("chat.readers.how")} label={text("chat.readers.help.label")} />}
+            >
+              <ReaderList names={names} meId={meId} />
+            </Card>
+          </div>
+        )}
       </div>
     );
   }

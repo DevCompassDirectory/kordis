@@ -20,7 +20,7 @@ const base = {
   clientName: null,
   archivedAt: null,
   leads: [{ firstName: "Henk", lastName: "Projectleider" }],
-  contact: { name: "Henk", phone: "06 12345678", email: null },
+  contact: { name: "Henk", phone: "06 12345678", email: null, parking: null },
 } as unknown as Project;
 
 describe("the cards next to Opzet", () => {
@@ -40,7 +40,7 @@ describe("the cards next to Opzet", () => {
     expect(screen.getByText("Contact op locatie")).toBeTruthy();
     expect(screen.getByRole("link", { name: "06 12345678" }).getAttribute("href")).toBe("tel:0612345678");
     unmount();
-    renderUi(<ProjectLeadCard project={{ ...base, contact: { name: "henk projectleider", phone: "06 12345678", email: null } }} />);
+    renderUi(<ProjectLeadCard project={{ ...base, contact: { name: "henk projectleider", phone: "06 12345678", email: null, parking: null } }} />);
     expect(screen.getAllByRole("listitem")).toHaveLength(1);
     expect(screen.getByText("Projectleider en contact op locatie")).toBeTruthy();
   });

@@ -84,6 +84,7 @@ export function HireStartDialog({
           contactName: "",
           contactPhone: "",
           contactEmail: "",
+          parking: "",
           address: "",
           budgetCents: null,
           confirmed: false,
