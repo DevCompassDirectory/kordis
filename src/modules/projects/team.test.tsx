@@ -386,7 +386,7 @@ describe("J2 Inhuur, the tab", () => {
       bookingId: "b1",
     });
     // Planning bevestigen stands in the bar under the places (O.50), as in the proef.
-    expect(within(document.querySelector("[data-board-bar]") as HTMLElement).getByRole("button", { name: "Planning bevestigen" })).toBeTruthy();
+    expect(within(document.querySelector("[data-board-bar]") as HTMLElement).getByRole("button", { name: "Iedereen vastleggen" })).toBeTruthy();
   });
 
   it("a proposal on days and times: Bekijk voorstel shows asked against offered, Akkoord through answer-shifts (P.10)", async () => {

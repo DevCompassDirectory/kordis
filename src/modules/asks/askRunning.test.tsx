@@ -239,6 +239,26 @@ describe("Wie je vroeg", () => {
     expect(words([answer(1)])).toMatch(/s1.*Gevraagd, nog geen antwoord.*s2.*Kan/);
   });
 
+  it("ingepland says voorlopig or vast, for a zzp'er and for the names of a supplier (0137)", () => {
+    running({
+      asks: [
+        ask({
+          recipients: [recipient("rc9", "Ilse Verhoef", { answers: [answer(0, { state: "assigned", place: "provisional" }), answer(1, { state: "assigned", place: "firm" })], state: "answered" })],
+          suppliers: [
+            { ...crew, counts: [{ shiftId: "s1", roleId: "r1", total: 2, filled: 2, placed: 2, firm: 1, unavailable: 0, openAssignments: [] },
+                                { shiftId: "s2", roleId: "r1", total: 1, filled: 1, placed: 1, firm: 1, unavailable: 0, openAssignments: [] }] },
+          ],
+        }),
+      ],
+    });
+    expect(row("rc9").textContent).toMatch(/s1.*Ingepland · voorlopig.*s2.*Ingepland · vast/);
+    expect(row("cr1").textContent).toMatch(/s1.*2 gevraagd · 2 ingepland · voorlopig.*s2.*1 gevraagd · 1 ingepland · vast/);
+    document.body.innerHTML = "";
+    running({ asks: [ask({ recipients: [recipient("rc9", "Ilse Verhoef", { answers: [answer(0, { state: "assigned", place: null })], state: "answered" })], suppliers: [] })] });
+    expect(row("rc9").textContent).toMatch(/Ingepland/);
+    expect(row("rc9").textContent).not.toMatch(/voorlopig|vast/);
+  });
+
   it("Vraag aanpassen reads the newest data, also when it changes while the window is open", async () => {
     const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
     const page = (asks: ProjectAsk[]) => (

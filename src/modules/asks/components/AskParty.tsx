@@ -188,7 +188,18 @@ export function Answer({ name, answer: a, place }: { name: string; answer: AskAn
   const text = useText();
   const word = answerWord(a);
   if (!a || word === "none") return <span className="text-text-muted">{text("ask.party.answer.none")}</span>;
-  if (word === "assigned") return <b className="font-semibold">{text("ask.party.answer.assigned")}</b>;
+  if (word === "assigned")
+    return (
+      <span>
+        <b className="font-semibold">{text("ask.party.answer.assigned")}</b>
+        {a.place && (
+          <span className="text-text-secondary">
+            {" · "}
+            {text(a.place === "firm" ? "ask.party.answer.assigned.firm" : "ask.party.answer.assigned.provisional")}
+          </span>
+        )}
+      </span>
+    );
   if (word !== "yes") return <span className="text-text-secondary">{text(`ask.party.answer.${word}`)}</span>;
   const own = (a.startsAt && a.startsAt !== place.startsAt) || (a.endsAt && a.endsAt !== place.endsAt);
   if (!own) return <b className="font-semibold">{text("ask.party.answer.yes")}</b>;

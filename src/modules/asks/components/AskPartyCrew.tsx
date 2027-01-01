@@ -61,7 +61,17 @@ export function AskPartyCrew({ supplier: s, placeOf, open, actions }: AskPartyCr
           answer: (
             <span>
               {text("ask.party.crew.asked", { count: c.total })}
-              {c.filled > 0 && <b className="font-semibold"> · {text("ask.party.crew.names", { count: c.filled })}</b>}
+              {(c.placed ?? 0) > 0 ? (
+                <>
+                  <b className="font-semibold"> · {text("ask.party.crew.placed", { count: c.placed ?? 0 })}</b>
+                  <span className="text-text-secondary">
+                    {" · "}
+                    {text(c.firm === c.placed ? "ask.party.answer.assigned.firm" : "ask.party.answer.assigned.provisional")}
+                  </span>
+                </>
+              ) : (
+                c.filled > 0 && <b className="font-semibold"> · {text("ask.party.crew.names", { count: c.filled })}</b>
+              )}
               {c.unavailable > 0 && ` · ${text("ask.party.crew.not", { count: c.unavailable })}`}
             </span>
           ),

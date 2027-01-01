@@ -346,6 +346,58 @@ describe("E4.1 Dossiers", () => {
     ).toBe("/projecten/p1/team");
   });
 
+  it("the empty job behind a voorlopig place waits on nobody; the bar says how many stand vast (3.197)", async () => {
+    const board = onPlace("provisional");
+    board.shifts[0]!.people[0] = { ...board.shifts[0]!.people[0]!, name: "Anna Bakker", bookingId: "b2" };
+    open(list([
+      person("b2", "Anna Bakker", { step: facts({ booking_state: "draft" }) }),
+      person("b3", "Tom Smit", { step: facts({ booking_state: "draft" }) }),
+    ]), {
+      at: "/projecten/p1/team",
+      rpc: { project_planning: board },
+    });
+    const bar = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-board-bar]");
+      if (!el) throw new Error("no bar yet");
+      return el;
+    });
+    expect(within(bar).getByText("· 0 vast")).toBeTruthy();
+    expect((within(bar).getByRole("button", { name: "Iedereen vastleggen" }) as HTMLButtonElement).disabled).toBe(false);
+    expect(await screen.findByText("De klus van Tom Smit staat nog in concept")).toBeTruthy();
+    expect(screen.queryByText("De klus van Anna Bakker staat nog in concept")).toBeNull();
+  });
+
+  it("when everyone on a place stands vast, the bar says so and there is nothing to lay down (3.197)", async () => {
+    const board = onPlace("accepted");
+    board.shifts[0]!.people[0] = { ...board.shifts[0]!.people[0]!, confirmedAt: "2099-06-01T10:00:00Z" } as never;
+    open(list([]), { at: "/projecten/p1/team", rpc: { project_planning: board } });
+    const bar = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-board-bar]");
+      if (!el) throw new Error("no bar yet");
+      return el;
+    });
+    expect(within(bar).getByText("· 1 vast")).toBeTruthy();
+    expect((within(bar).getByRole("button", { name: "Iedereen staat vast" }) as HTMLButtonElement).disabled).toBe(true);
+  });
+
+  it("a voorlopig name over the need still has something to lay down; a concept without terms still waits (0138)", async () => {
+    const board = onPlace("accepted");
+    const vast = { ...board.shifts[0]!.people[0]!, confirmedAt: "2099-06-01T10:00:00Z" };
+    const over = { ...board.shifts[0]!.people[0]!, id: "a2", state: "provisional", name: "Anna Bakker", bookingId: "b2", noTerms: true };
+    board.shifts[0]!.people = [vast, over] as never;
+    open(list([person("b2", "Anna Bakker", { step: facts({ booking_state: "draft" }) })]), {
+      at: "/projecten/p1/team",
+      rpc: { project_planning: board },
+    });
+    const bar = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>("[data-board-bar]");
+      if (!el) throw new Error("no bar yet");
+      return el;
+    });
+    expect((within(bar).getByRole("button", { name: "Iedereen vastleggen" }) as HTMLButtonElement).disabled).toBe(false);
+    expect(await screen.findByText("De klus van Anna Bakker staat nog in concept")).toBeTruthy();
+  });
+
   it("Inhuur: wat op je wacht is een concept en een voorstel, niet wie op de zzp'er wacht", async () => {
     open(
       list([
@@ -626,19 +678,19 @@ describe("Dossiers: Planning bevestigen (P.24)", () => {
       ),
     );
     await user.click(
-      screen.getAllByRole("button", { name: "Planning bevestigen" })[0]!,
+      screen.getAllByRole("button", { name: "Iedereen vastleggen" })[0]!,
     );
     const dialog = await screen.findByRole("dialog");
     expect(dialog.querySelector("[data-confirm-firm='2']")).toBeTruthy();
     await user.click(
-      within(dialog).getByRole("button", { name: "Bevestigen" }),
+      within(dialog).getByRole("button", { name: "Vastleggen" }),
     );
     expect(calls.find((c) => c.name === "confirm-planning")?.body).toEqual({
       projectId: "p1",
     });
     expect(
       await screen.findByText(
-        "De planning is bevestigd.",
+        "Iedereen op een plek staat vast.",
       ),
     ).toBeTruthy();
   });
@@ -727,10 +779,10 @@ describe("Dossiers: bevestigd, en iemand is nog niet rond (3.139)", () => {
       },
     });
     const button = await screen.findByRole("button", { name: "Opdrachtgever heeft bevestigd" });
-    expect(screen.queryByRole("button", { name: "Planning bevestigen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Iedereen vastleggen" })).toBeNull();
     expect(document.querySelector("[data-stand]")?.getAttribute("data-stand")).toBe("option");
     await user.click(button);
-    expect(await screen.findByRole("button", { name: "Planning bevestigen" })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: "Iedereen vastleggen" })).toBeTruthy();
     expect(set).toHaveBeenCalledWith({ p_project: "p1", p_confirmed: true });
     expect(document.querySelector("[data-stand]")?.getAttribute("data-stand")).toBe("provisional");
   });
@@ -746,6 +798,6 @@ describe("Dossiers: bevestigd, en iemand is nog niet rond (3.139)", () => {
     });
     expect(await screen.findByText(/Een eigenaar of planner legt vast/)).toBeTruthy();
     expect(screen.queryByRole("button", { name: "Opdrachtgever heeft bevestigd" })).toBeNull();
-    expect(screen.queryByRole("button", { name: "Planning bevestigen" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "Iedereen vastleggen" })).toBeNull();
   });
 });

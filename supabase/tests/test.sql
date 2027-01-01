@@ -10157,7 +10157,11 @@ select test.ok('N756c Iedereen vastleggen: zijn klus is geaccepteerd met zijn ei
   and (select count(*) from notifications where kind = 'inquiry_assigned' and profile_id = test.id('UZ1')
          and id::text in (select jsonb_array_elements_text(test.got('n756v') -> 'notificationIds'))) = 1
   and not exists (select 1 from notifications where profile_id = test.id('UZ2') and kind = 'inquiry_not_this_time')
-  and (select outcome is null from inquiry_responses where id = test.uresp('shU1', 'cU2')));
+  and (select outcome is null from inquiry_responses where id = test.uresp('shU1', 'cU2'))
+  and not exists (select 1 from notifications n where n.kind = 'inquiry_not_this_time'
+                    and n.id::text in (select jsonb_array_elements_text(test.got('n756v') -> 'notificationIds'))
+                    and n.profile_id in (select b.worker_profile_id from bookings b join shift_assignments a on a.booking_id = b.id
+                                          where b.project_id = test.id('prU') and slot_holds(assignment_state(a)))));
 
 -- A name sent back.
 select test.put('slU', (select id from crew_request_slots where crew_request_id = test.id('crU')));
@@ -10797,7 +10801,51 @@ select test.ok('N787x een geplaatste ja zonder plek, omdat hij die shift afzegde
                    where a ->> 'responseId' = test.u9resp('shU9a', 'UZ1')::text));
 drop table n787x;
 
--- The supplier takes the name back: the choice is gone, the place is open again.
+-- Uitvragen says per shift voorlopig or vast: the answer of a zzp'er and the counts of a supplier (0137).
+set role authenticated;
+select test.as('UP');
+select test.keep('n787f', project_asks(test.id('prU9')));
+reset role;
+create temp table n787v as select a.id from shift_assignments a left join bookings b on b.id = a.booking_id
+ where a.shift_id = test.id('shU9a') and (b.project_id = test.id('prU9') or a.id = test.id('asU9'));
+create temp table n787x0 as select a.id, a.state from shift_assignments a join n787v v on v.id = a.id;
+update shift_assignments a set confirmed_at = now() from n787v v where v.id = a.id;
+set role authenticated;
+select test.as('UP');
+select test.keep('n787g', project_asks(test.id('prU9')));
+reset role;
+update shift_assignments a set confirmed_at = null, state = 'declined' from n787v v
+  join shift_assignments b on b.id = v.id where v.id = a.id and b.kind = 'booking';
+set role authenticated;
+select test.as('UP');
+select test.keep('n787h', project_asks(test.id('prU9')));
+reset role;
+update shift_assignments a set confirmed_at = null, state = x.state from n787v v join n787x0 x on x.id = v.id where v.id = a.id;
+drop table n787v;
+drop table n787x0;
+select test.ok('N787f Uitvragen zegt per shift of wie erop staat voorlopig of vast is, of dat zijn plek weg is, bij een zzp''er en bij crew (0137, 0138)',
+  (select x ->> 'place' = 'provisional' from jsonb_array_elements(test.got('n787f') -> 'inquiries') i,
+     jsonb_array_elements(i -> 'recipients') r, jsonb_array_elements(r -> 'answers') x
+    where r ->> 'recipientId' = test.u9rc('UZ1')::text
+      and (x ->> 'index')::int = (select sort_order from inquiry_items where id = test.u9item('shU9a')))
+  and (select x ->> 'place' = 'firm' from jsonb_array_elements(test.got('n787g') -> 'inquiries') i,
+     jsonb_array_elements(i -> 'recipients') r, jsonb_array_elements(r -> 'answers') x
+    where r ->> 'recipientId' = test.u9rc('UZ1')::text
+      and (x ->> 'index')::int = (select sort_order from inquiry_items where id = test.u9item('shU9a')))
+  and (select x ->> 'state' = 'assigned' and x -> 'place' = 'null'::jsonb
+         from jsonb_array_elements(test.got('n787h') -> 'inquiries') i,
+     jsonb_array_elements(i -> 'recipients') r, jsonb_array_elements(r -> 'answers') x
+    where r ->> 'recipientId' = test.u9rc('UZ1')::text
+      and (x ->> 'index')::int = (select sort_order from inquiry_items where id = test.u9item('shU9a')))
+  and (select (c ->> 'placed')::int = 1 and (c ->> 'firm')::int = 0
+         from jsonb_array_elements(test.got('n787f') -> 'inquiries') i, jsonb_array_elements(i -> 'suppliers') s,
+              jsonb_array_elements(s -> 'counts') c where c ->> 'shiftId' = test.id('shU9a')::text)
+  and (select (c ->> 'firm')::int = 1
+         from jsonb_array_elements(test.got('n787g') -> 'inquiries') i, jsonb_array_elements(i -> 'suppliers') s,
+              jsonb_array_elements(s -> 'counts') c where c ->> 'shiftId' = test.id('shU9a')::text));
+
+-- The supplier takes the name back: the choice is gone, the place is open again, and vast is gone with it (0138).
+update shift_assignments set confirmed_at = now() where id = test.id('asU9');
 select test.keep('n788', jsonb_build_object('un', unassign_crew_slot(test.id('USO'), array[test.id('slU9')])));
 set role authenticated;
 select test.as('UP');
@@ -10807,9 +10855,9 @@ set role authenticated;
 select test.as('UP');
 select test.keep('n788k', project_provisional(test.id('prU9')));
 reset role;
-select test.ok('N788 een andere of geen naam op een gekozen crew-plek is geen keuze meer: de plek is weer open, ook niet meer onder wie kan (0108, 0136)',
+select test.ok('N788 een andere of geen naam op een gekozen crew-plek is geen keuze meer en niet meer vast: de plek is weer open, ook niet meer onder wie kan (0108, 0136, 0138)',
   test.got('n788') -> 'un' ->> 'code' = 'ok'
-  and (select chosen_at is null from shift_assignments where id = test.id('asU9'))
+  and (select chosen_at is null and confirmed_at is null from shift_assignments where id = test.id('asU9'))
   and test.u9people('n788p', 'shU9a') = 1
   and not exists (select 1 from jsonb_array_elements(test.got('n788k') -> 'answers') a
                    where a ->> 'assignmentId' = test.id('asU9')::text));

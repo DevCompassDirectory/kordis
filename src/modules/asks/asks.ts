@@ -124,6 +124,8 @@ export interface AskAnswer {
   state: "open" | "assigned" | "notThisTime" | "lapsed";
   /** Other terms than the standing agreement: they wait for Akkoord or Niet akkoord. */
   decision: "pending" | "accepted" | "declined" | null;
+  /** Ingepland: his place on this shift is vast or still voorlopig; none when no place holds any more (0137, 0138). */
+  place?: "firm" | "provisional" | null;
   terms: { source: "agreement" | "own"; values: TermsValues; note: string | null } | null;
 }
 
@@ -205,6 +207,9 @@ export interface AskSupplierCount {
   roleId: string;
   total: number;
   filled: number;
+  /** His names the planner put on a place, and how many of those are vast (0137). */
+  placed?: number;
+  firm?: number;
   /** Places of this line the supplier cannot supply. */
   unavailable: number;
   openAssignments: string[];

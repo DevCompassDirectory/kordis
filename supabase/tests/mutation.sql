@@ -713,7 +713,7 @@ declare
     ['remove_ask_recipient_as(uuid, uuid)', 'update access_tokens set revoked_at = now()', 'update access_tokens set revoked_at = revoked_at'],
     ['add_ask_recipients_as(uuid, uuid, jsonb, jsonb)', 'and rc.connection_id = c.id and rc.removed_at is null) then',
      'and rc.connection_id = c.id and false) then'],
-    ['crew_slot_choice_reset()', 'set chosen_at = null, updated_at = now()', 'set chosen_at = chosen_at'],
+    ['crew_slot_choice_reset()', 'set chosen_at = null, confirmed_at = null, updated_at = now()', 'set chosen_at = chosen_at'],
     ['place_asked(uuid, uuid)', 'and sl.state = ''open''', 'and sl.state <> ''withdrawn'''],
     ['project_provisional(uuid)', '''kind'', ''crew'', ''assignmentId''', '''kind'', ''yes'', ''assignmentId'''],
     ['notification_item(notifications)', 'when n.kind = ''inquiry_removed''', 'when false and n.kind = ''inquiry_removed''']];
@@ -942,6 +942,39 @@ declare
   fixes text[][] := array[
     ['project_provisional(uuid)', '''placed'', r.outcome is not distinct from ''assigned'',', '''placed'', false,'],
     ['project_provisional(uuid)', 'and slot_holds(assignment_state(a2))))', 'or true))']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+
+-- 0137: uitvragen zegt per shift of een plek vast is.
+do $$
+declare
+  fixes text[][] := array[
+    ['ask_answers(uuid,boolean)', 'a.confirmed_at is not null', 'true'],
+    ['project_asks(uuid)', 'a.confirmed_at is not null', 'true']];
+  i integer;
+  src text;
+begin
+  for i in 1 .. array_length(fixes, 1) loop
+    src := pg_get_functiondef(fixes[i][1]::regprocedure);
+    if position(fixes[i][2] in src) = 0 then raise exception 'mutation: % does not contain %', fixes[i][1], fixes[i][2]; end if;
+    execute replace(src, fixes[i][2], fixes[i][3]);
+  end loop;
+end $$;
+
+-- 0138: een plek die weg is, is niet voorlopig; Dit keer niet alleen voor wie nergens staat. Een andere naam die vast
+-- laat staan valt al onder de tegenproef van 0108 hierboven.
+do $$
+declare
+  fixes text[][] := array[
+    ['ask_answers(uuid,boolean)', 'and slot_holds(assignment_state(a))) end,', ') end,'],
+    ['confirm_planning(uuid,uuid,uuid[])', 'and bk.connection_id = rc.connection_id and slot_holds', 'and false and slot_holds']];
   i integer;
   src text;
 begin

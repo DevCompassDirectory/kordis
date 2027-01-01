@@ -26,6 +26,8 @@ export interface TeamPerson {
   state: string | null;
   name: string | null;
   bookingId: string | null;
+  /** His job is a concept without terms (0138): Vastleggen leaves it a concept, so it still waits on you. */
+  noTerms?: boolean;
   memberId: string | null;
   /** The person behind the place (0136): one of your own people on a place as zzp'er or crew is known by it. */
   profileId?: string | null;

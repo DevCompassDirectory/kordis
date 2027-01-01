@@ -257,9 +257,12 @@ export default function ProjectTeamTab() {
     </>
   );
 
-  // A concept and a proposal about the terms wait on you here (J2 3); a reminder waits on someone else.
+  // A concept and a proposal about the terms wait on you here (J2 3); a reminder waits on someone else. The empty job
+  // behind a voorlopig place is no concept of yours (3.197): it goes with Vastleggen, so it does not wait here. A job
+  // without terms stays a concept after Vastleggen (0138), so that one does.
+  const onBoard = new Set(plan.shifts.flatMap((s) => teamPeople(s).filter((p) => !p.noTerms).map((p) => p.bookingId)).filter(Boolean));
   const jobWaiting = (people.data?.people ?? [])
-    .filter((p) => p.step === "draft" || p.step === "proposal")
+    .filter((p) => (p.step === "draft" && !onBoard.has(p.id)) || p.step === "proposal")
     .map((p) => ({
       key: `job-${p.id}`,
       text: text(p.step === "draft" ? "team.waiting.draft" : "team.waiting.termsProposal", { name: p.personName }),
@@ -314,6 +317,9 @@ export default function ProjectTeamTab() {
   const standsOn = new Set(yesPeople.flatMap((p) => p.places.map((pl) => `${p.key}|${pl.shiftId}`)));
   const waitingEntries = entries.filter((e) => !e.placed && !standsOn.has(`${personKey(e)}|${e.shiftId}`));
   const free = freePeople(yesPeople);
+  // The same count as the window of Iedereen vastleggen: whoever can be made vast, over the need too, and whoever
+  // stands nowhere and hears he is not needed (0138).
+  const nothingToFirm = plan.shifts.flatMap((s) => teamPeople(s)).filter(canFirm).length === 0 && free.length === 0;
   // All places of one of your own people: as employee, and as zzp'er or crew by who he is (0136). He stands on a
   // shift once, whichever way he came on it.
   const staffProfile = new Map((staffQuery.data?.staff ?? []).map((s) => [s.memberId, s.profileId]));
@@ -752,12 +758,14 @@ export default function ProjectTeamTab() {
       >
         <span className="flex min-w-0 flex-wrap gap-x-1 text-[13.5px] leading-5 tabular-nums">
           <strong className="font-strong whitespace-nowrap">{text("team.board.bar", { filled: tally.filled, total: tally.total })}</strong>
+          {tally.filled > 0 && <span className="whitespace-nowrap text-text-secondary">{text("team.board.bar.firm", { count: tally.firm })}</span>}
           {tally.open > 0 && <span className="whitespace-nowrap text-text-secondary">{text("team.board.bar.open", { count: tally.open })}</span>}
         </span>
         {canEdit && (
           <span className="ml-auto shrink-0">
-            <Button variant="primary" onClick={() => setConfirming(true)}>
-              {text(plan.confirmedAt ? "team.confirm.again" : "team.confirm")}
+            {/* Iedereen vastleggen (3.197): nothing voorlopig and nobody to tell that he is not needed, then all stands vast. */}
+            <Button variant="primary" disabled={nothingToFirm} onClick={() => setConfirming(true)}>
+              {text(nothingToFirm && tally.filled > 0 ? "team.confirm.allFirm" : "team.confirm")}
             </Button>
           </span>
         )}

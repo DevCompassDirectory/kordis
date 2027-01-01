@@ -30,7 +30,7 @@ export function ConfirmPlanningDialog({ project, plan, notNeeded, open, onClose,
     <ConfirmDialog
       open={open}
       onClose={onClose}
-      title={text(plan.confirmedAt ? "team.confirm.again" : "team.confirm.title")}
+      title={text("team.confirm.title")}
       // Outside Inplannen who is not needed is unknown: then it can, and the database tells them.
       disabled={firm === 0 && notNeeded !== undefined && notNeeded.length === 0}
       body={

@@ -581,8 +581,9 @@ Het paneel Crew aanvragen (`team.crew.*`) vervalt in U.8: crew vraag je in het p
 | Sleutel | Tekst |
 |---|---|
 | `team.overview.title` | Overzicht |
-| `team.confirm` | Planning bevestigen |
-| `team.confirm.title` | De planning bevestigen |
+| `team.confirm` | Iedereen vastleggen |
+| `team.confirm.title` | Iedereen vastleggen |
+| `team.confirm.allFirm` | Iedereen staat vast |
 | `team.confirm.body` | Iedereen die voorlopig op een plek staat, krijgt bericht dat het vast is. Wie al vast stond, krijgt geen tweede bericht. Bij een naam via een leverancier gaat het bericht naar de leverancier. |
 | `team.confirm.firm_one` | {count} plek wordt vast. |
 | `team.confirm.firm_other` | {count} plekken worden vast. |
@@ -590,10 +591,10 @@ Het paneel Crew aanvragen (`team.crew.*`) vervalt in U.8: crew vraag je in het p
 | `team.confirm.notNeeded_one` | {count} met een ja staat nergens en hoort dat hij niet nodig is: {names}. |
 | `team.confirm.notNeeded_other` | {count} met een ja staan nergens en horen dat ze niet nodig zijn: {names}. |
 | `team.confirm.dossier` | Het dossier staat hier los van. Wie vast staat, houdt zijn plek, ook als het dossier nog niet af is. |
-| `team.confirm.open_one` | Er is nog {count} open plek. Bevestigen kan toch. |
-| `team.confirm.open_other` | Er zijn nog {count} open plekken. Bevestigen kan toch. |
-| `team.confirm.confirm` | Bevestigen |
-| `team.confirm.done` | De planning is bevestigd. |
+| `team.confirm.open_one` | Er is nog {count} open plek. Vastleggen kan toch. |
+| `team.confirm.open_other` | Er zijn nog {count} open plekken. Vastleggen kan toch. |
+| `team.confirm.confirm` | Vastleggen |
+| `team.confirm.done` | Iedereen op een plek staat vast. |
 | `team.confirm.noTerms_one` | {count} klus staat nog voorlopig: de voorwaarden ontbreken. |
 | `team.confirm.noTerms_other` | {count} klussen staan nog voorlopig: de voorwaarden ontbreken. |
 | `team.confirm.again` | Opnieuw bevestigen |
@@ -622,7 +623,7 @@ Plekken, Wie kan, het menu van een plek en de vaste balk, uit `proef/bedrijf/pro
 
 | Sleutel | Tekst |
 |---|---|
-| `team.board.lead` | Klik op een open plek en kies wie ja zei op die shift, of een van je eigen mensen. Je kunt ook een naam uit Wie kan slepen. Dat is voorlopig: je kunt schuiven zoveel je wilt. Klik op iemand op een plek om hem vast te maken. Staat alles goed, dan bevestig je de planning en is het vast voor iedereen. |
+| `team.board.lead` | Klik op een open plek en kies wie ja zei op die shift, of een van je eigen mensen. Je kunt ook een naam uit Wie kan slepen. Dat is voorlopig: je kunt schuiven zoveel je wilt. Klik op iemand op een plek om hem vast te maken. Staat alles goed, dan leg je met Iedereen vastleggen iedereen in een keer vast. |
 | `team.board.places` | Plekken |
 | `team.board.tally` | {filled} gevuld · {firm} vast · {tentative} voorlopig |
 | `team.board.legend.firm` | Vast |
@@ -682,6 +683,7 @@ Plekken, Wie kan, het menu van een plek en de vaste balk, uit `proef/bedrijf/pro
 | `team.board.whoCan.dropOff` | Laat los om {name} van de plek te halen |
 | `team.board.drag.back` | Alleen eigen mensen sleep je naar een andere plek. Sleep {name} naar Wie kan om {name} van de plek te halen. |
 | `team.board.bar` | {filled} van {total} gevuld |
+| `team.board.bar.firm` | · {count} vast |
 | `team.board.bar.open` | · {count} open |
 
 ### Mails over Inhuur
@@ -784,14 +786,18 @@ Zodra er een uitvraag is, toont de pagina Lopend: vier tegels, Wie je vroeg met 
 | `ask.party.explain.no` | nee gezegd |
 | `ask.party.explain.lapsed` | je liet de ja gaan met Niet akkoord |
 | `ask.party.explain.expired` | de ja is over zijn datum en niet ingepland |
-| `ask.party.explain.assigned` | staat op de shift |
+| `ask.party.explain.assigned` | staat op de shift, voorlopig of vast. Vast is hij pas als jij hem vastlegt in Inplannen |
 | `ask.party.explain.notThisTime` | je plande iemand anders in of sloot de uitvraag |
 | `ask.party.answer.assigned` | Ingepland |
+| `ask.party.answer.assigned.provisional` | voorlopig |
+| `ask.party.answer.assigned.firm` | vast |
 | `ask.party.answer.notThisTime` | Dit keer niet |
 | `ask.party.answer.notAsked` | Niet gevraagd |
 | `ask.party.crew.asked` | {count} gevraagd |
 | `ask.party.crew.names_one` | {count} naam |
 | `ask.party.crew.names_other` | {count} namen |
+| `ask.party.crew.placed_one` | {count} ingepland |
+| `ask.party.crew.placed_other` | {count} ingepland |
 | `ask.party.crew.not_one` | {count} niet te leveren |
 | `ask.party.crew.not_other` | {count} niet te leveren |
 | `ask.party.crew.sent` | Gestuurd: {names}. |
