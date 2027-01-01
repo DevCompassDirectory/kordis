@@ -1277,3 +1277,106 @@ begin
   if position(a in src) = 0 then raise exception 'mutation: planning_board does not read places at another company'; end if;
   execute replace(src, a, 'where false');
 end $$;
+
+-- 0146: de agenda vergeet of de planning vast is (N953 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := '''planningConfirmedAt'', p.planning_confirmed_at,';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not give the stand'; end if;
+  execute replace(src, a, '''planningConfirmedAt'', null,');
+end $$;
+
+-- 0146: de agenda telt niemand als bezet (N954 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := '''filled'', coalesce(pp.filled, 0),';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not count the filled places'; end if;
+  execute replace(src, a, '''filled'', 0,');
+end $$;
+
+-- 0146: een voorlopige plek staat niet in de agenda (N955 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := '''crew'', ''crew_change'', ''provisional'')';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not read a voorlopig place'; end if;
+  execute replace(src, a, '''crew'', ''crew_change'')');
+end $$;
+
+-- 0146: crew zonder gekozen naam staat in de agenda (N956 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := 'and (a.kind <> ''crew'' or a.chosen_at is not null)),';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not leave out crew that was not chosen'; end if;
+  execute replace(src, a, '),');
+end $$;
+
+-- 0146: een projectleider ziet alle projecten in de agenda (N957 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := 'and can_manage_project(p.id)), ''[]''::jsonb) end';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not read can_manage_project'; end if;
+  execute replace(src, a, 'and true), ''[]''::jsonb) end');
+end $$;
+
+-- 0146: de agenda kent geen projectleider op zijn project (N958 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := 'where pl.project_id = p.id and m.id = a.org_member_id';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not read the project lead'; end if;
+  execute replace(src, a, 'where false');
+end $$;
+
+-- 0146: de agenda geeft het tarief mee (N959 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := '''peopleCount'', who.people_count,';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not give peopleCount'; end if;
+  execute replace(src, a, '''peopleCount'', who.people_count, ''rateCents'', 0,');
+end $$;
+
+-- 0146: wie geen sessie heeft, mag de agenda lezen (N960 vangt het).
+grant execute on function agenda_items(uuid, date, date) to anon;
+
+-- 0146: de agenda laat altijd plannen, ook als het bedrijf niet meer mag inhuren (N961 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := '''canPlan'', planning_open(p.id),';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not read planning_open'; end if;
+  execute replace(src, a, '''canPlan'', true,');
+end $$;
+
+-- 0146: de agenda ziet nooit dat de leverancier zelf op een plek staat (N962 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := 'select m.role = ''owner'' from org_members m';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not read the owner of the supplier'; end if;
+  execute replace(src, a, 'select false from org_members m');
+end $$;
+
+-- 0146: de agenda telt crew op naam, zodat twee mensen met dezelfde naam een zijn (N963 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('agenda_items(uuid, date, date)'::regprocedure);
+  a text := 'coalesce(crew_slot_profile(a.crew_request_slot_id)::text, a.id::text)';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: agenda_items does not count crew by the person'; end if;
+  execute replace(src, a, 'coalesce(crew_assignment_name(a.crew_request_slot_id), a.id::text)');
+end $$;

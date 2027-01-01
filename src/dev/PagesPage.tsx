@@ -87,7 +87,7 @@ const groups: PageGroup[] = [
       { name: "Project, Kosten", route: "projectCosts", state: "done", step: "O.54", proef: "bedrijf/project-kosten" },
       { name: "Project, Chat", route: "projectChat", state: "done", step: "O.55", proef: "bedrijf/project-chat" },
       { name: "Project, Historie", route: "projectHistory", state: "done", step: "O.55", proef: "bedrijf/project-historie" },
-      { name: "Agenda", route: "agenda", state: "todo", step: "O.57", proef: "bedrijf/agenda" },
+      { name: "Agenda", route: "agenda", state: "done", step: "O.57", proef: "bedrijf/agenda" },
       { name: "Planbord", route: "planBoard", state: "done", step: "O.58", proef: "bedrijf/planbord" },
       { name: "Netwerk", route: "network", state: "todo", step: "O.59", proef: "bedrijf/netwerk" },
       { name: "Een persoon in je netwerk", route: "networkPerson", state: "todo", step: "O.60", proef: "bedrijf/persoon" },

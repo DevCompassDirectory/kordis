@@ -116,10 +116,47 @@ Een periode bij Regel toevoegen (`availability.rules.period`) wordt een blokkade
 | `agenda.week.title` | Week {number} |
 | `agenda.period` | {from} tot en met {to} |
 | `agenda.availability.link` | Je beschikbaarheid |
-| `agenda.project.people` | Wie erop staat |
-| `agenda.project.nobody` | Nog niemand heeft een klus op dit project geaccepteerd. |
 | `agenda.project.open` | Naar het project |
 | `agenda.empty.period` | Niets in deze periode. |
+
+### De kalender (O.56)
+
+De maand en de week van elke agenda (`MonthCalendar` en `WeekCalendar` in core). De namen van de dagen komen uit de datum zelf (ma, di), zonder sleutel. Zijn er op een dag meer dan drie balken, dan staat onder de drie banen `agenda.cal.more`, op een telefoon het kortere `agenda.cal.more.short`; een schermlezer hoort altijd `agenda.cal.more.label`. Vandaag is voor een schermlezer `agenda.cal.today`, een geblokkeerde dag `agenda.cal.blocked` (met de dag, ook als het vandaag is), het rondje voor een naam `agenda.cal.open`.
+
+| Sleutel | Tekst |
+|---|---|
+| `agenda.cal.more` | +{count} meer |
+| `agenda.cal.more.short` | +{count} |
+| `agenda.cal.more.label` | {count} meer op {date} |
+| `agenda.cal.today` | {date}, vandaag |
+| `agenda.cal.blocked` | {date}, geblokkeerd |
+| `agenda.cal.open` | Nog plekken open |
+
+### De agenda van het bedrijf (O.57)
+
+De kop, de balken, het venster bij een project en de lijst per maand, zoals `proef/bedrijf/agenda.html` (ARCHITECTUUR 3.206). De periode in de kop komt uit de datum: de maand (januari 2027) of `common.periodShort` met de korte dagen (11 tot 17 jan 2027). Op een balk staat `agenda.bar.filled` zolang er plekken open zijn, anders `agenda.bar.people`. In het venster staan eerst de eigen mensen, de projectleider met `agenda.who.lead`, dan de zzp'ers, dan per leverancier `agenda.who.crewSelf` als hij er zelf op staat (het aantal zijn de anderen), anders `agenda.who.crew`. Na vijf regels klapt `agenda.who.more` de rest open. `agenda.who.open` staat er alleen als er plekken open zijn en je in Inplannen van dat project mag plannen. `agenda.project.people` en `agenda.project.nobody` van het oude venster zijn weg.
+
+| Sleutel | Tekst |
+|---|---|
+| `agenda.help.tip` | Je projecten als balken over hun dagen. Alles komt uit de projecten en hun shifts. Klik een balk om te zien wie erop staat. |
+| `agenda.bar.filled` | {filled} van {needed} |
+| `agenda.bar.people_one` | {count} persoon |
+| `agenda.bar.people_other` | {count} mensen |
+| `agenda.legend.firm` | Vast |
+| `agenda.legend.provisional` | Optie of voorlopig |
+| `agenda.legend.open` | Nog plekken open, met bezet van nodig |
+| `agenda.who.lead` | {name} · projectleider |
+| `agenda.who.crewSelf_one` | {supplier} en {count} persoon |
+| `agenda.who.crewSelf_other` | {supplier} en {count} mensen |
+| `agenda.who.crew_one` | {supplier}, {count} persoon |
+| `agenda.who.crew_other` | {supplier}, {count} mensen |
+| `agenda.who.more_one` | {count} andere |
+| `agenda.who.more_other` | {count} anderen |
+| `agenda.who.open_one` | {count} plek nog open |
+| `agenda.who.open_other` | {count} plekken nog open |
+| `agenda.who.nobody` | Nog niemand ingepland. |
+| `agenda.list.count_one` | {count} project |
+| `agenda.list.count_other` | {count} projecten |
 
 ---
 

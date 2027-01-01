@@ -729,17 +729,17 @@ window.KB = {
       blok: [
         ['p', 'De Agenda is om te kijken. Alles volgt uit je projecten en hun shifts; er is geen aparte agenda om bij te houden. Een projectleider ziet alleen zijn eigen projecten.'],
         ['h', 'Maand, week of lijst'],
-        ['p', 'Kies rechtsboven Maand, Week of Lijst. Je keuze wordt onthouden. Op een telefoon opent de lijst. Met de pijlen ga je terug of vooruit, met Vandaag naar nu.'],
+        ['p', 'Kies rechtsboven Maand, Week of Lijst. Je keuze wordt onthouden. Op een telefoon opent altijd de lijst. Met de pijlen ga je terug of vooruit, met Vandaag naar nu. De lijst toont een maand, met per project de dagen en het aantal.'],
         ['h', 'Een balk'],
         ['lijst', [
           'Elk project is een balk over zijn dagen.',
           'Op de balk staat het aantal mensen, of bezet van nodig zolang er plekken open zijn, zoals 9 van 15.',
           'Een balk die in de week ervoor begon, heeft een gestippelde rand links.',
-          'Twee projecten op dezelfde dag staan onder elkaar.',
-          'De kleur van een balk hoort bij het project en heeft geen betekenis.',
+          'Twee projecten op dezelfde dag staan onder elkaar. Staan er meer dan drie, klik dan op <b>+1 meer</b> voor de hele dag.',
+          'De kleur hoort bij de stand: een vast project is paars, een optie of een voorlopig project lichter.',
         ]],
-        ['p', 'Klik op een balk om te zien wie erop staat. Bij veel mensen klap je de anderen open. <b>Naar het project</b> opent het project.'],
-        ['tip', 'Je eigen shifts in je eigen agenda van Google, Apple of Outlook zet je in Instellingen, Agenda koppelen.'],
+        ['p', 'Klik op een balk om te zien wie erop staat: eerst je eigen mensen, dan de zzp\'ers, dan per leverancier het aantal. Bij veel mensen klap je de anderen open. Met de open plekken ga je naar Inplannen, als je dat project mag plannen. <b>Naar het project</b> opent het project.'],
+        ['tip', 'Een project in je eigen agenda van Google of Outlook zet je vanaf het project zelf.'],
       ],
       zie: ['planbord', 'agenda-koppelen'] },
 

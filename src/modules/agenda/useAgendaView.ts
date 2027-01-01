@@ -1,5 +1,6 @@
-// The choice of view and of what to show, remembered in the browser (G1 4). On a phone the list opens, not
-// the month, unless you chose something yourself (G1 5).
+// The choice of view and of what to show, remembered in the browser (G1 4). On a phone the list always opens,
+// also when you chose the month or the week before (Pascal, 01-01, ARCHITECTUUR 3.206); switching after that is
+// remembered for a larger screen.
 import { useState } from "react";
 import { type Show, type View, views } from "~/modules/agenda/agenda";
 
@@ -26,15 +27,21 @@ function remember(key: string, value: string) {
   }
 }
 
-const isPhone = () => typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia(phoneQuery).matches;
+const isPhone = () =>
+  typeof window !== "undefined" &&
+  typeof window.matchMedia === "function" &&
+  window.matchMedia(phoneQuery).matches;
 
-/** The view to open with: the one you chose before, else the list on a phone and the month elsewhere. */
+/** The view to open with: the list on a phone, else the one you chose before, else the month. */
 export function initialView(remembered: string | null, phone: boolean): View {
-  return views.includes(remembered as View) ? (remembered as View) : phone ? "list" : "month";
+  if (phone) return "list";
+  return views.includes(remembered as View) ? (remembered as View) : "month";
 }
 
 export function useAgendaView(): [View, (view: View) => void] {
-  const [view, setView] = useState<View>(() => initialView(stored(viewKey), isPhone()));
+  const [view, setView] = useState<View>(() =>
+    initialView(stored(viewKey), isPhone()),
+  );
   return [
     view,
     (next) => {

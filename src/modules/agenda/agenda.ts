@@ -1,10 +1,17 @@
-// The agenda (G1, step 3.2, ARCHITECTUUR 3.83). There is no table for it: agenda_items reads the jobs, the
-// projects, the own blocks and what someone holds for an inquiry, so the agenda can never get out of step
-// with the jobs. Here: fetching, turning it into items, and laying the items over the days of a week.
-// Pure functions, so the page and its test share them.
+// The agenda (G1, step 3.2, ARCHITECTUUR 3.83 and 3.206). There is no table for it: agenda_items reads the jobs,
+// the projects with their places, the own blocks and what someone holds for an inquiry, so the agenda can never get
+// out of step with the jobs and the shifts. Here: fetching, turning it into items, and the period of each view.
+// Pure functions, so the page and its test share them. Laying bars over the days is MonthCalendar's (O.56).
 import { callWithSession } from "~/core/auth/session";
 import { getSupabase } from "~/core/data/supabase";
-import { addDays, dayOfWeek } from "~/core/i18n/format";
+import {
+  addDays,
+  dayOfWeek,
+  formatMonth,
+  shortPeriod,
+} from "~/core/i18n/format";
+import type { TextFunction } from "~/core/i18n/useText";
+import { calendarWeeks } from "~/core/patterns";
 import { addMonths, monthOf, monthRange } from "~/modules/agenda/calendar";
 
 export type AgendaViewer = "worker" | "manager" | "project_lead" | "member";
@@ -31,13 +38,41 @@ export interface AgendaBlock {
   endsOn: string;
 }
 
+/**
+ * Someone on a place of a project (0146): an own employee (the project lead first), a zzp'er, or one row per
+ * supplier with how many of his chosen crew stand on it. The order is the database's.
+ */
+export interface AgendaPerson {
+  key: string;
+  kind: "employee" | "booking" | "crew";
+  name: string | null;
+  /** An own employee who leads this project. */
+  lead: boolean;
+  supplierId?: string;
+  supplierName?: string;
+  /** The supplier stands on a place himself: he is one of count. */
+  supplierSelf?: boolean;
+  /** Crew: the chosen people of this supplier on the project. */
+  count?: number;
+}
+
 export interface AgendaProject {
   id: string;
   name: string;
   startsOn: string;
   endsOn: string;
-  /** Who stands on it: an accepted job. */
-  people: string[];
+  /** The stand (projectStand): Vast with both, Optie or Voorlopig otherwise. */
+  clientConfirmedAt: string | null;
+  planningConfirmedAt: string | null;
+  /** The places of the whole project, counted as Projecten counts them: needed, filled and open. */
+  needed: number;
+  filled: number;
+  open: number;
+  /** Different people on a place. */
+  peopleCount: number;
+  /** He may plan this project in Inplannen: the link to the open places. */
+  canPlan: boolean;
+  people: AgendaPerson[];
 }
 
 export interface Agenda {
@@ -48,10 +83,18 @@ export interface Agenda {
   projects: AgendaProject[];
 }
 
-export async function fetchAgenda(orgId: string, from: string, to: string): Promise<Agenda> {
+export async function fetchAgenda(
+  orgId: string,
+  from: string,
+  to: string,
+): Promise<Agenda> {
   const client = getSupabase();
   if (!client) throw new Error("Supabase is not configured");
-  const { data, error } = await client.rpc("agenda_items", { p_org: orgId, from_day: from, to_day: to });
+  const { data, error } = await client.rpc("agenda_items", {
+    p_org: orgId,
+    from_day: from,
+    to_day: to,
+  });
   if (error) throw error;
   if (!data) throw new Error("No agenda for this company");
   return data as unknown as Agenda;
@@ -75,19 +118,31 @@ export interface AgendaShift {
   roleName: string;
 }
 
-export async function fetchMyShifts(from: string, to: string): Promise<AgendaShift[]> {
+export async function fetchMyShifts(
+  from: string,
+  to: string,
+): Promise<AgendaShift[]> {
   const client = getSupabase();
   if (!client) throw new Error("Supabase is not configured");
-  const { data, error } = await client.rpc("my_shifts", { p_from: from, p_to: to });
+  const { data, error } = await client.rpc("my_shifts", {
+    p_from: from,
+    p_to: to,
+  });
   if (error) throw error;
   return Array.isArray(data) ? (data as unknown as AgendaShift[]) : [];
 }
 
 /** The shifts he holds: what he can sign off, as long as it has not begun. */
-export const holdsShift = (s: AgendaShift) => ["accepted", "awaiting_times", "employee", "crew", "crew_change"].includes(s.state);
+export const holdsShift = (s: AgendaShift) =>
+  ["accepted", "awaiting_times", "employee", "crew", "crew_change"].includes(
+    s.state,
+  );
 
 /** Afmelden from the agenda (G1), through answer-shifts: without a reason; a zzp'er may propose someone (0109). */
-export function signOffShift(assignmentId: string, proposal?: { name: string; email: string }) {
+export function signOffShift(
+  assignmentId: string,
+  proposal?: { name: string; email: string },
+) {
   return callWithSession<Record<string, never>>("answer-shifts", {
     action: "signOff",
     assignmentIds: [assignmentId],
@@ -96,13 +151,19 @@ export function signOffShift(assignmentId: string, proposal?: { name: string; em
 }
 
 /** Why the database refused a proposal (0109): himself, or someone already on that shift. */
-export function signOffRefusal(result: { ok: boolean; error?: { code: string; reason?: string } }): "self" | "taken" | null {
+export function signOffRefusal(result: {
+  ok: boolean;
+  error?: { code: string; reason?: string };
+}): "self" | "taken" | null {
   if (result.ok || result.error?.code !== "invalid_input") return null;
-  return result.error.reason === "self" || result.error.reason === "taken" ? result.error.reason : null;
+  return result.error.reason === "self" || result.error.reason === "taken"
+    ? result.error.reason
+    : null;
 }
 
 export type Show = "jobs" | "projects" | "both";
-export type ItemKind = "job" | "pending" | "held" | "blocked" | "project" | "shift";
+export type ItemKind =
+  "job" | "pending" | "held" | "blocked" | "project" | "shift";
 
 export interface AgendaItem {
   key: string;
@@ -114,7 +175,8 @@ export interface AgendaItem {
   projectName?: string;
   orgName?: string;
   until?: string;
-  people?: string[];
+  /** For a project: the project itself. */
+  project?: AgendaProject;
   /** For a shift: the shift itself. */
   shift?: AgendaShift;
 }
@@ -135,14 +197,31 @@ export function runs(days: string[]): Array<{ from: string; to: string }> {
  * Everything the agenda shows, in order of the first day. A sole trader who hires chooses: his jobs (with
  * what he holds and his blocks), his projects, or both (G1 5).
  */
-export function agendaItems(agenda: Agenda, show: Show = "both", shifts: AgendaShift[] = []): AgendaItem[] {
+export function agendaItems(
+  agenda: Agenda,
+  show: Show = "both",
+  shifts: AgendaShift[] = [],
+): AgendaItem[] {
   const items: AgendaItem[] = [];
   if (show !== "projects") {
     // A job with shifts is its shifts, each on its day with its times (P.10).
     const withShifts = new Set(shifts.map((s) => s.bookingId).filter(Boolean));
     for (const s of shifts)
-      if (s.state !== "signed_off" && s.state !== "removed" && s.state !== "invited")
-        items.push({ key: `shift-${s.id}`, kind: "shift", startsOn: s.day, endsOn: s.day, id: s.bookingId ?? undefined, projectName: s.projectName, orgName: s.orgName, shift: s });
+      if (
+        s.state !== "signed_off" &&
+        s.state !== "removed" &&
+        s.state !== "invited"
+      )
+        items.push({
+          key: `shift-${s.id}`,
+          kind: "shift",
+          startsOn: s.day,
+          endsOn: s.day,
+          id: s.bookingId ?? undefined,
+          projectName: s.projectName,
+          orgName: s.orgName,
+          shift: s,
+        });
     for (const job of agenda.jobs.filter((j) => !withShifts.has(j.id)))
       items.push({
         key: `job-${job.id}`,
@@ -155,10 +234,22 @@ export function agendaItems(agenda: Agenda, show: Show = "both", shifts: AgendaS
       });
     agenda.held.forEach((hold, index) => {
       for (const run of runs(hold.days))
-        items.push({ key: `held-${index}-${run.from}`, kind: "held", startsOn: run.from, endsOn: run.to, orgName: hold.orgName, until: hold.until });
+        items.push({
+          key: `held-${index}-${run.from}`,
+          kind: "held",
+          startsOn: run.from,
+          endsOn: run.to,
+          orgName: hold.orgName,
+          until: hold.until,
+        });
     });
     agenda.blocks.forEach((block, index) =>
-      items.push({ key: `block-${index}-${block.startsOn}`, kind: "blocked", startsOn: block.startsOn, endsOn: block.endsOn }),
+      items.push({
+        key: `block-${index}-${block.startsOn}`,
+        kind: "blocked",
+        startsOn: block.startsOn,
+        endsOn: block.endsOn,
+      }),
     );
   }
   if (show !== "jobs") {
@@ -170,10 +261,15 @@ export function agendaItems(agenda: Agenda, show: Show = "both", shifts: AgendaS
         endsOn: project.endsOn,
         id: project.id,
         projectName: project.name,
-        people: project.people,
+        project,
       });
   }
-  return items.sort((a, b) => a.startsOn.localeCompare(b.startsOn) || b.endsOn.localeCompare(a.endsOn) || a.key.localeCompare(b.key));
+  return items.sort(
+    (a, b) =>
+      a.startsOn.localeCompare(b.startsOn) ||
+      b.endsOn.localeCompare(a.endsOn) ||
+      a.key.localeCompare(b.key),
+  );
 }
 
 /** The Monday of the week of a day. */
@@ -189,75 +285,71 @@ export function weekOf(day: string): string[] {
 
 /** The number of the week, as the calendar in the Netherlands counts it (ISO 8601). */
 export function weekNumber(day: string): number {
-  const [year, month, date] = day.split("-").map(Number) as [number, number, number];
+  const [year, month, date] = day.split("-").map(Number) as [
+    number,
+    number,
+    number,
+  ];
   const d = new Date(Date.UTC(year, month - 1, date));
   // The Thursday of this week decides the year the week belongs to.
   d.setUTCDate(d.getUTCDate() + 3 - ((d.getUTCDay() + 6) % 7));
   const firstThursday = new Date(Date.UTC(d.getUTCFullYear(), 0, 4));
-  firstThursday.setUTCDate(firstThursday.getUTCDate() + 3 - ((firstThursday.getUTCDay() + 6) % 7));
-  return 1 + Math.round((d.getTime() - firstThursday.getTime()) / (7 * 86_400_000));
-}
-
-/** The whole weeks that hold a month, Monday first: the days of the months around it are in too. */
-export function monthGrid(month: string): string[][] {
-  const { from, to } = monthRange(month);
-  const weeks: string[][] = [];
-  for (let monday = weekStart(from); monday <= to; monday = addDays(monday, 7)) weeks.push(weekOf(monday));
-  return weeks;
+  firstThursday.setUTCDate(
+    firstThursday.getUTCDate() + 3 - ((firstThursday.getUTCDay() + 6) % 7),
+  );
+  return (
+    1 + Math.round((d.getTime() - firstThursday.getTime()) / (7 * 86_400_000))
+  );
 }
 
 export type View = "month" | "week" | "list";
 export const views: View[] = ["month", "week", "list"];
 
-/** The list shows four weeks from the Monday of the day you look from. */
+/** The list of a sole trader and an employee shows four weeks from the Monday of the day you look from. */
 export const listWeeks = 4;
 
-/** The days a view shows around a day. */
-export function periodOf(view: View, anchor: string): { from: string; to: string } {
+/**
+ * The days a view shows around a day. The month is its whole weeks, the week seven days. The list is a month for
+ * whoever runs projects (O.57), four weeks for the others (until O.73).
+ */
+export function periodOf(
+  view: View,
+  anchor: string,
+  monthList = false,
+): { from: string; to: string } {
   if (view === "month") {
-    const weeks = monthGrid(monthOf(anchor));
+    const weeks = calendarWeeks(monthOf(anchor));
     return { from: weeks[0]![0]!, to: weeks[weeks.length - 1]![6]! };
   }
+  if (view === "list" && monthList) return monthRange(monthOf(anchor));
   const from = weekStart(anchor);
   return { from, to: addDays(from, view === "week" ? 6 : listWeeks * 7 - 1) };
 }
 
-/** Vorige and Volgende: a month, a week, or the four weeks of the list. */
-export function stepAnchor(view: View, anchor: string, step: -1 | 1): string {
-  if (view === "month") return `${addMonths(monthOf(anchor), step)}-01`;
-  return addDays(weekStart(anchor), step * (view === "week" ? 7 : listWeeks * 7));
+/** Vorige and Volgende: a month, a week, or the month or the four weeks of the list. */
+export function stepAnchor(
+  view: View,
+  anchor: string,
+  step: -1 | 1,
+  monthList = false,
+): string {
+  if (view === "month" || (view === "list" && monthList))
+    return `${addMonths(monthOf(anchor), step)}-01`;
+  return addDays(
+    weekStart(anchor),
+    step * (view === "week" ? 7 : listWeeks * 7),
+  );
 }
 
-export const onDay = (item: AgendaItem, day: string) => item.startsOn <= day && item.endsOn >= day;
-
-export interface Bar {
-  item: AgendaItem;
-  /** The first column, 0 is Monday. */
-  start: number;
-  span: number;
-  /** The row under the day numbers: two items on one day stand under each other (G1 5). */
-  lane: number;
-  /** The item began before this week, or goes on after it. */
-  before: boolean;
-  after: boolean;
-}
-
-/** The items of one week as bars, each in the first lane where it fits. */
-export function weekBars(items: AgendaItem[], week: string[]): Bar[] {
-  const first = week[0]!;
-  const last = week[week.length - 1]!;
-  const lanes: number[] = [];
-  const bars: Bar[] = [];
-  for (const item of items) {
-    if (item.endsOn < first || item.startsOn > last) continue;
-    const from = item.startsOn < first ? first : item.startsOn;
-    const to = item.endsOn > last ? last : item.endsOn;
-    const start = week.indexOf(from);
-    const end = week.indexOf(to);
-    let lane = lanes.findIndex((free) => free < start);
-    if (lane === -1) lane = lanes.length;
-    lanes[lane] = end;
-    bars.push({ item, start, span: end - start + 1, lane, before: item.startsOn < first, after: item.endsOn > last });
-  }
-  return bars;
+/** The period in the head (O.57): januari 2027, or 11 tot 17 jan 2027, or 28 dec 2026 tot 3 jan 2027. */
+export function periodTitle(
+  text: TextFunction,
+  view: View,
+  anchor: string,
+  monthList = false,
+): string {
+  if (view === "month" || (view === "list" && monthList))
+    return formatMonth(monthOf(anchor));
+  const { from, to } = periodOf(view, anchor, monthList);
+  return text("common.periodShort", shortPeriod(from, to, { weekday: false }));
 }

@@ -13,39 +13,46 @@ Laten zien wat er wanneer is. Voor de zzp'er: zijn klussen. Voor het bedrijf: zi
 
 ## 3. Wat erop staat
 
-1. **Kop** op een regel: vorige en volgende, Vandaag en de maand of week, met rechts de keuze tussen maand, week en lijst. Op een telefoon zijn het in elke weergave drie regels: vorige, volgende en Vandaag, dan de maand of de week, dan de keuze. Zo springt de kalender niet als je van maand naar week gaat.
+1. **Kop** op een regel, buiten de kalender: vorige en volgende, Vandaag en de periode, met rechts de keuze tussen maand, week en lijst (knoppen met `aria-pressed`). De periode is de maand (januari 2027) of de dagen (11 tot 17 jan 2027, over twee maanden 28 dec 2026 tot 3 jan 2027). Voor wie de projecten van een bedrijf doet staat na de periode een ? met wat de agenda laat zien (help `agenda-bedrijf`). Op een telefoon zijn het in elke weergave drie regels: vorige, volgende en Vandaag, dan de periode, dan de keuze. Zo springt de kalender niet als je van maand naar week gaat (O.57).
 2. **De kalender.**
 
 | Wie | Wat hij ziet |
 |---|---|
-| Zzp'er | zijn geaccepteerde klussen als balken, met het project en het bedrijf. Klussen die op zijn antwoord wachten, gestippeld. Dagen die hij in een uitvraag toezegde, als vastgehouden tot een datum. Zijn eigen blokkades |
-| Bedrijf | zijn projecten als balken, met het aantal mensen. Klikken toont wie |
-| Medewerker | de dagen waarop hij op een project staat |
+| Zzp'er | zijn geaccepteerde klussen als balken, met het project en het bedrijf. Klussen die op zijn antwoord wachten, gestippeld. Dagen die hij in een uitvraag toezegde, als vastgehouden tot een datum. Zijn eigen blokkades, als gestreepte dagen in de maand en de week. Een zzp'er die inhuurt krijgt de legenda van het bedrijf zolang zijn projecten te zien zijn (Mijn projecten of Allebei) |
+| Bedrijf | zijn projecten als balken over hun dagen, in de kleur van hun stand: Vast paars, Optie of Voorlopig lichter. Op de balk bezet van nodig (21 van 31) met een rondje zolang er plekken open zijn, anders het aantal mensen (16 mensen). Een legenda eronder: Vast, Optie of voorlopig, Nog plekken open. Klikken opent een venster met wie erop staat (O.57). Dit geldt voor eigenaar, planner en projectleider |
+| Medewerker en crewlid van een bedrijf | de dagen waarop hij op een project staat, zoals een zzp'er ze ziet: zonder legenda, zonder ? en met de lijst van vier weken |
 
 3. **Naast de titel:** voor de zzp'er en de medewerker Agenda koppelen (H6), en voor de zzp'er Beschikbaarheid (F5), allebei als een gewone link. Een bedrijf krijgt Agenda koppelen hier niet: dat adres bevat je eigen klussen, en een project krijgt zijn eigen adres vanaf het project (H6 6). Op een telefoon alleen het icoon, met de naam voor een schermlezer. Onder de kalender staat voor de zzp'er de regel dat de agenda uit zijn klussen volgt.
 
-De week heeft dezelfde vorm als de maand: een kopregel met de dag en de datum, vandaag in een paars blokje, het weekend donkerder. Op een telefoon is elke dag een regel, met de dag links en wat er staat rechts.
+De maand en de week zijn de gedeelde kalender (`MonthCalendar` en `WeekCalendar`, O.56). In de maand staan hoogstens drie balken onder elkaar; wat niet past staat eronder als +N meer. Een balk die in de week ervoor begon, heeft links een gestippelde rand.
+
+De week heeft dezelfde vorm als de maand: zeven kolommen met de dag en de datum, vandaag in een paars blokje, het weekend donkerder. Per dag staan de projecten als blokken in dezelfde kleuren als de maand, met het aantal en het rondje, zonder tijden van shifts. Op een telefoon is elke dag een regel, met de dag links (70 pixels) en wat er staat rechts.
+
+De lijst is voor het bedrijf een maand: een kaart Januari 2027 met het aantal projecten, en per project een regel met een blokje in de kleur van zijn stand, de naam, de dagen (ma 11 jan tot do 14 jan) en rechts bezet van nodig met het rondje of het aantal mensen. Een regel opent het project. Onder de projecten staan zijn eigen shifts van die maand, met dezelfde regel als in de lijst van vier weken; ze tellen niet mee in het aantal projecten, wel voor leeg. Zolang de maand laadt staat er geen aantal. Vorige en volgende gaan per maand. Een zzp'er en een medewerker houden tot O.73 de lijst van vier weken, per week.
+
+**Het venster bij een project** (O.57) staat aan de balk, klapt omhoog als er onder geen ruimte is, en is op een telefoon zo breed als het scherm. Erin: de naam van het project; dan wie erop staat, in vaste volgorde: de eigen mensen (de projectleider eerst, Jeroen Kok · projectleider), dan de zzp'ers, dan per leverancier het aantal (Dijkman Events en 3 mensen als de leverancier er zelf op staat, anders Dijkman Events, 4 mensen). De eerste vijf regels staan er, de rest achter {n} anderen, dat openklapt. Zijn er plekken open en mag je dat project plannen, dan {n} plekken nog open met het rondje, naar Inplannen. Altijd Naar het project (Opzet). Esc, een klik ernaast en nog een klik op dezelfde balk sluiten het; de focus gaat terug naar de balk. **+N meer** opent zo'n venster met alles op die dag; een regel opent wat de balk zou openen, en nog een klik op +N meer sluit het. Na de kaart van een shift uit dat venster gaat de focus terug naar +N meer.
 
 ## 4. Wat je er kunt doen
 
 | Handeling | Wat er gebeurt |
 |---|---|
-| Een balk openen | naar de klus (F4) of het project (E4) |
+| Een balk openen | een klus naar de klus (F4), als link, zodat hij ook in een nieuw tabblad opent; een shift de kaart van de shift; een project het venster met wie erop staat (3). Vastgehouden dagen, blokkades en de klus van een medewerker zijn alleen tekst, geen knop |
+| +N meer | een venster met alles op die dag (3) |
 | Wisselen van weergave | de keuze wordt onthouden in de browser |
 
 De agenda is om te kijken. Met Planning meldt een medewerker zich hier ook af (hoofdstuk 10). Een klus of een shift verplaatsen kan hier niet: de afspraken van een verstuurde klus wijzigen nooit, en de tijden van een shift wijzigt de planner in het project (J1), met het akkoord van de zzp'er (D2).
 
 ## 5. Standen
 
-- **Leeg.** Een lege maand of week toont in de kalender zelf de regel Niets in deze periode., voor elk soort account. De lijst zegt het per week. Een regel over wat hier komt te staan zodra je je eerste klus of project hebt, staat hier niet: een bedrijf met een project in een andere maand zou lezen dat het er geen heeft. Het eerste begin hoort bij het Startpunt.
+- **Leeg.** Een lege maand of week toont in de kalender zelf de regel Niets in deze periode., voor elk soort account. De lijst van het bedrijf zegt het in zijn kaart als er geen project en geen eigen shift is, die van een zzp'er per week. Een regel over wat hier komt te staan zodra je je eerste klus of project hebt, staat hier niet: een bedrijf met een project in een andere maand zou lezen dat het er geen heeft. Het eerste begin hoort bij het Startpunt.
 - **Een zzp'er die zelf inhuurt.** Een schakelaar: Mijn klussen, Mijn projecten, of beide.
 - **Twee klussen op dezelfde dag.** Beide staan er. Dat is geen fout: het kan een ochtend en een avond zijn.
 - **Projectleider.** Alleen zijn eigen projecten.
-- **Op een telefoon** opent de lijst, niet de maand.
+- **Op een telefoon** opent altijd de lijst, ook als eerder de maand of de week is gekozen. Daarna wisselen mag, en die keuze wordt onthouden (Pascal, 01-01).
 
 ## 6. Gegevens
 
-Er is geen tabel voor de agenda. De pagina leest `bookings` en `projects`, voor de zzp'er aangevuld met `availability_blocks` en zijn toezeggingen uit `inquiry_responses` (DATABASE 9.1).
+Er is geen tabel voor de agenda. `agenda_items` (migratie 0146) leest voor het bedrijf `projects` met de stand, de plekken en wie erop staat uit `shift_assignments` (geteld zoals Projecten telt, voorlopig telt mee, crew alleen met een gekozen naam), voor de zzp'er zijn klussen uit `bookings`, aangevuld met `availability_blocks` en zijn toezeggingen uit `inquiry_responses` (DATABASE 9.1). Geen prijs, geen tarief, geen uren en niets uit de eigen agenda's.
 
 ## 7. Wie wat mag
 
@@ -71,7 +78,7 @@ Planning hoort bij de kern (MASTERPLAN besluit 33). Wie op een shift staat, ziet
 | Zzp'er | zijn shifts per klus, met project, bedrijf, rol, tijden en de stand. Shifts waarvoor hij is uitgenodigd en nog niet antwoordde, gestippeld zoals nu. Vastgehouden shifts uit een uitvraag, met hun tijden. Zijn eigen blokkades. Een shift openen gaat naar de klus (F4); daar meldt hij zich ook ziek |
 | Medewerker | zijn ingeplande shifts (PL-5), met project, plaats, rol, tijden en de stand. Hij heeft geen klusdetail. Een shift openen geeft een kaart met wat bij die shift hoort, een link naar de chat van het project (J4) en de knop Afmelden |
 | Crewlid van een leverancier | zijn shifts zoals een medewerker, maar zonder link naar de chat: crewleden van een leverancier lezen niet mee (J4 7). Afmelden gaat naar zijn leverancier, die een andere naam geeft (J12) |
-| Eigenaar, planner, projectleider | zijn projecten zoals nu, met shifts: in de week en de lijst per dag de shifts van het project met hun tijden en hoeveel mensen erop staan. De kaart van een project toont per shift wie erop staat, met de link naar Inplannen (J2). Staat hij zelf op een shift, dan ziet hij die ook, zoals een medewerker |
+| Eigenaar, planner, projectleider | zijn projecten als balken, in de maand en de week zonder tijden van shifts, zoals de proef (O.57 vervangt hier per dag de shifts met hun tijden). Het venster van een project toont wie erop staat over het hele project, met de open plekken naar Inplannen (J2) als hij daar mag plannen (3). Staat hij zelf op een shift, dan ziet hij die ook, zoals een medewerker: in de maand en de week, en in de lijst per maand onder de projecten |
 
 Wat er in zijn eigen agenda's bezet is (H6), staat hier niet: dat heeft hij al in zijn eigen agenda. Beschikbaarheid (F5) toont het, voor hem alleen.
 
@@ -91,7 +98,7 @@ Een zzp'er meldt zich af in zijn klus (F4), niet hier.
 
 **Gegevens**
 
-Nieuw in stap P.4, de namen zijn een voorstel: `agenda_items` geeft erbij voor een zzp'er, een medewerker en een crewlid hun plekken uit `shift_assignments`, met de tijden en de stand, en voor eigenaar, planner en projectleider per project de shifts met wie erop staat. Afmelden loopt via de edge function `sign_off` (F4 10).
+Een zzp'er, een medewerker en een crewlid krijgen hun plekken uit `my_shifts`, met de tijden en de stand. Eigenaar, planner en projectleider krijgen sinds O.57 (migratie 0146) per project de stand, bezet van nodig en wie erop staat uit `agenda_items`, geen shifts per dag. Afmelden loopt via de edge function `answer-shifts` (F4 10).
 
 ## Klaar wanneer
 

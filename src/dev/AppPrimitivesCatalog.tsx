@@ -36,6 +36,9 @@ import {
   DefinitionRow,
   ConfirmDialog,
   Dropdown,
+  Popover,
+  cx,
+  focusRing,
   EmptyState,
   ErrorState,
   Modal,
@@ -116,6 +119,30 @@ function ToastButtons() {
       <Button onClick={() => toast.confirm("Vastgelegd")}>Melding: gelukt</Button>
       <Button onClick={() => toast.problem("Opslaan is niet gelukt.", { onRetry: () => toast.confirm("Opgeslagen") })}>Melding: niet gelukt</Button>
     </div>
+  );
+}
+
+function PopoverDemo() {
+  const [anchor, setAnchor] = useState<HTMLElement | null>(null);
+  return (
+    <>
+      <button
+        type="button"
+        onClick={(event) => setAnchor(anchor ? null : event.currentTarget)}
+        className={cx("h-9 cursor-pointer rounded-md border border-border-default bg-surface px-3.5 text-[13px] font-strong", focusRing)}
+      >
+        Lowlands
+      </button>
+      <Popover anchor={anchor} onClose={() => setAnchor(null)} label="Lowlands">
+        <div className="px-3 py-1.5 text-[13px] font-semibold text-text-primary">Lowlands</div>
+        <div className="px-3 py-1.5 text-[13px] text-text-primary">Jeroen Kok · projectleider</div>
+        <div className="px-3 py-1.5 text-[13px] text-text-primary">Ilse Verhoef</div>
+        <div className="px-3 py-1.5 text-[13px] text-text-secondary">Sven de Vries</div>
+        <a href="#popover" className="block border-t border-border-subtle px-3 py-2 text-[13px] font-medium text-interactive no-underline">
+          Naar het project
+        </a>
+      </Popover>
+    </>
   );
 }
 
@@ -525,6 +552,13 @@ export function AppPrimitivesCatalog() {
             ]}
           />
           <span className="text-[14px] text-text-secondary">Gekozen: {pick}</span>
+        </div>
+      </Section>
+
+      <Section title="Popover">
+        <div className={row}>
+          <PopoverDemo />
+          <span className="text-[14px] text-text-secondary">Esc en een klik ernaast sluiten hem; de focus gaat terug.</span>
         </div>
       </Section>
 

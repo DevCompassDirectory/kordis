@@ -1,9 +1,8 @@
-// The patterns of D.6 (KORDIS-DESIGN 11): an overview, a detail page, a settings block and the month grid.
+// The patterns of D.6 (KORDIS-DESIGN 11): an overview, a detail page, and a settings block.
 import { screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import { EmptyState } from "~/core/ui";
 import { renderUi } from "~/test/render";
-import { MonthGrid } from "./calendar/MonthGrid";
 import { DetailHeader } from "./detail/DetailHeader";
 import { DetailLayout } from "./detail/DetailLayout";
 import { PropertiesPanel } from "./detail/PropertiesPanel";
@@ -147,39 +146,6 @@ describe("SettingsBlock", () => {
     expect(withText).toContain("items-start");
     expect(alone).toContain("flex-row");
     expect(alone).toContain("items-center");
-  });
-});
-
-describe("MonthGrid", () => {
-  it("marks today, darkens the weekend, mutes another month and places the bars", () => {
-    const week = ["2027-01-25", "2027-01-26", "2027-01-27", "2027-01-28", "2027-01-29", "2027-01-30", "2027-01-31"];
-    const next = ["2027-02-01", "2027-02-02", "2027-02-03", "2027-02-04", "2027-02-05", "2027-02-06", "2027-02-07"];
-    const { container } = renderUi(
-      <MonthGrid
-        month="2027-01"
-        weeks={[week, next]}
-        today="2027-01-27"
-        bars={(w) =>
-          w[0] === week[0]
-            ? [
-                {
-                  key: "a",
-                  start: 1,
-                  span: 3,
-                  lane: 0,
-                  children: <span>Opbouw</span>,
-                },
-              ]
-            : []
-        }
-      />,
-    );
-    expect(container.querySelector("[aria-current='date']")!.textContent).toBe("27");
-    expect(container.querySelectorAll("[data-week='2027-01-25'] [data-weekend]")).toHaveLength(2);
-    const feb = [...container.querySelectorAll("[data-week='2027-02-01'] span")].find((s) => s.textContent === "1")!;
-    expect(feb.className).toContain("text-text-muted");
-    const bar = screen.getByText("Opbouw").parentElement!;
-    expect(bar.style.gridColumn).toBe("2 / span 3");
   });
 });
 

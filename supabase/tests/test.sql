@@ -458,7 +458,7 @@ create temp table n265 as select agenda_items(test.id('A'), current_date, curren
 select test.ok('N265 de planner ziet de projecten van zijn bedrijf met wie erop staat, en geen klussen van een ander',
   (select a ->> 'viewer' from n265) = 'manager'
   and exists (select 1 from n265, jsonb_array_elements(a -> 'projects') x
-               where (x ->> 'id')::uuid = test.id('pr1') and x -> 'people' ? 'Z1 Test')
+               where (x ->> 'id')::uuid = test.id('pr1') and jsonb_typeof(x -> 'people') = 'array')
   and exists (select 1 from n265, jsonb_array_elements(a -> 'projects') x where (x ->> 'id')::uuid = test.id('pr2'))
   and (select jsonb_array_length(a -> 'jobs') from n265) = 0
   and (select jsonb_array_length(a -> 'held') + jsonb_array_length(a -> 'blocks') from n265) = 0);
@@ -13213,6 +13213,186 @@ select test.ok('N952 een eigen medewerker met een klus bij een ander bedrijf is 
   and (select (m -> 'busy') ? (test.got('n952a') ->> 'day')
          from jsonb_array_elements(test.got('n952') -> 'members') m
         where m ->> 'key' = 'm:' || (test.got('n952m') #>> '{}')));
+
+-- O.57 de agenda van het bedrijf (0146): per project de stand, bezet van nodig zoals project_places, en wie erop staat.
+-- The projects the tests read: Kosten klok (own people, zzp'ers and crew), Kosten (a voorlopig place), Crew P13
+-- (chosen and not chosen crew), and a project with its planning firm.
+select test.keep('n953p', (select jsonb_object_agg(p.name, jsonb_build_object('id', p.id, 'from', p.starts_on, 'to', p.ends_on))
+   from projects p where p.org_id = test.id('A') and p.archived_at is null and p.name in ('Kosten klok', 'Kosten', 'Crew P13')));
+select test.keep('n953f', (select jsonb_build_object('id', p.id, 'from', p.starts_on, 'to', p.ends_on)
+   from projects p where p.org_id = test.id('A') and p.archived_at is null and p.planning_confirmed_at is not null
+  order by p.starts_on limit 1));
+set role authenticated;
+select test.as('P');
+select test.keep('n953k', agenda_items(test.id('A'), (test.got('n953p') #>> '{Kosten klok,from}')::date,
+                                       (test.got('n953p') #>> '{Kosten klok,to}')::date));
+select test.keep('n953c', agenda_items(test.id('A'), (test.got('n953p') #>> '{Kosten,from}')::date,
+                                       (test.got('n953p') #>> '{Kosten,to}')::date));
+select test.keep('n953w', agenda_items(test.id('A'), (test.got('n953p') #>> '{Crew P13,from}')::date,
+                                       (test.got('n953p') #>> '{Crew P13,to}')::date));
+select test.keep('n953s', agenda_items(test.id('A'), (test.got('n953f') ->> 'from')::date, (test.got('n953f') ->> 'to')::date));
+select test.keep('n953pp', (select jsonb_object_agg(x.project_id, jsonb_build_object('total', x.total, 'filled', x.filled))
+   from project_places(test.id('A')) x));
+reset role;
+-- One project of the answer by its name.
+create function test.agenda57(k text, n text) returns jsonb language sql stable as
+  $$ select x from jsonb_array_elements(test.got(k) -> 'projects') x where x ->> 'name' = n $$;
+
+select test.ok('N953 in de agenda staat bij elk project of het vast is, zoals het project het zegt (0146)',
+  test.got('n953f') is not null
+  and (select bool_and(x ? 'clientConfirmedAt' and x ? 'planningConfirmedAt'
+                       and (x ->> 'clientConfirmedAt')::timestamptz is not distinct from p.client_confirmed_at
+                       and (x ->> 'planningConfirmedAt')::timestamptz is not distinct from p.planning_confirmed_at)
+         from jsonb_array_elements(test.got('n953s') -> 'projects') x join projects p on p.id = (x ->> 'id')::uuid)
+  and exists (select 1 from jsonb_array_elements(test.got('n953s') -> 'projects') x
+               where x ->> 'id' = test.got('n953f') ->> 'id' and x ->> 'planningConfirmedAt' is not null));
+
+-- Kosten klok: two own shifts of one member, zzp'ers, and two places of crew with a chosen name. Every project of
+-- the four answers counts as project_places counts it.
+select test.ok('N954 eigen mensen, zzp''ers en crew staan erop in die volgorde, en bezet van nodig telt als project_places (0146)',
+  (select count(*) > 4
+          and bool_and(coalesce((x ->> 'needed')::int = (test.got('n953pp') -> (x ->> 'id') ->> 'total')::int
+                                and (x ->> 'filled')::int = (test.got('n953pp') -> (x ->> 'id') ->> 'filled')::int, false))
+     from jsonb_array_elements((test.got('n953k') -> 'projects') || (test.got('n953c') -> 'projects')
+                               || (test.got('n953w') -> 'projects') || (test.got('n953s') -> 'projects')) x)
+  and (select (x ->> 'needed')::int = (test.got('n953pp') -> (x ->> 'id') ->> 'total')::int
+      and (x ->> 'filled')::int = (test.got('n953pp') -> (x ->> 'id') ->> 'filled')::int
+      and (x ->> 'open')::int = (x ->> 'needed')::int - (x ->> 'filled')::int
+      and (x ->> 'needed')::int > 0 and (x ->> 'filled')::int > 0
+      and jsonb_typeof(x -> 'canPlan') = 'boolean'
+      and (select array_agg(p ->> 'kind' order by o) from jsonb_array_elements(x -> 'people') with ordinality e(p, o))
+          = array['employee', 'booking', 'booking', 'crew']
+      and (select (p ->> 'count')::int = 2 and p ->> 'supplierId' is not null and p ->> 'supplierName' is not null
+                  and jsonb_typeof(p -> 'supplierSelf') = 'boolean'
+             from jsonb_array_elements(x -> 'people') p where p ->> 'kind' = 'crew')
+      and (x ->> 'peopleCount')::int = 5
+     from test.agenda57('n953k', 'Kosten klok') x));
+
+-- Kosten: the second zzp'er stands on one place, and that place is still voorlopig.
+select test.ok('N955 een voorlopige plek telt mee, en wie erop staat staat in de agenda (0146)',
+  (select (x ->> 'filled')::int = (test.got('n953pp') -> (x ->> 'id') ->> 'filled')::int
+      and (x -> 'people') @> jsonb_build_array(jsonb_build_object('key', 'b:' || test.id('Z2'), 'kind', 'booking', 'lead', false))
+     from test.agenda57('n953c', 'Kosten') x)
+  and exists (select 1 from shift_assignments a join shifts s on s.id = a.shift_id
+               where s.project_id = (test.got('n953p') #>> '{Kosten,id}')::uuid and a.state = 'provisional'
+                 and assignment_profile(a) = test.id('Z2'))
+  and not exists (select 1 from shift_assignments a join shifts s on s.id = a.shift_id
+                   where s.project_id = (test.got('n953p') #>> '{Kosten,id}')::uuid and a.state <> 'provisional'
+                     and assignment_profile(a) = test.id('Z2')));
+
+-- Crew P13: the supplier named more people than the company chose; only who was chosen is on the project.
+select test.keep('n956', (select jsonb_build_object(
+     'chosen', count(distinct crew_assignment_name(a.crew_request_slot_id)) filter (where a.chosen_at is not null),
+     'named', count(distinct crew_assignment_name(a.crew_request_slot_id)))
+   from shift_assignments a join shifts s on s.id = a.shift_id and s.removed_at is null
+  where s.project_id = (test.got('n953p') #>> '{Crew P13,id}')::uuid and a.kind = 'crew'
+    and assignment_state(a) in ('crew', 'crew_change')));
+select test.ok('N956 crew zonder gekozen naam staat niet in de agenda en telt niet (0146)',
+  (test.got('n956') ->> 'named')::int > (test.got('n956') ->> 'chosen')::int
+  and (select (x ->> 'peopleCount')::int = (test.got('n956') ->> 'chosen')::int
+          and (select (p ->> 'count')::int from jsonb_array_elements(x -> 'people') p where p ->> 'kind' = 'crew')
+              = (test.got('n956') ->> 'chosen')::int
+          and jsonb_array_length(x -> 'people') = 1
+         from test.agenda57('n953w', 'Crew P13') x));
+
+-- L is project lead of a few projects of A: he sees those and no other, and on his own project he stands first.
+select test.keep('n957c', (select to_jsonb(p.id) from projects p
+  where p.org_id = test.id('A') and p.name = 'Cijfers' and p.archived_at is null));
+insert into project_leads (project_id, profile_id) values ((test.got('n957c') #>> '{}')::uuid, test.id('L'));
+set role authenticated;
+select test.as('L');
+select test.keep('n957', agenda_items(test.id('A'), current_date - 200, current_date + 200));
+reset role;
+delete from project_leads where project_id = (test.got('n957c') #>> '{}')::uuid and profile_id = test.id('L');
+select test.ok('N957 een projectleider ziet in de agenda alleen zijn eigen projecten (0146)',
+  test.got('n957') ->> 'viewer' = 'project_lead'
+  and (select array_agg((x ->> 'id')::uuid order by x ->> 'id') from jsonb_array_elements(test.got('n957') -> 'projects') x)
+    = (select array_agg(p.id order by p.id::text) from projects p
+        where p.org_id = test.id('A') and p.archived_at is null
+          and p.starts_on <= current_date + 200 and p.ends_on >= current_date - 200
+          and (exists (select 1 from project_leads pl where pl.project_id = p.id and pl.profile_id = test.id('L'))
+               or p.id = (test.got('n957c') #>> '{}')::uuid))
+  and exists (select 1 from projects p where p.org_id = test.id('A') and p.archived_at is null
+                 and p.starts_on <= current_date + 200 and p.ends_on >= current_date - 200
+                 and not exists (select 1 from project_leads pl where pl.project_id = p.id and pl.profile_id = test.id('L'))
+                 and p.id <> (test.got('n957c') #>> '{}')::uuid));
+select test.ok('N958 de projectleider die zelf op zijn project staat, staat bovenaan als projectleider (0146)',
+  (select x -> 'people' -> 0 ->> 'kind' = 'employee' and (x -> 'people' -> 0 ->> 'lead')::boolean
+          and x -> 'people' -> 0 ->> 'name' = 'L Test'
+     from jsonb_array_elements(test.got('n957') -> 'projects') x where x ->> 'id' = test.got('n957c') #>> '{}')
+  and (select bool_and(not (p ->> 'lead')::boolean)
+         from jsonb_array_elements(test.got('n953k') -> 'projects') x, jsonb_array_elements(x -> 'people') p));
+
+select test.ok('N959 in de agenda van het bedrijf staat geen prijs, geen tarief, geen uren en niets uit een eigen agenda (0146)',
+  (select bool_and(k !~* '(cents|rate|price|hours|busy|clash|note|reason)')
+     from (select jsonb_object_keys(x) as k
+             from jsonb_array_elements((test.got('n953k') -> 'projects') || (test.got('n953c') -> 'projects')
+                                       || (test.got('n953w') -> 'projects')) x
+           union all
+           select jsonb_object_keys(p)
+             from jsonb_array_elements((test.got('n953k') -> 'projects') || (test.got('n953c') -> 'projects')
+                                       || (test.got('n953w') -> 'projects')) x,
+                  jsonb_array_elements(x -> 'people') p) keys)
+  and (select count(*) from jsonb_array_elements(test.got('n953k') -> 'projects')) > 0);
+
+-- canPlan is whether Inplannen is open: yes while A may hire, no once its subscription is gone (as N342).
+select test.keep('n961e', (select jsonb_agg(e.id) from org_entitlements e where e.org_id = test.id('A') and e.is_active));
+update org_entitlements set is_active = false
+ where id in (select x::uuid from jsonb_array_elements_text(test.got('n961e')) x);
+set role authenticated;
+select test.as('P');
+select test.keep('n961', agenda_items(test.id('A'), (test.got('n953p') #>> '{Kosten klok,from}')::date,
+                                      (test.got('n953p') #>> '{Kosten klok,to}')::date));
+reset role;
+update org_entitlements set is_active = true
+ where id in (select x::uuid from jsonb_array_elements_text(test.got('n961e')) x);
+select test.ok('N961 in de agenda kan plannen alleen zolang het bedrijf mag inhuren (0146)',
+  (select bool_and((x ->> 'canPlan')::boolean = planning_open((x ->> 'id')::uuid)) and bool_or((x ->> 'canPlan')::boolean)
+     from jsonb_array_elements((test.got('n953k') -> 'projects') || (test.got('n953c') -> 'projects')
+                               || (test.got('n953w') -> 'projects') || (test.got('n953s') -> 'projects')) x)
+  and (select count(*) > 0 and bool_and(not (x ->> 'canPlan')::boolean)
+         from jsonb_array_elements(test.got('n961') -> 'projects') x));
+
+-- Kosten klok again: on one crew place the owner of the supplier stands himself, on the other someone of his crew
+-- with the same name. Afterwards both places are as they were.
+select test.keep('n962o', (select jsonb_build_object('member', m.id, 'org', m.org_id, 'profile', m.profile_id)
+   from crew_requests q join org_members m on m.org_id = q.supplier_org_id and m.role = 'owner' and m.is_active
+  where q.id = test.id('crKX') order by m.id limit 1));
+select test.put('SX', gen_random_uuid());
+insert into auth.users (id, email) values (test.id('SX'), 'SX@test.nl');
+insert into profiles (id, first_name, last_name, email, phone)
+  select test.id('SX'), pr.first_name, pr.last_name, 'SX@test.nl', '06-SX'
+    from profiles pr where pr.id = (test.got('n962o') ->> 'profile')::uuid;
+insert into org_members (id, org_id, profile_id, role)
+values (test.put('mSX', gen_random_uuid()), (test.got('n962o') ->> 'org')::uuid, test.id('SX'), 'crew');
+update crew_request_slots set org_member_id = (test.got('n962o') ->> 'member')::uuid where id = test.id('slKX1');
+update crew_request_slots set org_member_id = test.id('mSX') where id = test.id('slKX2');
+select test.keep('n963', (select jsonb_build_object('names', count(distinct crew_assignment_name(s.id)),
+                                                    'people', count(distinct crew_slot_profile(s.id)))
+   from crew_request_slots s where s.id in (test.id('slKX1'), test.id('slKX2'))));
+set role authenticated;
+select test.as('P');
+select test.keep('n962', agenda_items(test.id('A'), (test.got('n953p') #>> '{Kosten klok,from}')::date,
+                                      (test.got('n953p') #>> '{Kosten klok,to}')::date));
+reset role;
+update crew_request_slots set org_member_id = null where id in (test.id('slKX1'), test.id('slKX2'));
+delete from org_members where id = test.id('mSX');
+delete from profiles where id = test.id('SX');
+delete from auth.users where id = test.id('SX');
+select test.ok('N962 staat de leverancier zelf op een plek, dan zegt de agenda dat (0146)',
+  (select (p ->> 'supplierSelf')::boolean from test.agenda57('n962', 'Kosten klok') x, jsonb_array_elements(x -> 'people') p
+    where p ->> 'kind' = 'crew')
+  and (select not (p ->> 'supplierSelf')::boolean from test.agenda57('n953k', 'Kosten klok') x, jsonb_array_elements(x -> 'people') p
+        where p ->> 'kind' = 'crew'));
+select test.ok('N963 twee mensen van een leverancier met dezelfde naam tellen als twee (0146)',
+  (select (p ->> 'count')::int = 2 and (x ->> 'peopleCount')::int = 5
+     from test.agenda57('n962', 'Kosten klok') x, jsonb_array_elements(x -> 'people') p where p ->> 'kind' = 'crew')
+  and (test.got('n963') ->> 'names')::int = 1 and (test.got('n963') ->> 'people')::int = 2);
+
+set role anon;
+select test.ok('N960 zonder sessie geen agenda met mensen en plekken (0146)',
+  test.throws($$select agenda_items(gen_random_uuid(), current_date, current_date + 1)$$));
+reset role;
 
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;

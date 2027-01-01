@@ -9,7 +9,10 @@ import {
   ChartCard,
   DetailHeader,
   DetailLayout,
-  MonthGrid,
+  MonthCalendar,
+  WeekCalendar,
+  type CalendarEvent,
+  type CalendarLegendItem,
   PropertiesPanel,
   SettingsBlock,
   StatCard,
@@ -137,6 +140,57 @@ function SignOffCatalog() {
         onConfirm={async (_ids, proposal) => (proposal?.email.startsWith("zelf") ? "self" : true)}
       />
     </>
+  );
+}
+
+const calendarEvents: CalendarEvent[] = [
+  { key: "lowlands", from: "2027-01-11", to: "2027-01-14", title: "Lowlands", sub: "21 van 31", kind: "project", open: true },
+  { key: "fz", from: "2027-01-15", to: "2027-01-19", title: "Festival Zuid", sub: "9 van 15", kind: "voorlopig", open: true },
+  { key: "beurs", from: "2027-01-16", to: "2027-01-16", title: "Beurs Dijkman Events", sub: "16 mensen", kind: "project" },
+  { key: "ja", from: "2027-01-16", to: "2027-01-17", title: "Opbouw hal 3", sub: "Ja gezegd", kind: "ja" },
+  { key: "vraag", from: "2027-01-16", to: "2027-01-16", title: "Afbouw", sub: "Nog geen antwoord", kind: "vraag", static: true },
+  { key: "eigen", from: "2027-01-06", to: "2027-01-06", title: "Tandarts", kind: "eigen" },
+  { key: "klus", from: "2027-01-25", to: "2027-02-02", title: "Tour Ilse Verhoef", sub: "Klus", kind: "klus", href: "/_dev/paginas" },
+];
+const calendarLegend: CalendarLegendItem[] = [
+  { kind: "project", label: "Vast" },
+  { kind: "voorlopig", label: "Optie of voorlopig" },
+  { kind: "ja", label: "Ja gezegd, het bedrijf kiest nog" },
+  { kind: "vraag", label: "Nog geen antwoord" },
+  { kind: "eigen", label: "Je eigen agenda" },
+  { kind: "blok", label: "Geblokkeerd" },
+  { kind: "open", label: "Nog plekken open" },
+];
+
+function CalendarCatalog() {
+  const [picked, setPicked] = useState("Niets gekozen");
+  const week = ["2027-01-11", "2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15", "2027-01-16", "2027-01-17"];
+  const month = (
+    <MonthCalendar
+      month="2027-01"
+      today="2027-01-13"
+      events={calendarEvents}
+      blocked={["2027-01-27", "2027-01-28"]}
+      legend={calendarLegend}
+      onEvent={(event) => setPicked(event.title)}
+      onMore={(day) => setPicked(`Meer op ${day}`)}
+    />
+  );
+  return (
+    <div className="flex flex-col gap-6">
+      <p className="m-0 text-[14px] text-text-secondary">Gekozen: {picked}</p>
+      {month}
+      <div className="max-w-[700px]">{month}</div>
+      <div className="max-w-[460px]">{month}</div>
+      <WeekCalendar
+        days={week}
+        today="2027-01-13"
+        events={calendarEvents}
+        blocked={["2027-01-12"]}
+        legend={[...calendarLegend.slice(0, 2), calendarLegend[5]!]}
+        onEvent={(event) => setPicked(event.title)}
+      />
+    </div>
   );
 }
 
@@ -431,32 +485,8 @@ export function PatternCatalog() {
       <Section title="SignOffDialog met Iemand voordragen (R.3)">
         <SignOffCatalog />
       </Section>
-      <Section title="v2: Kalender, MonthGrid (11.10)">
-        <MonthGrid
-          month="2027-01"
-          weeks={[
-            ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"],
-            ["2027-01-04", "2027-01-05", "2027-01-06", "2027-01-07", "2027-01-08", "2027-01-09", "2027-01-10"],
-            ["2027-01-11", "2027-01-12", "2027-01-13", "2027-01-14", "2027-01-15", "2027-01-16", "2027-01-17"],
-          ]}
-          today="2027-01-06"
-          bars={(week) =>
-            week[0] === "2027-01-11"
-              ? [
-                  {
-                    key: "rieu",
-                    start: 0,
-                    span: 7,
-                    lane: 0,
-                    after: true,
-                    children: (
-                      <span className="block truncate rounded-l-md bg-interactive-subtle px-2 py-0.5 text-[12px] text-interactive">Andre Rieu, opbouw</span>
-                    ),
-                  },
-                ]
-              : []
-          }
-        />
+      <Section title="Kalender, MonthCalendar (O.56)">
+        <CalendarCatalog />
       </Section>
     </>
   );

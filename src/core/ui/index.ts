@@ -68,6 +68,8 @@ export type { SidePanelProps } from "./SidePanel";
 export { Pill } from "./Pill";
 export type { PillProps } from "./Pill";
 export { InfoTip } from "./InfoTip";
+export { Popover } from "./Popover";
+export type { PopoverProps } from "./Popover";
 export type { InfoTipProps } from "./InfoTip";
 export { YesNo } from "./YesNo";
 export type { YesNoOption, YesNoProps } from "./YesNo";

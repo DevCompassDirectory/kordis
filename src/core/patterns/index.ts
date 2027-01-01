@@ -163,7 +163,11 @@ export type {
 } from "./detail/PropertiesPanel";
 export { SettingsBlock } from "./settings/SettingsBlock";
 export type { SettingsBlockProps } from "./settings/SettingsBlock";
-export { MonthGrid } from "./calendar/MonthGrid";
-export type { MonthGridBar, MonthGridProps } from "./calendar/MonthGrid";
+export { CalendarLegend, kindClass, MonthCalendar } from "./calendar/MonthCalendar";
+export type { CalendarEvent, CalendarKind, CalendarLegendItem, MonthCalendarProps } from "./calendar/MonthCalendar";
+export { WeekCalendar } from "./calendar/WeekCalendar";
+export type { WeekCalendarProps } from "./calendar/WeekCalendar";
+export { byStart, calendarWeeks, eventsOnDay, MAX_LANES, weekLanes } from "./calendar/calendarLanes";
+export type { CalendarSpan, LaneBar, WeekLanes } from "./calendar/calendarLanes";
 export { ReviewAnswers, partsRecord, reviewParts } from "./review/ReviewAnswers";
 export type { ReviewAnswersProps, ReviewChoice, ReviewPartsInput, ReviewSide } from "./review/ReviewAnswers";

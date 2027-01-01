@@ -1,8 +1,10 @@
-// The head of the agenda (G1 3.1): the month or the week, Vorige and Volgende, Vandaag, and the choice
-// between month, week and list. A sole trader who hires also chooses his jobs, his projects or both (G1 5).
-// One row: stepping and the period on the left, the choices on the right. On a phone it is three lines in
-// every view (stepping, the period, the choices), each from the left edge of the page.
+// The head of the agenda (G1 3.1, O.57): Vorige and Volgende, Vandaag, the period ("januari 2027", "11 tot 17 jan
+// 2027"), for whoever runs projects a ? with what the agenda shows, and the choice between month, week and list.
+// A sole trader who hires also chooses his jobs, his projects or both (G1 5). One row: stepping and the period on
+// the left, the choices on the right. On a phone it is three lines in every view (stepping, the period, the
+// choices), each from the left edge of the page. It stands outside the calendar, the same for all three views.
 import { ChevronLeft, ChevronRight } from "lucide-react";
+import type { ReactNode } from "react";
 import { useText } from "~/core/i18n/useText";
 import { Button, cx, focusRing } from "~/core/ui";
 import type { Show, View } from "~/modules/agenda/agenda";
@@ -58,9 +60,10 @@ const stepButton = cx(
 );
 
 export interface AgendaHeaderProps {
+  /** The period: the month, or the days of a week or of the list. */
   title: string;
-  /** The days of a week, on the line of its title. */
-  period?: string;
+  /** A ? after the period, such as the HelpTip agenda-bedrijf. */
+  tip?: ReactNode;
   view: View;
   onView: (view: View) => void;
   onStep: (step: -1 | 1) => void;
@@ -72,7 +75,7 @@ export interface AgendaHeaderProps {
 
 export function AgendaHeader({
   title,
-  period,
+  tip,
   view,
   onView,
   onStep,
@@ -108,24 +111,17 @@ export function AgendaHeader({
             {text("agenda.today")}
           </Button>
         </div>
-        {/* The period stands on the line of the title, so switching between the views moves nothing. On a
-            phone the title has a line of its own in every view: the month fits next to Vandaag, a week does
-            not, and the grid would move down when you switch. */}
-        <div
-          className="flex min-w-0 flex-wrap items-baseline gap-x-2 max-sm:basis-full"
-          aria-live="polite"
-        >
+        {/* On a phone the period has a line of its own in every view: the month fits next to Vandaag, a week
+            does not, and the calendar would move down when you switch. */}
+        <div className="flex min-w-0 items-center gap-1.5 max-sm:basis-full">
           <h2
             data-agenda-title=""
-            className="m-0 text-[15px] leading-6 font-semibold first-letter:uppercase"
+            aria-live="polite"
+            className="m-0 text-[18px] leading-7 font-semibold"
           >
             {title}
           </h2>
-          {period && (
-            <p className="m-0 text-[13px] leading-5 text-text-secondary">
-              {period}
-            </p>
-          )}
+          {tip}
         </div>
       </div>
       <div className="flex flex-wrap items-center gap-2">
