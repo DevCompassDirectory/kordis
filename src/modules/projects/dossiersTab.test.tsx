@@ -269,3 +269,82 @@ describe("E4.1 Dossiers per partij (O.53a)", () => {
     await waitFor(() => expect(router.state.location.pathname).toBe("/dossiers/d1/afronden"));
   });
 });
+
+describe("E4.1 Klaarzetten en Herinner (O.53b)", () => {
+  const ready = (extra: Record<string, unknown> = {}) => ({
+    recipientId: "rc1",
+    name: "Lotte Licht",
+    termsPending: false,
+    openRole: null,
+    preparedAt: null,
+    ...extra,
+  });
+
+  it("wie ja zei en nergens staat: een rij met de regel over drie kolommen en Klaarzetten, dat niets verstuurt", async () => {
+    const { user, calls } = open(parties([party("b1", "Sven de Vries")], { ready: [ready()] }), {
+      prepare_dossier: { code: "ok", bookingId: "b9" },
+    });
+    const r = await findRow("ready-rc1");
+    expect(r.getByText("zzp'er · nog niet ingepland")).toBeTruthy();
+    const note = document.querySelector('[data-table-row="ready-rc1"] [data-ready-note]')!;
+    expect(note.closest("td")?.colSpan).toBe(3);
+    expect(note.textContent).toContain("Lotte Licht ziet het pas als je vastlegt.");
+    await user.click(r.getByRole("button", { name: "Klaarzetten" }));
+    await waitFor(() => expect(calls.find((c) => c.name === "prepare_dossier")?.args).toEqual({ p_project: "p1", p_recipient: "rc1" }));
+    expect(await screen.findByText("Het dossier van Lotte Licht staat klaar. Lotte Licht ziet het pas als je vastlegt.")).toBeTruthy();
+  });
+
+  it("klaargezet: Klaargezet in plaats van de knop; met open vragen eerst naar de rol", async () => {
+    open(
+      parties([], {
+        ready: [ready({ preparedAt: "2099-01-04T10:00:00Z" }), ready({ recipientId: "rc2", name: "Mark Jansen", openRole: { id: "r1", name: "Podiumbouwer" } })],
+      }),
+    );
+    const done = await findRow("ready-rc1");
+    expect(done.getByText("Klaargezet")).toBeTruthy();
+    expect(done.queryByRole("button", { name: "Klaarzetten" })).toBeNull();
+    expect(done.getByText(/Het is rond zodra je Lotte Licht inplant en vastlegt./)).toBeTruthy();
+    const role = row("ready-rc2");
+    expect(role.getByText("Podiumbouwer heeft nog open vragen. Loop ze eerst na, dan kun je het dossier klaarzetten.")).toBeTruthy();
+    expect(role.getByRole("link", { name: "Vragen nalopen" }).getAttribute("href")).toBe("/projecten/p1/rollen/r1");
+    expect(screen.queryByText("Nog niemand met een dossier")).toBeNull();
+  });
+
+  it("rollen met een andere vragenlijst: de regel zegt dat het dossier bij vastleggen komt, zonder knop", async () => {
+    open(parties([], { ready: [ready({ mixed: true })] }));
+    const r = await findRow("ready-rc1");
+    expect(r.getByText(/zei ja op rollen met een andere vragenlijst/)).toBeTruthy();
+    expect(r.queryByRole("button", { name: "Klaarzetten" })).toBeNull();
+  });
+
+  it("Herinner via de partij, met de namen van wie nog moet tekenen; een tweede keer op een dag zegt dat", async () => {
+    let answer: unknown = { ok: true, data: { mailed: true, names: ["Tom Smit", "Ruben Bakker"] } };
+    const calls = functions(() => answer);
+    const { user } = open(
+      parties([
+        party("b1", "Ilse Verhoef", {
+          people: [
+            { bookingId: "c1", name: "Tom Smit", documents: docs(1, 0, ["RI&E"]) },
+            { bookingId: "c2", name: "Ruben Bakker", documents: docs(1, 0, ["RI&E"]) },
+          ],
+        }),
+      ]),
+    );
+    const button = await screen.findByRole("button", { name: "Herinner Ilse" });
+    await user.click(button);
+    await waitFor(() => expect(calls.at(-1)).toEqual({ name: "remind-signature", body: { bookingId: "b1" } }));
+    expect(await screen.findByText("Ilse Verhoef krijgt een herinnering voor Tom Smit en Ruben Bakker.")).toBeTruthy();
+    answer = { ok: false, error: { code: "conflict", reason: "recent" } };
+    await user.click(screen.getByRole("button", { name: "Herinner Ilse" }));
+    expect(await screen.findByText("Je hebt Ilse Verhoef vandaag al een herinnering gestuurd. Morgen kan het weer.")).toBeTruthy();
+  });
+
+  it("geen Herinner als iedereen getekend heeft, en niet voor een projectleider", async () => {
+    open(
+      parties([party("b1", "Ilse Verhoef", { people: [{ bookingId: "c1", name: "Tom Smit", documents: docs(1, 1) }] })]),
+    );
+    expect(await screen.findByText("Via Ilse Verhoef")).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /Herinner/ })).toBeNull();
+    expect(screen.getByText("Twee dagen voor de eerste shift krijg je een melding als er nog iets open is.")).toBeTruthy();
+  });
+});

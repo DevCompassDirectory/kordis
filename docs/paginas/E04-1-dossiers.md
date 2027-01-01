@@ -4,7 +4,7 @@
 |---|---|
 | Route | `/projecten/:id/dossiers`. `/projecten/:id/mensen` opent deze stap ook |
 | Voor wie | eigenaar, planner en de projectleider van dit project |
-| Fase | M2, als de tab Mensen (2.8). Sinds 25-12 stap 3 van het project, Dossiers (ARCHITECTUUR 3.101), gebouwd in P.9b. Sinds 27-12 stap 4 (tot 31-12 onder de naam Rond maken, O.46), met het overzicht en Planning bevestigen (J3) erbij (P.24, ARCHITECTUUR 3.134). Sinds 01-01 per partij, zoals de proef (O.53a, 3.201) |
+| Fase | M2, als de tab Mensen (2.8). Sinds 25-12 stap 3 van het project, Dossiers (ARCHITECTUUR 3.101), gebouwd in P.9b. Sinds 27-12 stap 4 (tot 31-12 onder de naam Rond maken, O.46), met het overzicht en Planning bevestigen (J3) erbij (P.24, ARCHITECTUUR 3.134). Sinds 01-01 per partij, zoals de proef (O.53a, 3.201), met Klaarzetten, Herinner via de partij en de melding voor de eerste shift (O.53b, 3.202) |
 | Flows | KE-3, KE-4, KE-5, KE-6, KE-15, KE-16 |
 
 Rechten en patronen staan in `paginas/E00-bedrijf-rechten-en-patronen.md`. De indeling van het project staat in E4.
@@ -53,13 +53,19 @@ In de voet: Eigen medewerkers en de mensen van een leverancier hebben hier geen 
 | Herinneren | een herinnering om te tekenen (`remind-signature`), hooguit een per dag |
 | Naar Inplannen, Naar Uitvragen, Naar Opzet | naar die stap |
 
-Annuleren, een bericht en de shifts van iemand staan in Inplannen. Er gaat vanaf deze pagina geen nieuwe mail of melding. Klaarzetten, een herinnering via een leverancier en de melding twee dagen voor de eerste shift komen in O.53b.
+Annuleren, een bericht en de shifts van iemand staan in Inplannen.
+
+**Klaarzetten** (O.53b, 3.202). Onder de partijen een regel per zzp'er die ja zei en nog op geen plek staat: de naam met zzp'er · nog niet ingepland, een regel over drie kolommen en Klaarzetten. Klaarzetten maakt zijn dossier in concept met de antwoorden van de rol, zonder bericht; daarna staat er Klaargezet. Met open vragen bij de rol staat er Vragen nalopen. Vraagt hij andere voorwaarden, dan zegt de regel dat je daarover beslist in Uitvragen. Op een telefoon een regel in de accordeon. Niet voor een projectleider.
+
+**Herinner {naam}** (O.53b). Bij Via {naam}, als iemand van zijn mensen nog moet tekenen: een melding en een mail naar de partij met de namen, een keer per dag. Een tweede keer die dag zegt dat het morgen weer kan.
+
+**Twee dagen voor de eerste shift** krijgen eigenaar en planner een melding en een mail als er nog iets open is. Dat staat als zin onder Hoe het staat.
 
 ## 5. Standen
 
 - **Nog geen dossiers.** De lege staat in Per partij, met Naar Uitvragen.
 - **Na Afronden per persoon** (E9). Bovenaan staat dat de uitkomst klaarstaat, met Bekijk en leg vast, en Volgende: naam naar de volgende partij op Jij: afronden.
-- **Projectleider.** Bij de planner, zonder knop, en geen Herinneren.
+- **Projectleider.** Bij de planner, zonder knop, geen Herinneren, geen Herinner via de partij en geen regels om klaar te zetten.
 - **Afgemeld.** Wie voor al zijn shifts is afgemeld, staat er als afgemeld, zonder knop, en wacht niet meer op jou. Een vastgelegd dossier houdt de knop Dossier.
 - **Geannuleerd.** Wie geannuleerd is, staat hier niet meer; zijn dossier blijft te zien bij het dossier (E8), in E7 en in Historie (E4.4).
 - **Laden en mislukt** volgens de leeswijzer. Mislukt een onderdeel, dan blijven de andere staan.

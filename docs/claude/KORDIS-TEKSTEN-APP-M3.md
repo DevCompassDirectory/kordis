@@ -156,6 +156,7 @@ Een melding bevat een soort en een verwijzing. De zin maakt de app, met wat de g
 | `notification.dossier.ready` | Het dossier van {name} is klaar om af te ronden |
 | `notification.dossier.locked` | Je dossier bij {orgName} is vastgelegd |
 | `notification.dossier.withdrawn` | Je dossier bij {orgName} is ingetrokken |
+| `notification.dossier.documentsReminder` | {orgName} vraagt je mensen de documenten voor {projectName} te tekenen |
 | `notification.signature.requested` | {orgName} vraagt je om {document} te tekenen |
 | `notification.signature.signed` | {name} heeft {document} getekend |
 | `notification.signature.declined` | {name} tekent {document} niet |
@@ -176,6 +177,7 @@ Een melding bevat een soort en een verwijzing. De zin maakt de app, met wat de g
 | `notification.deadline.abroad` | {item} voor {country}: indienen voor {date} |
 | `notification.deadline.inquiry` | De termijn van {inquiryName} loopt af op {date} |
 | `notification.deadline.response` | Reageren op {projectName} kan tot {date} |
+| `notification.deadline.dossierOpen` | {projectName} begint over twee dagen en er staat nog iets open |
 | `notification.role.requirement` | {orgName} vraagt voor je rol op {projectName} nu ook {certificate} |
 | `notification.account.memberJoined` | {name} heeft je uitnodiging geaccepteerd |
 | `notification.account.roleChanged` | Je bent nu {role} bij {orgName} |

@@ -2,6 +2,8 @@
 // with whom the company itself has an accepted job, his afspraken, his documents, where his dossier stands and
 // the people he brought along. The step comes from personStep on the same facts as everywhere (3.69). Never an
 // outcome, never a price.
+import { callWithSession } from "~/core/auth/session";
+import type { FunctionResult } from "~/core/data/callFunction";
 import { getSupabase } from "~/core/data/supabase";
 import { today } from "~/core/i18n/format";
 import type { PersonStep } from "~/core/status/enums";
@@ -43,10 +45,25 @@ export interface Party {
   people: PartyPerson[];
 }
 
+/** A zzp'er who said yes and stands on no place yet (Klaarzetten, O.53b). Only for owner and planner. */
+export interface ReadyParty {
+  recipientId: string;
+  name: string;
+  /** He asked for other terms; the planner decides on them in Uitvragen. */
+  termsPending: boolean;
+  /** His roles have more than one checklist: one dossier cannot hold them, so no Klaarzetten. */
+  mixed: boolean;
+  /** A role of his with questions still open: first Vragen nalopen. */
+  openRole: { id: string; name: string } | null;
+  /** The day the dossier was klaargezet, or null when not yet. */
+  preparedOn: string | null;
+}
+
 export interface Parties {
   viewer: PeopleViewer;
   firstShiftOn: string | null;
   parties: Party[];
+  ready: ReadyParty[];
 }
 
 type Raw = Record<string, unknown>;
@@ -90,6 +107,17 @@ export function partiesFrom(raw: unknown): Parties | null {
         documents: documentsFrom(x.documents),
       })),
     })),
+    ready: (Array.isArray(r.ready) ? (r.ready as Raw[]) : []).map((x) => {
+      const role = (x.openRole ?? null) as Raw | null;
+      return {
+        recipientId: String(x.recipientId),
+        name: String(x.name ?? ""),
+        termsPending: x.termsPending === true,
+        mixed: x.mixed === true,
+        openRole: role ? { id: String(role.id), name: String(role.name ?? "") } : null,
+        preparedOn: dayOf(x.preparedAt),
+      };
+    }),
   };
 }
 
@@ -98,9 +126,30 @@ export const partiesKey = (projectId: string) => ["projectParties", projectId] a
 export async function fetchParties(projectId: string): Promise<Parties | null> {
   const c = getSupabase();
   if (!c) throw new Error("Supabase is not configured");
-  const { data, error } = await c.rpc("project_parties" as never, { p_project: projectId } as never);
+  const { data, error } = await c.rpc("project_parties", { p_project: projectId });
   if (error) throw error;
   return partiesFrom(data);
+}
+
+export type PrepareResult = { code: "ok" } | { code: "gone" } | { code: "role"; roleId: string } | { code: "mixed" } | { code: "error" };
+
+/** Klaarzetten: his dossier in concept with the answers of his role. Sends nothing (3.202). */
+export async function prepareDossier(projectId: string, recipientId: string): Promise<PrepareResult> {
+  const c = getSupabase();
+  if (!c) return { code: "error" };
+  const { data, error } = await c.rpc("prepare_dossier", { p_project: projectId, p_recipient: recipientId });
+  if (error || !data) return { code: "error" };
+  const r = data as Raw;
+  if (r.code === "ok") return { code: "ok" };
+  if (r.reason === "role") return { code: "role", roleId: String(r.roleId) };
+  if (r.reason === "mixed") return { code: "mixed" };
+  if (r.reason === "gone") return { code: "gone" };
+  return { code: "error" };
+}
+
+/** Herinner {naam} on the Via card: to the party, about his people who still have to sign. Once a day. */
+export function remindParty(bookingId: string): Promise<FunctionResult<{ mailed: boolean; names: string[] }>> {
+  return callWithSession("remind-signature", { bookingId });
 }
 
 /** Signed off from every place he had: his dossier no longer waits on anyone (R.4). */

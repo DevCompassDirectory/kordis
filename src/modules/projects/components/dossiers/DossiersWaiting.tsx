@@ -74,6 +74,9 @@ export function DossiersWaiting({ parties, busy, onOpen }: DossiersWaitingProps)
             </div>
           ))}
         </dl>
+        <p data-stand-before="" className="m-0 mt-3 border-t border-border-subtle pt-3 text-[12.5px] leading-[18px] text-text-secondary">
+          {text("people.parties.stand.beforeStart")}
+        </p>
       </Card>
     </div>
   );

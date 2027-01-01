@@ -1043,3 +1043,101 @@ begin
   if position(a in src) = 0 then raise exception 'mutation: party_documents has no filter on the company'; end if;
   execute replace(src, a, 'true');
 end $$;
+
+-- 0142: Per partij zegt niet welke rol nog open vragen heeft (N921 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('project_parties(uuid)'::regprocedure);
+  a text := '''openRole'', case when rr.open_role is not null then';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: project_parties gives no openRole'; end if;
+  execute replace(src, a, '''openRole'', case when false then');
+end $$;
+
+-- 0142: twee keer klaarzetten maakt twee concepten (N922 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('prepare_dossier(uuid, uuid)'::regprocedure);
+  a text := 'if x.prepared_booking is not null then';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: prepare_dossier does not reuse its concept'; end if;
+  execute replace(src, a, 'if false then');
+end $$;
+
+-- 0142: een klaargezet dossier blijft als zijn ja weg is (N923 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('drop_unused_prepared(uuid, uuid)'::regprocedure);
+  a text := 'delete from bookings b';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: drop_unused_prepared deletes nothing'; end if;
+  execute replace(src, a, 'select 1 from bookings b');
+end $$;
+
+-- 0142: van de laatste plek af gaat ook het klaargezette dossier (N924 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('clear_assignment(uuid, uuid, boolean)'::regprocedure);
+  a text := 'and not exists (select 1 from dossiers d where d.booking_id = bk.id and d.state <> ''withdrawn'') then';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: clear_assignment does not keep a prepared dossier'; end if;
+  execute replace(src, a, 'then');
+end $$;
+
+-- 0142: de melding voor de eerste shift elke dag opnieuw (N925 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('queue_dossiers_open(date)'::regprocedure);
+  a text := 'is_deadline, reminder_day)';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: queue_dossiers_open has no reminder_day'; end if;
+  execute replace(replace(src, a, 'is_deadline)'), 'true, p_today', 'true');
+end $$;
+
+-- 0142: Herinner zonder grens per dag (N926 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('remind_party_documents_as(uuid, uuid)'::regprocedure);
+  a text := '(now() at time zone ''Europe/Amsterdam'')::date)';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: remind_party_documents_as has no day'; end if;
+  execute replace(src, a, 'null)');
+end $$;
+
+-- 0142: Inplannen vanuit een andere uitvraag neemt het klaargezette dossier niet over (N928 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('assign_inquiry_shifts_as(uuid,uuid,uuid,uuid[],text,text[])'::regprocedure);
+  a text := '(inquiry_job_of(b2, rc.id) or booking_is_prepared(b2))';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: assign_inquiry_shifts_as does not take a prepared job'; end if;
+  execute replace(src, a, 'inquiry_job_of(b2, rc.id)');
+end $$;
+
+-- 0142: een regel per uitvraag in plaats van per persoon (N927 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('ready_recipients(uuid)'::regprocedure);
+  a text := 'group by o.connection_id, o.worker_profile_id';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: ready_recipients is not per person'; end if;
+  execute replace(replace(src, a, 'group by o.recipient_id, o.connection_id, o.worker_profile_id'),
+    '(array_agg(o.recipient_id order by o.invited_at, o.recipient_id))[1]', 'o.recipient_id');
+end $$;
+
+-- 0142: nee zeggen haalt het klaargezette dossier pas de volgende ochtend weg (N929 vangt het).
+drop trigger inquiry_responses_prepared on inquiry_responses;
+create trigger inquiry_responses_prepared after update of outcome, terms_decision on inquiry_responses
+  for each row when (old.outcome is distinct from new.outcome or old.terms_decision is distinct from new.terms_decision)
+  execute function prepared_follow_response();
+
+-- 0142: een beeindigde verbinding kan klaargezet worden (N930 vangt het).
+do $$
+declare
+  src text := pg_get_functiondef('ready_recipients(uuid)'::regprocedure);
+  a text := 'and c.state = ''active''';
+begin
+  if position(a in src) = 0 then raise exception 'mutation: ready_recipients does not check the connection'; end if;
+  execute replace(src, a, '');
+end $$;
+

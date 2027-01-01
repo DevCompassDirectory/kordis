@@ -130,6 +130,7 @@ De reden van een annulering en de tekst van een bericht staan niet in de mail. Z
 | `mail.sign.reminder` | Herinnering: {orgName} wacht op je handtekening | Je hebt {document} nog niet getekend. | Lezen en tekenen |
 | `mail.sign.signed` | {name} heeft {document} getekend | Het document is nu door iedereen getekend. | Document bekijken |
 | `mail.sign.declined` | {name} tekent {document} niet | {name} heeft aangegeven niet te tekenen. De reden staat bij het document. | Document bekijken |
+| `mail.dossier.documentsReminder` | Herinnering: documenten voor {projectName} | {orgName} wacht nog op de handtekening van {names} onder de documenten voor {projectName}. Vraag je ze dat te doen? | Naar de klus |
 | `mail.sign.withdrawn` | {document} is ingetrokken | {orgName} heeft het document ingetrokken. Je hoeft niets meer te tekenen. | geen |
 | `mail.dossier.ready` | Het dossier van {name} is klaar om af te ronden | {name} heeft geaccepteerd en alles wat nodig is, is er. | Afronden |
 | `mail.dossier.withdrawn` | Je dossier bij {orgName} is ingetrokken | {orgName} heeft het dossier voor {projectName} ingetrokken. De reden staat bij je klus. | Klus bekijken |
@@ -164,6 +165,7 @@ Deze mails komen altijd, ook als iemand mail voor een groep heeft uitgezet.
 | `mail.deadline.abroad` | {item} voor {country}: indienen voor {date} | Voor je klus op {projectName} moet dit voor {date} geregeld zijn. | Klus bekijken |
 | `mail.deadline.abroadOther` | {item} voor {name}: indienen voor {date} | Voor de klus van {name} op {projectName} loopt een termijn af. | Naar Buitenland |
 | `mail.deadline.inquiry` | De termijn van {inquiryName} loopt af op {date} | Tot die dag houden mensen hun dagen voor je vast. Daarna zijn ze weer vrij. | Antwoorden bekijken |
+| `mail.deadline.dossierOpen` | {projectName} begint over twee dagen | Bij de dossiers van {projectName} staat nog iets open: een dossier dat nog niet rond is, of een document dat nog getekend moet worden. | Naar de dossiers |
 | `mail.deadline.pilot` | De pilot loopt af op {date} | Tot die dag kost Kordis niets. Daarna kun je alles blijven lezen en exporteren, en beslis je zelf of je doorgaat. Er gaat niets vanzelf over in een abonnement. | Naar Modules en abonnement |
 
 `mail.deadline.inquiry` vervalt in U.8. Een ja die bijna vervalt, is `mail.ask.lapsing` (hoofdstuk 8c).

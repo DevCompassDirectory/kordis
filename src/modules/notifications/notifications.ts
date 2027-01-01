@@ -143,6 +143,8 @@ const sentences: Record<string, SentenceKey> = {
   dossier_ready: "notification.dossier.ready",
   dossier_locked: "notification.dossier.locked",
   dossier_withdrawn: "notification.dossier.withdrawn",
+  // Herinner {naam} on Dossiers (O.53b): to the party, about his people who still have to sign.
+  dossier_documents_reminder: "notification.dossier.documentsReminder",
   signature_requested: "notification.signature.requested",
   document_signed: "notification.signature.signed",
   signature_declined: "notification.signature.declined",
@@ -184,6 +186,7 @@ const sentences: Record<string, SentenceKey> = {
   deadline_abroad_other: "notification.deadline.abroadOther",
   deadline_inquiry: "notification.deadline.inquiry",
   deadline_response: "notification.deadline.response",
+  deadline_dossier_open: "notification.deadline.dossierOpen",
   member_joined: "notification.account.memberJoined",
   member_role_changed: "notification.account.roleChanged",
   member_declined: "notification.account.memberDeclined",
@@ -292,6 +295,7 @@ export function targetOf(item: NotificationItem): string | null {
     case "deadline_intake":
       return href("intake");
     case "deadline_certificate_other":
+    case "deadline_dossier_open":
       return t.projectId ? href("projectDossiers", { id: t.projectId }) : null;
     case "deadline_abroad":
     case "deadline_abroad_other":

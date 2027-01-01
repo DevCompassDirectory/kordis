@@ -4,7 +4,7 @@ import { createDb, rateLimitHit } from "../_shared/db.ts";
 import { allowedOrigins } from "../_shared/http.ts";
 import { brevoSender, loggedSender } from "../_shared/mail/send.ts";
 import { sessionUser } from "../_shared/session.ts";
-import { handle, type Reminded } from "./handle.ts";
+import { handle, type PartyReminded, type Reminded } from "./handle.ts";
 
 const url = Deno.env.get("SUPABASE_URL") ?? "";
 const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
@@ -15,6 +15,7 @@ Deno.serve((request) =>
     getUser: sessionUser(url, serviceKey),
     hit: rateLimitHit(db),
     remind: (actor, requestId, hash) => db.rpc<Reminded>("remind_signature_as", { p_actor: actor, p_request: requestId, p_token_hash: hash }),
+    remindParty: (actor, bookingId) => db.rpc<PartyReminded>("remind_party_documents_as", { p_actor: actor, p_booking: bookingId }),
     send: loggedSender(brevoSender(Deno.env.get("MAIL_API_KEY"), Deno.env.get("MAIL_FROM")), db),
     origins: allowedOrigins(Deno.env.get("SITE_ORIGINS")),
     now: () => new Date(),

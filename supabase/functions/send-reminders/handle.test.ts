@@ -158,6 +158,13 @@ describe("de mails van de herinneringen", () => {
     expect(response.text).toContain("1 mei 2027");
   });
 
+  it("twee dagen voor de eerste shift: naar de dossiers van het project (O.53b)", () => {
+    const open = reminderMail(ORIGIN, { ...other, kind: "deadline_dossier_open", vars: { projectName: "Zomerfestival" }, target: { projectId: PROJECT } })!;
+    expect(open.subject).toBe("Zomerfestival begint over twee dagen");
+    expect(open.text).toContain(`${ORIGIN}/projecten/${PROJECT}/dossiers`);
+    expect(reminderMail(ORIGIN, { ...other, kind: "deadline_dossier_open", target: {} })).toBeNull();
+  });
+
   it("een soort die we niet kennen geeft geen mail", () => {
     expect(reminderMail(ORIGIN, { ...certificate, kind: "job_message" })).toBeNull();
   });

@@ -10893,7 +10893,7 @@ Zoals `proef/bedrijf/project-uitvragen.html` (Lotte, Andere voorwaarden) en `sta
 Besluit 6. Het bedrijf moet een ander tarief kunnen aannemen of weigeren voordat het iemand inplant.
 
 **Hoe**
-Migratie `0127_answer_terms`:
+Migratie `0120_ask_running`:
 
 - `inquiry_recipients.terms_decision text` met check in `('accepted','declined')`, plus `terms_decided_at` en `terms_decided_by`.
 - `decide_answer_terms_as(p_actor, p_recipient, p_accept)` voor eigenaar en planner, een keer per voorstel.
@@ -10936,7 +10936,7 @@ Zoals `proef/bedrijf/project-dossiers.html` (Klaarzetten bij Lotte). Het dossier
 De planner wil zijn werk aan het dossier doen terwijl hij nog op een antwoord wacht.
 
 **Hoe**
-In `0127_answer_terms`:
+In `0120_ask_running`:
 
 - `prepare_dossier_for_answer_as(p_actor, p_recipient, p_role)` maakt een klus in de stand draft (origin inquiry) met de voorwaarden van het antwoord, en start `start_dossier` erop. Een klus in draft geeft geen leesrecht op het project (`can_read_project` sluit draft uit), dus alleen het bedrijf ziet hem.
 - `assign_inquiry_shifts_as` gebruikt die klus als hij er is, in plaats van een nieuwe.
@@ -10972,7 +10972,7 @@ Zoals het venster dlg-remove op `proof/bedrijf/project-uitvragen.html`: Staat ie
 Een plek zonder ja kan niet (besluit 2). Wie uit de uitvraag gaat terwijl hij op een plek staat, zou zo'n plek achterlaten.
 
 **Hoe**
-In `0127_answer_terms`: `remove_ask_recipient_as` geeft de code `placed` met de plekken als de persoon op een plek staat die houdt. `update_ask_recipient_as` (dlg-adjust) stuurt zijn melding zoals nu.
+In `0120_ask_running`: `remove_ask_recipient_as` geeft de code `placed` met de plekken als de persoon op een plek staat die houdt. `update_ask_recipient_as` (dlg-adjust) stuurt zijn melding zoals nu.
 
 **Functionaliteit**
 In het venster staat Uit de uitvraag halen uit zolang iemand voorlopig op een plek staat, met de uitleg en een link naar Inplannen. In AdjustAskDialog heet de knop Versturen.

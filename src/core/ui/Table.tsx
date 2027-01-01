@@ -13,6 +13,8 @@ export interface TableColumn {
 export interface TableRow {
   key: string;
   cells: ReactNode[];
+  /** How many columns each cell takes; a missing number is one. A note over three columns, as a row in the proef. */
+  spans?: number[];
 }
 
 export interface TableProps {
@@ -53,22 +55,31 @@ export function Table({ label, columns, rows, className }: TableProps) {
         </tr>
       </thead>
       <tbody>
-        {rows.map((row) => (
-          <tr key={row.key} data-table-row={row.key}>
-            {row.cells.map((cell, index) => (
-              <td
-                key={index}
-                className={cx(
-                  "border-t border-border-faint px-4 py-2.5 align-middle text-[13px] leading-5",
-                  index === 0 && "whitespace-nowrap",
-                  columns[index]?.action && "w-[1%] text-right whitespace-nowrap",
-                )}
-              >
-                {cell}
-              </td>
-            ))}
-          </tr>
-        ))}
+        {rows.map((row) => {
+          let column = 0;
+          return (
+            <tr key={row.key} data-table-row={row.key}>
+              {row.cells.map((cell, index) => {
+                const span = row.spans?.[index] ?? 1;
+                const at = column;
+                column += span;
+                return (
+                  <td
+                    key={index}
+                    colSpan={span > 1 ? span : undefined}
+                    className={cx(
+                      "border-t border-border-faint px-4 py-2.5 align-middle text-[13px] leading-5",
+                      at === 0 && "whitespace-nowrap",
+                      span === 1 && columns[at]?.action && "w-[1%] text-right whitespace-nowrap",
+                    )}
+                  >
+                    {cell}
+                  </td>
+                );
+              })}
+            </tr>
+          );
+        })}
       </tbody>
     </table>
   );

@@ -1,5 +1,6 @@
 // The mails about signing (TEKSTEN-MAILS 5, DATABASE 7.1, ARCHITECTUUR 3.72). Never an outcome or a price.
 // The link to D3 is the only place the token travels.
+import { myJobUrl } from "./jobMails.ts";
 import type { Mail } from "./send.ts";
 import { mailText, render } from "./templates.ts";
 
@@ -62,4 +63,20 @@ export function signWithdrawnMail(to: string, orgName: string, document: string)
   const values = { orgName, document };
   const { text, html } = render({ paragraphs: [mailText("sign.withdrawn", "body", values)], footer: footer() });
   return { kind: "sign.withdrawn", to, subject: mailText("sign.withdrawn", "subject", values), text, html };
+}
+
+/** Herinner {naam} (E4.1): to a party, about the people he brought along who still have to sign. To his job. */
+export function partyDocumentsReminderMail(
+  origin: string,
+  to: string,
+  toName: string | null,
+  v: { orgName: string; projectName: string; names: string[]; bookingId: string },
+): Mail {
+  const values = { orgName: v.orgName, projectName: v.projectName, names: new Intl.ListFormat("nl", { type: "conjunction" }).format(v.names) };
+  const { text, html } = render({
+    paragraphs: [mailText("dossier.documentsReminder", "body", values)],
+    button: { label: mailText("dossier.documentsReminder", "button", values), url: myJobUrl(origin, v.bookingId) },
+    footer: footer(),
+  });
+  return { kind: "dossier.documentsReminder", to, ...(toName ? { toName } : {}), subject: mailText("dossier.documentsReminder", "subject", values), text, html };
 }

@@ -22,7 +22,8 @@ export type ReminderKind =
   | "deadline_abroad"
   | "deadline_abroad_other"
   | "deadline_inquiry"
-  | "deadline_response";
+  | "deadline_response"
+  | "deadline_dossier_open";
 
 /** A row of run_reminders: what the recipient himself would see on G3. */
 export interface Reminder {
@@ -37,7 +38,7 @@ export interface Reminder {
 
 const footer = () => [mailText("footer.always"), mailText("footer.what"), mailText("footer.who"), mailText("footer.notYou")];
 
-type Key = "deadline.certificate" | "deadline.certificateOther" | "deadline.intake" | "deadline.abroad" | "deadline.abroadOther" | "deadline.inquiry" | "job.reminder";
+type Key = "deadline.dossierOpen" | "deadline.certificate" | "deadline.certificateOther" | "deadline.intake" | "deadline.abroad" | "deadline.abroadOther" | "deadline.inquiry" | "job.reminder";
 
 function build(key: Key, to: string, toName: string | null, url: string, values: Record<string, string>, id: string): Mail {
   const { text, html } = render({
@@ -93,6 +94,8 @@ export function reminderMail(origin: string, reminder: Reminder): Mail | null {
         : null;
     case "deadline_inquiry":
       return t.inquiryId ? build("deadline.inquiry", to, toName, `${origin}${reminderPaths.inquiry}${t.inquiryId}`, values, reminder.id) : null;
+    case "deadline_dossier_open":
+      return t.projectId ? build("deadline.dossierOpen", to, toName, `${origin}${reminderPaths.project}${t.projectId}${reminderPaths.dossiers}`, values, reminder.id) : null;
     case "deadline_response":
       return t.bookingId ? build("job.reminder", to, toName, `${origin}${reminderPaths.myJob}${t.bookingId}`, values, reminder.id) : null;
     default:

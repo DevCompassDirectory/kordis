@@ -83,7 +83,7 @@ const groups: PageGroup[] = [
       { name: "Een rol", route: "projectRole", state: "done", step: "O.48", proef: "bedrijf/rol" },
       { name: "Project, Uitvragen", route: "projectAsk", state: "done", step: "O.49", proef: "bedrijf/project-uitvragen" },
       { name: "Project, Inplannen", route: "projectTeam", state: "done", step: "O.50", proef: "bedrijf/project-inplannen" },
-      { name: "Project, Dossiers", route: "projectDossiers", state: "busy", step: "O.53a", proef: "bedrijf/project-dossiers" },
+      { name: "Project, Dossiers", route: "projectDossiers", state: "done", step: "O.53b", proef: "bedrijf/project-dossiers" },
       { name: "Project, Kosten", state: "new", step: "O.54", proef: "bedrijf/project-kosten" },
       { name: "Project, Chat", route: "projectChat", state: "todo", step: "O.55", proef: "bedrijf/project-chat" },
       { name: "Project, Historie", route: "projectHistory", state: "todo", step: "O.55", proef: "bedrijf/project-historie" },

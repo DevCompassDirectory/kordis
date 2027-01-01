@@ -3351,11 +3351,32 @@ Pascal: Bouw O.53a, de tab Dossiers zoals de proef. Dit vervangt in E4.1 de lijs
 |---|---|---|
 | De lijst | Per partij met wie het bedrijf afspraken heeft: wie een geaccepteerde klus van het bedrijf zelf heeft, geen klus onder een klus en geen crewaanvraag. Eigen medewerkers en de mensen van een leverancier staan in Inplannen | De proef; zij hebben geen dossier met het bedrijf |
 | Lezen | Een functie `project_parties`, alleen voor wie de klussen beheert, zonder uitkomst en zonder prijs (N918, N919), met alleen de documenten van het eigen bedrijf (N920). De stand komt uit `booking_step_inputs`, zoals overal | Een plek voor de stand |
-| Via {naam} | De partij zelf en wie meekomt, met hun documenten. Geen zelf, loonlijst of zzp'er bij de regels, en geen Herinner | Wie meekomt, regelt de partij zelf; een herinnering via de partij vraagt een nieuwe functie (O.53b). Tegenspraak 41 met de proef, opgelost in het voordeel van minder |
+| Via {naam} | De partij zelf en wie meekomt, met hun documenten. Geen zelf, loonlijst of zzp'er bij de regels. Herinner komt in O.53b (3.202) | Wie meekomt, regelt de partij zelf. Tegenspraak 41 met de proef, opgelost in het voordeel van minder |
 | Afgemeld | Wie voor al zijn shifts is afgemeld, staat als afgemeld, zonder knop, en telt niet in Wat op je wacht | Zoals tot nu, onder Afgemeld |
 | Documenten | De kaart van E4.2 naast Via, met Naar Opzet. Zonder documenten geen kaart | Toevoegen gebeurt in Opzet |
 | Keten en Buitenland | Blijven als onderdeel onder de tab, als ze spelen | Er is nog geen andere plek; Pascal kiest later |
 | Persoon inhuren | De pagina is weg. `/projecten/:id/inhuren` is gemaild en opent Uitvragen, zonder de oude query. `CrewHirePage` blijft. Een concept afmaken en Opnieuw uitnodigen na annuleren openen het paneel Persoon inhuren over Inplannen, met de gegevens van die klus. Inhuren vanuit het netwerk opent Uitvragen met die persoon al gekozen (`?verbinding=`) | Uitvragen is de weg om iemand nieuw te vragen; een concept of een kopie heeft al zijn eigen gegevens |
 | Table | Een bouwsteen in `core/ui`, eerst hier gebruikt (O.41a) | De proef |
 | Later | Klaarzetten en de melding twee dagen voor de eerste shift (O.53b) | Aparte stap |
+
+### 3.202 Klaarzetten, Herinner via de partij en de melding voor de eerste shift (01-01, O.53b, migratie 0142, Pascal)
+
+Pascal: Bouw O.53b. Dit vult 3.201 aan: Via {naam} krijgt toch Herinner, via de partij.
+
+Het verhaal. De planner ziet bij Per partij ook wie ja zei en nog nergens staat. Met Klaarzetten maakt hij het dossier van die zzp'er al in concept, met de antwoorden van de rol. Er gaat geen bericht en de zzp'er ziet niets; pas als de planner hem inplant en vastlegt, gaat het zoals altijd (3.199). Bij Via {naam} stuurt de planner met Herinner {naam} een melding en een mail naar de partij, met de namen van zijn mensen die nog moeten tekenen. Twee dagen voor de eerste shift van het bedrijf krijgen eigenaar en planner een melding en een mail als er nog een dossier niet rond is of een document open staat.
+
+| Onderwerp | Keuze | Waarom |
+|---|---|---|
+| Klaarzetten | Een regel per zzp'er met een open ja die op geen plek staat, alleen voor eigenaar en planner. De knop maakt een klus in concept met een dossier en de antwoorden van de rol (`prepare_dossier`, een functie in de database). Geen bericht, geen gratis dossier, niet in de planning. Daarna staat er Klaargezet | De proef; een concept verstuurt niets, dus een functie in de database is genoeg |
+| Open vragen | Heeft de rol nog open vragen, dan zegt de regel dat en staat er Vragen nalopen, naar de rol | Een dossier zonder antwoorden is niet klaar |
+| Andere voorwaarden | De regel zegt dat hij andere voorwaarden vraagt; klaarzetten kan, beslissen doe je in Uitvragen | Beslissen over voorwaarden staat in Uitvragen (3.193) |
+| Weg | Het klaargezette dossier gaat weg als zijn ja vervalt, de voorwaarden worden geweigerd, Dit keer niet wordt gekozen, de uitvraag sluit of hij uit de uitvraag gaat. Het blijft als hij van zijn laatste plek gaat | Zonder ja is er niets om klaar te hebben; van een plek gaan kan weer terug |
+| Een regel per persoon | Een regel per zzp'er, ook als hij op twee uitvragen van het project ja zei. Alleen met een verbinding die loopt | Twee regels voor een persoon is verwarrend; met een beeindigde verbinding huur je niet in |
+| Weg bij nee | Zegt hij zelf nee of verloopt zijn antwoord, dan gaat het klaargezette dossier meteen weg, niet pas de volgende ochtend | Het overzicht klopt meteen |
+| Inplannen | Wie klaargezet is en ingepland wordt, krijgt dezelfde klus met het dossier, ook vanuit een andere uitvraag van het project. Bij de eerste plek houdt de klus alleen de rollen waarop hij staat; de antwoorden komen dan opnieuw van die rollen. De antwoorden van de andere rol blijven bij die rol van het project | Geen tweede klus en geen dossier voor een rol die hij niet doet |
+| Verschillende vragenlijsten | Zei hij ja op rollen met een andere vragenlijst, dan kan klaarzetten niet; de regel zegt dat het dossier komt bij inplannen en vastleggen | Een dossier heeft een vragenlijst |
+| Dossiers van het bedrijf | Een klaargezet dossier telt niet mee in het overzicht Dossiers van het bedrijf | Het is nog geen klus |
+| Herinner {naam} | Bij Via {naam}, voor eigenaar en planner, als iemand van zijn mensen nog moet tekenen. Een melding en een mail (groep dossier) naar de partij, met de namen. Een keer per dag per partij. Het loopt via de bestaande functie `remind-signature`, met `bookingId` in plaats van `requestId` | De partij regelt zijn mensen zelf; Kordis vraagt het via hem. Zo lost het tegenspraak 41 met de proef op. Een eigen functie kan niet: het project zit aan het maximum van 101 functies van het abonnement, en een bestaande functie aanpassen gaat voor |
+| Twee dagen voor de eerste shift | Een melding en een mail (altijd) naar eigenaar en planner als er nog iets open is, een keer. Onder Hoe het staat staat een zin die dat zegt | De proef; een termijn komt altijd aan |
+| Namen | De soorten `dossier_documents_reminder` en `deadline_dossier_open` | Zoals de andere herinneringen en termijnen |
 

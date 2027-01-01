@@ -12628,6 +12628,198 @@ insert into shift_assignments (id, shift_id, project_role_id, kind, booking_id, 
 select test.ok('N915a vastgelegd gaat alleen met Afmelden',
   clear_assignment(test.id('UP'), test.id('a198'), false) ->> 'code' = 'firm');
 
+-- O.53b (0142): Klaarzetten, Herinner via een partij, en de melding twee dagen voor de eerste shift.
+set role authenticated;
+select test.as('UP');
+select test.put('pr199', create_project(test.id('UA'), 'Klaarzetten 199', current_date + 45, current_date + 45));
+select test.put('r199', add_project_role(test.id('pr199'), test.id('UA'), test.id('wrU')));
+reset role;
+delete from project_role_answers where project_role_id = test.id('r199');
+select test.put('sh199', (save_shift(test.id('UP'), test.id('pr199'), null, current_date + 45, 'Opbouw', '08:00', '16:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('r199'), 'count', 1))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.put('inq199', (save_project_inquiry(test.id('pr199'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('sh199'), 'roleId', test.id('r199'), 'slotCount', 1)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU3'))), '[]'::jsonb) ->> 'inquiryId')::uuid);
+reset role;
+select send_project_inquiry_as(test.id('UP'), test.id('inq199'),
+  (select jsonb_object_agg(id::text, md5(id::text || '199')) from inquiry_recipients where inquiry_id = test.id('inq199')));
+select respond_to_inquiry_as(test.id('UZ3'), test.id('inq199'), (select jsonb_agg(jsonb_build_object('itemId', it.id, 'answer', 'yes',
+  'terms', test.uterms())) from inquiry_items it where it.inquiry_id = test.id('inq199')));
+select test.put('rc199', (select id from inquiry_recipients where inquiry_id = test.id('inq199')));
+create temp table n921n as select (select count(*) from notifications where profile_id = test.id('UZ3')) as before,
+  (select free_dossiers_used from organizations where id = test.id('UA')) as free;
+set role authenticated;
+select test.as('UP');
+select test.keep('n921', jsonb_build_object('parties', project_parties(test.id('pr199')),
+  'role', prepare_dossier(test.id('pr199'), test.id('rc199'))));
+reset role;
+select test.keep('n921b', to_jsonb((select count(*) from bookings where project_id = test.id('pr199'))));
+insert into project_role_answers (project_role_id, question_id, value, answered_by)
+select test.id('r199'), q.id, 'yes', test.id('UP') from project_roles pr
+  join checklist_questions q on q.checklist_version_id = pr.checklist_version_id and q.scope = 'role'
+ where pr.id = test.id('r199');
+set role authenticated;
+select test.as('X');
+select test.keep('n922x', prepare_dossier(test.id('pr199'), test.id('rc199')));
+select test.as('UP');
+select test.keep('n922m', prepare_dossier(test.id('pr199'), test.id('rc199')));
+select test.keep('n922', jsonb_build_object('made', test.got('n922m'),
+  'again', prepare_dossier(test.id('pr199'), test.id('rc199'))));
+select test.keep('n922p', jsonb_build_object('parties', project_parties(test.id('pr199')),
+  'people', project_people(test.id('pr199'))::text));
+reset role;
+select test.ok('N921 wie ja zei en nergens staat, kan klaargezet worden; met open vragen bij de rol nog niet (0142)',
+  jsonb_array_length(test.got('n921') -> 'parties' -> 'ready') = 1
+  and test.got('n921') -> 'parties' -> 'ready' -> 0 ->> 'recipientId' = test.id('rc199')::text
+  and test.got('n921') -> 'parties' -> 'ready' -> 0 -> 'openRole' ->> 'id' = test.id('r199')::text
+  and test.got('n921') -> 'parties' -> 'ready' -> 0 -> 'preparedAt' = 'null'::jsonb
+  and test.got('n921') -> 'role' ->> 'reason' = 'role'
+  and test.got('n921b') = '0');
+select test.ok('N922 klaarzetten maakt een concept met een dossier, stuurt niets en telt niet als dossier; twee keer maakt niets dubbel (0142)',
+  test.got('n922') -> 'made' ->> 'code' = 'ok' and test.got('n922') -> 'again' ->> 'bookingId' = test.got('n922') -> 'made' ->> 'bookingId'
+  and test.got('n922x') ->> 'code' = 'not_found'
+  and (select count(*) = 1 and bool_and(b.state = 'draft') from bookings b where b.project_id = test.id('pr199'))
+  and exists (select 1 from dossiers d join bookings b on b.id = d.booking_id where b.project_id = test.id('pr199') and d.state = 'draft')
+  and test.got('n922p') -> 'parties' -> 'ready' -> 0 ->> 'preparedAt' is not null
+  and (select count(*) from notifications where profile_id = test.id('UZ3')) = (select before from n921n)
+  and (select free_dossiers_used from organizations where id = test.id('UA')) is not distinct from (select free from n921n)
+  and position((select id::text from bookings where project_id = test.id('pr199')) in test.got('n922p') ->> 'people') = 0);
+
+-- His yes goes: the klaargezet dossier goes with it. Back, and klaargezet again.
+update inquiry_responses set outcome = 'not_this_time', decided_at = now() where recipient_id = test.id('rc199');
+select test.ok('N923 krijgt hij Dit keer niet, dan gaat het klaargezette dossier weg met zijn concept (0142)',
+  not exists (select 1 from bookings where project_id = test.id('pr199'))
+  and not exists (select 1 from dossiers d where d.booking_id = (test.got('n922') -> 'made' ->> 'bookingId')::uuid));
+update inquiry_responses set outcome = null, decided_at = null where recipient_id = test.id('rc199');
+set role authenticated;
+select test.as('UP');
+select test.put('bk199', (prepare_dossier(test.id('pr199'), test.id('rc199')) ->> 'bookingId')::uuid);
+reset role;
+select test.keep('n924', assign_inquiry_shifts_as(test.id('UP'), test.id('rc199'), test.id('pr199'),
+  (select array_agg(r.id) from inquiry_responses r where r.recipient_id = test.id('rc199')), 'assign'));
+select test.put('a199', (select id from shift_assignments where shift_id = test.id('sh199')));
+select test.keep('n924c', clear_assignment(test.id('UP'), test.id('a199'), false));
+select test.ok('N924 Inplannen neemt de klaargezette klus over; van zijn laatste plek af blijft het dossier klaargezet (0142)',
+  test.got('n924') ->> 'result' = 'placed'
+  and (select count(*) = 1 from bookings where project_id = test.id('pr199'))
+  and test.got('n924c') ->> 'code' = 'ok'
+  and exists (select 1 from bookings b where b.id = test.id('bk199') and booking_is_prepared(b)));
+
+-- Placed and vast: the job is his; two days before the first shift the planners hear something is open, once.
+select assign_inquiry_shifts_as(test.id('UP'), test.id('rc199'), test.id('pr199'),
+  (select array_agg(r.id) from inquiry_responses r where r.recipient_id = test.id('rc199')), 'assign');
+select test.keep('n925c', confirm_planning(test.id('UP'), test.id('pr199')));
+select test.keep('n925', jsonb_build_object('early', cardinality(queue_dossiers_open(current_date + 42)),
+  'due', cardinality(queue_dossiers_open(current_date + 43)), 'again', cardinality(queue_dossiers_open(current_date + 43))));
+select test.ok('N925 twee dagen voor de eerste shift krijgen eigenaar en planner een melding als er iets open is, een keer (0142)',
+  test.got('n925c') ->> 'code' = 'ok'
+  and (select state = 'accepted' from bookings where id = test.id('bk199'))
+  and test.got('n925') ->> 'early' = '0' and (test.got('n925') ->> 'due')::int >= 1 and test.got('n925') ->> 'again' = '0'
+  and exists (select 1 from notifications where profile_id = test.id('UP') and kind = 'deadline_dossier_open'
+                and subject_id = test.id('pr199') and is_deadline)
+  and not exists (select 1 from notifications where profile_id = test.id('UZ3') and kind = 'deadline_dossier_open'));
+
+-- Herinner: the party Z1 brought Z2 along (bk3), who has not signed the house rules of A yet.
+update bookings set state = 'accepted' where id = test.id('bk1') and state <> 'accepted';
+select test.svc($$insert into documents (id, project_id, org_id, kind, title, file_path, file_hash, state, uploaded_by) values
+  (test.put('doc142', gen_random_uuid()), test.id('pr1'), test.id('A'), 'safety', 'Huisregels 142', 'a/h142.pdf', 'h', 'awaiting_signature', test.id('P'))$$);
+select test.svc($$insert into signature_requests (document_id, signer_profile_id, signer_email, signer_name, expires_at) values
+  (test.id('doc142'), test.id('Z2'), 'z2@test.nl', 'Zeta Twee', now() + interval '7 days')$$);
+select test.keep('n926', jsonb_build_object('first', remind_party_documents_as(test.id('P'), test.id('bk1')),
+  'again', remind_party_documents_as(test.id('P'), test.id('bk1')),
+  'stranger', remind_party_documents_as(test.id('X'), test.id('bk1')),
+  'child', remind_party_documents_as(test.id('P'), test.id('bk3'))));
+select test.ok('N926 Herinner: de partij krijgt een melding met de namen van wie nog moet tekenen, een keer per dag (0142)',
+  test.got('n926') -> 'first' ->> 'code' = 'ok' and test.got('n926') -> 'first' -> 'names' = '["Z2 Test"]'
+  and test.got('n926') -> 'again' ->> 'reason' = 'recent'
+  and test.got('n926') -> 'stranger' ->> 'code' = 'not_found' and test.got('n926') -> 'child' ->> 'code' = 'not_found'
+  and (select count(*) = 1 from notifications where profile_id = test.id('Z1') and kind = 'dossier_documents_reminder'
+         and subject_id = test.id('bk1'))
+  and not has_function_privilege('authenticated', 'remind_party_documents_as(uuid, uuid)', 'execute')
+  and not has_function_privilege('authenticated', 'queue_dossiers_open(date)', 'execute')
+  and has_function_privilege('authenticated', 'prepare_dossier(uuid, uuid)', 'execute'));
+
+
+-- 0142 na de review: twee uitvragen, twee rollen. Een regel per persoon; klaarzetten vanuit de ene en inplannen vanuit de
+-- andere houdt het dossier, met alleen de rol waarop hij staat; nee zeggen haalt het meteen weg; een beeindigde
+-- verbinding kan niet; het overzicht van de dossiers telt het niet.
+set role authenticated;
+select test.as('UP');
+select test.put('pr200', create_project(test.id('UA'), 'Twee uitvragen 200', current_date + 50, current_date + 50));
+select test.put('r200a', add_project_role(test.id('pr200'), test.id('UA'), test.id('wrU')));
+select test.put('r200b', add_project_role(test.id('pr200'), test.id('UA'), test.id('wrH')));
+reset role;
+delete from project_role_answers where project_role_id in (test.id('r200a'), test.id('r200b'));
+insert into project_role_answers (project_role_id, question_id, value, answered_by)
+select pr.id, q.id, 'yes', test.id('UP') from project_roles pr
+  join checklist_questions q on q.checklist_version_id = pr.checklist_version_id and q.scope = 'role'
+ where pr.id in (test.id('r200a'), test.id('r200b'));
+select test.put('sh200a', (save_shift(test.id('UP'), test.id('pr200'), null, current_date + 50, 'Opbouw', '08:00', '12:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('r200a'), 'count', 1))) ->> 'shiftId')::uuid);
+select test.put('sh200b', (save_shift(test.id('UP'), test.id('pr200'), null, current_date + 50, 'Afbouw', '13:00', '17:00',
+  jsonb_build_array(jsonb_build_object('roleId', test.id('r200b'), 'count', 1))) ->> 'shiftId')::uuid);
+set role authenticated;
+select test.as('UP');
+select test.put('inq200a', (save_project_inquiry(test.id('pr200'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('sh200a'), 'roleId', test.id('r200a'), 'slotCount', 1)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU3'))), '[]'::jsonb) ->> 'inquiryId')::uuid);
+select test.put('inq200b', (save_project_inquiry(test.id('pr200'), null, null, current_date + 3,
+  jsonb_build_array(jsonb_build_object('shiftId', test.id('sh200b'), 'roleId', test.id('r200b'), 'slotCount', 1)),
+  jsonb_build_array(jsonb_build_object('connectionId', test.id('cU3'))), '[]'::jsonb) ->> 'inquiryId')::uuid);
+reset role;
+select send_project_inquiry_as(test.id('UP'), i, (select jsonb_object_agg(id::text, md5(id::text || '200')) from inquiry_recipients where inquiry_id = i))
+  from unnest(array[test.id('inq200a'), test.id('inq200b')]) i;
+select respond_to_inquiry_as(test.id('UZ3'), i, (select jsonb_agg(jsonb_build_object('itemId', it.id, 'answer', 'yes',
+  'terms', test.uterms())) from inquiry_items it where it.inquiry_id = i))
+  from unnest(array[test.id('inq200a'), test.id('inq200b')]) i;
+select test.put('rc200a', (select id from inquiry_recipients where inquiry_id = test.id('inq200a')));
+select test.put('rc200b', (select id from inquiry_recipients where inquiry_id = test.id('inq200b')));
+create temp table n930c as select shares_passport from connections where id = test.id('cU3');
+update connections set state = 'ended', ended_at = now(), shares_passport = false where id = test.id('cU3');
+set role authenticated;
+select test.as('UP');
+select test.keep('n930', jsonb_build_object('ready', project_parties(test.id('pr200')) -> 'ready',
+  'prepare', prepare_dossier(test.id('pr200'), test.id('rc200a'))));
+reset role;
+update connections set state = 'active', ended_at = null, shares_passport = (select shares_passport from n930c) where id = test.id('cU3');
+set role authenticated;
+select test.as('UP');
+select test.keep('n927', jsonb_build_object('ready', project_parties(test.id('pr200')) -> 'ready'));
+select test.put('bk200', (prepare_dossier(test.id('pr200'), test.id('rc200b')) ->> 'bookingId')::uuid);
+select test.keep('n927o', to_jsonb(dossier_overview(test.id('UA'), '{}'::jsonb)::text));
+reset role;
+select test.keep('n927r', to_jsonb((select array_agg(project_role_id order by project_role_id) from booking_roles where booking_id = test.id('bk200'))));
+-- He says no to all of it himself: the klaargezet dossier goes at once, not the next morning.
+update inquiry_responses set answer = 'no' where recipient_id in (test.id('rc200a'), test.id('rc200b'));
+select test.keep('n929', to_jsonb((select count(*) from bookings where project_id = test.id('pr200'))));
+update inquiry_responses set answer = 'yes' where recipient_id in (test.id('rc200a'), test.id('rc200b'));
+set role authenticated;
+select test.as('UP');
+select test.put('bk200', (prepare_dossier(test.id('pr200'), test.id('rc200a')) ->> 'bookingId')::uuid);
+reset role;
+select test.keep('n928', assign_inquiry_shifts_as(test.id('UP'), test.id('rc200b'), test.id('pr200'),
+  (select array_agg(r.id) from inquiry_responses r where r.recipient_id = test.id('rc200b')), 'assign'));
+select test.ok('N927 een regel per persoon, ook met twee uitvragen; het overzicht van de dossiers telt een klaargezet dossier niet (0142)',
+  jsonb_array_length(test.got('n927') -> 'ready') = 1
+  and test.got('n927') -> 'ready' -> 0 ->> 'recipientId' in (test.id('rc200a')::text, test.id('rc200b')::text)
+  and test.got('n927r') = to_jsonb((select array_agg(x order by x) from unnest(array[test.id('r200a'), test.id('r200b')]) x))
+  and position(test.id('bk200')::text in test.got('n927o') #>> '{}') = 0);
+select test.ok('N928 klaargezet vanuit de ene uitvraag, ingepland vanuit de andere: hetzelfde dossier, met alleen de rol waarop hij staat (0142)',
+  test.got('n928') ->> 'result' = 'placed'
+  and (select count(*) = 1 from bookings where project_id = test.id('pr200'))
+  and exists (select 1 from bookings where id = test.id('bk200'))
+  and exists (select 1 from dossiers where booking_id = test.id('bk200') and state = 'draft')
+  and (select array_agg(project_role_id) from booking_roles where booking_id = test.id('bk200')) = array[test.id('r200b')]
+  and not exists (select 1 from dossier_answers da join dossiers d on d.id = da.dossier_id
+                   where d.booking_id = test.id('bk200') and da.source = 'role' and da.project_role_id is distinct from test.id('r200b'))
+  and exists (select 1 from dossier_answers da join dossiers d on d.id = da.dossier_id
+               where d.booking_id = test.id('bk200') and da.source = 'role'));
+select test.ok('N929 zegt hij zelf nee, dan gaat het klaargezette dossier meteen weg (0142)', test.got('n929') = '0');
+select test.ok('N930 een beeindigde verbinding kan niet klaargezet worden (0142)',
+  jsonb_array_length(test.got('n930') -> 'ready') = 0 and test.got('n930') -> 'prepare' ->> 'reason' = 'gone');
+
 \echo
 select case when ok then 'ok   ' else 'FOUT ' end || name from test.results where not ok order by nr;
 select count(*) || ' controles, ' || count(*) filter (where ok) || ' goed, ' || count(*) filter (where not ok) || ' fout' from test.results;

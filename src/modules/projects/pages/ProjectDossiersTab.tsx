@@ -6,7 +6,7 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { useLocation, useSearchParams } from "react-router";
-import { today } from "~/core/i18n/format";
+import { formatList, today } from "~/core/i18n/format";
 import "~/core/i18n/projects";
 import { useText } from "~/core/i18n/useText";
 import { Button, ErrorState, InlineNotice, Skeleton, useToast } from "~/core/ui";
@@ -18,7 +18,16 @@ import { PartiesCard } from "~/modules/projects/components/dossiers/PartiesCard"
 import type { PartyAction } from "~/modules/projects/components/dossiers/partyView";
 import { ViaCard } from "~/modules/projects/components/dossiers/ViaCard";
 import { fetchProjectDocuments, remindSigner } from "~/modules/projects/documents";
-import { daysUntil, fetchParties, type Parties, partiesKey, type Party } from "~/modules/projects/parties";
+import {
+  daysUntil,
+  fetchParties,
+  type Parties,
+  partiesKey,
+  type Party,
+  prepareDossier,
+  type ReadyParty,
+  remindParty,
+} from "~/modules/projects/parties";
 import { watchProject } from "~/modules/projects/people";
 import ProjectAbroadTab from "~/modules/projects/pages/ProjectAbroadTab";
 import ProjectChainTab, { chainKey } from "~/modules/projects/pages/ProjectChainTab";
@@ -73,6 +82,30 @@ export default function ProjectDossiersTab() {
     setBusy(null);
   };
 
+  // Klaarzetten (O.53b): the dossier in concept with the answers of his role; he sees it once you vastleggen.
+  const prepare = async (r: ReadyParty) => {
+    setBusy(r.recipientId);
+    const result = await prepareDossier(project.id, r.recipientId);
+    setBusy(null);
+    if (result.code === "ok") toast.confirm(text("people.parties.ready.toast", { name: r.name }));
+    else if (result.code === "gone") toast.confirm(text("people.parties.ready.error.gone", { name: r.name }));
+    else if (result.code === "role" && r.openRole) toast.confirm(text("people.parties.ready.error.role", { role: r.openRole.name }));
+    else if (result.code === "mixed") toast.confirm(text("people.parties.ready.note.mixed", { name: r.name }));
+    else toast.confirm(text("common.error.generic"));
+    void refetch();
+  };
+
+  // Herinner {naam}: to the party, about his people who still have to sign. Once a day per party.
+  const remind = async (party: Party) => {
+    setBusy(`via-${party.bookingId}`);
+    const result = await remindParty(party.bookingId);
+    setBusy(null);
+    if (result.ok) toast.confirm(text("people.parties.via.reminded", { name: party.name, names: formatList(result.data.names) }));
+    else if (result.error.code === "conflict" && result.error.reason === "recent")
+      toast.confirm(text("people.parties.via.recent", { name: party.name }));
+    else toast.confirm(text(result.error.code === "rate_limited" ? "status.step.remindLimit" : "common.error.generic"));
+  };
+
   // An old address such as /documenten arrives with its part as anchor (E4 6).
   const location = useLocation();
   const sections = useRef<HTMLDivElement>(null);
@@ -95,7 +128,15 @@ export default function ProjectDossiersTab() {
       </div>
     );
   } else {
-    body = <DossiersBody projectId={project.id} data={parties.data} busy={busy} onAction={(p, k) => void act(p, k)} />;
+    body = (
+      <DossiersBody
+        projectId={project.id}
+        data={parties.data}
+        busy={busy}
+        onAction={(p, k) => void act(p, k)}
+        onPrepare={(r) => void prepare(r)}
+      />
+    );
   }
 
   const via = (parties.data?.parties ?? []).filter((p) => p.people.length > 0);
@@ -110,7 +151,12 @@ export default function ProjectDossiersTab() {
           {via.length > 0 && (
             <div className="flex flex-col gap-3.5">
               {via.map((party) => (
-                <ViaCard key={party.bookingId} party={party} />
+                <ViaCard
+                  key={party.bookingId}
+                  party={party}
+                  busy={busy === `via-${party.bookingId}`}
+                  onRemind={parties.data?.viewer === "manager" ? (p) => void remind(p) : undefined}
+                />
               ))}
             </div>
           )}
@@ -138,17 +184,27 @@ function DossiersBody({
   data,
   busy,
   onAction,
+  onPrepare,
 }: {
   projectId: string;
   data: Parties;
   busy: string | null;
   onAction: (party: Party, kind: PartyAction) => void;
+  onPrepare: (ready: ReadyParty) => void;
 }) {
   return (
     <>
       <DossiersBand firstShiftOn={data.firstShiftOn} daysLeft={daysUntil(today(), data.firstShiftOn)} />
       <DossiersWaiting parties={data.parties} busy={busy} onOpen={(p) => onAction(p, p.step === "you_complete" ? "complete" : "lock")} />
-      <PartiesCard projectId={projectId} parties={data.parties} viewer={data.viewer} busy={busy} onAction={onAction} />
+      <PartiesCard
+        projectId={projectId}
+        parties={data.parties}
+        viewer={data.viewer}
+        busy={busy}
+        onAction={onAction}
+        ready={data.ready}
+        onPrepare={onPrepare}
+      />
     </>
   );
 }

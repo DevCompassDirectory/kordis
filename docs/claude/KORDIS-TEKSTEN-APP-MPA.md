@@ -206,10 +206,26 @@ Het project heeft sinds 25-12 drie stappen: Opzet, Inhuur en Dossiers (E4, ARCHI
 | `people.parties.empty.body` | Een dossier begint als een zzp'er ja zegt op je uitvraag. Wie nog niet antwoordde, zie je in Uitvragen. | O.53a |
 | `people.parties.empty.action` | Naar Uitvragen | O.53a |
 | `people.parties.via.title` | Via {name} | O.53a |
-| `people.parties.via.tip` | {name} is verantwoordelijk voor wie meekomt. Hun afspraken en hun zzp-vastlegging regelt {name} met hen. Jij ziet alleen of jouw documenten getekend zijn. | O.53a |
+| `people.parties.via.tip` | {name} is verantwoordelijk voor wie meekomt. Hun afspraken en hun zzp-vastlegging regelt {name} met hen. Jij ziet alleen of jouw documenten getekend zijn. Herinneren gaat via {name}. | O.53b |
 | `people.parties.via.open` | {titles} nog niet | O.53a |
 | `people.parties.documents.toSetup` | Naar Opzet | O.53a |
 | `people.parties.documents.add` | Een document toevoegen doe je in Opzet. | O.53a |
+| `people.parties.ready.sub` | zzp'er · nog niet ingepland | O.53b |
+| `people.parties.ready.note` | {name} zei ja en staat nog niet op een plek. Je kunt het dossier al klaarzetten, ook voor je {name} inplant. {name} ziet het pas als je vastlegt. | O.53b |
+| `people.parties.ready.note.terms` | {name} vraagt andere voorwaarden voor deze uitvraag. Je kunt het dossier al klaarzetten, ook voor je {name} inplant. Over de voorwaarden beslis je in Uitvragen. | O.53b |
+| `people.parties.ready.note.done` | Het dossier van {name} staat klaar, met de antwoorden van de rol. Het is rond zodra je {name} inplant en vastlegt. | O.53b |
+| `people.parties.ready.note.role` | {role} heeft nog open vragen. Loop ze eerst na, dan kun je het dossier klaarzetten. | O.53b |
+| `people.parties.ready.note.mixed` | {name} zei ja op rollen met een andere vragenlijst. Klaarzetten kan dan niet; het dossier komt als je {name} inplant en vastlegt. | O.53b |
+| `people.parties.ready.role` | Vragen nalopen | O.53b |
+| `people.parties.ready.action` | Klaarzetten | O.53b |
+| `people.parties.ready.prepared` | Klaargezet | O.53b |
+| `people.parties.ready.toast` | Het dossier van {name} staat klaar. {name} ziet het pas als je vastlegt. | O.53b |
+| `people.parties.ready.error.gone` | {name} staat al op een plek of zegt niet meer ja. Kijk in Uitvragen. | O.53b |
+| `people.parties.ready.error.role` | Loop eerst de vragen van {role} na. | O.53b |
+| `people.parties.via.remind` | Herinner {name} | O.53b |
+| `people.parties.via.reminded` | {name} krijgt een herinnering voor {names}. | O.53b |
+| `people.parties.via.recent` | Je hebt {name} vandaag al een herinnering gestuurd. Morgen kan het weer. | O.53b |
+| `people.parties.stand.beforeStart` | Twee dagen voor de eerste shift krijg je een melding als er nog iets open is. | O.53b |
 
 De knoppen Afronden, Bekijk en leg vast, Herinner en Dossier, en de standen, zijn de bestaande van `status.step` en `people`. `people.filter.*` vervalt: de lijst is per rol, met Wat op je wacht bovenaan (E4.1 10).
 

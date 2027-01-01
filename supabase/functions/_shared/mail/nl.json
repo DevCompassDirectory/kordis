@@ -894,6 +894,26 @@
       "subject": "",
       "body": "Een deel van deze shifts staat in een uitvraag. Daar antwoord je in Uitvragen.",
       "button": ""
+    },
+    "dossier.documentsReminder": {
+      "subject": "Herinnering: documenten voor {projectName}",
+      "body": "{orgName} wacht nog op de handtekening van {names} onder de documenten voor {projectName}. Vraag je ze dat te doen?",
+      "button": "Naar de klus"
+    },
+    "dossier.ready": {
+      "subject": "Het dossier van {name} is klaar om af te ronden",
+      "body": "{name} heeft geaccepteerd en alles wat nodig is, is er.",
+      "button": "Afronden"
+    },
+    "dossier.withdrawn": {
+      "subject": "Je dossier bij {orgName} is ingetrokken",
+      "body": "{orgName} heeft het dossier voor {projectName} ingetrokken. De reden staat bij je klus.",
+      "button": "Klus bekijken"
+    },
+    "deadline.dossierOpen": {
+      "subject": "{projectName} begint over twee dagen",
+      "body": "Bij de dossiers van {projectName} staat nog iets open: een dossier dat nog niet rond is, of een document dat nog getekend moet worden.",
+      "button": "Naar de dossiers"
     }
   },
   "shared": {

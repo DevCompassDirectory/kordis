@@ -3,11 +3,19 @@
 // person (ARCHITECTUUR 3.201: not whether someone is on a payroll or a zzp'er).
 import { formatList } from "~/core/i18n/format";
 import { useText } from "~/core/i18n/useText";
-import { Avatar, Card, InfoTip, Pill } from "~/core/ui";
+import { Avatar, Button, Card, InfoTip, Pill } from "~/core/ui";
 import type { Party, PartyDocuments } from "~/modules/projects/parties";
 
-export function ViaCard({ party }: { party: Party }) {
+export interface ViaCardProps {
+  party: Party;
+  /** Herinner {naam} (O.53b): for owner and planner, when one of his people still has to sign. */
+  onRemind?: (party: Party) => void;
+  busy?: boolean;
+}
+
+export function ViaCard({ party, onRemind, busy = false }: ViaCardProps) {
   const text = useText();
+  const open = party.people.some((p) => p.documents.signed < p.documents.total);
   const everyone: { key: string; name: string; documents: PartyDocuments }[] = [
     { key: party.bookingId, name: party.name, documents: party.documents },
     ...party.people.map((p) => ({ key: p.bookingId, name: p.name, documents: p.documents })),
@@ -19,6 +27,13 @@ export function ViaCard({ party }: { party: Party }) {
       as="h2"
       region
       flush
+      action={
+        onRemind && open ? (
+          <Button variant="ghost" size="sm" loading={busy} onClick={() => onRemind(party)}>
+            {text("people.parties.via.remind", { name: party.name.split(" ")[0] ?? party.name })}
+          </Button>
+        ) : undefined
+      }
     >
       <ul data-via={party.bookingId} className="m-0 list-none p-0">
         {everyone.map((person) => {

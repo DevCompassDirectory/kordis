@@ -208,8 +208,9 @@ Dit document zegt waar we staan, wat er is besloten en wat de volgende stappen z
 | Opzet, Uitvragen en Inplannen | af op 01-01 (Pascal). Aan het eind, als alle pagina's voor iedereen gebouwd zijn, test Pascal ze opnieuw en volgt wat beter moet |
 | O.51 | gebouwd op 01-01: bevestigen los van het dossier (ARCHITECTUUR 3.199), migratie 0139 en `submit-signature`. Een handtekening zet niemand meer vast, alleen vastleggen door de planner. 0139 en de functie staan in het project, de e2e slaagt |
 | O.62 Afronden | gebouwd op 01-01: Afronden in de vorm van de proef (ARCHITECTUUR 3.200), migratie 0140. Stap 2 staat er meteen, de knop heet Bevestigen en uitkomst zien, later ingevulde antwoorden van Onze rollen komen bij lege rollen, en de rolpagina brengt je terug naar Afronden. 1174 controles goed, de tegenproef geeft 299 fouten. `npm run check` is groen (2558 tests). 0140 staat in het project. Dossiers en een dossier zelf volgen in O.62 |
-| O.53a Dossiers van het project | gebouwd op 01-01: per partij zoals de proef (ARCHITECTUUR 3.201), migratie 0141. Persoon inhuren is weg en de route opent Uitvragen. 1177 controles goed, de tegenproef geeft 302 fouten. 0141 staat nog niet in het project |
-| Volgende | O.53b: Klaarzetten en de melding voor de eerste shift. Daarna Dossiers en een dossier zelf (de rest van O.62). U.8b, U.8c en U.8d blijven open voor OG Opruimen |
+| O.53a Dossiers van het project | gebouwd op 01-01: per partij zoals de proef (ARCHITECTUUR 3.201), migratie 0141. Persoon inhuren is weg en de route opent Uitvragen. 1177 controles goed, de tegenproef geeft 302 fouten. 0141 staat in het project |
+| O.53b Klaarzetten en Herinner | gebouwd op 01-01: Klaarzetten voor wie ja zei en nog niet ingepland is, Herinner via de partij en de melding twee dagen voor de eerste shift (ARCHITECTUUR 3.202), migratie 0142, en Herinner via de partij in de functie `remind-signature` (met `bookingId`). 1187 controles goed, de tegenproef geeft 312 fouten. `npm run check` is groen. 0142 staat in het project en `send-reminders` is gedeployd; `remind-signature` moet nog |
+| Volgende | Kosten van het project. Daarna Dossiers en een dossier zelf (de rest van O.62). U.8b, U.8c en U.8d blijven open voor OG Opruimen |
 
 ## 1. Waar we staan
 
